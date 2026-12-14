@@ -393,7 +393,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288114.pdf",
    "updated": "2026-12-14T17:34",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/ABL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1145073830.0,
     "face_value": 10.0,
@@ -739,7 +739,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287822.pdf",
    "updated": "2026-12-14T17:34",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/ABOT failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 97900302.0,
     "face_value": 10.0,
@@ -1144,7 +1144,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288076.pdf",
    "updated": "2026-12-14T17:34",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/AGP failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 280000000.0,
     "face_value": 10.0,
@@ -1495,7 +1495,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288220.pdf",
    "updated": "2026-12-14T17:34",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/AHCL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 4216967470.0,
     "face_value": 1.0,
@@ -1826,7 +1826,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288118.pdf",
    "updated": "2026-12-14T17:34",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/AICL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 350000000.0,
     "face_value": 10.0,
@@ -2219,7 +2219,7 @@
    "review_date": "2025-06-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287305.pdf",
    "updated": "2026-12-14T17:34",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/AIRLINK failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 395269231.0,
     "face_value": 10.0,
@@ -2654,7 +2654,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287560.pdf",
    "updated": "2026-12-14T17:34",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/AKBL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1449299207.0,
     "face_value": 10.0,
@@ -3020,7 +3020,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287510.pdf",
    "updated": "2026-12-14T17:34",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/APL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 124416000.0,
     "face_value": 10.0,
@@ -3383,7 +3383,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288171.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/ATLH failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 124087935.0,
     "face_value": 10.0,
@@ -3808,7 +3808,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288061.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/ATRL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 106616250.0,
     "face_value": 10.0,
@@ -4218,7 +4218,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287601.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/BAFL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 3154330238.0,
     "face_value": 5.0,
@@ -4614,7 +4614,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287652.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/BAHL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1111425419.0,
     "face_value": 10.0,
@@ -5009,7 +5009,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/attachment/288296-1.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/BML failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1027888469.0,
     "face_value": 10.0,
@@ -5350,7 +5350,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/286995.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/BNWM failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 9506250.0,
     "face_value": 10.0,
@@ -5639,7 +5639,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287419.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/BOP failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 3271569319.0,
     "face_value": 10.0,
@@ -5982,7 +5982,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288359.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/BWCL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 596252783.0,
     "face_value": 10.0,
@@ -6357,7 +6357,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287895.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/CHCC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 194295038.0,
     "face_value": 10.0,
@@ -6646,7 +6646,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287870.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/CNERGY failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 5493447571.0,
     "face_value": 10.0,
@@ -7012,7 +7012,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287978.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/COLG failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 242773288.0,
     "face_value": 10.0,
@@ -7368,7 +7368,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288326.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/CPHL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 228461200.0,
     "face_value": 10.0,
@@ -7645,7 +7645,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288247.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/DCR failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 2223700000.0,
     "face_value": 10.0,
@@ -8066,7 +8066,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287896.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/DGKC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 438119097.0,
     "face_value": 10.0,
@@ -8477,7 +8477,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288018.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/EFERT failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1335299375.0,
     "face_value": 10.0,
@@ -8920,7 +8920,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288033.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/ENGROH failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1204231994.0,
     "face_value": 10.0,
@@ -9333,7 +9333,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287535.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/FABL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1517696526.0,
     "face_value": 10.0,
@@ -9711,7 +9711,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287909.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/FATIMA failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 2100000000.0,
     "face_value": 10.0,
@@ -10067,7 +10067,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287906.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/FCCL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 2452847220.0,
     "face_value": 10.0,
@@ -10481,7 +10481,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287804.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/FFC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1439023262.0,
     "face_value": 10.0,
@@ -10844,7 +10844,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287958.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/FFL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 2519963139.0,
     "face_value": 10.0,
@@ -11174,7 +11174,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288162.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/FHAM failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 110830500.0,
     "face_value": 10.0,
@@ -11535,7 +11535,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/attachment/288300-1.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/GADT failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 28029583.0,
     "face_value": 10.0,
@@ -11970,7 +11970,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287818.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/GAL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 57002500.0,
     "face_value": 10.0,
@@ -12323,7 +12323,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288231.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/GHGL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 999714838.0,
     "face_value": 10.0,
@@ -12680,7 +12680,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287659.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/GHNI failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 42608844.0,
     "face_value": 10.0,
@@ -13024,7 +13024,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288010.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/GLAXO failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 318467278.0,
     "face_value": 10.0,
@@ -13339,7 +13339,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288235.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/HALEON failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 117054508.0,
     "face_value": 10.0,
@@ -13766,7 +13766,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287750.pdf",
    "updated": "2026-12-14T17:35",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/HBL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1466852508.0,
     "face_value": 10.0,
@@ -14070,7 +14070,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290310.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/HCAR failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 142800000.0,
     "face_value": 10.0,
@@ -14282,7 +14282,7 @@
    "history": {},
    "latest_result_url": null,
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/HGFA failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 283500000.0,
     "face_value": 10.0,
@@ -14622,7 +14622,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287931.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/HINOON failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 52983368.0,
     "face_value": 10.0,
@@ -14970,7 +14970,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287910.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/HMB failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1047831480.0,
     "face_value": 10.0,
@@ -15322,7 +15322,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287398.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/HUBC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1297154400.0,
     "face_value": 10.0,
@@ -15583,7 +15583,7 @@
    "review_date": "2026-10-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288246.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/IBFL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 310506995.0,
     "face_value": 10.0,
@@ -15971,7 +15971,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287967.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/ILP failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1401709468.0,
     "face_value": 10.0,
@@ -16304,7 +16304,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288414.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/IMAGE failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 230369650.0,
     "face_value": 10.0,
@@ -16662,7 +16662,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288191.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/INDU failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 78600000.0,
     "face_value": 10.0,
@@ -17021,7 +17021,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288110.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/INIL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 131881860.0,
     "face_value": 10.0,
@@ -17391,7 +17391,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288195.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/ISL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 435000000.0,
     "face_value": 10.0,
@@ -17784,7 +17784,7 @@
    "review_date": "2026-03-31",
    "latest_result_url": "https://dps.psx.com.pk/download/document/280538.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/JDWS failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 57776661.0,
     "face_value": 10.0,
@@ -18100,7 +18100,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287987.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/JVDC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 380860447.0,
     "face_value": 10.0,
@@ -18392,7 +18392,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287525.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/KAPCO failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 880253228.0,
     "face_value": 10.0,
@@ -18591,7 +18591,7 @@
    "history": {},
    "latest_result_url": null,
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/KEL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 27615194245.0,
     "face_value": 3.5,
@@ -18975,7 +18975,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288135.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/KOHC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 919306485.0,
     "face_value": 2.0,
@@ -19334,7 +19334,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287846.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/KTML failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1346497280.0,
     "face_value": 2.0,
@@ -19754,7 +19754,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288102.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/LCI failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 461795250.0,
     "face_value": 2.0,
@@ -20145,7 +20145,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288146.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/LUCK failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1465000000.0,
     "face_value": 2.0,
@@ -20561,7 +20561,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288151.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/MARI failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1200622500.0,
     "face_value": 10.0,
@@ -20922,7 +20922,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/attachment/287767-1.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/MCB failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1185060006.0,
     "face_value": 10.0,
@@ -21281,7 +21281,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287198.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/MEBL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1807096448.0,
     "face_value": 10.0,
@@ -21651,7 +21651,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287851.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/MLCF failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1047562608.0,
     "face_value": 10.0,
@@ -22059,7 +22059,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288353.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/MTL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 399031894.0,
     "face_value": 5.0,
@@ -22413,7 +22413,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287585.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/MUREB failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 27663631.0,
     "face_value": 10.0,
@@ -22767,7 +22767,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287882.pdf",
    "updated": "2026-12-14T17:36",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/NATF failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1165576250.0,
     "face_value": 1.0,
@@ -23173,7 +23173,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287533.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/NBP failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 2127512862.0,
     "face_value": 10.0,
@@ -23541,7 +23541,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288007.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/NCPL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 367346939.0,
     "face_value": 10.0,
@@ -23882,7 +23882,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/286984.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/NESTLE failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 45349584.0,
     "face_value": 10.0,
@@ -24317,7 +24317,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288136.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/NML failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 351599848.0,
     "face_value": 10.0,
@@ -24480,7 +24480,7 @@
    "history": {},
    "latest_result_url": null,
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/NOVENTRA failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1514207200.0,
     "face_value": 10.0,
@@ -24868,7 +24868,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288158.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/NPL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 354088500.0,
     "face_value": 10.0,
@@ -25249,7 +25249,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288050.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/OGDC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 4300928400.0,
     "face_value": 10.0,
@@ -25607,7 +25607,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/289222.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/PAEL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 923649501.0,
     "face_value": 10.0,
@@ -25976,7 +25976,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287820.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/PAKT failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 255493792.0,
     "face_value": 10.0,
@@ -26328,7 +26328,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287616.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/PGLC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 49471110.0,
     "face_value": 10.0,
@@ -26617,7 +26617,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287885.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/PIBTL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1786092772.0,
     "face_value": 10.0,
@@ -27007,7 +27007,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288180.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/PIOC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 227148793.0,
     "face_value": 10.0,
@@ -27476,7 +27476,7 @@
    "review_date": "2026-06-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287482.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/PKGS failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 89379504.0,
     "face_value": 10.0,
@@ -27892,7 +27892,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287836.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/POL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 283855104.0,
     "face_value": 10.0,
@@ -28249,7 +28249,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288077.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/POWER failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1291733004.0,
     "face_value": 10.0,
@@ -28588,7 +28588,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287983.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/PPL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 2720967548.0,
     "face_value": 10.0,
@@ -28918,7 +28918,7 @@
    "review_date": "2025-03-31",
    "latest_result_url": "https://dps.psx.com.pk/download/document/253189.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/PSEL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 32524250.0,
     "face_value": 10.0,
@@ -29347,7 +29347,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287807.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/PSO failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 469473300.0,
     "face_value": 10.0,
@@ -29744,7 +29744,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288268.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/PSX failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 801476600.0,
     "face_value": 10.0,
@@ -30089,7 +30089,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288113.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/PTC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 3774000000.0,
     "face_value": 10.0,
@@ -30440,7 +30440,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287650.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/SAZEW failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 60445961.0,
     "face_value": 10.0,
@@ -30788,7 +30788,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287666.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/SCBPL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 3871585021.0,
     "face_value": 10.0,
@@ -31214,7 +31214,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287878.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/SEARL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 588218590.0,
     "face_value": 10.0,
@@ -31496,7 +31496,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287515.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/SHFA failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 63293243.0,
     "face_value": 10.0,
@@ -31857,7 +31857,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290267.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/SNGP failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 634216665.0,
     "face_value": 10.0,
@@ -32209,7 +32209,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287955.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/SRVI failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 469875000.0,
     "face_value": 1.0,
@@ -32633,7 +32633,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290308.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/SSGC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 880916309.0,
     "face_value": 10.0,
@@ -32968,7 +32968,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288117.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/SSOM failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 5658400.0,
     "face_value": 10.0,
@@ -33394,7 +33394,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287062.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/SYS failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1530982855.0,
     "face_value": 2.0,
@@ -33686,7 +33686,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287932.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/TGL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 172167188.0,
     "face_value": 10.0,
@@ -34127,7 +34127,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288069.pdf",
    "updated": "2026-12-14T17:37",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/THALL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 81029917.0,
     "face_value": 5.0,
@@ -34551,7 +34551,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290348.pdf",
    "updated": "2026-12-14T17:38",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/THCCL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 498590625.0,
     "face_value": 2.0,
@@ -34874,7 +34874,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288666.pdf",
    "updated": "2026-12-14T17:38",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/TPLRF1 failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 1835000000.0,
     "face_value": 10.0,
@@ -35193,7 +35193,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288286.pdf",
    "updated": "2026-12-14T17:38",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/TRG failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 545390665.0,
     "face_value": 10.0,
@@ -35555,7 +35555,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287948.pdf",
    "updated": "2026-12-14T17:38",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/UBL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 2504247750.0,
     "face_value": 5.0,
@@ -35872,7 +35872,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287371.pdf",
    "updated": "2026-12-14T17:38",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/UPFL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 6369932.0,
     "face_value": 10.0,
@@ -36216,7 +36216,7 @@
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287939.pdf",
    "updated": "2026-12-14T17:38",
-   "error": null,
+   "error": "GET https://dps.psx.com.pk/company/YOUW failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "equity": {
     "shares": 172352500.0,
     "face_value": 10.0,
@@ -36695,6 +36695,114 @@
    "failed": [],
    "note": "",
    "end": "2026-12-14T17:38:13"
+  },
+  {
+   "start": "2026-12-14T19:51:47",
+   "ok": 0,
+   "failed": [
+    "ABL",
+    "ABOT",
+    "AGP",
+    "AHCL",
+    "AICL",
+    "AIRLINK",
+    "AKBL",
+    "APL",
+    "ATLH",
+    "ATRL",
+    "BAFL",
+    "BAHL",
+    "BML",
+    "BNWM",
+    "BOP",
+    "BWCL",
+    "CHCC",
+    "CNERGY",
+    "COLG",
+    "CPHL",
+    "DCR",
+    "DGKC",
+    "EFERT",
+    "ENGROH",
+    "FABL",
+    "FATIMA",
+    "FCCL",
+    "FFC",
+    "FFL",
+    "FHAM",
+    "GADT",
+    "GAL",
+    "GHGL",
+    "GHNI",
+    "GLAXO",
+    "HALEON",
+    "HBL",
+    "HCAR",
+    "HGFA",
+    "HINOON",
+    "HMB",
+    "HUBC",
+    "IBFL",
+    "ILP",
+    "IMAGE",
+    "INDU",
+    "INIL",
+    "ISL",
+    "JDWS",
+    "JVDC",
+    "KAPCO",
+    "KEL",
+    "KOHC",
+    "KTML",
+    "LCI",
+    "LUCK",
+    "MARI",
+    "MCB",
+    "MEBL",
+    "MLCF",
+    "MTL",
+    "MUREB",
+    "NATF",
+    "NBP",
+    "NCPL",
+    "NESTLE",
+    "NML",
+    "NOVENTRA",
+    "NPL",
+    "OGDC",
+    "PAEL",
+    "PAKT",
+    "PGLC",
+    "PIBTL",
+    "PIOC",
+    "PKGS",
+    "POL",
+    "POWER",
+    "PPL",
+    "PSEL",
+    "PSO",
+    "PSX",
+    "PTC",
+    "SAZEW",
+    "SCBPL",
+    "SEARL",
+    "SHFA",
+    "SNGP",
+    "SRVI",
+    "SSGC",
+    "SSOM",
+    "SYS",
+    "TGL",
+    "THALL",
+    "THCCL",
+    "TPLRF1",
+    "TRG",
+    "UBL",
+    "UPFL",
+    "YOUW"
+   ],
+   "note": "Constituents not refreshed (GET https://dps.psx.com.pk/indices/KSE100 failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))); used saved list of 100.",
+   "end": "2026-12-14T20:18:33"
   }
  ]
 }
