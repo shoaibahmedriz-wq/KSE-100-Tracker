@@ -306,3 +306,206 @@
 2026-12-14 15:25:29,618 INFO [99/100] UPFL ok
 2026-12-14 15:25:31,145 INFO [100/100] YOUW ok
 2026-12-14 15:25:31,375 INFO Portal data written to /home/runner/work/KSE-100-Tracker/KSE-100-Tracker/docs/data
+2026-12-14 15:38:44,098 INFO KSE-100 constituents: 100
+2026-12-14 15:38:51,159 WARNING KSE-100 history unavailable: GET https://dps.psx.com.pk/timeseries/eod/KSE100 failed: HTTP 403
+2026-12-14 15:39:00,390 INFO ABL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/ABL failed: HTTP 403)
+2026-12-14 15:39:00,391 INFO [1/100] ABL ok
+2026-12-14 15:39:11,141 INFO ABOT: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/ABOT failed: HTTP 403)
+2026-12-14 15:39:11,141 INFO [2/100] ABOT ok
+2026-12-14 15:39:19,975 INFO AGP: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/AGP failed: HTTP 403)
+2026-12-14 15:39:19,976 INFO [3/100] AGP ok
+2026-12-14 15:39:29,822 INFO AHCL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/AHCL failed: HTTP 403)
+2026-12-14 15:39:29,823 INFO [4/100] AHCL ok
+2026-12-14 15:39:40,940 INFO AICL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/AICL failed: HTTP 403)
+2026-12-14 15:39:40,940 INFO [5/100] AICL ok
+2026-12-14 15:39:50,553 INFO AIRLINK: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/AIRLINK failed: HTTP 403)
+2026-12-14 15:39:50,554 INFO [6/100] AIRLINK ok
+2026-12-14 15:40:00,177 INFO AKBL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/AKBL failed: HTTP 403)
+2026-12-14 15:40:00,178 INFO [7/100] AKBL ok
+2026-12-14 15:40:09,851 INFO APL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/APL failed: HTTP 403)
+2026-12-14 15:40:09,851 INFO [8/100] APL ok
+2026-12-14 15:40:19,704 INFO ATLH: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/ATLH failed: HTTP 403)
+2026-12-14 15:40:19,704 INFO [9/100] ATLH ok
+2026-12-14 15:40:28,286 INFO ATRL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/ATRL failed: HTTP 403)
+2026-12-14 15:40:28,287 INFO [10/100] ATRL ok
+2026-12-14 15:40:38,464 INFO BAFL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/BAFL failed: HTTP 403)
+2026-12-14 15:40:38,465 INFO [11/100] BAFL ok
+2026-12-14 15:40:48,450 INFO BAHL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/BAHL failed: HTTP 403)
+2026-12-14 15:40:48,451 INFO [12/100] BAHL ok
+2026-12-14 15:40:58,293 INFO BML: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/BML failed: HTTP 403)
+2026-12-14 15:40:58,294 INFO [13/100] BML ok
+2026-12-14 15:41:08,166 INFO BNWM: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/BNWM failed: HTTP 403)
+2026-12-14 15:41:08,167 INFO [14/100] BNWM ok
+2026-12-14 15:41:16,989 INFO BOP: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/BOP failed: HTTP 403)
+2026-12-14 15:41:16,989 INFO [15/100] BOP ok
+2026-12-14 15:41:25,575 INFO BWCL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/BWCL failed: HTTP 403)
+2026-12-14 15:41:25,576 INFO [16/100] BWCL ok
+2026-12-14 15:41:34,169 INFO CHCC: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/CHCC failed: HTTP 403)
+2026-12-14 15:41:34,170 INFO [17/100] CHCC ok
+2026-12-14 15:41:44,934 INFO CNERGY: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/CNERGY failed: HTTP 403)
+2026-12-14 15:41:44,935 INFO [18/100] CNERGY ok
+2026-12-14 15:41:54,338 INFO COLG: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/COLG failed: HTTP 403)
+2026-12-14 15:41:54,339 INFO [19/100] COLG ok
+2026-12-14 15:42:04,541 INFO CPHL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/CPHL failed: HTTP 403)
+2026-12-14 15:42:04,542 INFO [20/100] CPHL ok
+2026-12-14 15:42:13,139 INFO DCR: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/DCR failed: HTTP 403)
+2026-12-14 15:42:13,139 INFO [21/100] DCR ok
+2026-12-14 15:42:23,300 INFO DGKC: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/DGKC failed: HTTP 403)
+2026-12-14 15:42:23,300 INFO [22/100] DGKC ok
+2026-12-14 15:42:32,663 INFO EFERT: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/EFERT failed: HTTP 403)
+2026-12-14 15:42:32,664 INFO [23/100] EFERT ok
+2026-12-14 15:42:42,578 INFO ENGROH: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/ENGROH failed: HTTP 403)
+2026-12-14 15:42:42,579 INFO [24/100] ENGROH ok
+2026-12-14 15:42:53,272 INFO FABL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/FABL failed: HTTP 403)
+2026-12-14 15:42:53,272 INFO [25/100] FABL ok
+2026-12-14 15:43:03,950 INFO FATIMA: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/FATIMA failed: HTTP 403)
+2026-12-14 15:43:03,951 INFO [26/100] FATIMA ok
+2026-12-14 15:43:14,522 INFO FCCL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/FCCL failed: HTTP 403)
+2026-12-14 15:43:14,523 INFO [27/100] FCCL ok
+2026-12-14 15:43:23,310 INFO FFC: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/FFC failed: HTTP 403)
+2026-12-14 15:43:23,311 INFO [28/100] FFC ok
+2026-12-14 15:43:32,690 INFO FFL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/FFL failed: HTTP 403)
+2026-12-14 15:43:32,691 INFO [29/100] FFL ok
+2026-12-14 15:43:42,289 INFO FHAM: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/FHAM failed: HTTP 403)
+2026-12-14 15:43:42,290 INFO [30/100] FHAM ok
+2026-12-14 15:43:52,982 INFO GADT: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/GADT failed: HTTP 403)
+2026-12-14 15:43:52,983 INFO [31/100] GADT ok
+2026-12-14 15:44:02,870 INFO GAL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/GAL failed: HTTP 403)
+2026-12-14 15:44:02,870 INFO [32/100] GAL ok
+2026-12-14 15:44:11,741 INFO GHGL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/GHGL failed: HTTP 403)
+2026-12-14 15:44:11,741 INFO [33/100] GHGL ok
+2026-12-14 15:44:20,507 INFO GHNI: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/GHNI failed: HTTP 403)
+2026-12-14 15:44:20,507 INFO [34/100] GHNI ok
+2026-12-14 15:44:30,330 INFO GLAXO: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/GLAXO failed: HTTP 403)
+2026-12-14 15:44:30,331 INFO [35/100] GLAXO ok
+2026-12-14 15:44:38,883 INFO HALEON: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/HALEON failed: HTTP 403)
+2026-12-14 15:44:38,883 INFO [36/100] HALEON ok
+2026-12-14 15:44:48,742 INFO HBL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/HBL failed: HTTP 403)
+2026-12-14 15:44:48,743 INFO [37/100] HBL ok
+2026-12-14 15:44:58,902 INFO HCAR: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/HCAR failed: HTTP 403)
+2026-12-14 15:44:58,903 INFO [38/100] HCAR ok
+2026-12-14 15:45:09,290 INFO HGFA: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/HGFA failed: HTTP 403)
+2026-12-14 15:45:09,291 INFO [39/100] HGFA ok
+2026-12-14 15:45:18,918 INFO HINOON: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/HINOON failed: HTTP 403)
+2026-12-14 15:45:18,919 INFO [40/100] HINOON ok
+2026-12-14 15:45:28,820 INFO HMB: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/HMB failed: HTTP 403)
+2026-12-14 15:45:28,820 INFO [41/100] HMB ok
+2026-12-14 15:45:39,500 INFO HUBC: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/HUBC failed: HTTP 403)
+2026-12-14 15:45:39,500 INFO [42/100] HUBC ok
+2026-12-14 15:45:50,164 INFO IBFL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/IBFL failed: HTTP 403)
+2026-12-14 15:45:50,165 INFO [43/100] IBFL ok
+2026-12-14 15:45:58,692 INFO ILP: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/ILP failed: HTTP 403)
+2026-12-14 15:45:58,693 INFO [44/100] ILP ok
+2026-12-14 15:46:07,457 INFO IMAGE: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/IMAGE failed: HTTP 403)
+2026-12-14 15:46:07,457 INFO [45/100] IMAGE ok
+2026-12-14 15:46:15,990 INFO INDU: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/INDU failed: HTTP 403)
+2026-12-14 15:46:15,991 INFO [46/100] INDU ok
+2026-12-14 15:46:26,619 INFO INIL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/INIL failed: HTTP 403)
+2026-12-14 15:46:26,620 INFO [47/100] INIL ok
+2026-12-14 15:46:36,203 INFO ISL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/ISL failed: HTTP 403)
+2026-12-14 15:46:36,203 INFO [48/100] ISL ok
+2026-12-14 15:46:45,258 INFO JDWS: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/JDWS failed: HTTP 403)
+2026-12-14 15:46:45,259 INFO [49/100] JDWS ok
+2026-12-14 15:46:55,922 INFO JVDC: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/JVDC failed: HTTP 403)
+2026-12-14 15:46:55,923 INFO [50/100] JVDC ok
+2026-12-14 15:47:04,508 INFO KAPCO: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/KAPCO failed: HTTP 403)
+2026-12-14 15:47:04,508 INFO [51/100] KAPCO ok
+2026-12-14 15:47:13,293 INFO KEL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/KEL failed: HTTP 403)
+2026-12-14 15:47:13,294 INFO [52/100] KEL ok
+2026-12-14 15:47:21,846 INFO KOHC: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/KOHC failed: HTTP 403)
+2026-12-14 15:47:21,846 INFO [53/100] KOHC ok
+2026-12-14 15:47:30,408 INFO KTML: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/KTML failed: HTTP 403)
+2026-12-14 15:47:30,408 INFO [54/100] KTML ok
+2026-12-14 15:47:41,087 INFO LCI: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/LCI failed: HTTP 403)
+2026-12-14 15:47:41,088 INFO [55/100] LCI ok
+2026-12-14 15:47:49,856 INFO LUCK: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/LUCK failed: HTTP 403)
+2026-12-14 15:47:49,857 INFO [56/100] LUCK ok
+2026-12-14 15:47:58,423 INFO MARI: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/MARI failed: HTTP 403)
+2026-12-14 15:47:58,423 INFO [57/100] MARI ok
+2026-12-14 15:48:07,197 INFO MCB: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/MCB failed: HTTP 403)
+2026-12-14 15:48:07,197 INFO [58/100] MCB ok
+2026-12-14 15:48:15,973 INFO MEBL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/MEBL failed: HTTP 403)
+2026-12-14 15:48:15,974 INFO [59/100] MEBL ok
+2026-12-14 15:48:25,394 INFO MLCF: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/MLCF failed: HTTP 403)
+2026-12-14 15:48:25,394 INFO [60/100] MLCF ok
+2026-12-14 15:48:34,792 INFO MTL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/MTL failed: HTTP 403)
+2026-12-14 15:48:34,793 INFO [61/100] MTL ok
+2026-12-14 15:48:44,139 INFO MUREB: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/MUREB failed: HTTP 403)
+2026-12-14 15:48:44,139 INFO [62/100] MUREB ok
+2026-12-14 15:48:54,796 INFO NATF: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/NATF failed: HTTP 403)
+2026-12-14 15:48:54,796 INFO [63/100] NATF ok
+2026-12-14 15:49:05,200 INFO NBP: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/NBP failed: HTTP 403)
+2026-12-14 15:49:05,201 INFO [64/100] NBP ok
+2026-12-14 15:49:15,000 INFO NCPL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/NCPL failed: HTTP 403)
+2026-12-14 15:49:15,001 INFO [65/100] NCPL ok
+2026-12-14 15:49:23,536 INFO NESTLE: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/NESTLE failed: HTTP 403)
+2026-12-14 15:49:23,536 INFO [66/100] NESTLE ok
+2026-12-14 15:49:34,185 INFO NML: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/NML failed: HTTP 403)
+2026-12-14 15:49:34,186 INFO [67/100] NML ok
+2026-12-14 15:49:44,010 INFO NOVENTRA: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/NOVENTRA failed: HTTP 403)
+2026-12-14 15:49:44,010 INFO [68/100] NOVENTRA ok
+2026-12-14 15:49:52,553 INFO NPL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/NPL failed: HTTP 403)
+2026-12-14 15:49:52,554 INFO [69/100] NPL ok
+2026-12-14 15:50:02,968 INFO OGDC: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/OGDC failed: HTTP 403)
+2026-12-14 15:50:02,968 INFO [70/100] OGDC ok
+2026-12-14 15:50:11,794 INFO PAEL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/PAEL failed: HTTP 403)
+2026-12-14 15:50:11,794 INFO [71/100] PAEL ok
+2026-12-14 15:50:21,727 INFO PAKT: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/PAKT failed: HTTP 403)
+2026-12-14 15:50:21,728 INFO [72/100] PAKT ok
+2026-12-14 15:50:30,509 INFO PGLC: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/PGLC failed: HTTP 403)
+2026-12-14 15:50:30,509 INFO [73/100] PGLC ok
+2026-12-14 15:50:40,382 INFO PIBTL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/PIBTL failed: HTTP 403)
+2026-12-14 15:50:40,382 INFO [74/100] PIBTL ok
+2026-12-14 15:50:50,245 INFO PIOC: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/PIOC failed: HTTP 403)
+2026-12-14 15:50:50,245 INFO [75/100] PIOC ok
+2026-12-14 15:50:59,568 INFO PKGS: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/PKGS failed: HTTP 403)
+2026-12-14 15:50:59,568 INFO [76/100] PKGS ok
+2026-12-14 15:51:08,105 INFO POL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/POL failed: HTTP 403)
+2026-12-14 15:51:08,106 INFO [77/100] POL ok
+2026-12-14 15:51:16,897 INFO POWER: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/POWER failed: HTTP 403)
+2026-12-14 15:51:16,897 INFO [78/100] POWER ok
+2026-12-14 15:51:26,465 INFO PPL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/PPL failed: HTTP 403)
+2026-12-14 15:51:26,465 INFO [79/100] PPL ok
+2026-12-14 15:51:36,658 INFO PSEL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/PSEL failed: HTTP 403)
+2026-12-14 15:51:36,658 INFO [80/100] PSEL ok
+2026-12-14 15:51:45,736 INFO PSO: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/PSO failed: HTTP 403)
+2026-12-14 15:51:45,737 INFO [81/100] PSO ok
+2026-12-14 15:51:54,273 INFO PSX: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/PSX failed: HTTP 403)
+2026-12-14 15:51:54,273 INFO [82/100] PSX ok
+2026-12-14 15:52:05,761 INFO PTC: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/PTC failed: HTTP 403)
+2026-12-14 15:52:05,761 INFO [83/100] PTC ok
+2026-12-14 15:52:15,653 INFO SAZEW: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/SAZEW failed: HTTP 403)
+2026-12-14 15:52:15,653 INFO [84/100] SAZEW ok
+2026-12-14 15:52:24,978 INFO SCBPL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/SCBPL failed: HTTP 403)
+2026-12-14 15:52:24,978 INFO [85/100] SCBPL ok
+2026-12-14 15:52:33,517 INFO SEARL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/SEARL failed: HTTP 403)
+2026-12-14 15:52:33,518 INFO [86/100] SEARL ok
+2026-12-14 15:52:44,169 INFO SHFA: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/SHFA failed: HTTP 403)
+2026-12-14 15:52:44,169 INFO [87/100] SHFA ok
+2026-12-14 15:52:54,831 INFO SNGP: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/SNGP failed: HTTP 403)
+2026-12-14 15:52:54,832 INFO [88/100] SNGP ok
+2026-12-14 15:53:04,490 INFO SRVI: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/SRVI failed: HTTP 403)
+2026-12-14 15:53:04,490 INFO [89/100] SRVI ok
+2026-12-14 15:53:14,082 INFO SSGC: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/SSGC failed: HTTP 403)
+2026-12-14 15:53:14,083 INFO [90/100] SSGC ok
+2026-12-14 15:53:23,450 INFO SSOM: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/SSOM failed: HTTP 403)
+2026-12-14 15:53:23,450 INFO [91/100] SSOM ok
+2026-12-14 15:53:33,094 INFO SYS: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/SYS failed: HTTP 403)
+2026-12-14 15:53:33,094 INFO [92/100] SYS ok
+2026-12-14 15:53:42,930 INFO TGL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/TGL failed: HTTP 403)
+2026-12-14 15:53:42,931 INFO [93/100] TGL ok
+2026-12-14 15:53:53,556 INFO THALL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/THALL failed: HTTP 403)
+2026-12-14 15:53:53,557 INFO [94/100] THALL ok
+2026-12-14 15:54:02,108 INFO THCCL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/THCCL failed: HTTP 403)
+2026-12-14 15:54:02,109 INFO [95/100] THCCL ok
+2026-12-14 15:54:12,024 INFO TPLRF1: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/TPLRF1 failed: HTTP 403)
+2026-12-14 15:54:12,024 INFO [96/100] TPLRF1 ok
+2026-12-14 15:54:20,811 INFO TRG: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/TRG failed: HTTP 403)
+2026-12-14 15:54:20,811 INFO [97/100] TRG ok
+2026-12-14 15:54:30,396 INFO UBL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/UBL failed: HTTP 403)
+2026-12-14 15:54:30,396 INFO [98/100] UBL ok
+2026-12-14 15:54:39,398 INFO UPFL: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/UPFL failed: HTTP 403)
+2026-12-14 15:54:39,399 INFO [99/100] UPFL ok
+2026-12-14 15:54:49,002 INFO YOUW: price history unavailable (GET https://dps.psx.com.pk/timeseries/eod/YOUW failed: HTTP 403)
+2026-12-14 15:54:49,002 INFO [100/100] YOUW ok
+2026-12-14 15:54:49,285 INFO Portal data written to /home/runner/work/KSE-100-Tracker/KSE-100-Tracker/docs/data
