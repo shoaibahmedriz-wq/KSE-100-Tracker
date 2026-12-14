@@ -1,0 +1,3 @@
+data/tracker.log
+data/*.tmp
+__pycache__/
