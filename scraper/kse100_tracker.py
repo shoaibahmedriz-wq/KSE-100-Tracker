@@ -67,11 +67,12 @@ class Http:
         self.s = requests.Session()
         self.s.headers.update(HEADERS)
 
-    def get(self, url, binary=False, tries=3, timeout=40):
+    def get(self, url, binary=False, tries=3, timeout=40, xhr=False):
         last = None
         for i in range(tries):
             try:
-                r = self.s.get(url, timeout=timeout)
+                r = self.s.get(url, timeout=timeout,
+                               headers={"X-Requested-With": "XMLHttpRequest", "Referer": BASE + "/"} if xhr else None)
                 if r.status_code == 200:
                     time.sleep(PAUSE)
                     return r.content if binary else r.text
@@ -151,6 +152,7 @@ def get_constituents(http: Http):
                 return i
         return None
     iw, imc, ip = col("WTG"), col("MARKET CAP"), col("CURRENT")
+    ildcp, ichg, ipts, ivol, iff = col("LDCP"), col("CHANGE (%)"), col("IDX POINT"), col("VOLUME"), col("FREEFLOAT")
     seen, out = set(), []
     for r in rows:
         if r["symbol"] in seen:
@@ -161,8 +163,11 @@ def get_constituents(http: Http):
             if i is None or i >= len(c):
                 return None
             return to_num(c[i].replace("%", ""))
+        chg = cellnum(ichg)
         out.append({"symbol": r["symbol"], "name": r["name"],
-                    "weight": cellnum(iw), "mcap_m": cellnum(imc), "price": cellnum(ip)})
+                    "weight": cellnum(iw), "mcap_m": cellnum(imc), "price": cellnum(ip),
+                    "ldcp": cellnum(ildcp), "chg_pct": chg / 100 if chg is not None else None,
+                    "idx_points": cellnum(ipts), "volume": cellnum(ivol), "free_float_m": cellnum(iff)})
     if len(out) < 50:
         raise RuntimeError(f"Only {len(out)} constituents parsed from KSE100 page")
     return out
@@ -240,6 +245,64 @@ def scrape_company(http: Http, sym: str):
     sec = soup.select_one(".quote__sector")
     if sec:
         res["sector"] = sec.get_text(" ", strip=True)
+
+    # Quote statistics (first block = REG market), equity profile, ratios, business description
+    stats = {}
+    for item in soup.select(".stats_item"):
+        lab = item.select_one(".stats_label")
+        val = item.select_one(".stats_value")
+        if lab and val:
+            k = re.sub(r"[^A-Z0-9/ -]", "", lab.get_text(" ", strip=True).upper()).strip()
+            if k and k not in stats:
+                stats[k] = val.get_text(" ", strip=True)
+        else:
+            t = item.get_text(" ", strip=True)
+            m = re.match(r"([A-Z/()0-9 .'-]+?)\s*[*^]*\s*([-\d.,%]+(?:\s*[—-]\s*[-\d.,]+)?)$", t)
+            if m and m.group(1).strip() not in stats:
+                stats[m.group(1).strip()] = m.group(2)
+    def stat(*names):
+        for n in names:
+            for k, v in stats.items():
+                if k.startswith(n):
+                    return v
+        return None
+    def num(v):
+        return to_num(v.replace("%", "")) if v else None
+    rng = stat("52-WEEK RANGE")
+    lo52 = hi52 = None
+    if rng:
+        nums = [to_num(x) for x in re.findall(r"[\d,]+\.?\d*", rng)]
+        if len(nums) >= 2:
+            lo52, hi52 = nums[0], nums[1]
+    pct = lambda v: (num(v) / 100) if num(v) is not None else None
+    res["quote"] = {"pe_ttm": num(stat("P/E RATIO")), "chg_1y": pct(stat("1-YEAR CHANGE")),
+                    "chg_ytd": pct(stat("YTD CHANGE")), "low52": lo52, "high52": hi52,
+                    "ldcp": num(stat("LDCP")), "volume": num(stat("VOLUME"))}
+    eq = {}
+    eqsec = soup.select_one("#equity")
+    if eqsec:
+        txt = eqsec.get_text(" ", strip=True)
+        m = re.search(r"MARKET CAP\s*\(\s*000\s*'?\s*s\s*\)\s*([\d,\.]+)", txt, re.I)
+        eq["mcap_000"] = to_num(m.group(1)) if m else None
+        m = re.search(r"SHARES\s*([\d,]+)", txt, re.I)
+        eq["shares"] = to_num(m.group(1)) if m else None
+        m = re.search(r"FREE FLOAT\s*([\d,]+)\s*FREE FLOAT\s*([\d.]+)%", txt, re.I)
+        eq["free_float_shares"], eq["free_float_pct"] = (to_num(m.group(1)), float(m.group(2)) / 100) if m else (None, None)
+        m = re.search(r"FACE VALUE\s*([\d.]+)", txt, re.I)
+        eq["face_value"] = to_num(m.group(1)) if m else None
+    res["equity"] = eq
+    ratios = {}
+    rt = soup.select_one("#ratios table")
+    if rt:
+        trs = rt.find_all("tr")
+        years = [c.get_text(strip=True) for c in trs[0].find_all(["th", "td"])][1:] if trs else []
+        for tr in trs[1:]:
+            cells = [c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])]
+            if cells:
+                ratios[cells[0]] = {y: to_num(v) for y, v in zip(years, cells[1:])}
+    res["ratios"] = ratios
+    desc = soup.select_one("#profile .profile__item p") or soup.select_one("#profile p")
+    res["description"] = desc.get_text(" ", strip=True)[:700] if desc else None
 
     # Financials (#financialTab): panels data-name="Annual" / "Quarterly"; values in Rs '000
     for panel in soup.select("#financialTab .tabs__panel"):
@@ -641,6 +704,41 @@ ONE_OFF = re.compile(r"\b(one[-\s]?off|one[-\s]?time|non[-\s]?recurring|exceptio
                      r"deferred\s+tax\s+(asset|income|reversal)|exchange\s+(loss|gain)|unrealized|unrealised)\b", re.I)
 
 
+ONE_OFF_STRICT = re.compile(
+    r"\b(one[-\s\ufffe]?off|one[-\s]?time|non[-\s]?recurring|"
+    r"exceptional\s+(gain|loss|item|income|charge)s?|extraordinary\s+(gain|loss|item)s?|"
+    r"impairment\s+(loss|charge|of|on|against|was|has)|write[-\s]?off\s+of|written\s+off|write[-\s]?back|"
+    r"reversal\s+of\s+(the\s+)?(provision|impairment|credit\s+loss|deferred\s+tax|tax|liabilit|accru|interest)\w*|"
+    r"(net\s+)?(provision|credit\s+loss\s+allowance)\s+reversals?|net\s+reversal|"
+    r"gain\s+on\s+(the\s+)?(sale|disposal|de-?recognition|remeasurement|bargain\s+purchase|divestment|partial\s+disposal)|"
+    r"loss\s+on\s+(the\s+)?(sale|disposal)|remeasur\w+|super\s+tax|windfall|discontinued\s+operations?|"
+    r"exchange\s+(loss|gain)|late\s+payment\s+surcharge|liquidated\s+damages|"
+    r"deferred\s+tax\s+(asset|income|reversal|credit|liability\s+[^.]{0,40}reversed)|prior[-\s]year\s+tax|"
+    r"shut\s?downs?|plant\s+closure|fire\s+at|flood\s+(damage|impact|losses)|"
+    r"arbitration\s+award|infrastructure\s+(development\s+)?cess|gidc|settlement\s+(gain|income|of\s+claims))\b", re.I)
+_ONE_OFF_IMPACT = re.compile(r"\b(profit|income|gain|loss|charge|expense|impact\w*|recogni[sz]\w*|booked|recorded|"
+                             r"reported|earnings|provision|reversal|tax|cost)\b", re.I)
+_AMOUNT = re.compile(r"(rs\.?|pkr|rupees?)\s*\d|\d[\d,.]*\s*(million|billion|bn|mn)\b|\d+(\.\d+)?\s*%", re.I)
+_NOT_NARRATIVE = re.compile(r"\b(advocate|chartered\s+accountants|registered\s+office|block\s+\d|road,|"
+                            r"ifrs\s*9\s+requires|as\s+required\s+by\s+ias|explanatory\s+notes|accounting\s+polic\w+|"
+                            r"basis\s+of\s+preparation|selected\s+explanatory)\b", re.I)
+
+
+def one_off_tag(sent, year=None):
+    """Return a short tag if the sentence describes a one-off item that affected this period's
+    results, else None. Requires explicit wording, a profit impact and an amount."""
+    m = ONE_OFF_STRICT.search(sent)
+    if not m or _NOT_NARRATIVE.search(sent):
+        return None
+    if not _ONE_OFF_IMPACT.search(sent) or not _AMOUNT.search(sent):
+        return None
+    years = [int(y) for y in re.findall(r"\b(20[0-3]\d)\b", sent)]
+    if year and years and max(years) < year - 1:
+        return None                      # describes an old event
+    tag = re.sub(r"[\s\ufffe-]+", " ", m.group(0)).strip().lower()
+    return tag
+
+
 def _narrative(text):
     """Directors' review text (all matching sections), whitespace-normalised."""
     parts = []
@@ -694,15 +792,12 @@ def explain_changes(text, max_reasons=8, max_oneoffs=4):
         if len(reasons) >= max_reasons:
             break
     oneoffs = []
-    for i, sent in enumerate(sents):
-        m = ONE_OFF.search(sent)
-        if not m:
+    year = dt.date.today().year
+    for sent in sents:
+        tag = one_off_tag(sent, year)
+        if not tag or re.search(r"\b(may|might|could|would|expected\s+to)\b", sent, re.I):
             continue
-        if not (re.search(r"\d", sent) or CHANGE_WORD.search(sent) or REASON_CONNECT.search(sent)):
-            continue
-        if re.search(r"\b(may|might|could|would)\b", sent, re.I) and not re.search(r"\d", sent):
-            continue
-        oneoffs.append({"tag": m.group(0).strip().lower(), "text": sent})
+        oneoffs.append({"tag": tag, "text": sent})
         if len(oneoffs) >= max_oneoffs:
             break
     return reasons, oneoffs
@@ -866,11 +961,30 @@ def save_state(state):
 
 
 # --------------------------------------------------------------------------- main per-company
+def fetch_eod(http, sym):
+    import analysis as an
+    txt = http.get(f"{BASE}/timeseries/eod/{sym}", xhr=True, tries=2, timeout=40)
+    data = json.loads(txt).get("data") or []
+    return an.clean_eod(data)
+
+
+def write_chart(sym, tech):
+    """Chart series go to their own small file (rewritten only when it changes)."""
+    if not tech or "chart" not in tech:
+        return
+    chart = tech.pop("chart")
+    path = SITE_DATA / "charts" / f"{sym}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    body = json.dumps(chart, separators=(",", ":"))
+    if not path.exists() or path.read_text(encoding="utf-8") != body:
+        path.write_text(body, encoding="utf-8")
+
+
 def _n_items(p):
     return sum(len(v) for v in (p.get("statements") or {}).values())
 
 
-def process_company(http, c, st, full=False):
+def process_company(http, c, st, full=False, index_eod=None):
     sym = c["symbol"]
     info = scrape_company(http, sym)
     st["name"] = info["name"] or c.get("name") or st.get("name") or sym
@@ -880,6 +994,19 @@ def process_company(http, c, st, full=False):
     st["annual"] = info["annual"] or st.get("annual")
     st["series"] = quarter_series(st)
     st["grid"] = grid_changes(st["series"])
+    st["quote"] = info.get("quote") or st.get("quote")
+    st["equity"] = info.get("equity") or st.get("equity")
+    st["ratios"] = info.get("ratios") or st.get("ratios")
+    st["description"] = info.get("description") or st.get("description")
+    try:
+        import analysis as an
+        eod = fetch_eod(http, sym)
+        tech = an.technicals(eod, index_eod)
+        write_chart(sym, tech)
+        if tech:
+            st["tech"] = tech
+    except Exception as e:
+        log.info("%s: price history unavailable (%s)", sym, e)
     latest_res, latest_rep, fin_docs = classify_docs(info["docs"])
     docs_sorted = sorted(info["docs"], key=lambda d: d["date"] or dt.date(1900, 1, 1), reverse=True)
     st["announcements"] = [{"date": d["date"].isoformat() if d["date"] else None, "title": d["title"][:250],
@@ -974,13 +1101,23 @@ def main(argv=None):
                 save_state(state)
                 build_site(state)
                 return 2
+        index_eod = None
+        try:
+            import analysis as an
+            index_eod = fetch_eod(http, "KSE100")
+            itech = an.technicals(index_eod, noun="index", cur="")
+            write_chart("KSE100", itech)
+            state["index"] = {"tech": itech, "updated": dt.datetime.now().isoformat(timespec="minutes")}
+            log.info("KSE-100 history: %d sessions", len(index_eod))
+        except Exception as e:
+            log.warning("KSE-100 history unavailable: %s", e)
         only = {s.strip().upper() for s in a.only.split(",") if s.strip()}
         todo = [c for c in cons if not only or c["symbol"] in only]
         for n, c in enumerate(todo, 1):
             sym = c["symbol"]
             st = state["companies"].setdefault(sym, {})
             try:
-                process_company(http, c, st, full=a.full)
+                process_company(http, c, st, full=a.full, index_eod=index_eod)
                 run["ok"] += 1
                 log.info("[%d/%d] %s ok", n, len(todo), sym)
             except Exception as e:

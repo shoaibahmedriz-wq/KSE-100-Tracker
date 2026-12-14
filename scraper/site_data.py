@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import re
 import json
 import os
 from pathlib import Path
@@ -122,14 +123,21 @@ def sanitize_eps(stm, series):
                 eps[fk] = q["eps"]          # PSX's EPS for the very quarter whose profit matched
         elif not any(_close(v, x, 0.03) for x in single):
             eps[fk] = None
-    for fk, pk, ck, cpk in (("cur_cum", "cur_cum", "prev_cum", "prev_cum"), ("prev_cum", "prev_cum", "cur_cum", "cur_cum")):
+    # profit per share, from the PSX-confirmed quarter: used to check EPS figures PSX can't confirm
+    per_share = None
+    if eps.get("cur_q") and pat.get("cur_q") and any(_close(eps["cur_q"], x, 0.03) for x in single):
+        per_share = pat["cur_q"] / eps["cur_q"]
+    for fk in ("cur_cum", "prev_cum", "prev_q"):
         v = eps.get(fk)
-        if v is None or not single or any(_close(v, x, 0.03) for x in single | multi):
+        if v is None or (fk != "prev_q" and single and any(_close(v, x, 0.03) for x in single | multi)):
             continue
-        # not confirmable from PSX: keep only if consistent with profit (share count roughly unchanged)
-        oe, op_, mp = eps.get(ck), pat.get(cpk), pat.get(pk)
-        if oe and op_ and mp and op_ != 0 and _close(v, oe * mp / op_, 0.15):
+        if fk == "prev_q" and v is not None and per_share is None:
             continue
+        implied = pat.get(fk) / per_share if per_share and pat.get(fk) is not None else None
+        if implied is not None and _close(v, implied, 0.12):
+            continue                       # consistent with profit and share count
+        if implied is None and fk != "prev_q" and not single:
+            continue                       # nothing to check against
         eps[fk] = None
     out = {b: dict(items) for b, items in stm.items()}
     out["Unconsolidated"]["EPS"] = eps
@@ -250,6 +258,8 @@ def anchor_to_psx(stm, series):
         def plausible(prev, cur):
             if prev is None or cur in (None, 0):
                 return prev if cur is None else None
+            if item == "EPS":
+                return prev                    # already checked against profit per share in sanitize_eps
             ratio = abs(prev / cur)
             lo, hi = (0.2, 5) if item != "PAT" else (0.05, 20)
             return prev if lo <= ratio <= hi else None
@@ -461,7 +471,11 @@ def _why_fields(st, res, verified_stm, dp=None):
     if not reasons and st.get("review_url"):
         rep = (st.get("history") or {}).get(st["review_url"]) or {}
         reasons, oneoffs = rep.get("reasons") or [], oneoffs or rep.get("one_offs") or []
-    nd = numeric_drivers(verified_stm) if verified_stm else None
+    # re-check stored items with the strict one-off rules
+    import kse100_tracker as _k
+    year = _dt.date.today().year
+    oneoffs = [dict(o, tag=_k.one_off_tag(o["text"], year)) for o in oneoffs if _k.one_off_tag(o["text"], year)]
+    nd = numeric_drivers(verified_stm, st.get("sector")) if verified_stm else None
     if nd and dp:
         if nd["basis"] == "quarter":
             nd["basisLabel"] = f"{dp['curQ']} compared with {dp['prevQ']}"
@@ -588,7 +602,7 @@ def _fmt_m(v):
     return f"Rs {a/1000:,.1f}bn" if a >= 1000 else f"Rs {a:,.0f}m"
 
 
-def numeric_drivers(stm):
+def numeric_drivers(stm, sector=None):
     """What the (verified, unconsolidated) statement itself shows about the profit change:
     gross margin, effective tax rate and each line's contribution to the change in profit."""
     u = (stm or {}).get("Unconsolidated") or {}
@@ -612,7 +626,20 @@ def numeric_drivers(stm):
             items.append({"label": "Gross margin", "effect": None, "share": None,
                           "text": f"Gross margin {'improved' if mc > mp else 'narrowed'} from {mp:.1f}% to {mc:.1f}%."})
     effects = []
-    for line in DRIVER_LINES:
+    lines = list(DRIVER_LINES)
+    fc = u.get("Finance cost") or {}
+    is_bank_like = (not (gp.get(cur) is not None)) and rc and rp and fc.get(cur) is not None and fc.get(prev) is not None \
+        and abs(fc[cur]) > 0.3 * abs(rc)
+    if is_bank_like:
+        # banks / lenders: the core driver is net interest income = interest earned - interest expensed
+        nii_c, nii_p = rc - abs(fc[cur]), rp - abs(fc[prev])
+        effects.append(("Net interest income", nii_c - nii_p, nii_c, nii_p))
+        lines = [l for l in lines if l not in ("Finance cost", "Gross profit")]
+        if nii_c > 0 and nii_p > 0 and rc > 0 and rp > 0:
+            items.append({"label": "Interest spread", "effect": None, "share": None,
+                          "text": f"Net interest income was {nii_c / rc * 100:.0f}% of interest earned, "
+                                  f"compared with {nii_p / rp * 100:.0f}% a year earlier."})
+    for line in lines:
         r = u.get(line) or {}
         c, p_ = r.get(cur), r.get(prev)
         if c is None or p_ is None or max(abs(c), abs(p_)) > 3 * scale:
@@ -625,6 +652,7 @@ def numeric_drivers(stm):
             continue
         effects.append((line, effect, c, p_))
     effects.sort(key=lambda e: -abs(e[1]))
+    residual = d_pat - sum(e[1] for e in effects)
     for line, effect, c, p_ in effects[:5]:
         mag_c, mag_p = abs(c), abs(p_)
         pct_chg = (mag_c - mag_p) / mag_p * 100 if mag_p else None
@@ -634,12 +662,37 @@ def numeric_drivers(stm):
             word = "rose" if c > p_ else "fell"
         share = effect / abs(d_pat) if d_pat else None
         pc_txt = f" {abs(pct_chg):.0f}%" if pct_chg is not None and abs(pct_chg) < 1000 else ""
-        txt = (f"{line} {word}{pc_txt} ({_fmt_m(mag_p)} → {_fmt_m(mag_c)}), "
-               f"{'adding' if effect > 0 else 'taking'} {_fmt_m(effect)} {'to' if effect > 0 else 'from'} profit")
-        if share is not None and abs(d_pat) > 0.02 * max(abs(pp), 1) and abs(share) <= 5:
-            txt += f" ({abs(share)*100:.0f}% of the change)"
+        impact = f"{'adding' if effect > 0 else 'taking'} {_fmt_m(effect)} {'to' if effect > 0 else 'from'} profit"
+        if (c < 0) != (p_ < 0) and c != 0 and p_ != 0:
+            # sign changed: describe as a swing between a charge (negative) and a credit (positive)
+            names = {"Provisions": ("a provision charge", "a net provision reversal"),
+                     "Taxation": ("a tax charge", "a tax credit"),
+                     "Associates": ("a loss from associates", "a profit from associates"),
+                     "Other income": ("a net expense", "income"),
+                     "Other expenses": ("an expense", "a net credit"),
+                     "Finance cost": ("a finance cost", "a net finance income"),
+                     "Gross profit": ("a gross loss", "a gross profit")}.get(line, ("a negative figure", "a positive figure"))
+            frm = names[0] if p_ < 0 else names[1]
+            to = names[0] if c < 0 else names[1]
+            txt = f"{line} swung from {frm} of {_fmt_m(p_)} to {to} of {_fmt_m(c)}, {impact}"
+        else:
+            txt = f"{line} {word}{pc_txt} ({_fmt_m(mag_p)} → {_fmt_m(mag_c)}), {impact}"
+        if share is not None and abs(d_pat) > 0.02 * max(abs(pp), 1):
+            if abs(share) <= 1:
+                txt += f" (about {abs(share)*100:.0f}% of the total profit change of {'+' if d_pat > 0 else '−'}{_fmt_m(d_pat)})"
+            else:
+                txt += (f" (more than the total profit change of {'+' if d_pat > 0 else '−'}{_fmt_m(d_pat)}; "
+                        f"other lines moved the other way)")
         items.append({"label": line, "effect": effect, "share": share, "text": txt + "."})
 
+    if effects and d_pat and abs(residual) > 0.25 * abs(d_pat) and abs(residual) > 0.02 * max(abs(pp), 1):
+        bank = is_bank_like or bool(re.search(r"bank|modaraba|leasing|invest", sector or "", re.I))
+        what = ("net interest income and other bank lines not read separately from the report" if bank and not is_bank_like
+                else "other income/expense lines of the bank not read separately" if bank else
+                "lines not read separately (e.g. distribution and administrative expenses, other charges)")
+        items.append({"label": "Other lines", "effect": None, "share": None,
+                      "text": f"The remaining {'+' if residual > 0 else '−'}{_fmt_m(residual)} of the profit change "
+                              f"came from {what}."})
     pbt = u.get("PBT") or {}
     tax = u.get("Taxation") or {}
     if pbt.get(cur) and pbt.get(prev) and tax.get(cur) is not None and tax.get(prev) is not None and pbt[cur] > 0 and pbt[prev] > 0:
@@ -651,13 +704,19 @@ def numeric_drivers(stm):
                 flags.append(f"Tax rate moved sharply ({tp:.0f}% → {tc:.0f}%): often a one-off such as super tax, "
                              f"prior-year tax or a deferred-tax adjustment.")
     # one-off style patterns in the numbers
+    gpe = next((e for e in effects if e[0] in ("Gross profit", "Net interest income")), None)
+    core_share = (gpe[1] / d_pat) if (gpe and d_pat) else 0     # >= 0.5: core business drove the change
     for line, effect, c, p_ in effects:
         share = effect / abs(d_pat) if d_pat else 0
-        if line in ("Other income", "Associates", "Provisions") and d_pat and abs(share) >= 0.5 and \
+        if line in ("Other income", "Associates", "Provisions") and d_pat and abs(share) >= 0.5 and core_share < 0.5 and \
                 abs(effect) >= 0.1 * max(abs(pp), 1) and (effect > 0) == (d_pat > 0):
-            flags.append(f"{abs(share)*100:.0f}% of the profit {'increase' if d_pat > 0 else 'decrease'} came from "
-                         f"{line.lower()}, not core operations; check whether it is one-off.")
-    gpe = next((e for e in effects if e[0] == "Gross profit"), None)
+            what = {"Other income": "other income", "Associates": "its share of associates' results",
+                    "Provisions": "lower provisions / provision reversals"}[line]
+            core_name = gpe[0].lower() if gpe else "gross profit"
+            flags.append(f"Profit {'rose' if d_pat > 0 else 'fell'} by {_fmt_m(d_pat)}, and {what} accounted for "
+                         f"{_fmt_m(effect)} of that{'' if abs(share) <= 1 else ' (more than the whole change)'}, "
+                         f"while {core_name} {'did not drive it' if core_share <= 0 else 'drove only part of it'}. "
+                         f"Check whether this is a one-off.")
     if gpe and pp and abs(d_pat / pp) > 0.3 and (gpe[1] > 0) != (d_pat > 0):
         flags.append(f"Profit {'rose' if d_pat > 0 else 'fell'} although gross profit {'fell' if gpe[1] < 0 else 'rose'}: "
                      f"the change came from below the gross-profit line.")
@@ -683,7 +742,7 @@ def write_site_data(state, out_dir: Path):
     cinfo = {c["symbol"]: c for c in cons}
     order = [c["symbol"] for c in sorted(cons, key=lambda c: -(c.get("weight") or 0))]
 
-    rows = []
+    rows, details = [], {}
     for sym in order:
         st = comps.get(sym, {})
         hist = st.get("history", {})
@@ -799,12 +858,344 @@ def write_site_data(state, out_dir: Path):
             "announcements": st.get("announcements") or [],
             "updated": st.get("updated"),
         }
-        _write(out_dir / "companies" / f"{sym}.json", detail)
+        detail["_fyLabels"] = (fy, labels)
+        detail["_stm"] = (stm if check == "verified" else None, res.get("period_end"))
+        details[sym] = detail
         for k in ("reasons", "oneOffs", "drivers"):      # keep the summary file light
             row.pop(k, None)
+
+    # ---- second pass: fundamentals (need sector and index P/E) and technical summaries
+    pe_by = {}
+    for r in rows:
+        q = (comps.get(r["sym"], {}).get("quote") or {})
+        if q.get("pe_ttm") and q["pe_ttm"] > 0:
+            pe_by.setdefault(r.get("sector") or "Other", []).append(q["pe_ttm"])
+    for r in rows:                                    # first fundamentals without index P/E
+        st = comps.get(r["sym"], {})
+        fy, labels = details[r["sym"]]["_fyLabels"]
+        details[r["sym"]]["fund"] = fundamentals(st, r, fy, labels, _median(pe_by.get(r.get("sector") or "Other", [])), None,
+                                                 details[r["sym"]]["_stm"])
+    idx = index_summary(state, rows, details)
+    for r in rows:
+        st = comps.get(r["sym"], {})
+        d = details[r["sym"]]
+        fy, labels = d.pop("_fyLabels")
+        d["fund"] = fundamentals(st, r, fy, labels, _median(pe_by.get(r.get("sector") or "Other", [])), idx.get("pe"),
+                                 d.pop("_stm"))
+        t = st.get("tech")
+        d["tech"] = t
+        d["description"] = st.get("description")
+        f = d["fund"]
+        r["pe"] = f.get("pe")
+        r["sectorPe"] = f.get("sectorPe")
+        if t:
+            r["trend"] = t.get("trend")
+            r["rsi"] = t.get("rsi14")
+            r["ret1m"] = ((t.get("returns") or {}).get("1M") or {}).get("value")
+            r["retYtd"] = ((t.get("returns") or {}).get("YTD") or {}).get("value")
+            r["fromHigh"] = (t.get("high52") or {}).get("fromHigh")
+            r["priceAsOf"] = t.get("asOf")
+        _write(out_dir / "companies" / f"{r['sym']}.json", d)
 
     runs = state.get("runs") or []
     last = runs[-1] if runs else {}
     _write(out_dir / "summary.json", {
         "generated": dt.datetime.now(dt.timezone(dt.timedelta(hours=5))).isoformat(timespec="minutes"),
-        "lastRun": last, "runs": runs[-10:], "companies": rows})
+        "lastRun": last, "runs": runs[-10:], "index": idx, "companies": rows})
+
+
+# ================================================================ fundamentals & index summary
+def _median(xs):
+    xs = sorted(x for x in xs if x is not None)
+    if not xs:
+        return None
+    n = len(xs)
+    return xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2
+
+
+def _annual_cols(st):
+    a = st.get("annual") or {}
+    per = a.get("periods") or []
+    yrs = []
+    for i, p in enumerate(per):
+        m = _re.search(r"(20\d\d)", p or "")
+        if m:
+            yrs.append((int(m.group(1)), i))
+    yrs.sort()
+    return a, yrs
+
+
+def _ttm_from_report(st, fy, stm_pe, key, item):
+    """Last 12 months = last full financial year + this year-to-date - same period last year
+    (company report, verified against PSX). Returns (value, label) or (None, None)."""
+    if not stm_pe or not fy:
+        return None, None
+    stm, pe = stm_pe
+    r = ((stm or {}).get("Unconsolidated") or {}).get(item) or {}
+    cc, pc = r.get("cur_cum"), r.get("prev_cum")
+    if cc is None or pc is None or not pe:
+        if r.get("cur_q") is not None and r.get("prev_q") is not None and pe:
+            cc, pc = r["cur_q"], r["prev_q"]          # first quarter of the year: quarter = year to date
+        else:
+            return None, None
+    end = _dt.date.fromisoformat(pe)
+    a, yrs = _annual_cols(st)
+    best = None
+    for y, i in yrs:
+        fy_end = _dt.date(y, fy, 28)
+        if fy_end < end and (best is None or y > best[0]):
+            best = (y, i)
+    if not best:
+        return None, None
+    av = (a.get(key) or [None] * 9)[best[1]]
+    if av is None:
+        return None, None
+    av = av if key == "eps" else av / 1000.0
+    return av + cc - pc, months_label(end.year, end.month, 12)
+
+
+def fundamentals(st, row, fy, labels, sector_pe, index_pe, stm_pe=None):
+    import analysis as an
+    series = st.get("series") or []
+    q, eqp, ratios = st.get("quote") or {}, st.get("equity") or {}, st.get("ratios") or {}
+    price = row.get("price") or (st.get("tech") or {}).get("close")
+    shares = eqp.get("shares")
+    mcap_full = (price * shares / 1e6) if price and shares else (eqp.get("mcap_000") / 1e3 if eqp.get("mcap_000") else None)
+    out = {"price": price, "mcapFull": mcap_full, "shares": shares, "freeFloatPct": eqp.get("free_float_pct"),
+           "faceValue": eqp.get("face_value"), "pePsx": q.get("pe_ttm"), "chg1y": q.get("chg_1y"), "chgYtd": q.get("chg_ytd")}
+    ttm_eps, last = an.ttm(series, "eps")
+    ttm_pat, _ = an.ttm(series, "pat")
+    ttm_sales, _ = an.ttm(series, "sales")
+    if last and fy:
+        ey, em = quarter_end(*last["key"], fy)
+        out["ttmPeriod"] = months_label(ey, em, 12)
+    elif last:
+        out["ttmPeriod"] = f"4 quarters to {last['label']} (PSX label)"
+    out["ttmMethod"] = "sum of the last four quarters published on PSX"
+    out.setdefault("ttmPeriod", None)
+    if ttm_eps is None or ttm_pat is None:
+        e2, lab = _ttm_from_report(st, fy, stm_pe, "eps", "EPS")
+        p2, _ = _ttm_from_report(st, fy, stm_pe, "pat", "PAT")
+        s2, _ = _ttm_from_report(st, fy, stm_pe, "sales", "Revenue")
+        if e2 is not None or p2 is not None:
+            ttm_eps, ttm_pat, ttm_sales = e2, p2, s2 if ttm_sales is None else ttm_sales
+            out["ttmPeriod"] = lab
+            out["ttmMethod"] = "last full year + this year to date − same period last year"
+    out["ttmEps"], out["ttmPat"], out["ttmSales"] = ttm_eps, ttm_pat, ttm_sales
+    out["peCalc"] = price / ttm_eps if price and ttm_eps and ttm_eps > 0 else None
+    pe = out["pePsx"] if out["pePsx"] and out["pePsx"] > 0 else out["peCalc"]
+    out["pe"] = pe
+    out["earningsYield"] = 1 / pe if pe else None
+    out["ps"] = mcap_full / ttm_sales if mcap_full and ttm_sales and ttm_sales > 0 else None
+    out["netMarginTtm"] = ttm_pat / ttm_sales if ttm_pat is not None and ttm_sales else None
+    out["sectorPe"], out["indexPe"] = sector_pe, index_pe
+
+    a, yrs = _annual_cols(st)
+    fyl = lambda y: (f"FY{str(y)[2:]} (year to {_ABBR[fy]} {y})" if fy and fy != 12 else f"{y}") if y else None
+    if len(yrs) >= 2:
+        y0, i0 = yrs[0]
+        y1, i1 = yrs[-1]
+        n = y1 - y0
+        s0, s1 = (a.get("sales") or [None] * 9)[i0], (a.get("sales") or [None] * 9)[i1]
+        p0, p1 = (a.get("pat") or [None] * 9)[i0], (a.get("pat") or [None] * 9)[i1]
+        out["salesCagr"] = an.cagr(s0, s1, n)
+        out["patCagr"] = an.cagr(p0, p1, n)
+        out["cagrPeriod"] = f"{fyl(y0)} to {fyl(y1)}"
+        out["annual"] = [{"year": fyl(y), "sales": ((a.get("sales") or [None] * 9)[i] or 0) / 1000 if (a.get("sales") or [None] * 9)[i] is not None else None,
+                          "pat": ((a.get("pat") or [None] * 9)[i] or 0) / 1000 if (a.get("pat") or [None] * 9)[i] is not None else None,
+                          "eps": (a.get("eps") or [None] * 9)[i]} for y, i in yrs]
+    def ratio(name):
+        r = ratios.get(name) or {}
+        ks = sorted(r, key=lambda x: int(x) if x.isdigit() else 0)
+        return [{"year": fyl(int(k)) if k.isdigit() else k, "value": r[k]} for k in ks]
+    out["grossMargin"] = ratio("Gross Profit Margin (%)")
+    out["netMargin"] = ratio("Net Profit Margin (%)")
+    out["epsGrowth"] = ratio("EPS Growth (%)")
+    losses = [x for x in series if x.get("pat") is not None and x["pat"] < 0]
+    out["lossQuarters"] = len(losses)
+    out["quartersSeen"] = len([x for x in series if x.get("pat") is not None])
+    out["summary"] = fund_summary(out, row, st)
+    return out
+
+
+def fund_summary(f, row, st):
+    s = []
+    if f.get("pe"):
+        comp = []
+        if f.get("sectorPe"):
+            comp.append(f"the {(row.get('sector') or 'sector').title()} sector median of {f['sectorPe']:.1f}x")
+        if f.get("indexPe"):
+            comp.append(f"the KSE-100's {f['indexPe']:.1f}x")
+        src = "as published by PSX" if f.get("pePsx") and f["pe"] == f["pePsx"] else "calculated from the share price and EPS"
+        s.append(f"Price-to-earnings (P/E) is {f['pe']:.1f}x ({src}) on earnings for the 12 months "
+                 f"{('(' + f['ttmPeriod'] + ')') if f.get('ttmPeriod') else ''}"
+                 + (f", compared with {' and '.join(comp)}" if comp else "") +
+                 f". Put differently, each Rs 100 invested buys about Rs {100 / f['pe']:.1f} of annual earnings.")
+    elif f.get("ttmEps") is not None and f["ttmEps"] <= 0:
+        s.append(f"The company made a loss over the last 12 months{(' (' + f['ttmPeriod'] + ')') if f.get('ttmPeriod') else ''}, "
+                 f"so a P/E ratio is not meaningful.")
+    if f.get("patCagr") is not None or f.get("salesCagr") is not None:
+        parts = []
+        for key, name in (("salesCagr", "sales"), ("patCagr", "profit after tax")):
+            v = f.get(key)
+            if v is not None:
+                parts.append(f"{name} {'grew' if v >= 0 else 'fell'} by an average of {abs(v) * 100:.1f}% a year")
+        s.append(f"From {f['cagrPeriod']}, " + " and ".join(parts) + " (company-only figures published on PSX).")
+    gm, nm = f.get("grossMargin") or [], f.get("netMargin") or []
+    if gm and nm and gm[-1]["value"] is not None and nm[-1]["value"] is not None:
+        txt = f"In {gm[-1]['year']} the gross margin was {gm[-1]['value']:.1f}% and the net margin {nm[-1]['value']:.1f}%"
+        if len(nm) > 1 and nm[-2]["value"] is not None:
+            txt += f" (net margin {nm[-2]['value']:.1f}% the year before)"
+        s.append(txt + ".")
+    if f.get("ps"):
+        s.append(f"Market value is {f['ps']:.1f}x the last 12 months' sales (price-to-sales).")
+    if f.get("quartersSeen"):
+        lq = f["lossQuarters"]
+        s.append(f"Profitable in {f['quartersSeen'] - lq} of the last {f['quartersSeen']} quarters published on PSX."
+                 if lq else f"Profitable in all of the last {f['quartersSeen']} quarters published on PSX.")
+    if f.get("freeFloatPct"):
+        s.append(f"{f['freeFloatPct'] * 100:.0f}% of the shares are free float (available for trading).")
+    return s
+
+
+def index_summary(state, rows, details):
+    """Whole-index picture: level, breadth, movers, valuation, earnings season, sectors."""
+    cons = {c["symbol"]: c for c in state.get("constituents") or []}
+    comps = state.get("companies", {})
+    it = ((state.get("index") or {}).get("tech")) or None
+    out = {"tech": it}
+    pts = [c.get("idx_points") for c in cons.values() if c.get("idx_points") is not None]
+    if it:
+        today = _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=5))).date().isoformat()
+        out["liveChangePts"] = sum(pts) if pts else None
+        out["liveLevel"] = it["close"] if it["asOf"] == today else (it["close"] + sum(pts) if pts else None)
+        out["prevClose"] = it["close"] if it["asOf"] != today else it.get("prevClose")
+        out["prevCloseDate"] = it["asOf"] if it["asOf"] != today else None
+    ch = [c.get("chg_pct") for c in cons.values() if c.get("chg_pct") is not None]
+    out["breadth"] = {"up": sum(1 for x in ch if x > 0), "down": sum(1 for x in ch if x < 0),
+                      "flat": sum(1 for x in ch if x == 0), "total": len(ch)}
+    techs = [(s, comps.get(s, {}).get("tech")) for s in cons]
+    t_ok = [(s, t) for s, t in techs if t]
+    out["aboveSma50"] = sum(1 for _, t in t_ok if t.get("sma50") and t["close"] > t["sma50"])
+    out["aboveSma200"] = sum(1 for _, t in t_ok if t.get("sma200") and t["close"] > t["sma200"])
+    out["withSma200"] = sum(1 for _, t in t_ok if t.get("sma200"))
+    out["withTech"] = len(t_ok)
+    out["trendCounts"] = {k: sum(1 for _, t in t_ok if t.get("trend") == k) for k in ("Uptrend", "Downtrend", "Mixed / sideways")}
+    out["rsiHigh"] = sorted([s for s, t in t_ok if (t.get("rsi14") or 0) >= 70])
+    out["rsiLow"] = sorted([s for s, t in t_ok if t.get("rsi14") is not None and t["rsi14"] <= 30])
+    name = {r["sym"]: r["name"] for r in rows}
+    mov = sorted([(c.get("idx_points"), s) for s, c in cons.items() if c.get("idx_points") is not None])
+    out["topUp"] = [{"sym": s, "name": name.get(s), "points": p, "chg": cons[s].get("chg_pct")} for p, s in reversed(mov[-5:]) if p > 0]
+    out["topDown"] = [{"sym": s, "name": name.get(s), "points": p, "chg": cons[s].get("chg_pct")} for p, s in mov[:5] if p < 0]
+    # valuation (full market value / implied earnings)
+    caps, earns, pes = 0.0, 0.0, []
+    for r in rows:
+        f = (details.get(r["sym"]) or {}).get("fund") or {}
+        pe, mc = f.get("pe"), r.get("mcap")          # free-float market value: the index's own weighting
+        if pe and pe > 0 and mc:
+            caps += mc
+            earns += mc / pe
+            pes.append(pe)
+    out["pe"] = caps / earns if earns else None
+    out["peMedian"] = _median(pes)
+    out["peCount"] = len(pes)
+    out["totalMcap"] = sum(((details.get(r["sym"]) or {}).get("fund") or {}).get("mcapFull") or 0 for r in rows) or None
+    out["totalFreeFloatMcap"] = sum(r.get("mcap") or 0 for r in rows) or None
+    # earnings season: companies whose latest PSX quarter is the most common one
+    latest = collections_counter([r["psx"].get("latest") for r in rows if r["psx"].get("latest")])
+    season = latest[0][0] if latest else None
+    agg = {"pat": [0.0, 0.0], "sales": [0.0, 0.0]}
+    up = down = n = 0
+    for r in rows:
+        if r["psx"].get("latest") != season:
+            continue
+        g = (comps.get(r["sym"], {}).get("grid")) or {}
+        p, s = g.get("pat") or {}, g.get("sales") or {}
+        if p.get("cur") is not None and p.get("prev_y") is not None:
+            n += 1
+            agg["pat"][0] += p["cur"]
+            agg["pat"][1] += p["prev_y"]
+            up += p["cur"] > p["prev_y"]
+            down += p["cur"] < p["prev_y"]
+        if s.get("cur") is not None and s.get("prev_y") is not None:
+            agg["sales"][0] += s["cur"]
+            agg["sales"][1] += s["prev_y"]
+    lyl = next((r["psx"].get("lyLabel") for r in rows if r["psx"].get("latest") == season and r["psx"].get("lyLabel")), None)
+    out["season"] = {"quarter": season, "compare": lyl, "reported": sum(1 for r in rows if r["psx"].get("latest") == season),
+                     "withLy": n, "up": up, "down": down,
+                     "patGrowth": (agg["pat"][0] / agg["pat"][1] - 1) if agg["pat"][1] > 0 else None,
+                     "salesGrowth": (agg["sales"][0] / agg["sales"][1] - 1) if agg["sales"][1] > 0 else None,
+                     "pat": agg["pat"][0], "patLy": agg["pat"][1]}
+    # sectors
+    sec = {}
+    for r in rows:
+        k = r.get("sector") or "Other"
+        c = cons.get(r["sym"], {})
+        t = comps.get(r["sym"], {}).get("tech") or {}
+        f = (details.get(r["sym"]) or {}).get("fund") or {}
+        g = comps.get(r["sym"], {}).get("grid") or {}
+        d = sec.setdefault(k, {"sector": k, "count": 0, "weight": 0.0, "dayW": 0.0, "dayWt": 0.0, "r1m": [0.0, 0.0],
+                               "rytd": [0.0, 0.0], "pat": [0.0, 0.0], "pes": [], "syms": []})
+        d["count"] += 1
+        d["syms"].append(r["sym"])
+        w = c.get("weight") or 0
+        d["weight"] += w
+        if c.get("chg_pct") is not None and w:
+            d["dayW"] += c["chg_pct"] * w
+            d["dayWt"] += w
+        mc = r.get("mcap") or 0
+        for key, rk in (("r1m", "1M"), ("rytd", "YTD")):
+            v = ((t.get("returns") or {}).get(rk) or {}).get("value")
+            if v is not None and mc:
+                d[key][0] += v * mc
+                d[key][1] += mc
+        p = g.get("pat") or {}
+        if r["psx"].get("latest") == season and p.get("cur") is not None and p.get("prev_y") is not None:
+            d["pat"][0] += p["cur"]
+            d["pat"][1] += p["prev_y"]
+        if f.get("pe") and f["pe"] > 0:
+            d["pes"].append(f["pe"])
+    out["sectors"] = sorted([{
+        "sector": d["sector"], "count": d["count"], "weight": d["weight"], "syms": d["syms"],
+        "dayChg": d["dayW"] / d["dayWt"] if d["dayWt"] else None,
+        "ret1m": d["r1m"][0] / d["r1m"][1] if d["r1m"][1] else None,
+        "retYtd": d["rytd"][0] / d["rytd"][1] if d["rytd"][1] else None,
+        "patGrowth": (d["pat"][0] / d["pat"][1] - 1) if d["pat"][1] > 0 else None,
+        "peMedian": _median(d["pes"])} for d in sec.values()], key=lambda x: -x["weight"])
+    out["summary"] = index_text(out)
+    return out
+
+
+def collections_counter(xs):
+    import collections
+    return collections.Counter(xs).most_common()
+
+
+def index_text(o):
+    s = []
+    it = o.get("tech")
+    if it:
+        r = it.get("returns") or {}
+        def rv(k):
+            v = (r.get(k) or {}).get("value")
+            return f"{v * 100:+.1f}%" if v is not None else "n/a"
+        s.append(f"The KSE-100 closed at {it['close']:,.0f} on {_fmt_date(it['asOf'])}: {rv('1W')} over one week, "
+                 f"{rv('1M')} over one month, {rv('YTD')} since the start of {it['asOf'][:4]} and {rv('1Y')} over one year.")
+        s.append(f"It is {abs(it['high52']['fromHigh']) * 100:.1f}% below its 52-week high of {it['high52']['value']:,.0f} "
+                 f"({_fmt_date(it['high52']['date'])}) and {it['low52']['fromLow'] * 100:.1f}% above its 52-week low of "
+                 f"{it['low52']['value']:,.0f} ({_fmt_date(it['low52']['date'])}).")
+    b = o.get("breadth") or {}
+    if b.get("total"):
+        s.append(f"In the latest session {b['up']} index stocks rose, {b['down']} fell and {b['flat']} were unchanged.")
+    if o.get("withSma200"):
+        s.append(f"{o['aboveSma200']} of {o['withSma200']} stocks trade above their 200-day average and "
+                 f"{o['aboveSma50']} of {o['withTech']} above their 50-day average.")
+    if o.get("pe"):
+        s.append(f"On the last 12 months' earnings the index trades at {o['pe']:.1f}x (weighted by free-float market value, as the index is; "
+                 f"median stock {o['peMedian']:.1f}x, {o['peCount']} profitable companies).")
+    se = o.get("season") or {}
+    if se.get("patGrowth") is not None:
+        s.append(f"Results for {se['quarter']}: {se['reported']} companies have reported; combined company-only profit after tax "
+                 f"is {se['patGrowth'] * 100:+.1f}% versus {se['compare']} and combined sales {se['salesGrowth'] * 100:+.1f}%; "
+                 f"{se['up']} companies grew profit and {se['down']} saw it fall.")
+    return s

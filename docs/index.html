@@ -88,6 +88,19 @@ ul.points{margin:0;padding-left:18px} ul.points li{margin:6px 0}
 .alert{background:var(--alert-bg);border:1px solid var(--alert-line);border-radius:8px;padding:8px 12px;margin:6px 0;color:var(--alert-ink)}
 .src{font-size:12px;color:var(--ink-2);margin-bottom:6px}
 footer{color:var(--ink-2);font-size:12.5px;margin-top:24px;line-height:1.6}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 18px;padding:4px 0}
+.kpi{padding:6px 0;border-bottom:1px dashed var(--line)} .kpi b{display:block;font-size:11px;color:var(--ink-2);font-weight:600}
+.kpi span{font-size:15px;font-weight:600} .kpi i{display:block;font-style:normal;font-size:11px;color:var(--ink-2)}
+.idx-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+.idx-level{font-size:30px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:12.5px;background:var(--surface)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2);margin:4px 0 2px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle;background:var(--c)}
+.bar{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.disclaimer{font-size:12px;color:var(--ink-2);border-top:1px solid var(--line);padding:8px 16px}
+section.idx{margin-bottom:18px}
 footer b{color:var(--ink)}
 </style>
 </head>
@@ -164,6 +177,11 @@ const COLS = [
   {k:"psx.salesYoY", t:"Sales vs same quarter last year", f:r=>chg(r.psx?.salesYoY, cmpTitle(r.psx?.latest,r.psx?.lyLabel))},
   {k:"psx.patQoQ", t:"Profit vs previous quarter", f:r=>chg(r.psx?.patQoQ, cmpTitle(r.psx?.latest,r.psx?.prevLabel))},
   {k:"psx.patYoY", t:"Profit vs same quarter last year", f:r=>chg(r.psx?.patYoY, cmpTitle(r.psx?.latest,r.psx?.lyLabel))},
+  {k:"pe", t:"P/E (last 12 months)", f:r=>r.pe?fmt(r.pe,1)+"x":"–"},
+  {k:"trend", t:"Price trend", l:1, f:r=>r.trend?`<span class="badge ${r.trend==="Uptrend"?"ok":r.trend==="Downtrend"?"warn":""}">${esc(r.trend)}</span>`:"–"},
+  {k:"rsi", t:"RSI (14-day)", f:r=>r.rsi!=null?fmt(r.rsi,0):"–"},
+  {k:"ret1m", t:"Share price, last 1 month", f:r=>chg(r.ret1m, r.priceAsOf?`1 month to ${dateTxt(r.priceAsOf)}`:"")},
+  {k:"retYtd", t:"Share price, year to date", f:r=>chg(r.retYtd, r.priceAsOf?`Since 31 Dec to ${dateTxt(r.priceAsOf)}`:"")},
   {k:"why", t:"Main drivers of the profit change", l:1, cls:"why-cell", f:r=>(r.oneOff?`<span class="flag" title="${esc(r.oneOffNote||"One-off or special item")}">⚑ One-off item</span> `:"")+esc(r.why||"–")+(r.whyPeriod?`<span class="sub2">${esc(r.whyPeriod)}</span>`:"")},
   {k:"payout", t:"Dividend declared with these results", l:1, f:r=>esc(r.payout||"–")},
   {k:"check", t:"Data check", l:1, f:r=>checkBadge(r)},
@@ -192,6 +210,8 @@ function home(){
   const oneoff = all.filter(r=>r.oneOff).length;
   const payouts = all.filter(r=>r.payout).length;
   $("#app").innerHTML = `
+  ${indexSummary(S.data.index)}
+  <h2 style="margin:22px 0 10px;font-size:18px">All KSE-100 companies</h2>
   <div class="tiles">
     <div class="tile"><div class="k">Companies in the KSE-100 index</div><div class="v">${all.length}</div><div class="s">Index membership as published by PSX</div></div>
     <div class="tile"><div class="k">Profit higher than the same period last year</div><div class="v" style="color:var(--up)">${up} <span style="font-size:15px;color:var(--ink-2)">of ${withRes.length}</span></div><div class="s">${esc(basisName())} profit after tax, each company's latest reported period</div></div>
@@ -213,6 +233,8 @@ function home(){
   $("#only").onchange = e => {S.onlyResults=e.target.checked; drawTable();};
   $("#basis").onclick = e => { const v=e.target.dataset.b; if(v){S.basis=v; home();} };
   drawTable();
+  if(S.data.index?.tech) loadChart("KSE100", $("#idxChart"), "Index");
+  document.querySelectorAll("[data-sector]").forEach(el=>el.onclick=()=>{S.sector=el.dataset.sector; home(); $("#tbl").scrollIntoView({behavior:"smooth"});});
 }
 function glossary(){
   return `<footer><b>How to read this page</b><br>
@@ -221,11 +243,16 @@ function glossary(){
   <b>vs same period last year (YoY)</b> compares with the same months one year earlier. <b>vs previous quarter (QoQ)</b> compares with the three months immediately before.<br>
   Amounts are in <b>Rs million</b>; EPS (earnings per share) is in <b>Rs</b>. Unconsolidated revenue, profit and EPS are the figures PSX publishes; other lines come from the company's report.<br>
   <b>⚑ One-off item</b> = the result was affected by something unusual: an item the directors' review describes as one-off (impairment, gain on sale, super tax, reversal, settlement…), or a case where most of the profit change came from other income, associates, provisions or a sharp change in the tax rate.<br>
-  <b>Old data</b> = PSX has no results for this company in the last 9 months; the figures shown are the latest available, with their dates.</footer>`;
+  <b>Old data</b> = PSX has no results for this company in the last 9 months; the figures shown are the latest available, with their dates.<br>
+  <b>P/E (price-to-earnings)</b> = share price ÷ earnings per share over the last 12 months; a lower figure means less is paid for each rupee of earnings. <b>Earnings yield</b> is its inverse.<br>
+  <b>50-/200-day average</b> = the average closing price over the last 50 or 200 trading sessions. <b>Uptrend</b>: price above a rising 50-day average that is above the 200-day; <b>downtrend</b>: the opposite.<br>
+  <b>RSI</b> (relative strength index, 0–100) measures the speed of recent price moves: above 70 is called overbought, below 30 oversold. <b>MACD</b> compares 12- and 26-day averages; above its signal line means short-term momentum is positive.<br>
+  <b>Support / resistance</b> = recent swing lows / highs below and above the current price. <b>Beta</b> = how much the share has moved for each 1% move in the KSE-100 over the last year.<br>
+  All analysis is descriptive and generated automatically from published data; it is not investment advice.</footer>`;
 }
 function drawTable(){
   const rows = filtered();
-  const groups = [["Company",4],["Latest report",2],[`${basisName()} · latest quarter vs same quarter last year`,7],["PSX published quarterly figures (company only)",5],["",3]];
+  const groups = [["Company",4],["Latest report",2],[`${basisName()} · latest quarter vs same quarter last year`,7],["PSX published quarterly figures (company only)",5],["Valuation & share price",5],["",3]];
   const arrow = k => S.sort.key===k ? `<span class="arrow">${S.sort.dir>0?"▲":"▼"}</span>` : "";
   $("#tbl").innerHTML = `<thead>
     <tr class="grp">${groups.map(([t,n],i)=>`<th colspan="${n}" style="${i===2?`box-shadow:inset 0 -3px 0 var(--${S.basis})`:""}">${esc(t)}</th>`).join("")}</tr>
@@ -264,6 +291,8 @@ async function company(sym){
   ${d.check==="psx-corrected"?`<div class="alert" style="margin-bottom:14px">The figures in the tables below were read automatically from the report PDF but did not agree with PSX's published numbers, so treat them as reference only. The summary table uses PSX's figures for this company.</div>`:""}
   <div class="grid2">${stmtCard(latest,"Unconsolidated","unc","company only")}${stmtCard(latest,"Consolidated","con","company + subsidiaries")}</div>
   ${whyCard(d)}
+  ${fundCard(d)}
+  ${techCard(d)}
   <div class="grid3">
     ${chartCard("Sales by quarter","sales",d.quarterly,"Rs million")}
     ${chartCard("Profit after tax by quarter","pat",d.quarterly,"Rs million")}
@@ -278,6 +307,7 @@ async function company(sym){
   ${(d.results||[]).length>1?`<div class="card"><h3>Earlier reports read by the portal</h3><div class="body"><table><thead><tr><th class="l">Filed on</th><th class="l">Period</th><th class="l">Dividend</th><th></th></tr></thead><tbody>${d.results.filter(r=>r!==latest).map(r=>`<tr><td class="l">${dateTxt(r.date)}</td><td class="l">${esc(r.periods?(r.periods.curCum?`${r.periods.cumName} to ${r.periods.end} (${r.periods.curCum})`:`Quarter to ${r.periods.end} (${r.periods.curQ})`):(r.period||""))}</td><td class="l">${esc(r.payout||"–")}</td><td>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">PDF</a>`:""}</td></tr>`).join("")}</tbody></table></div></div>`:""}
   ${glossary()}`;
   document.querySelectorAll(".chart[data-m]").forEach(el=>drawBars(el, d.quarterly, el.dataset.m));
+  if(d.tech) loadChart(d.sym, $("#pxChart"), "Share price");
   document.querySelectorAll(".toggle-table").forEach(btn=>btn.onclick=()=>{const t=btn.closest(".card").querySelector(".tview"); t.hidden=!t.hidden; btn.textContent=t.hidden?"Show as table":"Hide table";});
 }
 
@@ -312,6 +342,136 @@ function whyCard(d){
   </div></div>`;
 }
 
+const pct1 = v => v==null?"–":(v>=0?"+":"")+fmt(v*100,1)+"%";
+const DISCLAIMER = '<div class="disclaimer">This is factual analysis of published figures and prices, generated automatically. It describes what the numbers show and how analysts commonly read them; it is not investment advice or a recommendation to buy or sell.</div>';
+function retChips(t){
+  const names={"1W":"1 week","1M":"1 month","3M":"3 months","6M":"6 months","YTD":"Year to date","1Y":"1 year"};
+  return `<div class="chips">${Object.entries(names).map(([k,n])=>{const r=t.returns?.[k]; return `<span class="chip" title="${r?.since?`From close on ${dateTxt(r.since)} to close on ${dateTxt(t.asOf)}`:""}">${n}: ${chg(r?.value)}</span>`}).join("")}</div>`;
+}
+function indexSummary(ix){
+  if(!ix) return "";
+  const t=ix.tech, b=ix.breadth||{}, se=ix.season||{};
+  const live = ix.liveLevel!=null && t && ix.liveLevel!==t.close;
+  return `<section class="idx card"><h3>KSE-100 index summary <span class="h3sub">${t?`Closing data to ${dateTxt(t.asOf)}`:""}${live?` · intraday level from PSX at ${esc(dtTime(S.data.generated))}`:""}</span></h3><div class="body">
+    ${t?`<div class="idx-head"><span class="idx-level">${fmt(live?ix.liveLevel:t.close,0)}</span>
+      ${live?`<span>${chg(ix.liveChangePts/ix.prevClose)} (${ix.liveChangePts>=0?"+":""}${fmt(ix.liveChangePts,0)} points) today vs close of ${fmt(ix.prevClose,0)} on ${dateTxt(ix.prevCloseDate)}</span>`
+        :`<span>${chg(t.dayChange)} on ${dateTxt(t.asOf)} vs previous close of ${fmt(t.prevClose,0)}</span>`}
+      <span class="badge ${t.trend==="Uptrend"?"ok":t.trend==="Downtrend"?"warn":""}">${esc(t.trend||"")}</span></div>
+      ${retChips(t)}`:""}
+    <div class="grid2" style="margin:10px 0 0">
+      <div>${t?`<div class="legend"><span style="--c:var(--series)">Index (daily close)</span><span style="--c:var(--unc)">50-day average</span><span style="--c:var(--con)">200-day average</span></div><div class="chart" id="idxChart"></div>`:'<div class="muted">Index price history not available yet.</div>'}</div>
+      <div><h4 style="margin:0 0 6px">What the figures show</h4><ul class="points">${(ix.summary||[]).map(x=>`<li>${esc(x)}</li>`).join("")}${t?(t.summary||[]).slice(1,5).map(x=>`<li>${esc(x)}</li>`).join(""):""}</ul></div>
+    </div>
+    <div class="grid3" style="margin:14px 0 0">
+      <div class="card"><h3>Market breadth <span class="h3sub">latest session</span></h3><div class="body">
+        <div class="bar" title="${b.up} up, ${b.flat} unchanged, ${b.down} down"><i style="width:${b.total?b.up/b.total*100:0}%;background:var(--up)"></i><i style="width:${b.total?b.flat/b.total*100:0}%;background:var(--line)"></i><i style="width:${b.total?b.down/b.total*100:0}%;background:var(--down)"></i></div>
+        <div class="kpis"><div class="kpi"><b>Rose</b><span style="color:var(--up)">${b.up??"–"}</span></div><div class="kpi"><b>Fell</b><span style="color:var(--down)">${b.down??"–"}</span></div><div class="kpi"><b>Unchanged</b><span>${b.flat??"–"}</span></div>
+        <div class="kpi"><b>Above 50-day average</b><span>${ix.aboveSma50??"–"} of ${ix.withTech??"–"}</span></div><div class="kpi"><b>Above 200-day average</b><span>${ix.aboveSma200??"–"} of ${ix.withSma200??"–"}</span></div>
+        <div class="kpi"><b>In uptrend / downtrend</b><span>${ix.trendCounts?.Uptrend??"–"} / ${ix.trendCounts?.Downtrend??"–"}</span></div></div>
+        ${(ix.rsiHigh||[]).length?`<div class="small muted">RSI above 70 (overbought zone): ${ix.rsiHigh.map(esc).join(", ")}</div>`:""}
+        ${(ix.rsiLow||[]).length?`<div class="small muted">RSI below 30 (oversold zone): ${ix.rsiLow.map(esc).join(", ")}</div>`:""}
+      </div></div>
+      <div class="card"><h3>Biggest movers <span class="h3sub">index points added or removed in the latest session</span></h3><div class="body"><table><tbody>
+        ${(ix.topUp||[]).map(m=>`<tr data-go="${esc(m.sym)}"><td class="l"><a href="#/c/${esc(m.sym)}">${esc(m.sym)}</a> <span class="small muted">${esc(m.name||"")}</span></td><td style="color:var(--up)">+${fmt(m.points,1)} pts</td><td>${chg(m.chg)}</td></tr>`).join("")}
+        ${(ix.topDown||[]).map(m=>`<tr><td class="l"><a href="#/c/${esc(m.sym)}">${esc(m.sym)}</a> <span class="small muted">${esc(m.name||"")}</span></td><td style="color:var(--down)">${fmt(m.points,1)} pts</td><td>${chg(m.chg)}</td></tr>`).join("")}
+      </tbody></table></div></div>
+      <div class="card"><h3>Valuation & earnings</h3><div class="body"><div class="kpis">
+        <div class="kpi"><b>Index P/E (last 12 months)</b><span>${ix.pe?fmt(ix.pe,1)+"x":"–"}</span><i>weighted by free-float value; ${ix.peCount||0} profitable companies</i></div>
+        <div class="kpi"><b>Median stock P/E</b><span>${ix.peMedian?fmt(ix.peMedian,1)+"x":"–"}</span></div>
+        <div class="kpi"><b>Earnings yield</b><span>${ix.pe?fmt(100/ix.pe,1)+"%":"–"}</span><i>earnings ÷ market value</i></div>
+        <div class="kpi"><b>Profit growth, ${esc(se.quarter||"latest quarter")}</b><span>${chg(se.patGrowth)}</span><i>combined company-only profit vs ${esc(se.compare||"same quarter last year")}</i></div>
+        <div class="kpi"><b>Sales growth, same period</b><span>${chg(se.salesGrowth)}</span></div>
+        <div class="kpi"><b>Companies with higher / lower profit</b><span>${se.up??"–"} / ${se.down??"–"}</span><i>of ${se.withLy??"–"} that reported ${esc(se.quarter||"")}</i></div>
+      </div></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Sectors <span class="h3sub">click a sector to list its companies below</span></h3><div class="body" style="padding:0;overflow:auto"><table>
+      <thead><tr><th class="l">Sector</th><th>Companies</th><th>Weight in KSE-100</th><th>Latest session</th><th>Share prices, 1 month</th><th>Share prices, year to date</th><th>Profit growth, ${esc(se.quarter||"latest quarter")} vs ${esc(se.compare||"last year")}</th><th>Median P/E</th></tr></thead>
+      <tbody>${(ix.sectors||[]).map(x=>`<tr data-sector="${esc(x.sector)}"><td class="l">${esc(x.sector)}</td><td>${x.count}</td><td>${fmt(x.weight,1)}%</td><td>${chg(x.dayChg)}</td><td>${chg(x.ret1m)}</td><td>${chg(x.retYtd)}</td><td>${chg(x.patGrowth)}</td><td>${x.peMedian?fmt(x.peMedian,1)+"x":"–"}</td></tr>`).join("")}</tbody></table>
+      <div class="small muted" style="padding:8px 12px">Sector share-price returns are weighted by free-float market value. Profit growth adds up the company-only profit after tax of the sector's companies that have reported ${esc(se.quarter||"")}.</div></div></div>
+  </div>${DISCLAIMER}</section>`;
+}
+function fundCard(d){
+  const f=d.fund; if(!f) return "";
+  const k=(lab,val,note)=>`<div class="kpi"><b>${esc(lab)}</b><span>${val}</span>${note?`<i>${esc(note)}</i>`:""}</div>`;
+  const yr = a => a&&a.length? a[a.length-1] : null;
+  const gm=yr(f.grossMargin), nm=yr(f.netMargin), eg=yr(f.epsGrowth);
+  return `<div class="card" style="margin-bottom:14px"><h3>Fundamental analysis <span class="h3sub">share price ${f.price!=null?`Rs ${fmt(f.price,2)}`:"–"}${d.priceAsOf?` (close data to ${dateTxt(d.priceAsOf)})`:""} · company-only figures</span></h3><div class="body">
+    <div class="kpis">
+      ${k("P/E ratio", f.pe?fmt(f.pe,1)+"x":"–", f.ttmPeriod?`earnings for ${f.ttmPeriod}${f.pePsx&&f.pe===f.pePsx?" · as published by PSX":""}`:"")}
+      ${k("Sector median P/E", f.sectorPe?fmt(f.sectorPe,1)+"x":"–", d.sector||"")}
+      ${k("KSE-100 P/E", f.indexPe?fmt(f.indexPe,1)+"x":"–", "free-float weighted")}
+      ${k("Earnings yield", f.earningsYield?fmt(f.earningsYield*100,1)+"%":"–", "earnings ÷ share price")}
+      ${k("EPS, last 12 months", f.ttmEps!=null?"Rs "+fmt(f.ttmEps,2):"–", f.ttmPeriod||"")}
+      ${k("Profit after tax, last 12 months", f.ttmPat!=null?"Rs "+fmtBig(f.ttmPat)+" m":"–", f.ttmMethod?("method: "+f.ttmMethod):"")}
+      ${k("Net margin, last 12 months", f.netMarginTtm!=null?fmt(f.netMarginTtm*100,1)+"%":"–", "profit after tax ÷ sales")}
+      ${k("Price-to-sales", f.ps?fmt(f.ps,2)+"x":"–", "market value ÷ last 12 months' sales")}
+      ${k("Market value", f.mcapFull?"Rs "+fmt(f.mcapFull,0)+" m":"–", f.shares?fmt(f.shares,0)+" shares":"")}
+      ${k("Free float", f.freeFloatPct!=null?fmt(f.freeFloatPct*100,0)+"%":"–", "shares available for trading")}
+      ${k("Sales growth per year", f.salesCagr!=null?pct1(f.salesCagr):"–", f.cagrPeriod||"")}
+      ${k("Profit growth per year", f.patCagr!=null?pct1(f.patCagr):"–", f.cagrPeriod||"")}
+      ${gm?k("Gross margin", gm.value!=null?fmt(gm.value,1)+"%":"–", gm.year):""}
+      ${nm?k("Net margin", nm.value!=null?fmt(nm.value,1)+"%":"–", nm.year):""}
+      ${eg?k("EPS growth", eg.value!=null?(eg.value>=0?"+":"")+fmt(eg.value,1)+"%":"–", eg.year+" vs year before"):""}
+      ${k("Share price, 1 year", chg(f.chg1y), "as published by PSX")}
+    </div>
+    ${(f.annual||[]).length?`<h4 style="margin:12px 0 4px">Annual results (company only, Rs million)</h4><table><thead><tr><th class="l">Financial year</th><th>Sales</th><th>Profit after tax</th><th>EPS (Rs)</th><th>Net margin</th></tr></thead><tbody>${f.annual.map(a=>`<tr><td class="l">${esc(a.year)}</td><td>${fmtBig(a.sales)}</td><td>${fmtBig(a.pat)}</td><td>${fmt(a.eps,2)}</td><td>${a.sales&&a.pat!=null?fmt(a.pat/a.sales*100,1)+"%":"–"}</td></tr>`).join("")}</tbody></table><div class="small muted">EPS for earlier years is as published at the time; bonus issues and share splits are not adjusted, so compare profit rather than EPS across years.</div>`:""}
+    <h4 style="margin:12px 0 4px">What the figures show</h4><ul class="points">${(f.summary||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    ${d.description?`<div class="small muted" style="margin-top:8px"><b>Business:</b> ${esc(d.description)}</div>`:""}
+  </div>${DISCLAIMER}</div>`;
+}
+function techCard(d){
+  const t=d.tech; if(!t) return "";
+  const k=(lab,val,note)=>`<div class="kpi"><b>${esc(lab)}</b><span>${val}</span>${note?`<i>${esc(note)}</i>`:""}</div>`;
+  const rel=(v)=>v?(t.close>v?`<span style="color:var(--up)">price above</span>`:`<span style="color:var(--down)">price below</span>`):"";
+  return `<div class="card" style="margin-bottom:14px"><h3>Technical analysis <span class="h3sub">daily closing prices to ${dateTxt(t.asOf)}</span> <span class="badge ${t.trend==="Uptrend"?"ok":t.trend==="Downtrend"?"warn":""}">${esc(t.trend||"")}</span></h3><div class="body">
+    ${retChips(t)}
+    <div class="legend"><span style="--c:var(--series)">Share price (daily close)</span><span style="--c:var(--unc)">50-day average</span><span style="--c:var(--con)">200-day average</span></div>
+    <div class="chart" id="pxChart"></div>
+    <div class="kpis" style="margin-top:8px">
+      ${k("Last close", "Rs "+fmt(t.close,2), dateTxt(t.asOf))}
+      ${k("20-day average", t.sma20?"Rs "+fmt(t.sma20,2):"–")}
+      ${k("50-day average", t.sma50?"Rs "+fmt(t.sma50,2):"–", "")}
+      ${k("200-day average", t.sma200?"Rs "+fmt(t.sma200,2):"–", "")}
+      ${k("RSI (14-day)", t.rsi14!=null?fmt(t.rsi14,0):"–", t.rsi14>=70?"overbought zone (≥70)":t.rsi14<=30?"oversold zone (≤30)":"neutral range (30–70)")}
+      ${k("MACD vs signal", t.macd?.hist!=null?(t.macd.hist>0?"Above":"Below"):"–", t.macdCross?.date?`crossed ${dateTxt(t.macdCross.date)}`:"")}
+      ${k("52-week high", "Rs "+fmt(t.high52.value,2), `${dateTxt(t.high52.date)} · price ${fmt(Math.abs(t.high52.fromHigh)*100,1)}% below`)}
+      ${k("52-week low", "Rs "+fmt(t.low52.value,2), `${dateTxt(t.low52.date)} · price ${fmt(t.low52.fromLow*100,1)}% above`)}
+      ${k("Nearest support", t.support?"Rs "+fmt(t.support.value,2):"–", t.support?`swing low on ${dateTxt(t.support.date)}`:"")}
+      ${k("Nearest resistance", t.resistance?"Rs "+fmt(t.resistance.value,2):"–", t.resistance?`swing high on ${dateTxt(t.resistance.date)}`:"")}
+      ${k("Volatility", t.vol30!=null?fmt(t.vol30*100,0)+"% a year":"–", "based on the last 30 sessions")}
+      ${k("Beta vs KSE-100", t.beta!=null?fmt(t.beta,2):"–", "last 12 months; 1 = moves with the index")}
+      ${k("Volume, last 20 sessions", t.avgVol20?fmt(t.avgVol20,0)+" shares/day":"–", t.volRatio?`${fmt(t.volRatio,1)}× the 90-session average`:"")}
+    </div>
+    <h4 style="margin:12px 0 4px">What the chart shows</h4><ul class="points">${(t.summary||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+  </div>${DISCLAIMER}</div>`;
+}
+async function loadChart(sym, el, name){
+  if(!el) return;
+  try{ const c = await fetch(`data/charts/${sym}.json?v=`+Date.now()).then(r=>r.json()); drawLines(el, c, name); }
+  catch(e){ el.innerHTML='<div class="muted small">Price chart not available yet.</div>'; }
+}
+function drawLines(el, c, name){
+  const n=c.c.length; if(!n){el.innerHTML="";return;}
+  const W=Math.max(360, Math.min(1400, el.clientWidth||640)), H=Math.round(Math.min(300, Math.max(220, W*0.32))), L=56, R=10, T=10, B=28;
+  const all=[...c.c,...c.s50.filter(v=>v!=null),...c.s200.filter(v=>v!=null)];
+  let mn=Math.min(...all), mx=Math.max(...all); const pad=(mx-mn)*0.06||1; mn-=pad; mx+=pad;
+  const x=i=>L+(W-L-R)*i/(n-1), y=v=>T+(H-T-B)*(mx-v)/(mx-mn);
+  const path=(arr)=>{let d="",on=false; arr.forEach((v,i)=>{ if(v==null){on=false;return;} d+=(on?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1); on=true;}); return d;};
+  const ticks=niceTicks(mn,mx,4);
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(name)} with 50 and 200 day averages">`;
+  ticks.forEach(t=>{svg+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" font-size="10" text-anchor="end" fill="var(--ink-2)">${fmt(t,t>=1000?0:0)}</text>`;});
+  const months=[]; c.d.forEach((d,i)=>{ if(i===0||d.slice(5,7)!==c.d[i-1].slice(5,7)) months.push(i); });
+  months.filter((_,j)=>months.length<=8||j%2===0).forEach(i=>{ svg+=`<text x="${x(i)}" y="${H-8}" font-size="10" text-anchor="middle" fill="var(--ink-2)">${new Date(c.d[i]).toLocaleDateString("en-GB",{month:"short",year:"2-digit"})}</text>`; });
+  svg+=`<path d="${path(c.s200)}" fill="none" stroke="var(--con)" stroke-width="1.5"/><path d="${path(c.s50)}" fill="none" stroke="var(--unc)" stroke-width="1.5"/><path d="${path(c.c)}" fill="none" stroke="var(--series)" stroke-width="2"/>`;
+  svg+=`<line id="xh" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--ink-2)" stroke-dasharray="3 3" visibility="hidden"/><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" id="hit"/></svg><div class="tip"></div>`;
+  el.innerHTML=svg;
+  const tip=$(".tip",el), xh=$("#xh",el), hit=$("#hit",el), sv=$("svg",el);
+  hit.onmousemove=e=>{ const bb=sv.getBoundingClientRect(), sc=bb.width/W; const i=Math.max(0,Math.min(n-1,Math.round(((e.clientX-bb.left)/sc-L)/(W-L-R)*(n-1))));
+    xh.setAttribute("x1",x(i)); xh.setAttribute("x2",x(i)); xh.setAttribute("visibility","visible");
+    tip.innerHTML=`<b>${dateTxt(c.d[i])}</b><br>${esc(name)}: ${fmt(c.c[i],2)}${c.s50[i]!=null?`<br>50-day avg: ${fmt(c.s50[i],2)}`:""}${c.s200[i]!=null?`<br>200-day avg: ${fmt(c.s200[i],2)}`:""}${c.rsi&&c.rsi[i]!=null?`<br>RSI: ${fmt(c.rsi[i],0)}`:""}`;
+    tip.style.left=(x(i)*sc)+"px"; tip.style.top=(y(c.c[i])*sc)+"px"; tip.style.display="block"; };
+  hit.onmouseleave=()=>{tip.style.display="none"; xh.setAttribute("visibility","hidden");};
+}
 function chartCard(title, m, q, unit){
   const has = q && q[m] && q[m].some(v=>v!=null);
   const pct = (a,b) => a!=null&&b ? (a-b)/Math.abs(b) : null;

@@ -1,0 +1,311 @@
+"""Technical and fundamental analysis helpers (pure Python, no third-party libraries).
+
+Everything here is descriptive: it states what the numbers are and how analysts commonly read
+them. Nothing here is a recommendation to buy or sell.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import math
+import statistics
+
+PKT = dt.timezone(dt.timedelta(hours=5))
+
+
+# ---------------------------------------------------------------- basic series maths
+def sma(vals, n):
+    out, s = [], 0.0
+    for i, v in enumerate(vals):
+        s += v
+        if i >= n:
+            s -= vals[i - n]
+        out.append(s / n if i >= n - 1 else None)
+    return out
+
+
+def ema(vals, n):
+    out, k, e = [], 2 / (n + 1), None
+    for i, v in enumerate(vals):
+        if i < n - 1:
+            out.append(None)
+            continue
+        if e is None:
+            e = sum(vals[i - n + 1: i + 1]) / n
+        else:
+            e = v * k + e * (1 - k)
+        out.append(e)
+    return out
+
+
+def rsi(vals, n=14):
+    """Wilder's RSI."""
+    if len(vals) <= n:
+        return [None] * len(vals)
+    out = [None] * len(vals)
+    gains = [max(vals[i] - vals[i - 1], 0) for i in range(1, n + 1)]
+    losses = [max(vals[i - 1] - vals[i], 0) for i in range(1, n + 1)]
+    ag, al = sum(gains) / n, sum(losses) / n
+    out[n] = 100 if al == 0 else 100 - 100 / (1 + ag / al)
+    for i in range(n + 1, len(vals)):
+        ch = vals[i] - vals[i - 1]
+        ag = (ag * (n - 1) + max(ch, 0)) / n
+        al = (al * (n - 1) + max(-ch, 0)) / n
+        out[i] = 100 if al == 0 else 100 - 100 / (1 + ag / al)
+    return out
+
+
+def macd(vals, fast=12, slow=26, sig=9):
+    ef, es = ema(vals, fast), ema(vals, slow)
+    line = [a - b if a is not None and b is not None else None for a, b in zip(ef, es)]
+    start = next((i for i, v in enumerate(line) if v is not None), None)
+    signal = [None] * len(vals)
+    if start is not None and len(vals) - start >= sig:
+        s = ema([v for v in line[start:]], sig)
+        signal[start:] = s
+    hist = [a - b if a is not None and b is not None else None for a, b in zip(line, signal)]
+    return line, signal, hist
+
+
+def daily_returns(vals):
+    return [vals[i] / vals[i - 1] - 1 for i in range(1, len(vals)) if vals[i - 1]]
+
+
+# ---------------------------------------------------------------- price history
+def clean_eod(raw, today=None):
+    """PSX EOD rows [unix, close, volume, open] (newest first) -> ascending list of dicts,
+    one per trading day, excluding today's still-forming bar before 5 PM Pakistan time."""
+    now = dt.datetime.now(PKT)
+    today = today or now.date()
+    rows = {}
+    for r in raw or []:
+        try:
+            d = dt.datetime.fromtimestamp(int(r[0]), PKT).date()
+            c = float(r[1])
+        except (TypeError, ValueError, IndexError):
+            continue
+        if c <= 0:
+            continue
+        if d == today and now.hour < 17:
+            continue
+        rows[d] = {"d": d.isoformat(), "c": c, "v": float(r[2]) if len(r) > 2 and r[2] is not None else 0.0}
+    return [rows[k] for k in sorted(rows)]
+
+
+def _ret(closes, dates, days_back, end_date):
+    """Return over a calendar window ending on the last close."""
+    target = end_date - dt.timedelta(days=days_back)
+    idx = None
+    for i in range(len(dates) - 1, -1, -1):
+        if dates[i] <= target:
+            idx = i
+            break
+    if idx is None:
+        return None, None
+    return closes[-1] / closes[idx] - 1, dates[idx].isoformat()
+
+
+def _pivots(closes, dates, lookback=120, width=5):
+    """Swing highs/lows over the last `lookback` sessions."""
+    n = len(closes)
+    start = max(width, n - lookback)
+    highs, lows = [], []
+    for i in range(start, n - width):
+        win = closes[i - width: i + width + 1]
+        if closes[i] == max(win):
+            highs.append((closes[i], dates[i].isoformat()))
+        if closes[i] == min(win):
+            lows.append((closes[i], dates[i].isoformat()))
+    return highs, lows
+
+
+def _last_cross(a, b, dates):
+    """Most recent date when series a crossed series b, and the direction."""
+    for i in range(len(a) - 1, 0, -1):
+        if None in (a[i], b[i], a[i - 1], b[i - 1]):
+            break
+        if (a[i] - b[i]) * (a[i - 1] - b[i - 1]) < 0:
+            return dates[i].isoformat(), ("above" if a[i] > b[i] else "below")
+    return None, None
+
+
+def technicals(eod, index_eod=None, noun="share price", cur="Rs "):
+    """Indicators for one price series. Returns None when there is too little history."""
+    if len(eod) < 30:
+        return None
+    closes = [r["c"] for r in eod]
+    vols = [r["v"] for r in eod]
+    dates = [dt.date.fromisoformat(r["d"]) for r in eod]
+    last, last_d = closes[-1], dates[-1]
+    s20, s50, s200 = sma(closes, 20), sma(closes, 50), sma(closes, 200)
+    r14 = rsi(closes)
+    m_line, m_sig, m_hist = macd(closes)
+
+    out = {"asOf": last_d.isoformat(), "close": round(last, 2),
+           "prevClose": round(closes[-2], 2) if len(closes) > 1 else None}
+    out["dayChange"] = (last / closes[-2] - 1) if len(closes) > 1 else None
+    rets = {}
+    for key, days in (("1W", 7), ("1M", 30), ("3M", 91), ("6M", 182), ("1Y", 365)):
+        r, since = _ret(closes, dates, days, last_d)
+        rets[key] = {"value": r, "since": since}
+    ytd_start = None
+    for i in range(len(dates) - 1, -1, -1):
+        if dates[i].year < last_d.year:
+            ytd_start = i
+            break
+    rets["YTD"] = {"value": (last / closes[ytd_start] - 1) if ytd_start is not None else None,
+                   "since": dates[ytd_start].isoformat() if ytd_start is not None else None}
+    out["returns"] = rets
+
+    yr = [(c, d) for c, d in zip(closes, dates) if d > last_d - dt.timedelta(days=365)]
+    hi = max(yr, key=lambda x: x[0])
+    lo = min(yr, key=lambda x: x[0])
+    out["high52"] = {"value": round(hi[0], 2), "date": hi[1].isoformat(), "fromHigh": last / hi[0] - 1}
+    out["low52"] = {"value": round(lo[0], 2), "date": lo[1].isoformat(), "fromLow": last / lo[0] - 1}
+
+    def lastv(s):
+        return round(s[-1], 2) if s and s[-1] is not None else None
+    out["sma20"], out["sma50"], out["sma200"] = lastv(s20), lastv(s50), lastv(s200)
+    out["rsi14"] = round(r14[-1], 1) if r14[-1] is not None else None
+    out["macd"] = {"line": lastv(m_line), "signal": lastv(m_sig), "hist": lastv(m_hist)}
+    out["macdCross"] = dict(zip(("date", "dir"), _last_cross(m_line, m_sig, dates)))
+    out["goldenCross"] = dict(zip(("date", "dir"), _last_cross(s50, s200, dates)))
+
+    # trend
+    slope50 = (s50[-1] - s50[-11]) / s50[-11] if len(s50) > 11 and s50[-1] and s50[-11] else None
+    if out["sma50"] and out["sma200"]:
+        if last > out["sma50"] > out["sma200"] and (slope50 or 0) > 0:
+            trend = "Uptrend"
+        elif last < out["sma50"] < out["sma200"] and (slope50 or 0) < 0:
+            trend = "Downtrend"
+        else:
+            trend = "Mixed / sideways"
+    elif out["sma50"]:
+        trend = "Uptrend" if last > out["sma50"] and (slope50 or 0) > 0 else \
+                "Downtrend" if last < out["sma50"] and (slope50 or 0) < 0 else "Mixed / sideways"
+    else:
+        trend = None
+    out["trend"] = trend
+    out["sma50Slope10d"] = slope50
+
+    # volatility, beta, volume
+    dr = daily_returns(closes[-61:])
+    out["vol30"] = statistics.pstdev(dr[-30:]) * math.sqrt(250) if len(dr) >= 30 else None
+    if index_eod and len(index_eod) > 60:
+        idx_map = {r["d"]: r["c"] for r in index_eod}
+        pairs = [(eod[i]["c"] / eod[i - 1]["c"] - 1, idx_map[eod[i]["d"]] / idx_map[eod[i - 1]["d"]] - 1)
+                 for i in range(max(1, len(eod) - 250), len(eod))
+                 if eod[i]["d"] in idx_map and eod[i - 1]["d"] in idx_map]
+        if len(pairs) >= 60:
+            xs, ys = [p[1] for p in pairs], [p[0] for p in pairs]
+            mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+            var = sum((x - mx) ** 2 for x in xs)
+            out["beta"] = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / var if var else None
+    v20 = sum(vols[-20:]) / min(20, len(vols))
+    v90 = sum(vols[-90:]) / min(90, len(vols))
+    out["avgVol20"], out["avgVol90"] = round(v20), round(v90)
+    out["volRatio"] = v20 / v90 if v90 else None
+
+    highs, lows = _pivots(closes, dates)
+    above = sorted([h for h in highs if h[0] > last * 1.005], key=lambda x: x[0])
+    below = sorted([l for l in lows if l[0] < last * 0.995], key=lambda x: -x[0])
+    out["resistance"] = {"value": round(above[0][0], 2), "date": above[0][1]} if above else None
+    out["support"] = {"value": round(below[0][0], 2), "date": below[0][1]} if below else None
+
+    # chart series: last ~1 year
+    k = max(0, len(eod) - 260)
+    out["chart"] = {"d": [r["d"] for r in eod[k:]], "c": [round(c, 2) for c in closes[k:]],
+                    "s50": [round(x, 2) if x else None for x in s50[k:]],
+                    "s200": [round(x, 2) if x else None for x in s200[k:]],
+                    "rsi": [round(x, 1) if x else None for x in r14[k:]]}
+    out["summary"] = tech_summary(out, noun, cur)
+    return out
+
+
+def _pct(x, d=1):
+    return f"{x * 100:+.{d}f}%"
+
+
+def _d(iso):
+    try:
+        return dt.date.fromisoformat(iso).strftime("%d %b %Y")
+    except (TypeError, ValueError):
+        return iso
+
+
+def tech_summary(t, noun="share price", cur="Rs "):
+    """Plain-language description of the technical picture."""
+    s = []
+    last = t["close"]
+    m = lambda v: f"{cur}{v:,.2f}" if cur else f"{v:,.0f}"
+    The = noun[0].upper() + noun[1:]
+    s.append(f"Closed at {m(last)} on {_d(t['asOf'])}.")
+    pos = []
+    for key, name in (("sma50", "50-day"), ("sma200", "200-day")):
+        if t.get(key):
+            pos.append(f"{'above' if last > t[key] else 'below'} its {name} average ({m(t[key])})")
+    if pos:
+        s.append(f"The {noun} is " + " and ".join(pos) + ".")
+    if t.get("trend"):
+        s.append({"Uptrend": f"Trend: uptrend ({noun} above a rising 50-day average, which is above the 200-day).",
+                  "Downtrend": f"Trend: downtrend ({noun} below a falling 50-day average, which is below the 200-day).",
+                  "Mixed / sideways": "Trend: mixed / sideways (the averages do not line up in one direction)."}[t["trend"]])
+    gc = t.get("goldenCross") or {}
+    if gc.get("date"):
+        s.append(f"The 50-day average last crossed {gc['dir']} the 200-day average on {_d(gc['date'])} "
+                 f"({'a so-called golden cross' if gc['dir'] == 'above' else 'a so-called death cross'}).")
+    if t.get("rsi14") is not None:
+        r = t["rsi14"]
+        zone = (f"in the overbought zone (above 70), which technical analysts read as the {noun} being stretched after a strong run"
+                if r >= 70 else
+                f"in the oversold zone (below 30), which technical analysts read as the {noun} being stretched after a sharp fall"
+                if r <= 30 else "in the neutral range (30–70)")
+        s.append(f"14-day RSI is {r:.0f}, {zone}.")
+    mc_ = t.get("macd") or {}
+    if mc_.get("hist") is not None:
+        mc = t.get("macdCross") or {}
+        s.append(f"MACD is {'above' if mc_['hist'] > 0 else 'below'} its signal line"
+                 + (f" (crossed on {_d(mc['date'])})" if mc.get("date") else "") +
+                 f", i.e. short-term momentum is {'positive' if mc_['hist'] > 0 else 'negative'}.")
+    h, l = t["high52"], t["low52"]
+    s.append(f"52-week range: {m(l['value'])} ({_d(l['date'])}) to {m(h['value'])} ({_d(h['date'])}); "
+             f"the {noun} is {abs(h['fromHigh']) * 100:.1f}% below the high and {l['fromLow'] * 100:.1f}% above the low.")
+    if t.get("support") or t.get("resistance"):
+        parts = []
+        if t.get("support"):
+            parts.append(f"nearest support {m(t['support']['value'])} (a swing low on {_d(t['support']['date'])})")
+        if t.get("resistance"):
+            parts.append(f"nearest resistance {m(t['resistance']['value'])} (a swing high on {_d(t['resistance']['date'])})")
+        s.append("Over the last six months: " + "; ".join(parts) + ".")
+    if t.get("volRatio"):
+        vr = t["volRatio"]
+        if vr >= 1.3 or vr <= 0.7:
+            s.append(f"Trading volume over the last 20 sessions is {'higher' if vr > 1 else 'lower'} than usual "
+                     f"({vr:.1f}× the 90-session average).")
+    if t.get("beta") is not None:
+        b = t["beta"]
+        s.append(f"Beta against the KSE-100 over the past year is {b:.2f} "
+                 f"({'moves more than the index' if b > 1.1 else 'moves less than the index' if b < 0.9 else 'moves roughly with the index'}).")
+    return s
+
+
+# ---------------------------------------------------------------- fundamentals
+def ttm(series, key):
+    """Sum of the latest four consecutive quarters (None if any missing)."""
+    if not series or len(series) < 4:
+        return None, None
+    last4 = series[-4:]
+    keys = [tuple(x["key"]) for x in last4]
+    for a, b in zip(keys, keys[1:]):
+        exp = (a[0], a[1] + 1) if a[1] < 4 else (a[0] + 1, 1)
+        if b != exp:
+            return None, None
+    vals = [x.get(key) for x in last4]
+    if any(v is None for v in vals):
+        return None, None
+    return sum(vals), last4[-1]
+
+
+def cagr(first, last, years):
+    if not first or not last or first <= 0 or last <= 0 or years <= 0:
+        return None
+    return (last / first) ** (1 / years) - 1
