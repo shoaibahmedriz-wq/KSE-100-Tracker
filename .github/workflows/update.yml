@@ -28,9 +28,11 @@ jobs:
     env:
       TZ: Asia/Karachi
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         if: github.event_name != 'push'
         with:
           python-version: "3.12"
@@ -50,17 +52,19 @@ jobs:
 
       - name: Save data to the repository
         if: github.event_name != 'push' && steps.scrape.outcome == 'success'
+        continue-on-error: true      # the website is still published even if saving fails
         run: |
           git config user.name "kse100-bot"
           git config user.email "kse100-bot@users.noreply.github.com"
-          git add data/state.json docs/data
+          mkdir -p docs/data data
+          git add -A data docs
           git diff --cached --quiet && exit 0
-          git commit -m "Data update $(date +'%Y-%m-%d %H:%M')"
-          git pull --rebase -X theirs || { git rebase --abort; git pull --no-rebase -X ours; }
-          git push
+          git commit -q -m "Data update $(date +'%Y-%m-%d %H:%M')"
+          git pull --rebase -X theirs origin main || { git rebase --abort; git pull --no-rebase -X ours origin main; }
+          git push origin HEAD:main
 
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: docs
       - id: deploy
