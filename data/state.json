@@ -3,9 +3,6 @@
   "ABL": {
    "name": "Allied Bank Limited",
    "sector": "COMMERCIAL BANKS",
-   "weight": 0.41,
-   "mcap_m": 19473.0,
-   "price": 170.06,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -395,23 +392,12 @@
    "review_title": "Transmission of Quarterly Report for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288114.pdf",
-   "updated": "2026-12-14T15:39",
+   "updated": "2026-12-14T16:39",
    "error": null,
-   "quote": {
-    "pe_ttm": 6.05,
-    "chg_1y": -0.0649,
-    "chg_ytd": -0.0695,
-    "low52": 152.05,
-    "high52": 215.0,
-    "ldcp": 170.11,
-    "volume": 42298.0
-   },
    "equity": {
-    "mcap_000": 194731255.53,
     "shares": 1145073830.0,
-    "free_float_shares": 114507383.0,
-    "free_float_pct": 0.1,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.1
    },
    "ratios": {
     "Net Profit Margin (%)": {
@@ -438,9 +424,6 @@
   "ABOT": {
    "name": "Abbott Laboratories (Pakistan) Limited",
    "sector": "PHARMACEUTICALS",
-   "weight": 0.46,
-   "mcap_m": 21901.0,
-   "price": 1033.85,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -755,23 +738,12 @@
    "review_title": "Transmission of Quarterly Reports for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287822.pdf",
-   "updated": "2026-12-14T15:39",
+   "updated": "2026-12-14T16:39",
    "error": null,
-   "quote": {
-    "pe_ttm": 10.9,
-    "chg_1y": 0.01,
-    "chg_ytd": -0.0155,
-    "low52": 821.0,
-    "high52": 1274.0,
-    "ldcp": 1029.72,
-    "volume": 8788.0
-   },
    "equity": {
-    "mcap_000": 101214227.22,
     "shares": 97900302.0,
-    "free_float_shares": 21183943.0,
-    "free_float_pct": 0.2164,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.2164
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -804,9 +776,6 @@
   "AGP": {
    "name": "AGP Limited",
    "sector": "PHARMACEUTICALS",
-   "weight": 0.27,
-   "mcap_m": 12711.0,
-   "price": 151.32,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -1174,23 +1143,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288076.pdf",
-   "updated": "2026-12-14T15:39",
+   "updated": "2026-12-14T16:39",
    "error": null,
-   "quote": {
-    "pe_ttm": 23.68,
-    "chg_1y": -0.20600000000000002,
-    "chg_ytd": -0.2551,
-    "low52": 145.65,
-    "high52": 258.67,
-    "ldcp": 151.65,
-    "volume": 37857.0
-   },
    "equity": {
-    "mcap_000": 42369600.0,
     "shares": 280000000.0,
-    "free_float_shares": 84000000.0,
-    "free_float_pct": 0.3,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.3
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -1223,9 +1181,6 @@
   "AHCL": {
    "name": "Arif Habib Corporation Limited",
    "sector": "FERTILIZER",
-   "weight": 0.19,
-   "mcap_m": 8754.0,
-   "price": 13.84,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -1539,23 +1494,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288220.pdf",
-   "updated": "2026-12-14T15:39",
+   "updated": "2026-12-14T16:39",
    "error": null,
-   "quote": {
-    "pe_ttm": 2.45,
-    "chg_1y": -0.1317,
-    "chg_ytd": -0.1393,
-    "low52": 12.16,
-    "high52": 19.33,
-    "ldcp": 13.94,
-    "volume": 204520.0
-   },
    "equity": {
-    "mcap_000": 58362829.78,
     "shares": 4216967470.0,
-    "free_float_shares": 632545121.0,
-    "free_float_pct": 0.15,
-    "face_value": 1.0
+    "face_value": 1.0,
+    "free_float_pct": 0.15
    },
    "ratios": {
     "EPS Growth (%)": {
@@ -1576,9 +1520,6 @@
   "AICL": {
    "name": "Adamjee Insurance Company Limited",
    "sector": "INSURANCE",
-   "weight": 0.36,
-   "mcap_m": 16850.0,
-   "price": 80.24,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -1884,23 +1825,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288118.pdf",
-   "updated": "2026-12-14T15:39",
+   "updated": "2026-12-14T16:39",
    "error": null,
-   "quote": {
-    "pe_ttm": 5.27,
-    "chg_1y": 0.0016,
-    "chg_ytd": -0.011000000000000001,
-    "low52": 60.2,
-    "high52": 124.89,
-    "ldcp": 81.13,
-    "volume": 1293714.0
-   },
    "equity": {
-    "mcap_000": 28084000.0,
     "shares": 350000000.0,
-    "free_float_shares": 210000000.0,
-    "free_float_pct": 0.6,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.6
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -1933,9 +1863,6 @@
   "AIRLINK": {
    "name": "Air Link Communication Limited",
    "sector": "TECHNOLOGY & COMMUNICATION",
-   "weight": 0.27,
-   "mcap_m": 12790.0,
-   "price": 107.86,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -2291,23 +2218,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2025-06-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287305.pdf",
-   "updated": "2026-12-14T15:39",
+   "updated": "2026-12-14T16:39",
    "error": null,
-   "quote": {
-    "pe_ttm": 8.63,
-    "chg_1y": -0.3772,
-    "chg_ytd": -0.36329999999999996,
-    "low52": 104.53,
-    "high52": 199.0,
-    "ldcp": 108.98,
-    "volume": 341866.0
-   },
    "equity": {
-    "mcap_000": 42633739.26,
     "shares": 395269231.0,
-    "free_float_shares": 118580769.0,
-    "free_float_pct": 0.3,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.3
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -2340,9 +2256,6 @@
   "AKBL": {
    "name": "Askari Bank Limited",
    "sector": "COMMERCIAL BANKS",
-   "weight": 1.05,
-   "mcap_m": 49605.0,
-   "price": 114.09,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -2740,23 +2653,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287560.pdf",
-   "updated": "2026-12-14T15:40",
+   "updated": "2026-12-14T16:39",
    "error": null,
-   "quote": {
-    "pe_ttm": 6.55,
-    "chg_1y": 0.2137,
-    "chg_ytd": 0.13449999999999998,
-    "low52": 73.22,
-    "high52": 127.9,
-    "ldcp": 111.51,
-    "volume": 2042257.0
-   },
    "equity": {
-    "mcap_000": 165350546.53,
     "shares": 1449299207.0,
-    "free_float_shares": 434789762.0,
-    "free_float_pct": 0.3,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.3
    },
    "ratios": {
     "Net Profit Margin (%)": {
@@ -2783,9 +2685,6 @@
   "APL": {
    "name": "Attock Petroleum Limited",
    "sector": "OIL & GAS MARKETING COMPANIES",
-   "weight": 0.37,
-   "mcap_m": 17607.0,
-   "price": 566.06,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -3120,23 +3019,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287510.pdf",
-   "updated": "2026-12-14T15:40",
+   "updated": "2026-12-14T16:39",
    "error": null,
-   "quote": {
-    "pe_ttm": 3.56,
-    "chg_1y": 0.0166,
-    "chg_ytd": 0.037599999999999995,
-    "low52": 485.0,
-    "high52": 646.0,
-    "ldcp": 564.39,
-    "volume": 20691.0
-   },
    "equity": {
-    "mcap_000": 70426920.96,
     "shares": 124416000.0,
-    "free_float_shares": 31104000.0,
-    "free_float_pct": 0.25,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.25
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -3169,9 +3057,6 @@
   "ATLH": {
    "name": "Atlas Honda Limited",
    "sector": "AUTOMOBILE ASSEMBLER",
-   "weight": 0.43,
-   "mcap_m": 20213.0,
-   "price": 1628.95,
    "quarterly": {
     "periods": [
      "Q2 2027",
@@ -3497,23 +3382,12 @@
    "review_title": "Transmission of Half Yearly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288171.pdf",
-   "updated": "2026-12-14T15:40",
+   "updated": "2026-12-14T16:39",
    "error": null,
-   "quote": {
-    "pe_ttm": 8.78,
-    "chg_1y": 0.1391,
-    "chg_ytd": 0.0987,
-    "low52": 1390.0,
-    "high52": 1931.0,
-    "ldcp": 1625.61,
-    "volume": 1852.0
-   },
    "equity": {
-    "mcap_000": 202133041.72,
     "shares": 124087935.0,
-    "free_float_shares": 12408794.0,
-    "free_float_pct": 0.1,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.1
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -3546,9 +3420,6 @@
   "ATRL": {
    "name": "Attock Refinery Limited",
    "sector": "REFINERY",
-   "weight": 0.78,
-   "mcap_m": 36727.0,
-   "price": 861.2,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -3936,23 +3807,12 @@
    "review_title": "Transmission of Quarterly Financial Statement for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288061.pdf",
-   "updated": "2026-12-14T15:40",
+   "updated": "2026-12-14T16:39",
    "error": null,
-   "quote": {
-    "pe_ttm": 2.34,
-    "chg_1y": 0.3045,
-    "chg_ytd": 0.2601,
-    "low52": 640.01,
-    "high52": 1250.0,
-    "ldcp": 874.34,
-    "volume": 299622.0
-   },
    "equity": {
-    "mcap_000": 91817914.5,
     "shares": 106616250.0,
-    "free_float_shares": 42646500.0,
-    "free_float_pct": 0.4,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.4
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -3985,9 +3845,6 @@
   "BAFL": {
    "name": "Bank Alfalah Limited",
    "sector": "COMMERCIAL BANKS",
-   "weight": 1.75,
-   "mcap_m": 82796.0,
-   "price": 58.33,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -4360,23 +4217,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287601.pdf",
-   "updated": "2026-12-14T15:40",
+   "updated": "2026-12-14T16:39",
    "error": null,
-   "quote": {
-    "pe_ttm": 2.92,
-    "chg_1y": 0.11220000000000001,
-    "chg_ytd": 0.0698,
-    "low52": 51.95,
-    "high52": 68.5,
-    "ldcp": 57.14,
-    "volume": 2276484.0
-   },
    "equity": {
-    "mcap_000": 183992082.78,
     "shares": 3154330238.0,
-    "free_float_shares": 1419448607.0,
-    "free_float_pct": 0.45,
-    "face_value": 5.0
+    "face_value": 5.0,
+    "free_float_pct": 0.45
    },
    "ratios": {
     "Net Profit Margin (%)": {
@@ -4403,9 +4249,6 @@
   "BAHL": {
    "name": "Bank AL Habib Limited",
    "sector": "COMMERCIAL BANKS",
-   "weight": 2.9,
-   "mcap_m": 136739.0,
-   "price": 164.04,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -4770,23 +4613,12 @@
    "review_title": "BAHL-Transmission of Quarterly Report for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287652.pdf",
-   "updated": "2026-12-14T15:40",
+   "updated": "2026-12-14T16:39",
    "error": null,
-   "quote": {
-    "pe_ttm": 6.51,
-    "chg_1y": -0.11130000000000001,
-    "chg_ytd": -0.1211,
-    "low52": 144.9,
-    "high52": 204.74,
-    "ldcp": 163.66,
-    "volume": 594823.0
-   },
    "equity": {
-    "mcap_000": 182318225.73,
     "shares": 1111425419.0,
-    "free_float_shares": 833569062.0,
-    "free_float_pct": 0.75,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.75
    },
    "ratios": {
     "Net Profit Margin (%)": {
@@ -4813,9 +4645,6 @@
   "BML": {
    "name": "Bank Makramah Limited",
    "sector": "COMMERCIAL BANKS",
-   "weight": 0.27,
-   "mcap_m": 12840.0,
-   "price": 62.46,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -5179,23 +5008,12 @@
    "review_title": "BML | Bank Makramah Limited (Formerly: Summit Bank Limited) Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/attachment/288296-1.pdf",
-   "updated": "2026-12-14T15:40",
+   "updated": "2026-12-14T16:39",
    "error": null,
-   "quote": {
-    "pe_ttm": 20.61,
-    "chg_1y": -0.4593,
-    "chg_ytd": -0.43520000000000003,
-    "low52": 42.71,
-    "high52": 122.55,
-    "ldcp": 62.69,
-    "volume": 508273.0
-   },
    "equity": {
-    "mcap_000": 64201913.77,
     "shares": 1027888469.0,
-    "free_float_shares": 205577694.0,
-    "free_float_pct": 0.2,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.2
    },
    "ratios": {
     "Net Profit Margin (%)": {
@@ -5222,9 +5040,6 @@
   "BNWM": {
    "name": "Bannu Woollen Mills Limited",
    "sector": "WOOLLEN",
-   "weight": 0.01,
-   "mcap_m": 295.0,
-   "price": 62.15,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -5534,23 +5349,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/286995.pdf",
-   "updated": "2026-12-14T15:41",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": null,
-    "chg_1y": -0.1814,
-    "chg_ytd": -0.086,
-    "low52": 50.0,
-    "high52": 77.97,
-    "ldcp": 63.08,
-    "volume": 6540.0
-   },
    "equity": {
-    "mcap_000": 590813.44,
     "shares": 9506250.0,
-    "free_float_shares": 4753125.0,
-    "free_float_pct": 0.5,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.5
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -5583,9 +5387,6 @@
   "BOP": {
    "name": "The Bank of Punjab",
    "sector": "COMMERCIAL BANKS",
-   "weight": 0.86,
-   "mcap_m": 40568.0,
-   "price": 29.35,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -5837,23 +5638,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287419.pdf",
-   "updated": "2026-12-14T15:41",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 5.19,
-    "chg_1y": -0.1674,
-    "chg_ytd": -0.23879999999999998,
-    "low52": 23.32,
-    "high52": 44.17,
-    "ldcp": 29.25,
-    "volume": 7237604.0
-   },
    "equity": {
-    "mcap_000": 96020559.51,
     "shares": 3271569319.0,
-    "free_float_shares": 1382198904.0,
-    "free_float_pct": 0.4225,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.4225
    },
    "ratios": {
     "Net Profit Margin (%)": {
@@ -5880,9 +5670,6 @@
   "BWCL": {
    "name": "Bestway Cement Limited",
    "sector": "CEMENT",
-   "weight": 0.57,
-   "mcap_m": 26698.0,
-   "price": 447.76,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -6194,23 +5981,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288359.pdf",
-   "updated": "2026-12-14T15:41",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 9.85,
-    "chg_1y": -0.17850000000000002,
-    "chg_ytd": -0.1466,
-    "low52": 386.0,
-    "high52": 547.99,
-    "ldcp": 446.31,
-    "volume": 111203.0
-   },
    "equity": {
-    "mcap_000": 266978146.12,
     "shares": 596252783.0,
-    "free_float_shares": 59625278.0,
-    "free_float_pct": 0.1,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.1
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -6243,9 +6019,6 @@
   "CHCC": {
    "name": "Cherat Cement Company Limited",
    "sector": "CEMENT",
-   "weight": 0.72,
-   "mcap_m": 34148.0,
-   "price": 292.92,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -6583,23 +6356,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287895.pdf",
-   "updated": "2026-12-14T15:41",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 7.71,
-    "chg_1y": -0.1859,
-    "chg_ytd": -0.1217,
-    "low52": 225.0,
-    "high52": 369.0,
-    "ldcp": 293.58,
-    "volume": 28619.0
-   },
    "equity": {
-    "mcap_000": 56912902.53,
     "shares": 194295038.0,
-    "free_float_shares": 116577023.0,
-    "free_float_pct": 0.6,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.6
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -6632,9 +6394,6 @@
   "CNERGY": {
    "name": "Cnergyico PK  Limited",
    "sector": "REFINERY",
-   "weight": 0.33,
-   "mcap_m": 15711.0,
-   "price": 11.44,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -6886,23 +6645,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287870.pdf",
-   "updated": "2026-12-14T15:41",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 2.59,
-    "chg_1y": 0.478,
-    "chg_ytd": 0.5543,
-    "low52": 5.87,
-    "high52": 15.75,
-    "ldcp": 11.4,
-    "volume": 6677222.0
-   },
    "equity": {
-    "mcap_000": 62845040.21,
     "shares": 5493447571.0,
-    "free_float_shares": 1373361893.0,
-    "free_float_pct": 0.25,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.25
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -6935,9 +6683,6 @@
   "COLG": {
    "name": "Colgate-Palmolive (Pakistan) Limited",
    "sector": "FOOD & PERSONAL CARE PRODUCTS",
-   "weight": 0.66,
-   "mcap_m": 31330.0,
-   "price": 1290.49,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -7266,23 +7011,12 @@
    "review_title": "TRANSMISSION OF QUARTERLY REPORT FOR THE PERIOD ENDED 30 SEPTEMBER 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287978.pdf",
-   "updated": "2026-12-14T15:41",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 16.49,
-    "chg_1y": 0.008199999999999999,
-    "chg_ytd": 0.017,
-    "low52": 1016.0,
-    "high52": 1310.0,
-    "ldcp": 1270.51,
-    "volume": 59504.0
-   },
    "equity": {
-    "mcap_000": 313296500.43,
     "shares": 242773288.0,
-    "free_float_shares": 24277327.0,
-    "free_float_pct": 0.1,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.1
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -7315,9 +7049,6 @@
   "CPHL": {
    "name": "Citi Pharma Ltd.",
    "sector": "PHARMACEUTICALS",
-   "weight": 0.14,
-   "mcap_m": 6791.0,
-   "price": 59.45,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -7636,23 +7367,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288326.pdf",
-   "updated": "2026-12-14T15:42",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 16.7,
-    "chg_1y": -0.3249,
-    "chg_ytd": -0.2973,
-    "low52": 56.11,
-    "high52": 93.99,
-    "ldcp": 59.63,
-    "volume": 132187.0
-   },
    "equity": {
-    "mcap_000": 13582018.34,
     "shares": 228461200.0,
-    "free_float_shares": 114230600.0,
-    "free_float_pct": 0.5,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.5
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -7685,9 +7405,6 @@
   "DCR": {
    "name": "Dolmen City REIT",
    "sector": "REAL ESTATE INVESTMENT TRUST",
-   "weight": 0.46,
-   "mcap_m": 21542.0,
-   "price": 38.75,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -7927,23 +7644,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288247.pdf",
-   "updated": "2026-12-14T15:42",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 6.75,
-    "chg_1y": 0.0909,
-    "chg_ytd": 0.0078000000000000005,
-    "low52": 33.0,
-    "high52": 41.98,
-    "ldcp": 38.64,
-    "volume": 204465.0
-   },
    "equity": {
-    "mcap_000": 86168375.0,
     "shares": 2223700000.0,
-    "free_float_shares": 555925000.0,
-    "free_float_pct": 0.25,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.25
    },
    "ratios": {
     "Net Profit Margin (%)": {
@@ -7970,9 +7676,6 @@
   "DGKC": {
    "name": "D.G. Khan Cement Company Limited",
    "sector": "CEMENT",
-   "weight": 0.94,
-   "mcap_m": 44283.0,
-   "price": 202.15,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -8362,23 +8065,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287896.pdf",
-   "updated": "2026-12-14T15:42",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 7.64,
-    "chg_1y": -0.1648,
-    "chg_ytd": -0.1207,
-    "low52": 145.1,
-    "high52": 256.0,
-    "ldcp": 202.69,
-    "volume": 1431599.0
-   },
    "equity": {
-    "mcap_000": 88565775.46,
     "shares": 438119097.0,
-    "free_float_shares": 219059559.0,
-    "free_float_pct": 0.5,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.5
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -8411,9 +8103,6 @@
   "EFERT": {
    "name": "Engro Fertilizers Limited",
    "sector": "FERTILIZER",
-   "weight": 2.79,
-   "mcap_m": 131894.0,
-   "price": 219.5,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -8787,23 +8476,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288018.pdf",
-   "updated": "2026-12-14T15:42",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 11.91,
-    "chg_1y": 0.0003,
-    "chg_ytd": -0.030299999999999997,
-    "low52": 180.01,
-    "high52": 263.3,
-    "ldcp": 217.4,
-    "volume": 485997.0
-   },
    "equity": {
-    "mcap_000": 293098212.81,
     "shares": 1335299375.0,
-    "free_float_shares": 600884719.0,
-    "free_float_pct": 0.45,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.45
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -8836,9 +8514,6 @@
   "ENGROH": {
    "name": "Engro Holdings Limited",
    "sector": "INV. BANKS / INV. COS. / SECURITIES COS.",
-   "weight": 5.8,
-   "mcap_m": 273644.0,
-   "price": 302.98,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -9244,23 +8919,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288033.pdf",
-   "updated": "2026-12-14T15:42",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 38.69,
-    "chg_1y": 0.4,
-    "chg_ytd": 0.27690000000000003,
-    "low52": 212.5,
-    "high52": 314.89,
-    "ldcp": 302.58,
-    "volume": 648564.0
-   },
    "equity": {
-    "mcap_000": 364858209.54,
     "shares": 1204231994.0,
-    "free_float_shares": 903173996.0,
-    "free_float_pct": 0.75,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.75
    },
    "ratios": {
     "Net Profit Margin (%)": {
@@ -9287,9 +8951,6 @@
   "FABL": {
    "name": "Faysal Bank Limited",
    "sector": "COMMERCIAL BANKS",
-   "weight": 1.06,
-   "mcap_m": 49932.0,
-   "price": 94.0,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -9671,23 +9332,12 @@
    "review_title": "Transmission of Quarterly Report for the Third Quarter ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287535.pdf",
-   "updated": "2026-12-14T15:42",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 6.52,
-    "chg_1y": 0.0482,
-    "chg_ytd": 0.013300000000000001,
-    "low52": 75.83,
-    "high52": 106.0,
-    "ldcp": 92.99,
-    "volume": 1155839.0
-   },
    "equity": {
-    "mcap_000": 142663473.44,
     "shares": 1517696526.0,
-    "free_float_shares": 531193784.0,
-    "free_float_pct": 0.35,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.35
    },
    "ratios": {
     "Net Profit Margin (%)": {
@@ -9714,9 +9364,6 @@
   "FATIMA": {
    "name": "Fatima Fertilizer Company Limited",
    "sector": "FERTILIZER",
-   "weight": 0.99,
-   "mcap_m": 46967.0,
-   "price": 149.1,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -10063,23 +9710,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287909.pdf",
-   "updated": "2026-12-14T15:43",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 12.95,
-    "chg_1y": -0.0049,
-    "chg_ytd": -0.0166,
-    "low52": 120.0,
-    "high52": 192.8,
-    "ldcp": 150.0,
-    "volume": 200425.0
-   },
    "equity": {
-    "mcap_000": 313110000.0,
     "shares": 2100000000.0,
-    "free_float_shares": 315000000.0,
-    "free_float_pct": 0.15,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.15
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -10112,9 +9748,6 @@
   "FCCL": {
    "name": "Fauji Cement Company Limited",
    "sector": "CEMENT",
-   "weight": 1.07,
-   "mcap_m": 50643.0,
-   "price": 58.99,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -10433,23 +10066,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 2026-09-30",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287906.pdf",
-   "updated": "2026-12-14T15:43",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 8.1,
-    "chg_1y": 0.0264,
-    "chg_ytd": 0.054299999999999994,
-    "low52": 36.26,
-    "high52": 63.86,
-    "ldcp": 58.88,
-    "volume": 5307366.0
-   },
    "equity": {
-    "mcap_000": 144693457.51,
     "shares": 2452847220.0,
-    "free_float_shares": 858496527.0,
-    "free_float_pct": 0.35,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.35
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -10482,9 +10104,6 @@
   "FFC": {
    "name": "Fauji Fertilizer Company Limited",
    "sector": "FERTILIZER",
-   "weight": 9.68,
-   "mcap_m": 457236.0,
-   "price": 577.71,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -10861,23 +10480,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 Sep 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287804.pdf",
-   "updated": "2026-12-14T15:43",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 10.36,
-    "chg_1y": -0.0124,
-    "chg_ytd": -0.022000000000000002,
-    "low52": 470.06,
-    "high52": 685.0,
-    "ldcp": 576.35,
-    "volume": 670766.0
-   },
    "equity": {
-    "mcap_000": 831338128.69,
     "shares": 1439023262.0,
-    "free_float_shares": 791462794.0,
-    "free_float_pct": 0.55,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.55
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -10910,9 +10518,6 @@
   "FFL": {
    "name": "Fauji Foods Limited",
    "sector": "FOOD & PERSONAL CARE PRODUCTS",
-   "weight": 0.15,
-   "mcap_m": 7303.0,
-   "price": 14.49,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -11238,23 +10843,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287958.pdf",
-   "updated": "2026-12-14T15:43",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 37.15,
-    "chg_1y": -0.2663,
-    "chg_ytd": -0.2993,
-    "low52": 12.2,
-    "high52": 23.93,
-    "ldcp": 14.87,
-    "volume": 1219730.0
-   },
    "equity": {
-    "mcap_000": 36514265.88,
     "shares": 2519963139.0,
-    "free_float_shares": 503992628.0,
-    "free_float_pct": 0.2,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.2
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -11287,9 +10881,6 @@
   "FHAM": {
    "name": "First Habib Modaraba",
    "sector": "MODARABAS",
-   "weight": 0.06,
-   "mcap_m": 2687.0,
-   "price": 28.52,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -11582,23 +11173,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288162.pdf",
-   "updated": "2026-12-14T15:43",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 4.1,
-    "chg_1y": -0.1736,
-    "chg_ytd": -0.1649,
-    "low52": 26.01,
-    "high52": 35.5,
-    "ldcp": 28.4,
-    "volume": 11433.0
-   },
    "equity": {
-    "mcap_000": 3160885.86,
     "shares": 110830500.0,
-    "free_float_shares": 94205925.0,
-    "free_float_pct": 0.85,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.85
    },
    "ratios": {
     "EPS Growth (%)": {
@@ -11619,9 +11199,6 @@
   "GADT": {
    "name": "Gadoon Textile Mills Limited",
    "sector": "TEXTILE SPINNING",
-   "weight": 0.05,
-   "mcap_m": 2491.0,
-   "price": 296.28,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -11957,23 +11534,12 @@
    "review_title": "GADT | Gadoon Textile Mills Limited Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/attachment/288300-1.pdf",
-   "updated": "2026-12-14T15:43",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 2.59,
-    "chg_1y": -0.2151,
-    "chg_ytd": -0.1426,
-    "low52": 215.0,
-    "high52": 386.9,
-    "ldcp": 299.17,
-    "volume": 10185.0
-   },
    "equity": {
-    "mcap_000": 8304604.85,
     "shares": 28029583.0,
-    "free_float_shares": 8408875.0,
-    "free_float_pct": 0.3,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.3
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -12006,9 +11572,6 @@
   "GAL": {
    "name": "Ghandhara Automobiles Limited",
    "sector": "AUTOMOBILE ASSEMBLER",
-   "weight": 0.25,
-   "mcap_m": 11707.0,
-   "price": 513.45,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -12406,23 +11969,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287818.pdf",
-   "updated": "2026-12-14T15:44",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 7.51,
-    "chg_1y": -0.0683,
-    "chg_ytd": -0.066,
-    "low52": 291.0,
-    "high52": 672.97,
-    "ldcp": 524.48,
-    "volume": 174906.0
-   },
    "equity": {
-    "mcap_000": 29267933.63,
     "shares": 57002500.0,
-    "free_float_shares": 22801000.0,
-    "free_float_pct": 0.4,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.4
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -12455,9 +12007,6 @@
   "GHGL": {
    "name": "Ghani Glass Limited",
    "sector": "GLASS & CERAMICS",
-   "weight": 0.28,
-   "mcap_m": 13247.0,
-   "price": 37.86,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -12773,23 +12322,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288231.pdf",
-   "updated": "2026-12-14T15:44",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 4.96,
-    "chg_1y": 0.0048,
-    "chg_ytd": 0.056100000000000004,
-    "low52": 27.78,
-    "high52": 45.1,
-    "ldcp": 38.42,
-    "volume": 90775.0
-   },
    "equity": {
-    "mcap_000": 37849203.77,
     "shares": 999714838.0,
-    "free_float_shares": 349900193.0,
-    "free_float_pct": 0.35,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.35
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -12822,9 +12360,6 @@
   "GHNI": {
    "name": "Ghandhara Industries Limited",
    "sector": "AUTOMOBILE ASSEMBLER",
-   "weight": 0.36,
-   "mcap_m": 17001.0,
-   "price": 1139.98,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -13144,23 +12679,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287659.pdf",
-   "updated": "2026-12-14T15:44",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 6.11,
-    "chg_1y": 0.38520000000000004,
-    "chg_ytd": 0.44520000000000004,
-    "low52": 590.0,
-    "high52": 1371.99,
-    "ldcp": 1153.89,
-    "volume": 35743.0
-   },
    "equity": {
-    "mcap_000": 48573229.98,
     "shares": 42608844.0,
-    "free_float_shares": 14913095.0,
-    "free_float_pct": 0.35,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.35
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -13193,9 +12717,6 @@
   "GLAXO": {
    "name": "GlaxoSmithKline Pakistan Limited",
    "sector": "PHARMACEUTICALS",
-   "weight": 0.45,
-   "mcap_m": 21130.0,
-   "price": 331.75,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -13502,23 +13023,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288010.pdf",
-   "updated": "2026-12-14T15:44",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 9.62,
-    "chg_1y": -0.15039999999999998,
-    "chg_ytd": -0.1489,
-    "low52": 293.09,
-    "high52": 459.27,
-    "ldcp": 332.22,
-    "volume": 53930.0
-   },
    "equity": {
-    "mcap_000": 105651519.48,
     "shares": 318467278.0,
-    "free_float_shares": 63693456.0,
-    "free_float_pct": 0.2,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.2
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -13551,9 +13061,6 @@
   "HALEON": {
    "name": "Haleon Pakistan Limited",
    "sector": "PHARMACEUTICALS",
-   "weight": 0.22,
-   "mcap_m": 10546.0,
-   "price": 670.12,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -13831,23 +13338,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288235.pdf",
-   "updated": "2026-12-14T15:44",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 12.04,
-    "chg_1y": -0.1924,
-    "chg_ytd": -0.19579999999999997,
-    "low52": 650.0,
-    "high52": 1010.0,
-    "ldcp": 670.1,
-    "volume": 8733.0
-   },
    "equity": {
-    "mcap_000": 78440566.9,
     "shares": 117054508.0,
-    "free_float_shares": 15737642.0,
-    "free_float_pct": 0.1344,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.1344
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -13880,9 +13376,6 @@
   "HBL": {
    "name": "Habib Bank Limited",
    "sector": "COMMERCIAL BANKS",
-   "weight": 3.56,
-   "mcap_m": 167878.0,
-   "price": 286.12,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -14272,23 +13765,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287750.pdf",
-   "updated": "2026-12-14T15:44",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 6.29,
-    "chg_1y": -0.081,
-    "chg_ytd": -0.1153,
-    "low52": 235.55,
-    "high52": 369.99,
-    "ldcp": 287.41,
-    "volume": 1235648.0
-   },
    "equity": {
-    "mcap_000": 419695839.59,
     "shares": 1466852508.0,
-    "free_float_shares": 586741003.0,
-    "free_float_pct": 0.4,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.4
    },
    "ratios": {
     "Net Profit Margin (%)": {
@@ -14315,9 +13797,6 @@
   "HCAR": {
    "name": "Honda Atlas Cars (Pakistan) Limited",
    "sector": "AUTOMOBILE ASSEMBLER",
-   "weight": 0.12,
-   "mcap_m": 5524.0,
-   "price": 193.42,
    "quarterly": {
     "periods": [
      "Q2 2027",
@@ -14590,23 +14069,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290310.pdf",
-   "updated": "2026-12-14T15:44",
+   "updated": "2026-12-14T16:40",
    "error": null,
-   "quote": {
-    "pe_ttm": 4.94,
-    "chg_1y": -0.31170000000000003,
-    "chg_ytd": -0.2954,
-    "low52": 147.5,
-    "high52": 286.0,
-    "ldcp": 195.18,
-    "volume": 100569.0
-   },
    "equity": {
-    "mcap_000": 27620376.0,
     "shares": 142800000.0,
-    "free_float_shares": 28560000.0,
-    "free_float_pct": 0.2,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.2
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -14639,9 +14107,6 @@
   "HGFA": {
    "name": "HBL Growth Fund",
    "sector": "CLOSE - END MUTUAL FUND",
-   "weight": 0.08,
-   "mcap_m": 3625.0,
-   "price": 13.66,
    "quarterly": {
     "periods": [
      "Q3 2016",
@@ -14816,23 +14281,12 @@
    ],
    "history": {},
    "latest_result_url": null,
-   "updated": "2026-12-14T15:45",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 8.48,
-    "chg_1y": -0.2109,
-    "chg_ytd": -0.22210000000000002,
-    "low52": 12.26,
-    "high52": 21.0,
-    "ldcp": 13.81,
-    "volume": 50925.0
-   },
    "equity": {
-    "mcap_000": 3872610.0,
     "shares": 283500000.0,
-    "free_float_shares": 265345719.0,
-    "free_float_pct": 0.9359999999999999,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.9359999999999999
    },
    "ratios": {
     "EPS Growth (%)": {
@@ -14853,9 +14307,6 @@
   "HINOON": {
    "name": "Highnoon Laboratories Limited",
    "sector": "PHARMACEUTICALS",
-   "weight": 0.44,
-   "mcap_m": 20637.0,
-   "price": 973.75,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -15170,23 +14621,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287931.pdf",
-   "updated": "2026-12-14T15:45",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 12.55,
-    "chg_1y": -0.0504,
-    "chg_ytd": -0.04769999999999999,
-    "low52": 755.56,
-    "high52": 1101.0,
-    "ldcp": 968.78,
-    "volume": 3972.0
-   },
    "equity": {
-    "mcap_000": 51592554.59,
     "shares": 52983368.0,
-    "free_float_shares": 21193345.0,
-    "free_float_pct": 0.4,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.4
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -15219,9 +14659,6 @@
   "HMB": {
    "name": "Habib Metropolitan Bank Limited",
    "sector": "COMMERCIAL BANKS",
-   "weight": 1.02,
-   "mcap_m": 48119.0,
-   "price": 102.05,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -15532,23 +14969,12 @@
    "review_title": "Transmission of Quarterly and Nine Months Accounts for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287910.pdf",
-   "updated": "2026-12-14T15:45",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 5.61,
-    "chg_1y": -0.0888,
-    "chg_ytd": -0.083,
-    "low52": 93.5,
-    "high52": 132.0,
-    "ldcp": 102.42,
-    "volume": 96578.0
-   },
    "equity": {
-    "mcap_000": 106931202.53,
     "shares": 1047831480.0,
-    "free_float_shares": 471524166.0,
-    "free_float_pct": 0.45,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.45
    },
    "ratios": {
     "Net Profit Margin (%)": {
@@ -15575,9 +15001,6 @@
   "HUBC": {
    "name": "The Hub Power Company Limited",
    "sector": "POWER GENERATION & DISTRIBUTION",
-   "weight": 4.34,
-   "mcap_m": 204915.0,
-   "price": 210.63,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -15898,23 +15321,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287398.pdf",
-   "updated": "2026-12-14T15:45",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 11.07,
-    "chg_1y": -0.0621,
-    "chg_ytd": -0.048600000000000004,
-    "low52": 186.1,
-    "high52": 249.99,
-    "ldcp": 210.97,
-    "volume": 2341965.0
-   },
    "equity": {
-    "mcap_000": 273219631.27,
     "shares": 1297154400.0,
-    "free_float_shares": 972865790.0,
-    "free_float_pct": 0.75,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.75
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -15947,9 +15359,6 @@
   "IBFL": {
    "name": "Ibrahim Fibres Limited",
    "sector": "SYNTHETIC & RAYON",
-   "weight": 0.08,
-   "mcap_m": 3876.0,
-   "price": 249.63,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -16173,23 +15582,12 @@
    "review_title": "Placement of Quarterly Report for the period ended September 30, 2026",
    "review_date": "2026-10-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288246.pdf",
-   "updated": "2026-12-14T15:45",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": null,
-    "chg_1y": -0.1725,
-    "chg_ytd": -0.1229,
-    "low52": 176.55,
-    "high52": 397.32,
-    "ldcp": 251.63,
-    "volume": 403.0
-   },
    "equity": {
-    "mcap_000": 77511861.16,
     "shares": 310506995.0,
-    "free_float_shares": 15525350.0,
-    "free_float_pct": 0.05,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.05
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -16222,9 +15620,6 @@
   "ILP": {
    "name": "Interloop Limited",
    "sector": "TEXTILE COMPOSITE",
-   "weight": 0.6,
-   "mcap_m": 28542.0,
-   "price": 101.81,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -16575,23 +15970,12 @@
    "review_title": "Transmission of 1st Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287967.pdf",
-   "updated": "2026-12-14T15:45",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 9.76,
-    "chg_1y": 0.3038,
-    "chg_ytd": 0.3208,
-    "low52": 68.16,
-    "high52": 110.5,
-    "ldcp": 101.01,
-    "volume": 68390.0
-   },
    "equity": {
-    "mcap_000": 142708040.94,
     "shares": 1401709468.0,
-    "free_float_shares": 280341894.0,
-    "free_float_pct": 0.2,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.2
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -16624,9 +16008,6 @@
   "IMAGE": {
    "name": "Image Pakistan Limited",
    "sector": "APPAREL",
-   "weight": 0.07,
-   "mcap_m": 3302.0,
-   "price": 22.05,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -16922,23 +16303,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended  30/09/2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288414.pdf",
-   "updated": "2026-12-14T15:46",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 9.34,
-    "chg_1y": -0.13119999999999998,
-    "chg_ytd": -0.1333,
-    "low52": 19.0,
-    "high52": 28.45,
-    "ldcp": 22.06,
-    "volume": 44718.0
-   },
    "equity": {
-    "mcap_000": 5079650.78,
     "shares": 230369650.0,
-    "free_float_shares": 149740273.0,
-    "free_float_pct": 0.65,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.65
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -16971,9 +16341,6 @@
   "INDU": {
    "name": "Indus Motor Company Limited",
    "sector": "AUTOMOBILE ASSEMBLER",
-   "weight": 0.54,
-   "mcap_m": 25432.0,
-   "price": 1816.63,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -17294,23 +16661,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288191.pdf",
-   "updated": "2026-12-14T15:46",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 5.46,
-    "chg_1y": -0.08109999999999999,
-    "chg_ytd": -0.0932,
-    "low52": 1695.0,
-    "high52": 2250.0,
-    "ldcp": 1829.2,
-    "volume": 6386.0
-   },
    "equity": {
-    "mcap_000": 142787118.0,
     "shares": 78600000.0,
-    "free_float_shares": 13999773.0,
-    "free_float_pct": 0.17809999999999998,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.17809999999999998
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -17343,9 +16699,6 @@
   "INIL": {
    "name": "International Industries Limited",
    "sector": "ENGINEERING",
-   "weight": 0.18,
-   "mcap_m": 8539.0,
-   "price": 143.89,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -17667,23 +17020,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288110.pdf",
-   "updated": "2026-12-14T15:46",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 14.86,
-    "chg_1y": -0.23800000000000002,
-    "chg_ytd": -0.2271,
-    "low52": 127.3,
-    "high52": 206.99,
-    "ldcp": 143.86,
-    "volume": 23410.0
-   },
    "equity": {
-    "mcap_000": 18976480.84,
     "shares": 131881860.0,
-    "free_float_shares": 59346846.0,
-    "free_float_pct": 0.45,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.45
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -17716,9 +17058,6 @@
   "ISL": {
    "name": "International Steels Limited",
    "sector": "ENGINEERING",
-   "weight": 0.26,
-   "mcap_m": 12424.0,
-   "price": 81.6,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -18051,23 +17390,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288195.pdf",
-   "updated": "2026-12-14T15:46",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 6.75,
-    "chg_1y": -0.2691,
-    "chg_ytd": -0.2255,
-    "low52": 65.45,
-    "high52": 118.0,
-    "ldcp": 81.52,
-    "volume": 25136.0
-   },
    "equity": {
-    "mcap_000": 35496000.0,
     "shares": 435000000.0,
-    "free_float_shares": 152250000.0,
-    "free_float_pct": 0.35,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.35
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -18100,9 +17428,6 @@
   "JDWS": {
    "name": "JDW Sugar Mills Limited",
    "sector": "SUGAR & ALLIED INDUSTRIES",
-   "weight": 0.17,
-   "mcap_m": 7956.0,
-   "price": 918.03,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -18458,23 +17783,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-Jun-2026",
    "review_date": "2026-03-31",
    "latest_result_url": "https://dps.psx.com.pk/download/document/280538.pdf",
-   "updated": "2026-12-14T15:46",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 5.27,
-    "chg_1y": 0.0872,
-    "chg_ytd": 0.0601,
-    "low52": 780.0,
-    "high52": 999.0,
-    "ldcp": 917.28,
-    "volume": 752.0
-   },
    "equity": {
-    "mcap_000": 53040708.1,
     "shares": 57776661.0,
-    "free_float_shares": 8666499.0,
-    "free_float_pct": 0.15,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.15
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -18507,9 +17821,6 @@
   "JVDC": {
    "name": "Javedan Corporation Limited",
    "sector": "PROPERTY",
-   "weight": 0.55,
-   "mcap_m": 25885.0,
-   "price": 135.93,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -18788,23 +18099,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287987.pdf",
-   "updated": "2026-12-14T15:46",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 13.65,
-    "chg_1y": 0.7521,
-    "chg_ytd": 0.24100000000000002,
-    "low52": 78.0,
-    "high52": 163.9,
-    "ldcp": 137.6,
-    "volume": 146166.0
-   },
    "equity": {
-    "mcap_000": 51770360.56,
     "shares": 380860447.0,
-    "free_float_shares": 190430224.0,
-    "free_float_pct": 0.5,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.5
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -18837,9 +18137,6 @@
   "KAPCO": {
    "name": "Kot Addu Power Company Limited",
    "sector": "POWER GENERATION & DISTRIBUTION",
-   "weight": 0.26,
-   "mcap_m": 12270.0,
-   "price": 26.87,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -19094,23 +18391,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287525.pdf",
-   "updated": "2026-12-14T15:47",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 7.86,
-    "chg_1y": -0.262,
-    "chg_ytd": -0.2838,
-    "low52": 23.6,
-    "high52": 41.04,
-    "ldcp": 26.93,
-    "volume": 202138.0
-   },
    "equity": {
-    "mcap_000": 23652404.24,
     "shares": 880253228.0,
-    "free_float_shares": 456658765.0,
-    "free_float_pct": 0.5188,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.5188
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -19143,9 +18429,6 @@
   "KEL": {
    "name": "K-Electric Limited",
    "sector": "POWER GENERATION & DISTRIBUTION",
-   "weight": 0.34,
-   "mcap_m": 15962.0,
-   "price": 5.78,
    "quarterly": {
     "periods": [
      "Q2 2024",
@@ -19307,23 +18590,12 @@
    ],
    "history": {},
    "latest_result_url": null,
-   "updated": "2026-12-14T15:47",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 578.0,
-    "chg_1y": 0.0285,
-    "chg_ytd": -0.0253,
-    "low52": 5.32,
-    "high52": 9.58,
-    "ldcp": 5.83,
-    "volume": 2184413.0
-   },
    "equity": {
-    "mcap_000": 159615822.74,
     "shares": 27615194245.0,
-    "free_float_shares": 2761519425.0,
-    "free_float_pct": 0.1,
-    "face_value": 3.5
+    "face_value": 3.5,
+    "free_float_pct": 0.1
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -19356,9 +18628,6 @@
   "KOHC": {
    "name": "Kohat Cement Company Limited",
    "sector": "CEMENT",
-   "weight": 0.45,
-   "mcap_m": 21098.0,
-   "price": 91.8,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -19705,23 +18974,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288135.pdf",
-   "updated": "2026-12-14T15:47",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 7.62,
-    "chg_1y": -0.12369999999999999,
-    "chg_ytd": -0.18899999999999997,
-    "low52": 74.0,
-    "high52": 126.6,
-    "ldcp": 90.35,
-    "volume": 1723706.0
-   },
    "equity": {
-    "mcap_000": 84392335.32,
     "shares": 919306485.0,
-    "free_float_shares": 229826621.0,
-    "free_float_pct": 0.25,
-    "face_value": 2.0
+    "face_value": 2.0,
+    "free_float_pct": 0.25
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -19754,9 +19012,6 @@
   "KTML": {
    "name": "Kohinoor Textile Mills Limited",
    "sector": "TEXTILE COMPOSITE",
-   "weight": 0.25,
-   "mcap_m": 11779.0,
-   "price": 43.74,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -20078,23 +19333,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 30.09.2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287846.pdf",
-   "updated": "2026-12-14T15:47",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 11.48,
-    "chg_1y": -0.35450000000000004,
-    "chg_ytd": -0.3248,
-    "low52": 37.0,
-    "high52": 77.8,
-    "ldcp": 44.01,
-    "volume": 78764.0
-   },
    "equity": {
-    "mcap_000": 58895791.03,
     "shares": 1346497280.0,
-    "free_float_shares": 269299456.0,
-    "free_float_pct": 0.2,
-    "face_value": 2.0
+    "face_value": 2.0,
+    "free_float_pct": 0.2
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -20127,9 +19371,6 @@
   "LCI": {
    "name": "Lucky Core Industries Limited",
    "sector": "CHEMICAL",
-   "weight": 0.35,
-   "mcap_m": 16568.0,
-   "price": 179.39,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -20512,23 +19753,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288102.pdf",
-   "updated": "2026-12-14T15:47",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 9.44,
-    "chg_1y": -0.3884,
-    "chg_ytd": -0.3779,
-    "low52": 173.0,
-    "high52": 311.0,
-    "ldcp": 180.01,
-    "volume": 18818.0
-   },
    "equity": {
-    "mcap_000": 82841449.9,
     "shares": 461795250.0,
-    "free_float_shares": 92359050.0,
-    "free_float_pct": 0.2,
-    "face_value": 2.0
+    "face_value": 2.0,
+    "free_float_pct": 0.2
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -20561,9 +19791,6 @@
   "LUCK": {
    "name": "Lucky Cement Limited",
    "sector": "CEMENT",
-   "weight": 3.88,
-   "mcap_m": 183280.0,
-   "price": 417.02,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -20917,23 +20144,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended - September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288146.pdf",
-   "updated": "2026-12-14T15:47",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 12.43,
-    "chg_1y": -0.1469,
-    "chg_ytd": -0.122,
-    "low52": 339.0,
-    "high52": 529.5,
-    "ldcp": 418.93,
-    "volume": 798908.0
-   },
    "equity": {
-    "mcap_000": 610934300.0,
     "shares": 1465000000.0,
-    "free_float_shares": 439500000.0,
-    "free_float_pct": 0.3,
-    "face_value": 2.0
+    "face_value": 2.0,
+    "free_float_pct": 0.3
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -20966,9 +20182,6 @@
   "MARI": {
    "name": "Mari Energies Limited",
    "sector": "OIL & GAS EXPLORATION COMPANIES",
-   "weight": 3.53,
-   "mcap_m": 166889.0,
-   "price": 695.01,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -21347,23 +20560,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288151.pdf",
-   "updated": "2026-12-14T15:47",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 8.95,
-    "chg_1y": -0.0175,
-    "chg_ytd": -0.0292,
-    "low52": 544.56,
-    "high52": 761.9,
-    "ldcp": 693.8,
-    "volume": 373063.0
-   },
    "equity": {
-    "mcap_000": 834444643.73,
     "shares": 1200622500.0,
-    "free_float_shares": 240124500.0,
-    "free_float_pct": 0.2,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.2
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -21396,9 +20598,6 @@
   "MCB": {
    "name": "MCB Bank Limited",
    "sector": "COMMERCIAL BANKS",
-   "weight": 3.43,
-   "mcap_m": 161765.0,
-   "price": 390.01,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -21722,23 +20921,12 @@
    "review_title": "MCB | MCB Bank Limited Transmission of Quarterly Report for the Period Ended 30th September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/attachment/287767-1.pdf",
-   "updated": "2026-12-14T15:48",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 8.48,
-    "chg_1y": 0.0599,
-    "chg_ytd": 0.027999999999999997,
-    "low52": 345.0,
-    "high52": 452.0,
-    "ldcp": 385.91,
-    "volume": 362449.0
-   },
    "equity": {
-    "mcap_000": 462185252.94,
     "shares": 1185060006.0,
-    "free_float_shares": 414771002.0,
-    "free_float_pct": 0.35,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.35
    },
    "ratios": {
     "Net Profit Margin (%)": {
@@ -21765,9 +20953,6 @@
   "MEBL": {
    "name": "Meezan Bank Limited",
    "sector": "COMMERCIAL BANKS",
-   "weight": 5.17,
-   "mcap_m": 244017.0,
-   "price": 540.13,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -22095,23 +21280,12 @@
    "review_title": "TRANSMISSION OF QUARTERLY REPORT OF MEEZAN BANK LIMITED FOR THE PERIOD ENDED SEPTEMBER 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287198.pdf",
-   "updated": "2026-12-14T15:48",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 10.12,
-    "chg_1y": 0.2509,
-    "chg_ytd": 0.2155,
-    "low52": 410.0,
-    "high52": 605.0,
-    "ldcp": 539.54,
-    "volume": 439279.0
-   },
    "equity": {
-    "mcap_000": 976067004.46,
     "shares": 1807096448.0,
-    "free_float_shares": 451774112.0,
-    "free_float_pct": 0.25,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.25
    },
    "ratios": {
     "Net Profit Margin (%)": {
@@ -22138,9 +21312,6 @@
   "MLCF": {
    "name": "Maple Leaf Cement Factory Limited",
    "sector": "CEMENT",
-   "weight": 1.03,
-   "mcap_m": 48701.0,
-   "price": 103.31,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -22479,23 +21650,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 30.09.2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287851.pdf",
-   "updated": "2026-12-14T15:48",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 13.58,
-    "chg_1y": -0.1624,
-    "chg_ytd": -0.1202,
-    "low52": 71.0,
-    "high52": 132.99,
-    "ldcp": 103.68,
-    "volume": 4463872.0
-   },
    "equity": {
-    "mcap_000": 108223693.03,
     "shares": 1047562608.0,
-    "free_float_shares": 471403174.0,
-    "free_float_pct": 0.45,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.45
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -22528,9 +21688,6 @@
   "MTL": {
    "name": "Millat Tractors Limited",
    "sector": "AUTOMOBILE ASSEMBLER",
-   "weight": 1.12,
-   "mcap_m": 52876.0,
-   "price": 294.47,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -22901,23 +22058,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 2026-09-30",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288353.pdf",
-   "updated": "2026-12-14T15:48",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 15.07,
-    "chg_1y": 0.1566,
-    "chg_ytd": 0.12140000000000001,
-    "low52": 232.5,
-    "high52": 318.9,
-    "ldcp": 295.94,
-    "volume": 109481.0
-   },
    "equity": {
-    "mcap_000": 117502921.83,
     "shares": 399031894.0,
-    "free_float_shares": 179564352.0,
-    "free_float_pct": 0.45,
-    "face_value": 5.0
+    "face_value": 5.0,
+    "free_float_pct": 0.45
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -22950,9 +22096,6 @@
   "MUREB": {
    "name": "Murree Brewery Company Limited",
    "sector": "FOOD & PERSONAL CARE PRODUCTS",
-   "weight": 0.21,
-   "mcap_m": 9887.0,
-   "price": 893.53,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -23269,23 +22412,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287585.pdf",
-   "updated": "2026-12-14T15:48",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 6.17,
-    "chg_1y": -0.156,
-    "chg_ytd": -0.1655,
-    "low52": 800.0,
-    "high52": 1168.9,
-    "ldcp": 900.23,
-    "volume": 1768.0
-   },
    "equity": {
-    "mcap_000": 24718284.21,
     "shares": 27663631.0,
-    "free_float_shares": 11065452.0,
-    "free_float_pct": 0.4,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.4
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -23318,9 +22450,6 @@
   "NATF": {
    "name": "National Foods Limited",
    "sector": "FOOD & PERSONAL CARE PRODUCTS",
-   "weight": 0.42,
-   "mcap_m": 19943.0,
-   "price": 68.44,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -23637,23 +22766,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287882.pdf",
-   "updated": "2026-12-14T15:48",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 2.89,
-    "chg_1y": -0.8249,
-    "chg_ytd": -0.8273,
-    "low52": 68.09,
-    "high52": 439.0,
-    "ldcp": 68.82,
-    "volume": 578823.0
-   },
    "equity": {
-    "mcap_000": 79772038.55,
     "shares": 1165576250.0,
-    "free_float_shares": 291394280.0,
-    "free_float_pct": 0.25,
-    "face_value": 1.0
+    "face_value": 1.0,
+    "free_float_pct": 0.25
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -23686,9 +22804,6 @@
   "NBP": {
    "name": "National Bank of Pakistan",
    "sector": "COMMERCIAL BANKS",
-   "weight": 1.9,
-   "mcap_m": 89937.0,
-   "price": 176.27,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -24057,23 +23172,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287533.pdf",
-   "updated": "2026-12-14T15:49",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 5.5,
-    "chg_1y": -0.19030000000000002,
-    "chg_ytd": -0.2722,
-    "low52": 147.1,
-    "high52": 287.8,
-    "ldcp": 176.48,
-    "volume": 882514.0
-   },
    "equity": {
-    "mcap_000": 375016692.18,
     "shares": 2127512862.0,
-    "free_float_shares": 510225185.0,
-    "free_float_pct": 0.2398,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.2398
    },
    "ratios": {
     "Net Profit Margin (%)": {
@@ -24100,9 +23204,6 @@
   "NCPL": {
    "name": "Nishat Chunian Power Limited",
    "sector": "POWER GENERATION & DISTRIBUTION",
-   "weight": 0.19,
-   "mcap_m": 9144.0,
-   "price": 45.26,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -24439,23 +23540,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the period ended September 30,2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288007.pdf",
-   "updated": "2026-12-14T15:49",
+   "updated": "2026-12-14T16:41",
    "error": null,
-   "quote": {
-    "pe_ttm": 6.69,
-    "chg_1y": 0.0070999999999999995,
-    "chg_ytd": -0.10220000000000001,
-    "low52": 42.82,
-    "high52": 89.48,
-    "ldcp": 47.09,
-    "volume": 1794419.0
-   },
    "equity": {
-    "mcap_000": 16626122.46,
     "shares": 367346939.0,
-    "free_float_shares": 202040816.0,
-    "free_float_pct": 0.55,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.55
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -24488,9 +23578,6 @@
   "NESTLE": {
    "name": "Nestle Pakistan Limited",
    "sector": "FOOD & PERSONAL CARE PRODUCTS",
-   "weight": 0.69,
-   "mcap_m": 32425.0,
-   "price": 7149.91,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -24794,23 +23881,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/286984.pdf",
-   "updated": "2026-12-14T15:49",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 18.37,
-    "chg_1y": -0.1063,
-    "chg_ytd": -0.1009,
-    "low52": 6802.12,
-    "high52": 8638.0,
-    "ldcp": 7080.0,
-    "volume": 940.0
-   },
    "equity": {
-    "mcap_000": 324245444.14,
     "shares": 45349584.0,
-    "free_float_shares": 4534958.0,
-    "free_float_pct": 0.1,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.1
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -24843,9 +23919,6 @@
   "NML": {
    "name": "Nishat Mills Limited",
    "sector": "TEXTILE COMPOSITE",
-   "weight": 0.43,
-   "mcap_m": 20398.0,
-   "price": 128.92,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -25243,23 +24316,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the period ended September 30,2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288136.pdf",
-   "updated": "2026-12-14T15:49",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 7.21,
-    "chg_1y": -0.3078,
-    "chg_ytd": -0.2699,
-    "low52": 117.1,
-    "high52": 208.4,
-    "ldcp": 128.06,
-    "volume": 326433.0
-   },
    "equity": {
-    "mcap_000": 45328252.4,
     "shares": 351599848.0,
-    "free_float_shares": 158219932.0,
-    "free_float_pct": 0.45,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.45
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -25292,9 +24354,6 @@
   "NOVENTRA": {
    "name": "Noventra Limited",
    "sector": "CHEMICAL",
-   "weight": 0.19,
-   "mcap_m": 9100.0,
-   "price": 24.04,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -25420,23 +24479,12 @@
    "announcements": [],
    "history": {},
    "latest_result_url": null,
-   "updated": "2026-12-14T15:49",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 7.09,
-    "chg_1y": -0.19269999999999998,
-    "chg_ytd": -0.1761,
-    "low52": 18.41,
-    "high52": 34.3,
-    "ldcp": 24.11,
-    "volume": 901695.0
-   },
    "equity": {
-    "mcap_000": 36401541.09,
     "shares": 1514207200.0,
-    "free_float_shares": 378551802.0,
-    "free_float_pct": 0.25,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.25
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -25469,9 +24517,6 @@
   "NPL": {
    "name": "Nishat Power Limited",
    "sector": "POWER GENERATION & DISTRIBUTION",
-   "weight": 0.17,
-   "mcap_m": 8159.0,
-   "price": 47.14,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -25822,23 +24867,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the period  ended September 30,2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288158.pdf",
-   "updated": "2026-12-14T15:49",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 6.84,
-    "chg_1y": -0.1609,
-    "chg_ytd": -0.2928,
-    "low52": 46.81,
-    "high52": 100.45,
-    "ldcp": 48.66,
-    "volume": 1013830.0
-   },
    "equity": {
-    "mcap_000": 16691731.89,
     "shares": 354088500.0,
-    "free_float_shares": 173079122.0,
-    "free_float_pct": 0.4888,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.4888
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -25871,9 +24905,6 @@
   "OGDC": {
    "name": "Oil & Gas Development Company Limited",
    "sector": "OIL & GAS EXPLORATION COMPANIES",
-   "weight": 3.89,
-   "mcap_m": 183742.0,
-   "price": 284.81,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -26217,23 +25248,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288050.pdf",
-   "updated": "2026-12-14T15:50",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 4.67,
-    "chg_1y": 0.0353,
-    "chg_ytd": 0.0132,
-    "low52": 250.0,
-    "high52": 352.0,
-    "ldcp": 290.69,
-    "volume": 2799112.0
-   },
    "equity": {
-    "mcap_000": 1224947417.6,
     "shares": 4300928400.0,
-    "free_float_shares": 645139260.0,
-    "free_float_pct": 0.15,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.15
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -26266,9 +25286,6 @@
   "PAEL": {
    "name": "Pak Elektron Limited",
    "sector": "CABLE & ELECTRICAL GOODS",
-   "weight": 0.34,
-   "mcap_m": 16241.0,
-   "price": 31.97,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -26589,23 +25606,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/289222.pdf",
-   "updated": "2026-12-14T15:50",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 8.88,
-    "chg_1y": -0.4152,
-    "chg_ytd": -0.4424,
-    "low52": 31.5,
-    "high52": 64.6,
-    "ldcp": 32.04,
-    "volume": 1028877.0
-   },
    "equity": {
-    "mcap_000": 29529074.55,
     "shares": 923649501.0,
-    "free_float_shares": 508007226.0,
-    "free_float_pct": 0.55,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.55
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -26638,9 +25644,6 @@
   "PAKT": {
    "name": "Pakistan Tobacco Company Limited",
    "sector": "TOBACCO",
-   "weight": 0.42,
-   "mcap_m": 19887.0,
-   "price": 1575.72,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -26972,23 +25975,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287820.pdf",
-   "updated": "2026-12-14T15:50",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 11.34,
-    "chg_1y": 0.0524,
-    "chg_ytd": 0.022099999999999998,
-    "low52": 1135.0,
-    "high52": 1690.0,
-    "ldcp": 1565.0,
-    "volume": 1905.0
-   },
    "equity": {
-    "mcap_000": 402586677.93,
     "shares": 255493792.0,
-    "free_float_shares": 12620904.0,
-    "free_float_pct": 0.049400000000000006,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.049400000000000006
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -27021,9 +26013,6 @@
   "PGLC": {
    "name": "Pak-Gulf Leasing Company Limited",
    "sector": "LEASING COMPANIES",
-   "weight": 0.0,
-   "mcap_m": 171.0,
-   "price": 17.29,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -27338,23 +26327,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287616.pdf",
-   "updated": "2026-12-14T15:50",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 9.66,
-    "chg_1y": 0.0902,
-    "chg_ytd": 0.12269999999999999,
-    "low52": 11.07,
-    "high52": 28.0,
-    "ldcp": 17.29,
-    "volume": 50049.0
-   },
    "equity": {
-    "mcap_000": 855355.49,
     "shares": 49471110.0,
-    "free_float_shares": 9894222.0,
-    "free_float_pct": 0.2,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.2
    },
    "ratios": {
     "Net Profit Margin (%)": {
@@ -27381,9 +26359,6 @@
   "PIBTL": {
    "name": "Pakistan International Bulk Terminal",
    "sector": "TRANSPORT",
-   "weight": 0.23,
-   "mcap_m": 10797.0,
-   "price": 12.09,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -27641,23 +26616,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287885.pdf",
-   "updated": "2026-12-14T15:50",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 6.08,
-    "chg_1y": -0.22649999999999998,
-    "chg_ytd": -0.3579,
-    "low52": 12.04,
-    "high52": 22.97,
-    "ldcp": 12.38,
-    "volume": 5653162.0
-   },
    "equity": {
-    "mcap_000": 21593861.61,
     "shares": 1786092772.0,
-    "free_float_shares": 893046386.0,
-    "free_float_pct": 0.5,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.5
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -27690,9 +26654,6 @@
   "PIOC": {
    "name": "Pioneer Cement Limited",
    "sector": "CEMENT",
-   "weight": 0.19,
-   "mcap_m": 9177.0,
-   "price": 269.35,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -28045,23 +27006,12 @@
    "review_title": "Transmission of Quarterly Report for the period ended 300926",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288180.pdf",
-   "updated": "2026-12-14T15:50",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 8.13,
-    "chg_1y": -0.3465,
-    "chg_ytd": -0.3048,
-    "low52": 200.01,
-    "high52": 427.5,
-    "ldcp": 269.36,
-    "volume": 83766.0
-   },
    "equity": {
-    "mcap_000": 61182527.39,
     "shares": 227148793.0,
-    "free_float_shares": 34072319.0,
-    "free_float_pct": 0.15,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.15
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -28094,9 +27044,6 @@
   "PKGS": {
    "name": "Packages Limited",
    "sector": "PAPER, BOARD & PACKAGING",
-   "weight": 0.24,
-   "mcap_m": 11230.0,
-   "price": 628.22,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -28528,23 +27475,12 @@
    "review_title": "Transmission of Half Yearly Report for the Period Ended 30 June 2026",
    "review_date": "2026-06-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287482.pdf",
-   "updated": "2026-12-14T15:50",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 17.45,
-    "chg_1y": -0.141,
-    "chg_ytd": -0.1787,
-    "low52": 600.02,
-    "high52": 855.0,
-    "ldcp": 629.71,
-    "volume": 865.0
-   },
    "equity": {
-    "mcap_000": 56149992.0,
     "shares": 89379504.0,
-    "free_float_shares": 17875901.0,
-    "free_float_pct": 0.2,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.2
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -28577,9 +27513,6 @@
   "POL": {
    "name": "Pakistan Oilfields Limited",
    "sector": "OIL & GAS EXPLORATION COMPANIES",
-   "weight": 1.84,
-   "mcap_m": 86833.0,
-   "price": 668.03,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -28958,23 +27891,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287836.pdf",
-   "updated": "2026-12-14T15:51",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 5.47,
-    "chg_1y": 0.0783,
-    "chg_ytd": 0.0978,
-    "low52": 600.06,
-    "high52": 770.49,
-    "ldcp": 666.96,
-    "volume": 112767.0
-   },
    "equity": {
-    "mcap_000": 189623725.13,
     "shares": 283855104.0,
-    "free_float_shares": 129983206.0,
-    "free_float_pct": 0.4579,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.4579
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -29007,9 +27929,6 @@
   "POWER": {
    "name": "Power Cement Limited",
    "sector": "CEMENT",
-   "weight": 0.2,
-   "mcap_m": 9539.0,
-   "price": 21.08,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -29329,23 +28248,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288077.pdf",
-   "updated": "2026-12-14T15:51",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 6.89,
-    "chg_1y": 0.1066,
-    "chg_ytd": 0.2039,
-    "low52": 14.71,
-    "high52": 24.45,
-    "ldcp": 21.27,
-    "volume": 312018.0
-   },
    "equity": {
-    "mcap_000": 27229731.72,
     "shares": 1291733004.0,
-    "free_float_shares": 452534874.0,
-    "free_float_pct": 0.3503,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.3503
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -29378,9 +28286,6 @@
   "PPL": {
    "name": "Pakistan Petroleum Limited",
    "sector": "OIL & GAS EXPLORATION COMPANIES",
-   "weight": 2.91,
-   "mcap_m": 137476.0,
-   "price": 205.31,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -29682,23 +28587,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287983.pdf",
-   "updated": "2026-12-14T15:51",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 5.39,
-    "chg_1y": -0.0679,
-    "chg_ytd": -0.1284,
-    "low52": 186.9,
-    "high52": 284.6,
-    "ldcp": 207.13,
-    "volume": 874429.0
-   },
    "equity": {
-    "mcap_000": 558641847.28,
     "shares": 2720967548.0,
-    "free_float_shares": 669603651.0,
-    "free_float_pct": 0.24609999999999999,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.24609999999999999
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -29731,9 +28625,6 @@
   "PSEL": {
    "name": "Pakistan Services Limited",
    "sector": "MISCELLANEOUS",
-   "weight": 0.76,
-   "mcap_m": 36041.0,
-   "price": 1169.39,
    "quarterly": {
     "periods": [
      "Q3 2025",
@@ -30026,23 +28917,12 @@
    "review_title": "Transmission of Quarterly Report for the period ended March 31, 2025",
    "review_date": "2025-03-31",
    "latest_result_url": "https://dps.psx.com.pk/download/document/253189.pdf",
-   "updated": "2026-12-14T15:51",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 55.55,
-    "chg_1y": -0.13369999999999999,
-    "chg_ytd": -0.0571,
-    "low52": 799.0,
-    "high52": 1470.0,
-    "ldcp": 1169.12,
-    "volume": 859.0
-   },
    "equity": {
-    "mcap_000": 38033532.71,
     "shares": 32524250.0,
-    "free_float_shares": 30820000.0,
-    "free_float_pct": 0.9476,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.9476
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -30075,9 +28955,6 @@
   "PSO": {
    "name": "Pakistan State Oil Company Limited",
    "sector": "OIL & GAS MARKETING COMPANIES",
-   "weight": 1.75,
-   "mcap_m": 82857.0,
-   "price": 352.98,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -30469,23 +29346,12 @@
    "review_title": "Transmission of Quarterly Report for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287807.pdf",
-   "updated": "2026-12-14T15:51",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 5.3,
-    "chg_1y": -0.248,
-    "chg_ytd": -0.2556,
-    "low52": 320.11,
-    "high52": 506.75,
-    "ldcp": 353.17,
-    "volume": 484377.0
-   },
    "equity": {
-    "mcap_000": 165714685.43,
     "shares": 469473300.0,
-    "free_float_shares": 234736650.0,
-    "free_float_pct": 0.5,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.5
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -30518,9 +29384,6 @@
   "PSX": {
    "name": "Pakistan Stock Exchange Limited",
    "sector": "INV. BANKS / INV. COS. / SECURITIES COS.",
-   "weight": 0.43,
-   "mcap_m": 20077.0,
-   "price": 41.75,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -30880,23 +29743,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288268.pdf",
-   "updated": "2026-12-14T15:51",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 15.87,
-    "chg_1y": -0.0852,
-    "chg_ytd": -0.11130000000000001,
-    "low52": 29.02,
-    "high52": 57.97,
-    "ldcp": 42.02,
-    "volume": 265091.0
-   },
    "equity": {
-    "mcap_000": 33461648.05,
     "shares": 801476600.0,
-    "free_float_shares": 480885960.0,
-    "free_float_pct": 0.6,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.6
    },
    "ratios": {
     "Net Profit Margin (%)": {
@@ -30923,9 +29775,6 @@
   "PTC": {
    "name": "Pakistan Telecommunication Company Ltd",
    "sector": "TECHNOLOGY & COMMUNICATION",
-   "weight": 0.56,
-   "mcap_m": 26321.0,
-   "price": 44.36,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -31239,23 +30088,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288113.pdf",
-   "updated": "2026-12-14T15:52",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 40.7,
-    "chg_1y": -0.0327,
-    "chg_ytd": -0.2541,
-    "low52": 41.41,
-    "high52": 75.5,
-    "ldcp": 43.29,
-    "volume": 4942004.0
-   },
    "equity": {
-    "mcap_000": 167414640.0,
     "shares": 3774000000.0,
-    "free_float_shares": 593342676.0,
-    "free_float_pct": 0.1572,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.1572
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -31288,9 +30126,6 @@
   "SAZEW": {
    "name": "Sazgar Engineering Works Limited",
    "sector": "AUTOMOBILE ASSEMBLER",
-   "weight": 0.58,
-   "mcap_m": 27579.0,
-   "price": 1303.61,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -31604,23 +30439,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287650.pdf",
-   "updated": "2026-12-14T15:52",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 3.39,
-    "chg_1y": -0.2189,
-    "chg_ytd": -0.23399999999999999,
-    "low52": 1300.0,
-    "high52": 2487.0,
-    "ldcp": 1359.22,
-    "volume": 460923.0
-   },
    "equity": {
-    "mcap_000": 78797959.22,
     "shares": 60445961.0,
-    "free_float_shares": 21156087.0,
-    "free_float_pct": 0.35,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.35
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -31653,9 +30477,6 @@
   "SCBPL": {
    "name": "Standard Chartered Bank (Pak) Ltd",
    "sector": "COMMERCIAL BANKS",
-   "weight": 0.24,
-   "mcap_m": 11458.0,
-   "price": 59.19,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -31966,23 +30787,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287666.pdf",
-   "updated": "2026-12-14T15:52",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 10.53,
-    "chg_1y": -0.1231,
-    "chg_ytd": -0.1344,
-    "low52": 52.01,
-    "high52": 79.0,
-    "ldcp": 59.05,
-    "volume": 12727.0
-   },
    "equity": {
-    "mcap_000": 229159117.39,
     "shares": 3871585021.0,
-    "free_float_shares": 193579251.0,
-    "free_float_pct": 0.05,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.05
    },
    "ratios": {
     "Net Profit Margin (%)": {
@@ -32009,9 +30819,6 @@
   "SEARL": {
    "name": "The Searle Company Limited",
    "sector": "PHARMACEUTICALS",
-   "weight": 0.48,
-   "mcap_m": 22585.0,
-   "price": 76.79,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -32406,23 +31213,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 30/09/2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287878.pdf",
-   "updated": "2026-12-14T15:52",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 11.62,
-    "chg_1y": -0.2786,
-    "chg_ytd": -0.3599,
-    "low52": 73.07,
-    "high52": 137.44,
-    "ldcp": 77.58,
-    "volume": 679065.0
-   },
    "equity": {
-    "mcap_000": 45169305.53,
     "shares": 588218590.0,
-    "free_float_shares": 294109294.0,
-    "free_float_pct": 0.5,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.5
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -32455,9 +31251,6 @@
   "SHFA": {
    "name": "Shifa International Hospitals Limited",
    "sector": "MISCELLANEOUS",
-   "weight": 0.26,
-   "mcap_m": 12473.0,
-   "price": 438.46,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -32702,23 +31495,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287515.pdf",
-   "updated": "2026-12-14T15:52",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 9.73,
-    "chg_1y": -0.14859999999999998,
-    "chg_ytd": -0.1431,
-    "low52": 415.2,
-    "high52": 615.28,
-    "ldcp": 440.51,
-    "volume": 16346.0
-   },
    "equity": {
-    "mcap_000": 27751555.33,
     "shares": 63293243.0,
-    "free_float_shares": 28446472.0,
-    "free_float_pct": 0.44939999999999997,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.44939999999999997
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -32751,9 +31533,6 @@
   "SNGP": {
    "name": "Sui Northern Gas Pipelines Limited",
    "sector": "OIL & GAS MARKETING COMPANIES",
-   "weight": 0.46,
-   "mcap_m": 21820.0,
-   "price": 86.01,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -33077,23 +31856,12 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290267.pdf",
-   "updated": "2026-12-14T15:52",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 3.64,
-    "chg_1y": -0.2838,
-    "chg_ytd": -0.2804,
-    "low52": 83.2,
-    "high52": 128.0,
-    "ldcp": 87.23,
-    "volume": 515684.0
-   },
    "equity": {
-    "mcap_000": 54548975.36,
     "shares": 634216665.0,
-    "free_float_shares": 253686666.0,
-    "free_float_pct": 0.4,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.4
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -33126,9 +31894,6 @@
   "SRVI": {
    "name": "Service Industries Limited",
    "sector": "LEATHER & TANNERIES",
-   "weight": 0.76,
-   "mcap_m": 35742.0,
-   "price": 169.04,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -33443,23 +32208,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287955.pdf",
-   "updated": "2026-12-14T15:53",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 6.26,
-    "chg_1y": 0.09,
-    "chg_ytd": 0.0733,
-    "low52": 129.5,
-    "high52": 246.4,
-    "ldcp": 166.8,
-    "volume": 32039.0
-   },
    "equity": {
-    "mcap_000": 79427670.0,
     "shares": 469875000.0,
-    "free_float_shares": 211443543.0,
-    "free_float_pct": 0.45,
-    "face_value": 1.0
+    "face_value": 1.0,
+    "free_float_pct": 0.45
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -33492,9 +32246,6 @@
   "SSGC": {
    "name": "Sui Southern Gas Company Limited",
    "sector": "OIL & GAS MARKETING COMPANIES",
-   "weight": 0.16,
-   "mcap_m": 7698.0,
-   "price": 22.85,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -33881,23 +32632,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290308.pdf",
-   "updated": "2026-12-14T15:53",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 21.76,
-    "chg_1y": -0.44789999999999996,
-    "chg_ytd": -0.3639,
-    "low52": 19.02,
-    "high52": 42.49,
-    "ldcp": 22.95,
-    "volume": 1001132.0
-   },
    "equity": {
-    "mcap_000": 20128937.66,
     "shares": 880916309.0,
-    "free_float_shares": 336892131.0,
-    "free_float_pct": 0.3824,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.3824
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -33930,9 +32670,6 @@
   "SSOM": {
    "name": "S.S.Oil Mills Limited",
    "sector": "VANASPATI & ALLIED INDUSTRIES",
-   "weight": 0.02,
-   "mcap_m": 854.0,
-   "price": 610.8,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -34230,23 +32967,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288117.pdf",
-   "updated": "2026-12-14T15:53",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 8.0,
-    "chg_1y": 0.3848,
-    "chg_ytd": 0.42560000000000003,
-    "low52": 372.36,
-    "high52": 693.15,
-    "ldcp": 657.65,
-    "volume": 426545.0
-   },
    "equity": {
-    "mcap_000": 3456150.72,
     "shares": 5658400.0,
-    "free_float_shares": 1397700.0,
-    "free_float_pct": 0.247,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.247
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -34279,9 +33005,6 @@
   "SYS": {
    "name": "Systems Limited",
    "sector": "TECHNOLOGY & COMMUNICATION",
-   "weight": 2.51,
-   "mcap_m": 118372.0,
-   "price": 118.95,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -34670,23 +33393,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287062.pdf",
-   "updated": "2026-12-14T15:53",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 25.47,
-    "chg_1y": -0.2784,
-    "chg_ytd": -0.3039,
-    "low52": 105.05,
-    "high52": 174.4,
-    "ldcp": 117.86,
-    "volume": 922654.0
-   },
    "equity": {
-    "mcap_000": 182110410.6,
     "shares": 1530982855.0,
-    "free_float_shares": 995138856.0,
-    "free_float_pct": 0.65,
-    "face_value": 2.0
+    "face_value": 2.0,
+    "free_float_pct": 0.65
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -34719,9 +33431,6 @@
   "TGL": {
    "name": "Tariq Glass Industries Limited",
    "sector": "GLASS & CERAMICS",
-   "weight": 0.28,
-   "mcap_m": 13047.0,
-   "price": 189.45,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -34976,23 +33685,12 @@
    "review_title": "Transmission of 1st Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287932.pdf",
-   "updated": "2026-12-14T15:53",
+   "updated": "2026-12-14T16:42",
    "error": null,
-   "quote": {
-    "pe_ttm": 7.06,
-    "chg_1y": -0.1164,
-    "chg_ytd": -0.1119,
-    "low52": 128.0,
-    "high52": 237.0,
-    "ldcp": 190.83,
-    "volume": 57187.0
-   },
    "equity": {
-    "mcap_000": 32617073.77,
     "shares": 172167188.0,
-    "free_float_shares": 68866875.0,
-    "free_float_pct": 0.4,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.4
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -35025,9 +33723,6 @@
   "THALL": {
    "name": "Thal Limited",
    "sector": "AUTOMOBILE PARTS & ACCESSORIES",
-   "weight": 0.37,
-   "mcap_m": 17242.0,
-   "price": 531.95,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -35431,23 +34126,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288069.pdf",
-   "updated": "2026-12-14T15:53",
+   "updated": "2026-12-14T16:43",
    "error": null,
-   "quote": {
-    "pe_ttm": 4.05,
-    "chg_1y": -0.0096,
-    "chg_ytd": -0.018500000000000003,
-    "low52": 490.0,
-    "high52": 730.0,
-    "ldcp": 534.63,
-    "volume": 1853.0
-   },
    "equity": {
-    "mcap_000": 43103864.35,
     "shares": 81029917.0,
-    "free_float_shares": 32411964.0,
-    "free_float_pct": 0.4,
-    "face_value": 5.0
+    "face_value": 5.0,
+    "free_float_pct": 0.4
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -35480,9 +34164,6 @@
   "THCCL": {
    "name": "Thatta Cement Company Limited",
    "sector": "CEMENT",
-   "weight": 0.27,
-   "mcap_m": 12823.0,
-   "price": 73.48,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -35869,23 +34550,12 @@
    "review_title": "Trnasmission of Quarterly accounts for the period Ended Sep 30th, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290348.pdf",
-   "updated": "2026-12-14T15:54",
+   "updated": "2026-12-14T16:43",
    "error": null,
-   "quote": {
-    "pe_ttm": 17.01,
-    "chg_1y": -0.177,
-    "chg_ytd": -0.12710000000000002,
-    "low52": 46.03,
-    "high52": 90.24,
-    "ldcp": 73.97,
-    "volume": 383224.0
-   },
    "equity": {
-    "mcap_000": 36636439.13,
     "shares": 498590625.0,
-    "free_float_shares": 174506719.0,
-    "free_float_pct": 0.35,
-    "face_value": 2.0
+    "face_value": 2.0,
+    "free_float_pct": 0.35
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -35918,9 +34588,6 @@
   "TPLRF1": {
    "name": "TPL REIT Fund I",
    "sector": "REAL ESTATE INVESTMENT TRUST",
-   "weight": 0.31,
-   "mcap_m": 14533.0,
-   "price": 8.8,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -36206,23 +34873,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288666.pdf",
-   "updated": "2026-12-14T15:54",
+   "updated": "2026-12-14T16:43",
    "error": null,
-   "quote": {
-    "pe_ttm": null,
-    "chg_1y": -0.2328,
-    "chg_ytd": -0.1547,
-    "low52": 7.5,
-    "high52": 11.94,
-    "ldcp": 8.77,
-    "volume": 4982183.0
-   },
    "equity": {
-    "mcap_000": 16148000.0,
     "shares": 1835000000.0,
-    "free_float_shares": 1651500000.0,
-    "free_float_pct": 0.9,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.9
    },
    "ratios": {
     "Net Profit Margin (%)": {
@@ -36249,9 +34905,6 @@
   "TRG": {
    "name": "TRG Pakistan Limited",
    "sector": "TECHNOLOGY & COMMUNICATION",
-   "weight": 0.41,
-   "mcap_m": 19296.0,
-   "price": 54.43,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -36539,23 +35192,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288286.pdf",
-   "updated": "2026-12-14T15:54",
+   "updated": "2026-12-14T16:43",
    "error": null,
-   "quote": {
-    "pe_ttm": null,
-    "chg_1y": -0.2409,
-    "chg_ytd": -0.253,
-    "low52": 40.12,
-    "high52": 81.42,
-    "ldcp": 54.75,
-    "volume": 1616403.0
-   },
    "equity": {
-    "mcap_000": 29685613.9,
     "shares": 545390665.0,
-    "free_float_shares": 354503932.0,
-    "free_float_pct": 0.65,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.65
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -36588,9 +35230,6 @@
   "UBL": {
    "name": "United Bank Limited",
    "sector": "COMMERCIAL BANKS",
-   "weight": 5.38,
-   "mcap_m": 254032.0,
-   "price": 289.83,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -36915,23 +35554,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287948.pdf",
-   "updated": "2026-12-14T15:54",
+   "updated": "2026-12-14T16:43",
    "error": null,
-   "quote": {
-    "pe_ttm": 5.02,
-    "chg_1y": -0.2366,
-    "chg_ytd": -0.31739999999999996,
-    "low52": 285.0,
-    "high52": 517.0,
-    "ldcp": 294.99,
-    "volume": 7901849.0
-   },
    "equity": {
-    "mcap_000": 725806125.38,
     "shares": 2504247750.0,
-    "free_float_shares": 876486713.0,
-    "free_float_pct": 0.35,
-    "face_value": 5.0
+    "face_value": 5.0,
+    "free_float_pct": 0.35
    },
    "ratios": {
     "Net Profit Margin (%)": {
@@ -36958,9 +35586,6 @@
   "UPFL": {
    "name": "Unilever Pakistan Foods Limited",
    "sector": "FOOD & PERSONAL CARE PRODUCTS",
-   "weight": 0.29,
-   "mcap_m": 13815.0,
-   "price": 26505.3,
    "quarterly": {
     "periods": [
      "Q3 2026",
@@ -37246,23 +35871,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287371.pdf",
-   "updated": "2026-12-14T15:54",
+   "updated": "2026-12-14T16:43",
    "error": null,
-   "quote": {
-    "pe_ttm": 21.93,
-    "chg_1y": -0.0817,
-    "chg_ytd": -0.0857,
-    "low52": 22504.66,
-    "high52": 30675.62,
-    "ldcp": 26278.35,
-    "volume": 93.0
-   },
    "equity": {
-    "mcap_000": 168836958.64,
     "shares": 6369932.0,
-    "free_float_shares": 521215.0,
-    "free_float_pct": 0.0818,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.0818
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -37295,9 +35909,6 @@
   "YOUW": {
    "name": "Yousaf Weaving Mills Limited",
    "sector": "TEXTILE WEAVING",
-   "weight": 0.01,
-   "mcap_m": 598.0,
-   "price": 6.94,
    "quarterly": {
     "periods": [
      "Q1 2027",
@@ -37604,23 +36215,12 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287939.pdf",
-   "updated": "2026-12-14T15:54",
+   "updated": "2026-12-14T16:43",
    "error": null,
-   "quote": {
-    "pe_ttm": null,
-    "chg_1y": 0.2218,
-    "chg_ytd": 0.2924,
-    "low52": 3.19,
-    "high52": 9.59,
-    "ldcp": 7.15,
-    "volume": 3768303.0
-   },
    "equity": {
-    "mcap_000": 1196126.35,
     "shares": 172352500.0,
-    "free_float_shares": 86176250.0,
-    "free_float_pct": 0.5,
-    "face_value": 10.0
+    "face_value": 10.0,
+    "free_float_pct": 0.5
    },
    "ratios": {
     "Gross Profit Margin (%)": {
@@ -37654,1203 +36254,403 @@
  "constituents": [
   {
    "symbol": "ABL",
-   "name": "Allied Bank Limited",
-   "weight": 0.41,
-   "mcap_m": 19473.0,
-   "price": 170.06,
-   "ldcp": 170.11,
-   "chg_pct": -0.0003,
-   "idx_points": -0.18,
-   "volume": 42298.0,
-   "free_float_m": 115.0
+   "name": "Allied Bank Limited"
   },
   {
    "symbol": "ABOT",
-   "name": "Abbott Laboratories (Pakistan) Limited",
-   "weight": 0.46,
-   "mcap_m": 21901.0,
-   "price": 1033.85,
-   "ldcp": 1029.72,
-   "chg_pct": 0.004,
-   "idx_points": 2.8,
-   "volume": 8787.0,
-   "free_float_m": 21.0
+   "name": "Abbott Laboratories (Pakistan) Limited"
   },
   {
    "symbol": "AGP",
-   "name": "AGP Limited",
-   "weight": 0.27,
-   "mcap_m": 12711.0,
-   "price": 151.32,
-   "ldcp": 151.65,
-   "chg_pct": -0.0022,
-   "idx_points": -0.89,
-   "volume": 37857.0,
-   "free_float_m": 84.0
+   "name": "AGP Limited"
   },
   {
    "symbol": "AHCL",
-   "name": "Arif Habib Corporation Limited",
-   "weight": 0.19,
-   "mcap_m": 8754.0,
-   "price": 13.84,
-   "ldcp": 13.94,
-   "chg_pct": -0.0072,
-   "idx_points": -2.02,
-   "volume": 204520.0,
-   "free_float_m": 633.0
+   "name": "Arif Habib Corporation Limited"
   },
   {
    "symbol": "AICL",
-   "name": "Adamjee Insurance Company Limited",
-   "weight": 0.36,
-   "mcap_m": 16850.0,
-   "price": 80.24,
-   "ldcp": 81.13,
-   "chg_pct": -0.011000000000000001,
-   "idx_points": -5.98,
-   "volume": 1293214.0,
-   "free_float_m": 210.0
+   "name": "Adamjee Insurance Company Limited"
   },
   {
    "symbol": "AIRLINK",
-   "name": "Air Link Communication Limited",
-   "weight": 0.27,
-   "mcap_m": 12790.0,
-   "price": 107.86,
-   "ldcp": 108.98,
-   "chg_pct": -0.0103,
-   "idx_points": -4.25,
-   "volume": 340731.0,
-   "free_float_m": 119.0
+   "name": "Air Link Communication Limited"
   },
   {
    "symbol": "AKBL",
-   "name": "Askari Bank Limited",
-   "weight": 1.05,
-   "mcap_m": 49605.0,
-   "price": 114.09,
-   "ldcp": 111.51,
-   "chg_pct": 0.0231,
-   "idx_points": 35.9,
-   "volume": 2007257.0,
-   "free_float_m": 435.0
+   "name": "Askari Bank Limited"
   },
   {
    "symbol": "APL",
-   "name": "Attock Petroleum Limited",
-   "weight": 0.37,
-   "mcap_m": 17607.0,
-   "price": 566.06,
-   "ldcp": 564.39,
-   "chg_pct": 0.003,
-   "idx_points": 1.66,
-   "volume": 20691.0,
-   "free_float_m": 31.0
+   "name": "Attock Petroleum Limited"
   },
   {
    "symbol": "ATLH",
-   "name": "Atlas Honda Limited",
-   "weight": 0.43,
-   "mcap_m": 20213.0,
-   "price": 1628.95,
-   "ldcp": 1625.61,
-   "chg_pct": 0.0021,
-   "idx_points": 1.33,
-   "volume": 1852.0,
-   "free_float_m": 12.0
+   "name": "Atlas Honda Limited"
   },
   {
    "symbol": "ATRL",
-   "name": "Attock Refinery Limited",
-   "weight": 0.78,
-   "mcap_m": 36727.0,
-   "price": 861.2,
-   "ldcp": 874.34,
-   "chg_pct": -0.015,
-   "idx_points": -17.93,
-   "volume": 299586.0,
-   "free_float_m": 43.0
+   "name": "Attock Refinery Limited"
   },
   {
    "symbol": "BAFL",
-   "name": "Bank Alfalah Limited",
-   "weight": 1.75,
-   "mcap_m": 82796.0,
-   "price": 58.33,
-   "ldcp": 57.14,
-   "chg_pct": 0.0208,
-   "idx_points": 54.06,
-   "volume": 2276484.0,
-   "free_float_m": 1419.0
+   "name": "Bank Alfalah Limited"
   },
   {
    "symbol": "BAHL",
-   "name": "Bank AL Habib Limited",
-   "weight": 2.9,
-   "mcap_m": 136739.0,
-   "price": 164.04,
-   "ldcp": 163.66,
-   "chg_pct": 0.0023,
-   "idx_points": 10.14,
-   "volume": 594823.0,
-   "free_float_m": 834.0
+   "name": "Bank AL Habib Limited"
   },
   {
    "symbol": "BML",
-   "name": "Bank Makramah Limited",
-   "weight": 0.27,
-   "mcap_m": 12840.0,
-   "price": 62.46,
-   "ldcp": 62.69,
-   "chg_pct": -0.0037,
-   "idx_points": -1.51,
-   "volume": 508273.0,
-   "free_float_m": 206.0
+   "name": "Bank Makramah Limited"
   },
   {
    "symbol": "BNWM",
-   "name": "Bannu Woollen Mills Limited",
-   "weight": 0.01,
-   "mcap_m": 295.0,
-   "price": 62.15,
-   "ldcp": 63.08,
-   "chg_pct": -0.0147,
-   "idx_points": -0.14,
-   "volume": 6540.0,
-   "free_float_m": 5.0
+   "name": "Bannu Woollen Mills Limited"
   },
   {
    "symbol": "BOP",
-   "name": "The Bank of Punjab",
-   "weight": 0.86,
-   "mcap_m": 40568.0,
-   "price": 29.35,
-   "ldcp": 29.25,
-   "chg_pct": 0.0034000000000000002,
-   "idx_points": 4.42,
-   "volume": 7220815.0,
-   "free_float_m": 1382.0
+   "name": "The Bank of Punjab"
   },
   {
    "symbol": "BWCL",
-   "name": "Bestway Cement Limited",
-   "weight": 0.57,
-   "mcap_m": 26698.0,
-   "price": 447.76,
-   "ldcp": 446.31,
-   "chg_pct": 0.0033,
-   "idx_points": 2.77,
-   "volume": 110213.0,
-   "free_float_m": 60.0
+   "name": "Bestway Cement Limited"
   },
   {
    "symbol": "CHCC",
-   "name": "Cherat Cement Company Limited",
-   "weight": 0.72,
-   "mcap_m": 34148.0,
-   "price": 292.92,
-   "ldcp": 293.58,
-   "chg_pct": -0.0022,
-   "idx_points": -2.46,
-   "volume": 28619.0,
-   "free_float_m": 117.0
+   "name": "Cherat Cement Company Limited"
   },
   {
    "symbol": "CNERGY",
-   "name": "Cnergyico PK  Limited",
-   "weight": 0.33,
-   "mcap_m": 15711.0,
-   "price": 11.44,
-   "ldcp": 11.4,
-   "chg_pct": 0.0034999999999999996,
-   "idx_points": 1.76,
-   "volume": 6646012.0,
-   "free_float_m": 1373.0
+   "name": "Cnergyico PK  Limited"
   },
   {
    "symbol": "COLG",
-   "name": "Colgate-Palmolive (Pakistan) Limited",
-   "weight": 0.66,
-   "mcap_m": 31330.0,
-   "price": 1290.49,
-   "ldcp": 1270.51,
-   "chg_pct": 0.015700000000000002,
-   "idx_points": 15.52,
-   "volume": 59499.0,
-   "free_float_m": 24.0
+   "name": "Colgate-Palmolive (Pakistan) Limited"
   },
   {
    "symbol": "CPHL",
-   "name": "Citi Pharma Ltd.",
-   "weight": 0.14,
-   "mcap_m": 6791.0,
-   "price": 59.45,
-   "ldcp": 59.63,
-   "chg_pct": -0.003,
-   "idx_points": -0.66,
-   "volume": 132187.0,
-   "free_float_m": 114.0
+   "name": "Citi Pharma Ltd."
   },
   {
    "symbol": "DCR",
-   "name": "Dolmen City REIT",
-   "weight": 0.46,
-   "mcap_m": 21542.0,
-   "price": 38.75,
-   "ldcp": 38.64,
-   "chg_pct": 0.0029,
-   "idx_points": 1.96,
-   "volume": 204465.0,
-   "free_float_m": 556.0
+   "name": "Dolmen City REIT"
   },
   {
    "symbol": "DGKC",
-   "name": "D.G. Khan Cement Company Limited",
-   "weight": 0.94,
-   "mcap_m": 44283.0,
-   "price": 202.15,
-   "ldcp": 202.69,
-   "chg_pct": -0.0027,
-   "idx_points": -3.79,
-   "volume": 1431599.0,
-   "free_float_m": 219.0
+   "name": "D.G. Khan Cement Company Limited"
   },
   {
    "symbol": "EFERT",
-   "name": "Engro Fertilizers Limited",
-   "weight": 2.79,
-   "mcap_m": 131894.0,
-   "price": 219.5,
-   "ldcp": 217.4,
-   "chg_pct": 0.0097,
-   "idx_points": 40.39,
-   "volume": 485375.0,
-   "free_float_m": 601.0
+   "name": "Engro Fertilizers Limited"
   },
   {
    "symbol": "ENGROH",
-   "name": "Engro Holdings Limited",
-   "weight": 5.8,
-   "mcap_m": 273644.0,
-   "price": 302.98,
-   "ldcp": 302.58,
-   "chg_pct": 0.0013,
-   "idx_points": 11.56,
-   "volume": 648064.0,
-   "free_float_m": 903.0
+   "name": "Engro Holdings Limited"
   },
   {
    "symbol": "FABL",
-   "name": "Faysal Bank Limited",
-   "weight": 1.06,
-   "mcap_m": 49932.0,
-   "price": 94.0,
-   "ldcp": 92.99,
-   "chg_pct": 0.0109,
-   "idx_points": 17.17,
-   "volume": 1155489.0,
-   "free_float_m": 531.0
+   "name": "Faysal Bank Limited"
   },
   {
    "symbol": "FATIMA",
-   "name": "Fatima Fertilizer Company Limited",
-   "weight": 0.99,
-   "mcap_m": 46967.0,
-   "price": 149.1,
-   "ldcp": 150.0,
-   "chg_pct": -0.006,
-   "idx_points": -9.07,
-   "volume": 200425.0,
-   "free_float_m": 315.0
+   "name": "Fatima Fertilizer Company Limited"
   },
   {
    "symbol": "FCCL",
-   "name": "Fauji Cement Company Limited",
-   "weight": 1.07,
-   "mcap_m": 50643.0,
-   "price": 58.99,
-   "ldcp": 58.88,
-   "chg_pct": 0.0019,
-   "idx_points": 3.02,
-   "volume": 5296552.0,
-   "free_float_m": 858.0
+   "name": "Fauji Cement Company Limited"
   },
   {
    "symbol": "FFC",
-   "name": "Fauji Fertilizer Company Limited",
-   "weight": 9.68,
-   "mcap_m": 457236.0,
-   "price": 577.71,
-   "ldcp": 576.35,
-   "chg_pct": 0.0024,
-   "idx_points": 34.45,
-   "volume": 670259.0,
-   "free_float_m": 791.0
+   "name": "Fauji Fertilizer Company Limited"
   },
   {
    "symbol": "FFL",
-   "name": "Fauji Foods Limited",
-   "weight": 0.15,
-   "mcap_m": 7303.0,
-   "price": 14.49,
-   "ldcp": 14.87,
-   "chg_pct": -0.0255,
-   "idx_points": -6.13,
-   "volume": 1219302.0,
-   "free_float_m": 504.0
+   "name": "Fauji Foods Limited"
   },
   {
    "symbol": "FHAM",
-   "name": "First Habib Modaraba",
-   "weight": 0.06,
-   "mcap_m": 2687.0,
-   "price": 28.52,
-   "ldcp": 28.4,
-   "chg_pct": 0.0042,
-   "idx_points": 0.36,
-   "volume": 11433.0,
-   "free_float_m": 94.0
+   "name": "First Habib Modaraba"
   },
   {
    "symbol": "GADT",
-   "name": "Gadoon Textile Mills Limited",
-   "weight": 0.05,
-   "mcap_m": 2491.0,
-   "price": 296.28,
-   "ldcp": 299.17,
-   "chg_pct": -0.0097,
-   "idx_points": -0.78,
-   "volume": 10185.0,
-   "free_float_m": 8.0
+   "name": "Gadoon Textile Mills Limited"
   },
   {
    "symbol": "GAL",
-   "name": "Ghandhara Automobiles Limited",
-   "weight": 0.25,
-   "mcap_m": 11707.0,
-   "price": 513.45,
-   "ldcp": 524.48,
-   "chg_pct": -0.021,
-   "idx_points": -8.05,
-   "volume": 173905.0,
-   "free_float_m": 23.0
+   "name": "Ghandhara Automobiles Limited"
   },
   {
    "symbol": "GHGL",
-   "name": "Ghani Glass Limited",
-   "weight": 0.28,
-   "mcap_m": 13247.0,
-   "price": 37.86,
-   "ldcp": 38.42,
-   "chg_pct": -0.0146,
-   "idx_points": -6.27,
-   "volume": 90585.0,
-   "free_float_m": 350.0
+   "name": "Ghani Glass Limited"
   },
   {
    "symbol": "GHNI",
-   "name": "Ghandhara Industries Limited",
-   "weight": 0.36,
-   "mcap_m": 17001.0,
-   "price": 1139.98,
-   "ldcp": 1153.89,
-   "chg_pct": -0.012,
-   "idx_points": -6.64,
-   "volume": 35713.0,
-   "free_float_m": 15.0
+   "name": "Ghandhara Industries Limited"
   },
   {
    "symbol": "GLAXO",
-   "name": "GlaxoSmithKline Pakistan Limited",
-   "weight": 0.45,
-   "mcap_m": 21130.0,
-   "price": 331.75,
-   "ldcp": 332.22,
-   "chg_pct": -0.0014000000000000002,
-   "idx_points": -0.96,
-   "volume": 53930.0,
-   "free_float_m": 64.0
+   "name": "GlaxoSmithKline Pakistan Limited"
   },
   {
    "symbol": "HALEON",
-   "name": "Haleon Pakistan Limited",
-   "weight": 0.22,
-   "mcap_m": 10546.0,
-   "price": 670.12,
-   "ldcp": 670.1,
-   "chg_pct": 0.0,
-   "idx_points": 0.01,
-   "volume": 8221.0,
-   "free_float_m": 16.0
+   "name": "Haleon Pakistan Limited"
   },
   {
    "symbol": "HBL",
-   "name": "Habib Bank Limited",
-   "weight": 3.56,
-   "mcap_m": 167878.0,
-   "price": 286.12,
-   "ldcp": 287.41,
-   "chg_pct": -0.0045000000000000005,
-   "idx_points": -24.22,
-   "volume": 1233148.0,
-   "free_float_m": 587.0
+   "name": "Habib Bank Limited"
   },
   {
    "symbol": "HCAR",
-   "name": "Honda Atlas Cars (Pakistan) Limited",
-   "weight": 0.12,
-   "mcap_m": 5524.0,
-   "price": 193.42,
-   "ldcp": 195.18,
-   "chg_pct": -0.009000000000000001,
-   "idx_points": -1.61,
-   "volume": 99230.0,
-   "free_float_m": 29.0
+   "name": "Honda Atlas Cars (Pakistan) Limited"
   },
   {
    "symbol": "HGFA",
-   "name": "HBL Growth Fund",
-   "weight": 0.08,
-   "mcap_m": 3625.0,
-   "price": 13.66,
-   "ldcp": 13.81,
-   "chg_pct": -0.0109,
-   "idx_points": -1.27,
-   "volume": 50925.0,
-   "free_float_m": 265.0
+   "name": "HBL Growth Fund"
   },
   {
    "symbol": "HINOON",
-   "name": "Highnoon Laboratories Limited",
-   "weight": 0.44,
-   "mcap_m": 20637.0,
-   "price": 973.75,
-   "ldcp": 968.78,
-   "chg_pct": 0.0051,
-   "idx_points": 3.37,
-   "volume": 3972.0,
-   "free_float_m": 21.0
+   "name": "Highnoon Laboratories Limited"
   },
   {
    "symbol": "HMB",
-   "name": "Habib Metropolitan Bank Limited",
-   "weight": 1.02,
-   "mcap_m": 48119.0,
-   "price": 102.05,
-   "ldcp": 102.42,
-   "chg_pct": -0.0036,
-   "idx_points": -5.58,
-   "volume": 96573.0,
-   "free_float_m": 472.0
+   "name": "Habib Metropolitan Bank Limited"
   },
   {
    "symbol": "HUBC",
-   "name": "The Hub Power Company Limited",
-   "weight": 4.34,
-   "mcap_m": 204915.0,
-   "price": 210.63,
-   "ldcp": 210.97,
-   "chg_pct": -0.0016,
-   "idx_points": -10.59,
-   "volume": 2332856.0,
-   "free_float_m": 973.0
+   "name": "The Hub Power Company Limited"
   },
   {
    "symbol": "IBFL",
-   "name": "Ibrahim Fibres Limited",
-   "weight": 0.08,
-   "mcap_m": 3876.0,
-   "price": 249.63,
-   "ldcp": 251.63,
-   "chg_pct": -0.0079,
-   "idx_points": -0.99,
-   "volume": 403.0,
-   "free_float_m": 16.0
+   "name": "Ibrahim Fibres Limited"
   },
   {
    "symbol": "ILP",
-   "name": "Interloop Limited",
-   "weight": 0.6,
-   "mcap_m": 28542.0,
-   "price": 101.81,
-   "ldcp": 101.01,
-   "chg_pct": 0.0079,
-   "idx_points": 7.18,
-   "volume": 68390.0,
-   "free_float_m": 280.0
+   "name": "Interloop Limited"
   },
   {
    "symbol": "IMAGE",
-   "name": "Image Pakistan Limited",
-   "weight": 0.07,
-   "mcap_m": 3302.0,
-   "price": 22.05,
-   "ldcp": 22.06,
-   "chg_pct": -0.0004,
-   "idx_points": -0.05,
-   "volume": 42009.0,
-   "free_float_m": 150.0
+   "name": "Image Pakistan Limited"
   },
   {
    "symbol": "INDU",
-   "name": "Indus Motor Company Limited",
-   "weight": 0.54,
-   "mcap_m": 25432.0,
-   "price": 1816.63,
-   "ldcp": 1829.2,
-   "chg_pct": -0.0069,
-   "idx_points": -5.63,
-   "volume": 5323.0,
-   "free_float_m": 14.0
+   "name": "Indus Motor Company Limited"
   },
   {
    "symbol": "INIL",
-   "name": "International Industries Limited",
-   "weight": 0.18,
-   "mcap_m": 8539.0,
-   "price": 143.89,
-   "ldcp": 143.86,
-   "chg_pct": 0.0002,
-   "idx_points": 0.06,
-   "volume": 23401.0,
-   "free_float_m": 59.0
+   "name": "International Industries Limited"
   },
   {
    "symbol": "ISL",
-   "name": "International Steels Limited",
-   "weight": 0.26,
-   "mcap_m": 12424.0,
-   "price": 81.6,
-   "ldcp": 81.52,
-   "chg_pct": 0.001,
-   "idx_points": 0.39,
-   "volume": 25036.0,
-   "free_float_m": 152.0
+   "name": "International Steels Limited"
   },
   {
    "symbol": "JDWS",
-   "name": "JDW Sugar Mills Limited",
-   "weight": 0.17,
-   "mcap_m": 7956.0,
-   "price": 918.03,
-   "ldcp": 917.28,
-   "chg_pct": 0.0008,
-   "idx_points": 0.21,
-   "volume": 752.0,
-   "free_float_m": 9.0
+   "name": "JDW Sugar Mills Limited"
   },
   {
    "symbol": "JVDC",
-   "name": "Javedan Corporation Limited",
-   "weight": 0.55,
-   "mcap_m": 25885.0,
-   "price": 135.93,
-   "ldcp": 137.6,
-   "chg_pct": -0.0121,
-   "idx_points": -10.18,
-   "volume": 145811.0,
-   "free_float_m": 190.0
+   "name": "Javedan Corporation Limited"
   },
   {
    "symbol": "KAPCO",
-   "name": "Kot Addu Power Company Limited",
-   "weight": 0.26,
-   "mcap_m": 12270.0,
-   "price": 26.87,
-   "ldcp": 26.93,
-   "chg_pct": -0.0022,
-   "idx_points": -0.88,
-   "volume": 201988.0,
-   "free_float_m": 457.0
+   "name": "Kot Addu Power Company Limited"
   },
   {
    "symbol": "KEL",
-   "name": "K-Electric Limited",
-   "weight": 0.34,
-   "mcap_m": 15962.0,
-   "price": 5.78,
-   "ldcp": 5.83,
-   "chg_pct": -0.0086,
-   "idx_points": -4.42,
-   "volume": 2183813.0,
-   "free_float_m": 2762.0
+   "name": "K-Electric Limited"
   },
   {
    "symbol": "KOHC",
-   "name": "Kohat Cement Company Limited",
-   "weight": 0.45,
-   "mcap_m": 21098.0,
-   "price": 91.8,
-   "ldcp": 90.35,
-   "chg_pct": 0.016,
-   "idx_points": 10.67,
-   "volume": 1722706.0,
-   "free_float_m": 230.0
+   "name": "Kohat Cement Company Limited"
   },
   {
    "symbol": "KTML",
-   "name": "Kohinoor Textile Mills Limited",
-   "weight": 0.25,
-   "mcap_m": 11779.0,
-   "price": 43.74,
-   "ldcp": 44.01,
-   "chg_pct": -0.0060999999999999995,
-   "idx_points": -2.33,
-   "volume": 78764.0,
-   "free_float_m": 269.0
+   "name": "Kohinoor Textile Mills Limited"
   },
   {
    "symbol": "LCI",
-   "name": "Lucky Core Industries Limited",
-   "weight": 0.35,
-   "mcap_m": 16568.0,
-   "price": 179.39,
-   "ldcp": 180.01,
-   "chg_pct": -0.0034000000000000002,
-   "idx_points": -1.83,
-   "volume": 18518.0,
-   "free_float_m": 92.0
+   "name": "Lucky Core Industries Limited"
   },
   {
    "symbol": "LUCK",
-   "name": "Lucky Cement Limited",
-   "weight": 3.88,
-   "mcap_m": 183280.0,
-   "price": 417.02,
-   "ldcp": 418.93,
-   "chg_pct": -0.0046,
-   "idx_points": -26.87,
-   "volume": 792269.0,
-   "free_float_m": 440.0
+   "name": "Lucky Cement Limited"
   },
   {
    "symbol": "MARI",
-   "name": "Mari Energies Limited",
-   "weight": 3.53,
-   "mcap_m": 166889.0,
-   "price": 695.01,
-   "ldcp": 693.8,
-   "chg_pct": 0.0017000000000000001,
-   "idx_points": 9.3,
-   "volume": 372183.0,
-   "free_float_m": 240.0
+   "name": "Mari Energies Limited"
   },
   {
    "symbol": "MCB",
-   "name": "MCB Bank Limited",
-   "weight": 3.43,
-   "mcap_m": 161765.0,
-   "price": 390.01,
-   "ldcp": 385.91,
-   "chg_pct": 0.0106,
-   "idx_points": 54.43,
-   "volume": 362196.0,
-   "free_float_m": 415.0
+   "name": "MCB Bank Limited"
   },
   {
    "symbol": "MEBL",
-   "name": "Meezan Bank Limited",
-   "weight": 5.17,
-   "mcap_m": 244017.0,
-   "price": 540.13,
-   "ldcp": 539.54,
-   "chg_pct": 0.0011,
-   "idx_points": 8.53,
-   "volume": 439260.0,
-   "free_float_m": 452.0
+   "name": "Meezan Bank Limited"
   },
   {
    "symbol": "MLCF",
-   "name": "Maple Leaf Cement Factory Limited",
-   "weight": 1.03,
-   "mcap_m": 48701.0,
-   "price": 103.31,
-   "ldcp": 103.68,
-   "chg_pct": -0.0036,
-   "idx_points": -5.58,
-   "volume": 4448692.0,
-   "free_float_m": 471.0
+   "name": "Maple Leaf Cement Factory Limited"
   },
   {
    "symbol": "MTL",
-   "name": "Millat Tractors Limited",
-   "weight": 1.12,
-   "mcap_m": 52876.0,
-   "price": 294.47,
-   "ldcp": 295.94,
-   "chg_pct": -0.005,
-   "idx_points": -8.45,
-   "volume": 109400.0,
-   "free_float_m": 180.0
+   "name": "Millat Tractors Limited"
   },
   {
    "symbol": "MUREB",
-   "name": "Murree Brewery Company Limited",
-   "weight": 0.21,
-   "mcap_m": 9887.0,
-   "price": 893.53,
-   "ldcp": 900.23,
-   "chg_pct": -0.0074,
-   "idx_points": -2.37,
-   "volume": 1768.0,
-   "free_float_m": 11.0
+   "name": "Murree Brewery Company Limited"
   },
   {
    "symbol": "NATF",
-   "name": "National Foods Limited",
-   "weight": 0.42,
-   "mcap_m": 19943.0,
-   "price": 68.44,
-   "ldcp": 68.82,
-   "chg_pct": -0.0055000000000000005,
-   "idx_points": -3.54,
-   "volume": 578292.0,
-   "free_float_m": 291.0
+   "name": "National Foods Limited"
   },
   {
    "symbol": "NBP",
-   "name": "National Bank of Pakistan",
-   "weight": 1.9,
-   "mcap_m": 89937.0,
-   "price": 176.27,
-   "ldcp": 176.48,
-   "chg_pct": -0.0012,
-   "idx_points": -3.43,
-   "volume": 880660.0,
-   "free_float_m": 510.0
+   "name": "National Bank of Pakistan"
   },
   {
    "symbol": "NCPL",
-   "name": "Nishat Chunian Power Limited",
-   "weight": 0.19,
-   "mcap_m": 9144.0,
-   "price": 45.26,
-   "ldcp": 47.09,
-   "chg_pct": -0.038900000000000004,
-   "idx_points": -11.83,
-   "volume": 1791463.0,
-   "free_float_m": 202.0
+   "name": "Nishat Chunian Power Limited"
   },
   {
    "symbol": "NESTLE",
-   "name": "Nestle Pakistan Limited",
-   "weight": 0.69,
-   "mcap_m": 32425.0,
-   "price": 7149.91,
-   "ldcp": 7080.0,
-   "chg_pct": 0.009899999999999999,
-   "idx_points": 10.15,
-   "volume": 940.0,
-   "free_float_m": 5.0
+   "name": "Nestle Pakistan Limited"
   },
   {
    "symbol": "NML",
-   "name": "Nishat Mills Limited",
-   "weight": 0.43,
-   "mcap_m": 20398.0,
-   "price": 128.92,
-   "ldcp": 128.06,
-   "chg_pct": 0.0067,
-   "idx_points": 4.35,
-   "volume": 326083.0,
-   "free_float_m": 158.0
+   "name": "Nishat Mills Limited"
   },
   {
    "symbol": "NOVENTRA",
-   "name": "Noventra Limited",
-   "weight": 0.19,
-   "mcap_m": 9100.0,
-   "price": 24.04,
-   "ldcp": 24.11,
-   "chg_pct": -0.0029,
-   "idx_points": -0.85,
-   "volume": 900990.0,
-   "free_float_m": 379.0
+   "name": "Noventra Limited"
   },
   {
    "symbol": "NPL",
-   "name": "Nishat Power Limited",
-   "weight": 0.17,
-   "mcap_m": 8159.0,
-   "price": 47.14,
-   "ldcp": 48.66,
-   "chg_pct": -0.031200000000000002,
-   "idx_points": -8.42,
-   "volume": 1004591.0,
-   "free_float_m": 173.0
+   "name": "Nishat Power Limited"
   },
   {
    "symbol": "OGDC",
-   "name": "Oil & Gas Development Company Limited",
-   "weight": 3.89,
-   "mcap_m": 183742.0,
-   "price": 284.81,
-   "ldcp": 290.69,
-   "chg_pct": -0.0202,
-   "idx_points": -121.41,
-   "volume": 2705968.0,
-   "free_float_m": 645.0
+   "name": "Oil & Gas Development Company Limited"
   },
   {
    "symbol": "PAEL",
-   "name": "Pak Elektron Limited",
-   "weight": 0.34,
-   "mcap_m": 16241.0,
-   "price": 31.97,
-   "ldcp": 32.04,
-   "chg_pct": -0.0022,
-   "idx_points": -1.14,
-   "volume": 1013077.0,
-   "free_float_m": 508.0
+   "name": "Pak Elektron Limited"
   },
   {
    "symbol": "PAKT",
-   "name": "Pakistan Tobacco Company Limited",
-   "weight": 0.42,
-   "mcap_m": 19887.0,
-   "price": 1575.72,
-   "ldcp": 1565.0,
-   "chg_pct": 0.0069,
-   "idx_points": 4.33,
-   "volume": 1905.0,
-   "free_float_m": 13.0
+   "name": "Pakistan Tobacco Company Limited"
   },
   {
    "symbol": "PGLC",
-   "name": "Pak-Gulf Leasing Company Limited",
-   "weight": 0.0,
-   "mcap_m": 171.0,
-   "price": 17.29,
-   "ldcp": 17.29,
-   "chg_pct": 0.0,
-   "idx_points": 0.0,
-   "volume": 49651.0,
-   "free_float_m": 10.0
+   "name": "Pak-Gulf Leasing Company Limited"
   },
   {
    "symbol": "PIBTL",
-   "name": "Pakistan International Bulk Terminal",
-   "weight": 0.23,
-   "mcap_m": 10797.0,
-   "price": 12.09,
-   "ldcp": 12.38,
-   "chg_pct": -0.023399999999999997,
-   "idx_points": -8.29,
-   "volume": 5634925.0,
-   "free_float_m": 893.0
+   "name": "Pakistan International Bulk Terminal"
   },
   {
    "symbol": "PIOC",
-   "name": "Pioneer Cement Limited",
-   "weight": 0.19,
-   "mcap_m": 9177.0,
-   "price": 269.35,
-   "ldcp": 269.36,
-   "chg_pct": 0.0,
-   "idx_points": -0.01,
-   "volume": 83766.0,
-   "free_float_m": 34.0
+   "name": "Pioneer Cement Limited"
   },
   {
    "symbol": "PKGS",
-   "name": "Packages Limited",
-   "weight": 0.24,
-   "mcap_m": 11230.0,
-   "price": 628.22,
-   "ldcp": 629.71,
-   "chg_pct": -0.0024,
-   "idx_points": -0.85,
-   "volume": 813.0,
-   "free_float_m": 18.0
+   "name": "Packages Limited"
   },
   {
    "symbol": "POL",
-   "name": "Pakistan Oilfields Limited",
-   "weight": 1.84,
-   "mcap_m": 86833.0,
-   "price": 668.03,
-   "ldcp": 666.96,
-   "chg_pct": 0.0016,
-   "idx_points": 4.45,
-   "volume": 112602.0,
-   "free_float_m": 130.0
+   "name": "Pakistan Oilfields Limited"
   },
   {
    "symbol": "POWER",
-   "name": "Power Cement Limited",
-   "weight": 0.2,
-   "mcap_m": 9539.0,
-   "price": 21.08,
-   "ldcp": 21.27,
-   "chg_pct": -0.0089,
-   "idx_points": -2.75,
-   "volume": 312018.0,
-   "free_float_m": 453.0
+   "name": "Power Cement Limited"
   },
   {
    "symbol": "PPL",
-   "name": "Pakistan Petroleum Limited",
-   "weight": 2.91,
-   "mcap_m": 137476.0,
-   "price": 205.31,
-   "ldcp": 207.13,
-   "chg_pct": -0.0088,
-   "idx_points": -39.0,
-   "volume": 857380.0,
-   "free_float_m": 670.0
+   "name": "Pakistan Petroleum Limited"
   },
   {
    "symbol": "PSEL",
-   "name": "Pakistan Services Limited",
-   "weight": 0.76,
-   "mcap_m": 36041.0,
-   "price": 1169.39,
-   "ldcp": 1169.12,
-   "chg_pct": 0.0002,
-   "idx_points": 0.27,
-   "volume": 859.0,
-   "free_float_m": 31.0
+   "name": "Pakistan Services Limited"
   },
   {
    "symbol": "PSO",
-   "name": "Pakistan State Oil Company Limited",
-   "weight": 1.75,
-   "mcap_m": 82857.0,
-   "price": 352.98,
-   "ldcp": 353.17,
-   "chg_pct": -0.0005,
-   "idx_points": -1.43,
-   "volume": 481561.0,
-   "free_float_m": 235.0
+   "name": "Pakistan State Oil Company Limited"
   },
   {
    "symbol": "PSX",
-   "name": "Pakistan Stock Exchange Limited",
-   "weight": 0.43,
-   "mcap_m": 20077.0,
-   "price": 41.75,
-   "ldcp": 42.02,
-   "chg_pct": -0.0064,
-   "idx_points": -4.16,
-   "volume": 261846.0,
-   "free_float_m": 481.0
+   "name": "Pakistan Stock Exchange Limited"
   },
   {
    "symbol": "PTC",
-   "name": "Pakistan Telecommunication Company Ltd",
-   "weight": 0.56,
-   "mcap_m": 26321.0,
-   "price": 44.36,
-   "ldcp": 43.29,
-   "chg_pct": 0.024700000000000003,
-   "idx_points": 20.32,
-   "volume": 4939000.0,
-   "free_float_m": 593.0
+   "name": "Pakistan Telecommunication Company Ltd"
   },
   {
    "symbol": "SAZEW",
-   "name": "Sazgar Engineering Works Limited",
-   "weight": 0.58,
-   "mcap_m": 27579.0,
-   "price": 1303.61,
-   "ldcp": 1359.22,
-   "chg_pct": -0.0409,
-   "idx_points": -37.65,
-   "volume": 459768.0,
-   "free_float_m": 21.0
+   "name": "Sazgar Engineering Works Limited"
   },
   {
    "symbol": "SCBPL",
-   "name": "Standard Chartered Bank (Pak) Ltd",
-   "weight": 0.24,
-   "mcap_m": 11458.0,
-   "price": 59.19,
-   "ldcp": 59.05,
-   "chg_pct": 0.0024,
-   "idx_points": 0.87,
-   "volume": 12727.0,
-   "free_float_m": 194.0
+   "name": "Standard Chartered Bank (Pak) Ltd"
   },
   {
    "symbol": "SEARL",
-   "name": "The Searle Company Limited",
-   "weight": 0.48,
-   "mcap_m": 22585.0,
-   "price": 76.79,
-   "ldcp": 77.58,
-   "chg_pct": -0.0102,
-   "idx_points": -7.44,
-   "volume": 676015.0,
-   "free_float_m": 294.0
+   "name": "The Searle Company Limited"
   },
   {
    "symbol": "SHFA",
-   "name": "Shifa International Hospitals Limited",
-   "weight": 0.26,
-   "mcap_m": 12473.0,
-   "price": 438.46,
-   "ldcp": 440.51,
-   "chg_pct": -0.0046,
-   "idx_points": -1.87,
-   "volume": 16346.0,
-   "free_float_m": 28.0
+   "name": "Shifa International Hospitals Limited"
   },
   {
    "symbol": "SNGP",
-   "name": "Sui Northern Gas Pipelines Limited",
-   "weight": 0.46,
-   "mcap_m": 21820.0,
-   "price": 86.01,
-   "ldcp": 87.23,
-   "chg_pct": -0.013999999999999999,
-   "idx_points": -9.91,
-   "volume": 495293.0,
-   "free_float_m": 254.0
+   "name": "Sui Northern Gas Pipelines Limited"
   },
   {
    "symbol": "SRVI",
-   "name": "Service Industries Limited",
-   "weight": 0.76,
-   "mcap_m": 35742.0,
-   "price": 169.04,
-   "ldcp": 166.8,
-   "chg_pct": 0.0134,
-   "idx_points": 15.16,
-   "volume": 32033.0,
-   "free_float_m": 211.0
+   "name": "Service Industries Limited"
   },
   {
    "symbol": "SSGC",
-   "name": "Sui Southern Gas Company Limited",
-   "weight": 0.16,
-   "mcap_m": 7698.0,
-   "price": 22.85,
-   "ldcp": 22.95,
-   "chg_pct": -0.0044,
-   "idx_points": -1.08,
-   "volume": 994221.0,
-   "free_float_m": 337.0
+   "name": "Sui Southern Gas Company Limited"
   },
   {
    "symbol": "SSOM",
-   "name": "S.S.Oil Mills Limited",
-   "weight": 0.02,
-   "mcap_m": 854.0,
-   "price": 610.8,
-   "ldcp": 657.65,
-   "chg_pct": -0.0712,
-   "idx_points": -2.1,
-   "volume": 423997.0,
-   "free_float_m": 1.0
+   "name": "S.S.Oil Mills Limited"
   },
   {
    "symbol": "SYS",
-   "name": "Systems Limited",
-   "weight": 2.51,
-   "mcap_m": 118372.0,
-   "price": 118.95,
-   "ldcp": 117.86,
-   "chg_pct": 0.0092,
-   "idx_points": 34.72,
-   "volume": 913311.0,
-   "free_float_m": 995.0
+   "name": "Systems Limited"
   },
   {
    "symbol": "TGL",
-   "name": "Tariq Glass Industries Limited",
-   "weight": 0.28,
-   "mcap_m": 13047.0,
-   "price": 189.45,
-   "ldcp": 190.83,
-   "chg_pct": -0.0072,
-   "idx_points": -3.04,
-   "volume": 55184.0,
-   "free_float_m": 69.0
+   "name": "Tariq Glass Industries Limited"
   },
   {
    "symbol": "THALL",
-   "name": "Thal Limited",
-   "weight": 0.37,
-   "mcap_m": 17242.0,
-   "price": 531.95,
-   "ldcp": 534.63,
-   "chg_pct": -0.005,
-   "idx_points": -2.78,
-   "volume": 1853.0,
-   "free_float_m": 32.0
+   "name": "Thal Limited"
   },
   {
    "symbol": "THCCL",
-   "name": "Thatta Cement Company Limited",
-   "weight": 0.27,
-   "mcap_m": 12823.0,
-   "price": 73.48,
-   "ldcp": 73.97,
-   "chg_pct": -0.0066,
-   "idx_points": -2.74,
-   "volume": 382142.0,
-   "free_float_m": 175.0
+   "name": "Thatta Cement Company Limited"
   },
   {
    "symbol": "TPLRF1",
-   "name": "TPL REIT Fund I",
-   "weight": 0.31,
-   "mcap_m": 14533.0,
-   "price": 8.8,
-   "ldcp": 8.77,
-   "chg_pct": 0.0034000000000000002,
-   "idx_points": 1.59,
-   "volume": 4959988.0,
-   "free_float_m": 1652.0
+   "name": "TPL REIT Fund I"
   },
   {
    "symbol": "TRG",
-   "name": "TRG Pakistan Limited",
-   "weight": 0.41,
-   "mcap_m": 19296.0,
-   "price": 54.43,
-   "ldcp": 54.75,
-   "chg_pct": -0.0058,
-   "idx_points": -3.63,
-   "volume": 1544736.0,
-   "free_float_m": 355.0
+   "name": "TRG Pakistan Limited"
   },
   {
    "symbol": "UBL",
-   "name": "United Bank Limited",
-   "weight": 5.38,
-   "mcap_m": 254032.0,
-   "price": 289.83,
-   "ldcp": 294.99,
-   "chg_pct": -0.0175,
-   "idx_points": -144.75,
-   "volume": 7886328.0,
-   "free_float_m": 876.0
+   "name": "United Bank Limited"
   },
   {
    "symbol": "UPFL",
-   "name": "Unilever Pakistan Foods Limited",
-   "weight": 0.29,
-   "mcap_m": 13815.0,
-   "price": 26505.3,
-   "ldcp": 26278.35,
-   "chg_pct": 0.0086,
-   "idx_points": 3.79,
-   "volume": 93.0,
-   "free_float_m": 1.0
+   "name": "Unilever Pakistan Foods Limited"
   },
   {
    "symbol": "YOUW",
-   "name": "Yousaf Weaving Mills Limited",
-   "weight": 0.01,
-   "mcap_m": 598.0,
-   "price": 6.94,
-   "ldcp": 7.15,
-   "chg_pct": -0.0294,
-   "idx_points": -0.58,
-   "volume": 3708926.0,
-   "free_float_m": 86.0
+   "name": "Yousaf Weaving Mills Limited"
   }
  ],
  "runs": [
@@ -38881,6 +36681,13 @@
    "failed": [],
    "note": "",
    "end": "2026-12-14T15:54:49"
+  },
+  {
+   "start": "2026-12-14T16:39:30",
+   "ok": 100,
+   "failed": [],
+   "note": "",
+   "end": "2026-12-14T16:43:14"
   }
  ]
 }
