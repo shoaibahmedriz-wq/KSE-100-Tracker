@@ -1,0 +1,67 @@
+name: Update KSE-100 portal
+
+on:
+  schedule:
+    - cron: "5 4-16 * * 1-5"   # every hour 9:05 AM - 9:05 PM Pakistan time, Monday-Friday
+    - cron: "5 14 * * 0,6"     # once on Saturday and Sunday evening
+  workflow_dispatch:            # "Run workflow" button for an update any time
+  push:
+    branches: [main]
+    paths: ["docs/**"]          # republish when the page or data is pushed (e.g. from your PC)
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: kse100-portal
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      TZ: Asia/Karachi
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        if: github.event_name != 'push'
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        if: github.event_name != 'push'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr
+          pip install -r requirements.txt
+
+      - name: Fetch results from PSX
+        id: scrape
+        if: github.event_name != 'push'
+        run: python scraper/kse100_tracker.py
+        continue-on-error: true
+
+      - name: Save data to the repository
+        if: github.event_name != 'push' && steps.scrape.outcome == 'success'
+        run: |
+          git config user.name "kse100-bot"
+          git config user.email "kse100-bot@users.noreply.github.com"
+          git add data/state.json docs/data
+          git diff --cached --quiet && exit 0
+          git commit -m "Data update $(date +'%Y-%m-%d %H:%M')"
+          git pull --rebase -X theirs || { git rebase --abort; git pull --no-rebase -X ours; }
+          git push
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deploy
+        uses: actions/deploy-pages@v4
