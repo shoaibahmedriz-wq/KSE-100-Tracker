@@ -275,6 +275,8 @@ def classify_docs(docs):
         t = d["title"].lower()
         if re.search(r"(quarterly|half[\s-]?yearly|annual|interim)\s+(report|accounts)|transmission\s+of", t):
             return "report"
+        if "other than" in t:
+            return None
         if "financial result" in t or re.search(r"results?\s+for\s+the", t):
             return "result"
         return None
@@ -370,6 +372,13 @@ LINE_ITEMS = [
     ("PAT", re.compile(r"^\s*(\(loss\)\s*[/I]\s*)?(net\s+)?(profit|loss)(\s*[/I]\s*\(loss\))?\s*(after\s+(income\s+)?tax(ation)?|"
                        r"for\s+the\s+(period|year|quarter|half|nine))", re.I)),
     ("EPS", re.compile(r"(earnings?|\(loss\)|loss)\s*[/I]?\s*(\(loss\)\s*[/I]?\s*)?(earnings?\s*)?per\s+share", re.I)),
+    # lines used to explain the profit change
+    ("Other income", re.compile(r"^\s*other\s+(operating\s+)?income\b|^\s*total\s+non[-\s]?(mark-?up|interest)\s*/?\s*(interest\s+)?income", re.I)),
+    ("Other expenses", re.compile(r"^\s*other\s+(operating\s+)?(expenses|charges)\b", re.I)),
+    ("Finance cost", re.compile(r"^\s*(finance|financial)\s+(costs?|charges)\b|^\s*mark-?up\s*/\s*return\s*/\s*interest\s+expensed", re.I)),
+    ("Associates", re.compile(r"share\s+of\s+(net\s+)?(profit|loss|\(loss\)|results?)[^\n]{0,40}(associat|joint\s+venture)", re.I)),
+    ("Provisions", re.compile(r"^\s*(credit\s+loss\s+allowance|provisions?\s+(and|&)\s+write[\s-]+offs?|(reversal\s+of\s+)?provisions?\s*/?\s*(reversals?\s+)?against)", re.I)),
+    ("Taxation", re.compile(r"^\s*(income\s+)?(tax(ation|es)?|levy|levies)(\s*[-–]\s*net)?\b(?![^\n]*\bbefore\b)", re.I)),
 ]
 
 UNIT_RE = re.compile(r"(rupees|rs\.?|pkr)\s*(in\s*)?(['‘’`]?\s*000|thousands?|millions?|billions?)", re.I)
@@ -531,13 +540,18 @@ def parse_results_pdf(data: bytes, allow_ocr=True):
         source = "OCR"
     p = parse_financial_text(text)
     p["source"] = source
+    divs = p.get("dividends") or []
+    p["current_dividend"] = (divs[0][:1].upper() + divs[0][1:]) if divs else None
+    p["reasons"], p["one_offs"] = explain_changes(text)
     if source == "OCR" and p.get("statements"):
         p["status"] = p["status"] + " (read by OCR - verify)"
     return p
 
 
-REVIEW_HEAD = re.compile(r"(directors['’`]?\s*(interim\s+)?(review|report)|review\s+report\s+by\s+the\s+directors|"
-                         r"report\s+of\s+the\s+directors|chairman['’`]?s?\s+review)", re.I)
+REVIEW_HEAD = re.compile(r"(directors?['’`]?\s*(interim\s+)?(review|report)|review\s+(report\s+)?by\s+the\s+directors|"
+                         r"report\s+of\s+the\s+(board\s+of\s+)?directors|board\s+of\s+directors['’`]?\s+(review|report)|"
+                         r"chairman['’`]?s?\s+review|ceo['’`]?s?\s+(message|review)|business\s+review|"
+                         r"operating\s+and\s+financial\s+(review|results)|financial\s+performance)", re.I)
 KEYWORDS = {
     "outlook": 3, "future": 2, "going forward": 3, "expect": 2, "dividend": 3, "bonus": 2,
     "increase": 1, "increased": 1, "decrease": 1, "decline": 2, "growth": 2, "grew": 2,
@@ -575,12 +589,155 @@ def _points_from(body, n):
 
 
 def review_points(text, n=6):
-    best = (0, None, [])
+    best = (0, None, [], "")
     for m in REVIEW_HEAD.finditer(text):
-        total, pts = _points_from(text[m.start(): m.start() + 12000], n)
+        body = text[m.start(): m.start() + 12000]
+        total, pts = _points_from(body, n)
         if total > best[0]:
-            best = (total, m.group(0), pts)
+            best = (total, m.group(0), pts, body)
+    if not best[2]:
+        # no recognisable heading: use the narrative pages before the first financial statement
+        first_stmt = HEAD_RE.search(text)
+        body = text[: first_stmt.start() if first_stmt and first_stmt.start() > 2000 else 20000]
+        total, pts = _points_from(body, n)
+        if pts:
+            best = (total, "Report highlights", pts, body)
     return best[1], best[2]
+
+
+REASON_CONNECT = re.compile(r"\b(due\s+to|owing\s+to|on\s+account\s+of|primarily|mainly|largely|attributable|attributed|"
+                            r"driven\s+by|because|as\s+a\s+result\s+of|resulting\s+from|on\s+the\s+back\s+of|"
+                            r"following|led\s+to|backed\s+by|supported\s+by|offset\s+by|reflecting)\b", re.I)
+CHANGE_WORD = re.compile(r"\b(increas\w*|decreas\w*|grew|growth|declin\w*|rose|risen|fell|fallen|higher|lower|improv\w*|"
+                         r"drop\w*|surg\w*|jump\w*|reduc\w*|up\s+by|down\s+by|contract\w*|expan\w*|deteriorat\w*|"
+                         r"swung|turned|loss|recover\w*|compress\w*)\b", re.I)
+REASON_TOPICS = [
+    ("Revenue & volumes", re.compile(r"\b(revenue|sales|turnover|despatch\w*|dispatch\w*|volume\w*|offtake|production|"
+                                     r"prices?|tariff|throughput|retention)\b", re.I)),
+    ("Margins & costs", re.compile(r"\b(gross\s+(profit|margin)|margins?|cost\s+of\s+(sales|production|goods)|raw\s+material|"
+                                   r"coal|fuel|input\s+costs?|power\s+costs?|energy\s+costs?|gas\s+prices?)\b", re.I)),
+    ("Finance cost", re.compile(r"\b(finance\s+costs?|financial\s+charges|interest\s+(expense|cost)|borrowing\w*|"
+                                r"policy\s+rate|kibor|debt)\b", re.I)),
+    ("Other income", re.compile(r"\b(other\s+income|dividend\s+income|investment\s+income|treasury|capital\s+gains?|"
+                                r"non[-\s]?(mark-?up|interest)\s+income|fee\s+(and\s+)?commission)\b", re.I)),
+    ("Net interest income", re.compile(r"\b(net\s+(interest|mark-?up)\s+income|spreads?|deposits?|advances|"
+                                       r"interest\s+earned|yield\w*)\b", re.I)),
+    ("Provisions & impairment", re.compile(r"\b(provision\w*|impairment\w*|credit\s+loss|write[\s-]?offs?|"
+                                           r"expected\s+credit)\b", re.I)),
+    ("Taxation", re.compile(r"\b(tax\w*|levy|levies|super\s+tax|deferred\s+tax)\b", re.I)),
+    ("Associates & subsidiaries", re.compile(r"\b(associat\w*|subsidiar\w*|joint\s+venture|share\s+of\s+profit)\b", re.I)),
+    ("Exchange rate", re.compile(r"\b(exchange\s+(loss|gain|rate)|devaluation|depreciation\s+of\s+(the\s+)?(pkr|rupee)|"
+                                 r"appreciation\s+of\s+(the\s+)?(pkr|rupee)|currency)\b", re.I)),
+    ("Profit", re.compile(r"\b(profit\s+after\s+tax|net\s+profit|profitability|earnings\s+per\s+share|bottom[-\s]line|"
+                          r"profit\s+for\s+the)\b", re.I)),
+]
+ONE_OFF = re.compile(r"\b(one[-\s]?off|one[-\s]?time|non[-\s]?recurring|exceptional|extraordinary|impairment|"
+                     r"write[-\s]?(off|back)|written\s+(off|back)|reversal|reversed|gain\s+on\s+(sale|disposal|"
+                     r"de-?recognition|remeasurement|bargain)|loss\s+on\s+(sale|disposal)|disposal\s+of|settlement|"
+                     r"arbitration|court|tribunal|retrospective\w*|prior[-\s]year|super\s+tax|windfall|"
+                     r"discontinued|revaluation|fire|flood|shut\s?down|plant\s+closure|strike|"
+                     r"late\s+payment\s+(surcharge|interest)|delayed\s+payment|liquidated\s+damages|"
+                     r"workers['’]?\s+(welfare|profit)|gas\s+infrastructure\s+development\s+cess|gidc|"
+                     r"deferred\s+tax\s+(asset|income|reversal)|exchange\s+(loss|gain)|unrealized|unrealised)\b", re.I)
+
+
+def _narrative(text):
+    """Directors' review text (all matching sections), whitespace-normalised."""
+    parts = []
+    for m in REVIEW_HEAD.finditer(text):
+        parts.append(text[m.start(): m.start() + 15000])
+    if not parts:
+        first_stmt = HEAD_RE.search(text)
+        parts.append(text[: first_stmt.start() if first_stmt and first_stmt.start() > 2000 else 20000])
+    body = " ".join(parts)
+    body = re.sub(r"-\n", "", body)
+    return re.sub(r"\s+", " ", body)
+
+
+def _clean_sentences(body):
+    seen, out = set(), []
+    for sent in re.split(r"(?<=[A-Za-z0-9)%])\.\s+(?=[A-Z])", body):
+        sent = sent.strip()
+        if not (50 <= len(sent) <= 420):
+            continue
+        if sum(ch.isascii() for ch in sent) / len(sent) < 0.95:
+            continue
+        low = sent.lower()
+        if "statement of" in low or len(NUM_RE.findall(sent)) > 8 or "......" in sent:
+            continue
+        key = low[:80]
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(sent.rstrip(".") + ".")
+    return out
+
+
+def explain_changes(text, max_reasons=8, max_oneoffs=4):
+    """Management's explanations of what drove the figures, by topic, plus one-off / special items."""
+    body = _narrative(text)
+    sents = _clean_sentences(body)
+    reasons, used = [], set()
+    for topic, rx in REASON_TOPICS:
+        best = None
+        for i, sent in enumerate(sents):
+            if i in used or not rx.search(sent) or not REASON_CONNECT.search(sent) or not CHANGE_WORD.search(sent):
+                continue
+            score = len(rx.findall(sent)) + (2 if re.search(r"\d", sent) else 0) + (1 if REASON_CONNECT.search(sent) else 0)
+            if "outlook" in sent.lower() or "going forward" in sent.lower() or "expect" in sent.lower():
+                score -= 3
+            if best is None or score > best[0]:
+                best = (score, i, sent)
+        if best:
+            used.add(best[1])
+            reasons.append({"topic": topic, "text": best[2]})
+        if len(reasons) >= max_reasons:
+            break
+    oneoffs = []
+    for i, sent in enumerate(sents):
+        m = ONE_OFF.search(sent)
+        if not m:
+            continue
+        if not (re.search(r"\d", sent) or CHANGE_WORD.search(sent) or REASON_CONNECT.search(sent)):
+            continue
+        if re.search(r"\b(may|might|could|would)\b", sent, re.I) and not re.search(r"\d", sent):
+            continue
+        oneoffs.append({"tag": m.group(0).strip().lower(), "text": sent})
+        if len(oneoffs) >= max_oneoffs:
+            break
+    return reasons, oneoffs
+
+
+CUR_DIV_RE = re.compile(r"[^.]{0,200}\b(dividend)\b[^.]{0,200}\.", re.I)
+DECLARE_RE = re.compile(r"declar|announc|approv|recommend|pleased|propos", re.I)
+AMT_RE = re.compile(r"(?:rs\.?|pkr|rupees?)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*%", re.I)
+
+
+def current_dividend(text):
+    """Dividend declared for the current period, as stated in the directors' review."""
+    for m in REVIEW_HEAD.finditer(text):
+        body = re.sub(r"\s+", " ", text[m.start(): m.start() + 12000])
+        # split on ". " followed by a capital letter, so "Rs. 6.00" stays in one sentence
+        for sent in re.split(r"(?<=[A-Za-z0-9)%])\.\s+(?=[A-Z])", body):
+            if not re.search(r"\bdividend", sent, re.I) or len(sent) > 600:
+                continue
+            sent = sent.strip()
+            if not DECLARE_RE.search(sent) or not AMT_RE.search(sent):
+                continue
+            low = sent.lower()
+            kind = ("Final" if "final" in low else "Interim" if "interim" in low else "") + " cash dividend"
+            if "bonus" in low and "cash" not in low:
+                kind = "Bonus shares"
+            rs = re.search(r"(?:rs\.?|pkr|rupees?)\s*(\d+(?:\.\d+)?)\s*(?:/-)?\s*(?:per\s+share)?", sent, re.I)
+            pc = re.search(r"(\d+(?:\.\d+)?)\s*%", sent)
+            parts = []
+            if rs:
+                parts.append(f"Rs {float(rs.group(1)):g} per share")
+            if pc:
+                parts.append(f"{float(pc.group(1)):g}%")
+            if parts:
+                return f"{kind.strip().capitalize()}: " + " (".join(parts) + (")" if len(parts) > 1 else "")
+    return None
 
 
 def parse_report_pdf(data: bytes):
@@ -605,6 +762,9 @@ def parse_report_pdf(data: bytes):
             if not pts:
                 head, pts = review_points(otext)
     p["review_head"], p["review_points"] = head, pts
+    p["current_dividend"] = current_dividend(text)
+    p["reasons"], p["one_offs"] = explain_changes(text)
+    p["diag"] = {"pages": len(pages), "chars": len(text), "has_director_word": bool(re.search(r"director", text, re.I))}
     return p
 
 
@@ -734,7 +894,13 @@ def process_company(http, c, st, full=False):
     # 1) latest quarterly / annual report: text PDF -> both statements + directors' review
     def needs(doc):
         h = hist.get(doc["url"])
-        return full or h is None or (_n_items(h) < 2 and h.get("attempts", 1) < 3)
+        if full or h is None:
+            return True
+        if h.get("attempts", 1) >= 3:
+            return False
+        if _n_items(h) < 2:
+            return True
+        return h.get("type") == "report" and ("reasons" not in h or not h.get("review_points"))
 
     def record_retry(doc, parsed, kind):
         prev = hist.get(doc["url"], {})
@@ -757,7 +923,8 @@ def process_company(http, c, st, full=False):
             record_retry(latest_res, parse_results_pdf(data), "result")
 
     # 3) latest = newest document that yielded figures (else newest document)
-    parsed = sorted(hist.values(), key=lambda p: p.get("date") or "", reverse=True)
+    parsed = sorted((p for p in hist.values() if "other than" not in (p.get("title") or "").lower()),
+                    key=lambda p: p.get("date") or "", reverse=True)
     good = [p for p in parsed if _n_items(p) >= 2]
     st["latest_result_url"] = (good or parsed or [{}])[0].get("url")
     st["updated"] = dt.datetime.now().isoformat(timespec="minutes")
