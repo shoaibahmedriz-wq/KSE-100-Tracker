@@ -1,0 +1,846 @@
+"""
+KSE-100 Results Tracker
+=======================
+Refreshes the KSE-100 results portal data (docs/data/*.json) from the PSX Data Portal (dps.psx.com.pk):
+
+  * KSE-100 constituents and index weights
+  * PSX quarterly & annual figures (Sales, PAT, EPS) -> QoQ and YoY
+  * Latest financial-results announcement PDF -> consolidated AND unconsolidated
+    line items (Revenue, Gross profit, Operating profit, PBT, PAT, EPS) with YoY
+  * Latest quarterly/annual report PDF -> key points of the Directors' Review
+  * Dividends / bonus mentioned in the results announcement
+  * A one-line-per-company Summary table
+
+Run:  python kse100_tracker.py            (normal daily update, only new PDFs are parsed)
+      python kse100_tracker.py --full     (re-parse everything)
+      python kse100_tracker.py --only OGDC,LUCK   (just these symbols, for testing)
+
+Everything PDF-derived is best-effort text parsing: each row carries a "Parse status"
+and the source PDF link so a figure can always be checked against the filing.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import io
+import json
+import logging
+import os
+import re
+import sys
+import time
+import traceback
+from pathlib import Path
+from urllib.parse import urljoin
+
+import requests
+from bs4 import BeautifulSoup
+
+BASE = "https://dps.psx.com.pk"
+ROOT = Path(__file__).resolve().parent.parent
+STATE_FILE = ROOT / "data" / "state.json"
+LOG_FILE = ROOT / "data" / "tracker.log"
+SITE_DATA = ROOT / "docs" / "data"
+
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                  "(KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+PAUSE = 0.6          # seconds between requests (be polite to PSX)
+MAX_REPORT_PAGES = 400   # pdfium is fast; annual reports put statements deep inside
+
+log = logging.getLogger("kse100")
+if os.name == "nt":   # Windows: point pytesseract at the default Tesseract install
+    try:
+        import pytesseract
+        _t = Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe")
+        if _t.exists():
+            pytesseract.pytesseract.tesseract_cmd = str(_t)
+    except ImportError:
+        pass
+
+
+# --------------------------------------------------------------------------- HTTP
+class Http:
+    def __init__(self):
+        self.s = requests.Session()
+        self.s.headers.update(HEADERS)
+
+    def get(self, url, binary=False, tries=3, timeout=40):
+        last = None
+        for i in range(tries):
+            try:
+                r = self.s.get(url, timeout=timeout)
+                if r.status_code == 200:
+                    time.sleep(PAUSE)
+                    return r.content if binary else r.text
+                last = f"HTTP {r.status_code}"
+            except requests.RequestException as e:
+                last = str(e)
+            time.sleep(2 * (i + 1))
+        raise RuntimeError(f"GET {url} failed: {last}")
+
+
+# --------------------------------------------------------------------------- numbers
+NUM_RE = re.compile(r"\(?-?\d{1,3}(?:,\d{2,3})+(?:\.\d+)?\)?|\(?-?\d+(?:\.\d+)?\)?")
+
+
+def to_num(tok: str):
+    t = tok.strip()
+    neg = t.startswith("(") and t.endswith(")") or t.startswith("-")
+    t = t.strip("()").replace(",", "").lstrip("-")
+    try:
+        v = float(t)
+    except ValueError:
+        return None
+    return -v if neg else v
+
+
+def line_numbers(line: str):
+    """Numbers on a statement line, dropping a leading note number (e.g. 'Revenue 23 1,234 ...')."""
+    toks = NUM_RE.findall(line)
+    nums = [(t, to_num(t)) for t in toks]
+    nums = [(t, v) for t, v in nums if v is not None]
+    # drop years that sneak in from labels like "June 30, 2026"
+    nums = [(t, v) for t, v in nums if not (re.fullmatch(r"20\d\d", t.strip()) )]
+    if len(nums) >= 3 and "," not in nums[0][0] and "." not in nums[0][0] \
+            and abs(nums[0][1]) < 100 and any("," in t for t, _ in nums[1:]):
+        nums = nums[1:]
+    elif len(nums) in (3, 5) and "," not in nums[0][0] and "." not in nums[0][0] and abs(nums[0][1]) < 100:
+        nums = nums[1:]
+    if len(nums) > 4:          # stray numbers in the label: the figures are the right-most columns
+        nums = nums[-4:]
+    return [v for _, v in nums]
+
+
+def pct(cur, prev):
+    try:
+        if cur is None or prev is None or prev == 0:
+            return None
+        return (cur - prev) / abs(prev)
+    except TypeError:
+        return None
+
+
+# --------------------------------------------------------------------------- constituents
+def get_constituents(http: Http):
+    html = http.get(f"{BASE}/indices/KSE100")
+    soup = BeautifulSoup(html, "lxml")
+    rows = []
+    for tr in soup.find_all("tr"):
+        a = tr.find("a", href=re.compile(r"/company/[A-Z0-9\-]+"))
+        if not a:
+            continue
+        sym = re.search(r"/company/([A-Z0-9\-]+)", a["href"]).group(1)
+        cells = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
+        name = ""
+        if a.get("data-title"):
+            name = a["data-title"]
+        elif len(cells) > 1 and not NUM_RE.fullmatch(cells[1].replace(" ", "")):
+            name = cells[1]
+        rows.append({"symbol": sym, "name": name, "cells": cells})
+    # header to locate weight / market cap columns
+    header = []
+    thead = soup.find("thead")
+    if thead:
+        header = [th.get_text(" ", strip=True).upper() for th in thead.find_all("th")]
+    def col(label):
+        for i, h in enumerate(header):
+            if label in h:
+                return i
+        return None
+    iw, imc, ip = col("WTG"), col("MARKET CAP"), col("CURRENT")
+    seen, out = set(), []
+    for r in rows:
+        if r["symbol"] in seen:
+            continue
+        seen.add(r["symbol"])
+        c = r["cells"]
+        def cellnum(i):
+            if i is None or i >= len(c):
+                return None
+            return to_num(c[i].replace("%", ""))
+        out.append({"symbol": r["symbol"], "name": r["name"],
+                    "weight": cellnum(iw), "mcap_m": cellnum(imc), "price": cellnum(ip)})
+    if len(out) < 50:
+        raise RuntimeError(f"Only {len(out)} constituents parsed from KSE100 page")
+    return out
+
+
+# --------------------------------------------------------------------------- company page
+PERIOD_Q_RE = re.compile(r"Q([1-4])\s*[-/ ]?\s*(\d{4})|(\d{4})\s*[-/ ]?\s*Q([1-4])", re.I)
+MON = {m: i for i, m in enumerate(
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+
+
+def period_key(label: str):
+    """Sortable key for a column label like 'Q1 2026', 'Sep 2026', '2025'."""
+    s = label.strip()
+    m = PERIOD_Q_RE.search(s)
+    if m:
+        q = int(m.group(1) or m.group(4)); y = int(m.group(2) or m.group(3))
+        return y * 100 + q * 3
+    m = re.search(r"([A-Za-z]{3})[a-z]*[\s,\-']*(\d{2,4})", s)
+    if m and m.group(1).lower() in MON:
+        y = int(m.group(2)); y = y + 2000 if y < 100 else y
+        return y * 100 + MON[m.group(1).lower()]
+    m = re.search(r"(20\d\d)", s)
+    if m:
+        return int(m.group(1)) * 100 + 12
+    return None
+
+
+ROW_ALIASES = {
+    "sales": re.compile(r"^(net\s+)?(sales|revenue|turnover|total income|mark-?up|net interest)", re.I),
+    "pat": re.compile(r"profit\s*(\(loss\))?\s*after\s*tax|^pat$|net\s+profit|profit\s+for\s+the", re.I),
+    "eps": re.compile(r"^eps|earnings\s+per\s+share", re.I),
+}
+
+
+def parse_fin_table(table):
+    """table: BeautifulSoup <table>. Returns {'periods':[...], 'sales':[...], 'pat':[...], 'eps':[...]} or None."""
+    trs = table.find_all("tr")
+    if len(trs) < 2:
+        return None
+    head = [c.get_text(" ", strip=True) for c in trs[0].find_all(["th", "td"])]
+    data = {}
+    for tr in trs[1:]:
+        cells = [c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])]
+        if not cells:
+            continue
+        for k, rx in ROW_ALIASES.items():
+            if k not in data and rx.search(cells[0]):
+                data[k] = [to_num(x) if x not in ("", "-") else None for x in cells[1:]]
+    if "eps" not in data and "pat" not in data:
+        return None
+    periods = head[1:] if len(head) > 1 else []
+    n = max(len(v) for v in data.values())
+    periods = (periods + [""] * n)[:n]
+    return {"periods": periods, **data}
+
+
+def _date(text):
+    m = re.search(r"\b([A-Z][a-z]{2})\s+(\d{1,2}),\s*(\d{4})", text or "")
+    if not m:
+        return None
+    try:
+        return dt.datetime.strptime(f"{m.group(1)} {m.group(2)} {m.group(3)}", "%b %d %Y").date()
+    except ValueError:
+        return None
+
+
+def scrape_company(http: Http, sym: str):
+    html = http.get(f"{BASE}/company/{sym}")
+    soup = BeautifulSoup(html, "lxml")
+    res = {"symbol": sym, "sector": None, "name": None, "quarterly": None, "annual": None, "docs": []}
+    t = soup.select_one(".quote__name")
+    if t:
+        res["name"] = t.get_text(" ", strip=True)
+    sec = soup.select_one(".quote__sector")
+    if sec:
+        res["sector"] = sec.get_text(" ", strip=True)
+
+    # Financials (#financialTab): panels data-name="Annual" / "Quarterly"; values in Rs '000
+    for panel in soup.select("#financialTab .tabs__panel"):
+        name = (panel.get("data-name") or "").lower()
+        table = panel.find("table")
+        fin = parse_fin_table(table) if table else None
+        if fin and name in ("annual", "quarterly"):
+            res[name] = fin
+    if not res["quarterly"] and not res["annual"]:     # layout changed: fall back to any matching grid
+        for table in soup.find_all("table"):
+            fin = parse_fin_table(table)
+            if fin:
+                key = "quarterly" if any(PERIOD_Q_RE.search(p or "") for p in fin["periods"]) else "annual"
+                res[key] = res[key] or fin
+
+    # Announcements (#announcementsTab): Financial Results / Board Meetings / Others
+    for panel in soup.select("#announcementsTab .tabs__panel") or [soup]:
+        tab = panel.get("data-name", "") if panel is not soup else ""
+        for tr in panel.find_all("tr"):
+            a = tr.find("a", href=re.compile(r"/download/(document|attachment)/.*\.pdf", re.I))
+            if not a:
+                continue
+            cells = [c.get_text(" ", strip=True) for c in tr.find_all("td")]
+            title = cells[1] if len(cells) > 1 else tr.get_text(" ", strip=True)
+            res["docs"].append({"url": urljoin(BASE, a["href"]), "title": title, "tab": tab,
+                                "date": _date(cells[0] if cells else tr.get_text(" "))})
+    return res
+
+
+def classify_docs(docs):
+    """Latest results announcement and latest quarterly/annual report."""
+    def kind(d):
+        t = d["title"].lower()
+        if re.search(r"(quarterly|half[\s-]?yearly|annual|interim)\s+(report|accounts)|transmission\s+of", t):
+            return "report"
+        if "financial result" in t or re.search(r"results?\s+for\s+the", t):
+            return "result"
+        return None
+    newest = lambda items: max(items, key=lambda d: d["date"] or dt.date(1900, 1, 1)) if items else None
+    results = [d for d in docs if kind(d) == "result"]
+    reports = [d for d in docs if kind(d) == "report"]
+    fin = [d for d in docs if kind(d)]
+    return newest(results), newest(reports), fin
+
+
+# --------------------------------------------------------------------------- PDF parsing
+def pdf_pages(data: bytes, max_pages=None):
+    """Text of each page (pdfium: fast, keeps table rows on one line)."""
+    import pypdfium2 as pdfium
+    doc = pdfium.PdfDocument(data)
+    out = []
+    try:
+        n = len(doc) if not max_pages else min(len(doc), max_pages)
+        for i in range(n):
+            page = doc[i]
+            try:
+                tp = page.get_textpage()
+                out.append(tp.get_text_range().replace("\r\n", "\n").replace("\r", "\n"))
+                tp.close()
+            except Exception:
+                out.append("")
+            page.close()
+    finally:
+        doc.close()
+    return out
+
+
+def refine_statement_pages(data: bytes, pages, limit=12):
+    """Re-read pages holding a profit-or-loss statement with pdfplumber, which keeps the gaps
+    between number columns that pdfium can run together."""
+    want = [i for i, t in enumerate(pages) if HEAD_RE.search(t) and len(NUM_RE.findall(t)) > 15][:limit]
+    if not want:
+        return pages
+    try:
+        import pdfplumber
+        with pdfplumber.open(io.BytesIO(data)) as pdf:
+            for i in want:
+                try:
+                    t = pdf.pages[i].extract_text(x_tolerance=1.5, y_tolerance=3) or ""
+                    if len(t) > 100:
+                        pages[i] = t
+                except Exception:
+                    pass
+    except Exception as e:
+        log.info("pdfplumber refinement skipped: %s", e)
+    return pages
+
+
+def pdf_text(data: bytes, max_pages=None):
+    return "\n".join(pdf_pages(data, max_pages))
+
+
+def ocr_text(data: bytes, max_pages=4):
+    """OCR for scanned announcements. Returns '' when Tesseract is not installed."""
+    try:
+        import pytesseract
+        import pypdfium2 as pdfium
+    except ImportError:
+        return ""
+    try:
+        doc = pdfium.PdfDocument(data)
+        texts = []
+        for i in range(min(len(doc), max_pages)):
+            img = doc[i].render(scale=300 / 72).to_pil().convert("L")
+            texts.append(pytesseract.image_to_string(img, config="--psm 6"))
+        doc.close()
+        return "\n".join(texts)
+    except Exception as e:
+        log.info("OCR unavailable/failed: %s", e)
+        return ""
+
+
+STMT_HEAD = (r"(statement\s+of\s+profit\s+(or|and)\s+loss|profit\s+(and|or)\s+loss\s+account|"
+             r"income\s+statement|statement\s+of\s+income|financial\s+results)")
+HEAD_RE = re.compile(r"(?P<pre>[^\n]{0,90})" + STMT_HEAD, re.I)
+CONS_WORD = re.compile(r"(?<![Uu]n)(?<![Uu]n-)(?<![Uu]n )\bconsolidated\b", re.I)
+ANY_STMT_RE = re.compile(r"statement\s+of\s+(profit|financial\s+position|comprehensive|other\s+comprehensive|changes\s+in\s+equity|cash\s+flows?)|"
+                         r"profit\s+(and|or)\s+loss\s+account|balance\s+sheet", re.I)
+UNCONS_WORD = re.compile(r"un-?\s?consolidated|stand-?\s?alone", re.I)
+
+LINE_ITEMS = [
+    ("Revenue", re.compile(r"^\s*((net|gross)\s+)?(sales|revenue|turnover)\b|revenue\s+from\s+contracts?|"
+                           r"^\s*mark-?up\s*/\s*return\s*/\s*interest\s+earned|^\s*net\s+premium|"
+                           r"^\s*net\s+interest\s+income|^\s*total\s+(income|revenue)\b", re.I)),
+    ("Gross profit", re.compile(r"^\s*gross\s+(profit|\(loss\)|loss)", re.I)),
+    ("Operating profit", re.compile(r"^\s*(operating\s+(profit|\(loss\)|loss)|profit\s+from\s+operations)", re.I)),
+    ("PBT", re.compile(r"^\s*(\(loss\)\s*[/I]\s*)?(profit|loss)(\s*[/I]\s*\(loss\))?\s*before\s+(income\s+)?tax", re.I)),
+    ("PAT", re.compile(r"^\s*(\(loss\)\s*[/I]\s*)?(net\s+)?(profit|loss)(\s*[/I]\s*\(loss\))?\s*(after\s+(income\s+)?tax(ation)?|"
+                       r"for\s+the\s+(period|year|quarter|half|nine))", re.I)),
+    ("EPS", re.compile(r"(earnings?|\(loss\)|loss)\s*[/I]?\s*(\(loss\)\s*[/I]?\s*)?(earnings?\s*)?per\s+share", re.I)),
+]
+
+UNIT_RE = re.compile(r"(rupees|rs\.?|pkr)\s*(in\s*)?(['‘’`]?\s*000|thousands?|millions?|billions?)", re.I)
+UNIT_RUPEES_RE = re.compile(r"^[\s\-.…_(]*(rupees|rs\.?)([\s\-.…_)]+(rupees|rs\.?))*[\s\-.…_)]*$", re.I | re.M)
+
+
+def detect_unit_factor(text):
+    """Factor to convert printed figures to Rs million (None if not stated)."""
+    m = UNIT_RE.search(text)
+    if m:
+        u = m.group(3).lower()
+        if "000" in u or "thousand" in u:
+            return 1e-3
+        if "million" in u:
+            return 1.0
+        if "billion" in u:
+            return 1e3
+    if UNIT_RUPEES_RE.search(text):
+        return 1e-6
+    return None
+
+
+MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december"
+
+
+def detect_period(text):
+    t = text.lower()
+    m = re.search(r"(quarter|three\s+months?|half\s+year|six\s+months?|nine\s+months?|year)\s+(period\s+)?"
+                  r"ended\s*[-–:]?\s*(on\s+)?((?:" + MONTHS + r")\s+\d{1,2}(?:st|nd|rd|th)?,?\s*\d{4}|\d{1,2}(?:st|nd|rd|th)?\s+(?:"
+                  + MONTHS + r"),?\s*\d{4}|\d{4}-\d{2}-\d{2})", t)
+    if not m:
+        return None, None
+    kind = re.sub(r"\s+", " ", m.group(1)).replace("months", "month")
+    kind = {"three month": "quarter", "six month": "half year", "nine month": "nine months"}.get(kind, kind)
+    raw = re.sub(r"(\d)(st|nd|rd|th)", r"\1", m.group(4)).replace(",", " ")
+    raw = re.sub(r"\s+", " ", raw).strip()
+    end = None
+    for fmt in ("%Y-%m-%d", "%B %d %Y", "%d %B %Y"):
+        try:
+            end = dt.datetime.strptime(raw.title() if fmt != "%Y-%m-%d" else raw, fmt).date()
+            break
+        except ValueError:
+            pass
+    return kind, end
+
+
+def column_layout(section_text):
+    head = section_text[:1800].lower()
+    qs = [head.find(w) for w in ("quarter ended", "three months", "3 months", "first quarter", "1st quarter",
+                                 "second quarter", "third quarter", "quarter end")]
+    cs = [head.find(w) for w in ("half year", "six months", "6 months", "nine months", "9 months",
+                                 "year ended", "half-year", "year end")]
+    q = min([i for i in qs if i >= 0], default=-1)
+    c = min([i for i in cs if i >= 0], default=-1)
+    if q >= 0 and c >= 0:
+        return "q_first" if q < c else "cum_first"
+    if q >= 0:
+        return "quarter_only"
+    return "cum_only" if c >= 0 else None
+
+
+def parse_statement(section_text, unit_factor, fallback_layout="cum_only"):
+    layout = column_layout(section_text) or fallback_layout
+    lines = section_text.splitlines()
+    found = {}
+    for i, line in enumerate(lines[:220]):
+        for name, rx in LINE_ITEMS:
+            if name in found or not rx.search(line):
+                continue
+            nums = line_numbers(line)
+            j = i
+            while len(nums) < 2 and j < i + 3 and j + 1 < len(lines):
+                j += 1
+                if any(r.search(lines[j]) for _, r in LINE_ITEMS):
+                    break
+                nums = line_numbers(lines[j])
+            if len(nums) < 2:
+                continue
+            found[name] = nums
+    out = {}
+    for name, nums in found.items():
+        f = 1.0 if name == "EPS" or unit_factor is None else unit_factor
+        nums = [n * f for n in nums]
+        rec = {"cur_q": None, "prev_q": None, "cur_cum": None, "prev_cum": None}
+        if len(nums) >= 4:
+            if layout == "q_first":
+                rec.update(cur_q=nums[0], prev_q=nums[1], cur_cum=nums[2], prev_cum=nums[3])
+            else:
+                rec.update(cur_cum=nums[0], prev_cum=nums[1], cur_q=nums[2], prev_q=nums[3])
+        elif layout == "quarter_only":
+            rec.update(cur_q=nums[0], prev_q=nums[1])
+        else:
+            rec.update(cur_cum=nums[0], prev_cum=nums[1])
+        out[name] = rec
+    return out, layout
+
+
+def best_statements(text, global_unit, doc_layout="cum_only"):
+    """Try every profit-or-loss heading (contents pages included) and keep, per basis,
+    the candidate that yields the most line items."""
+    whole_cons = bool(CONS_WORD.search(text))
+    best = {}
+    for m in HEAD_RE.finditer(text):
+        pre = m.group("pre")
+        if re.search(r"other\s+comprehensive|changes\s+in\s+equity|cash\s+flow", pre + m.group(0), re.I):
+            continue
+        if UNCONS_WORD.search(pre):
+            basis = "Unconsolidated"
+        elif CONS_WORD.search(pre):
+            basis = "Consolidated"
+        else:
+            basis = "Unconsolidated"     # standalone company / unlabelled heading
+        nxt = ANY_STMT_RE.search(text, m.end() + 1)
+        end = min(m.start() + 7000, nxt.start() if nxt else len(text))
+        chunk = text[m.start(): end]
+        unit = detect_unit_factor(chunk[:1500]) or global_unit
+        stm, layout = parse_statement(chunk, unit, doc_layout)
+        score = len(stm) + (2 if "PAT" in stm else 0) + (1 if "Revenue" in stm else 0)
+        if score >= best.get(basis, (0,))[0] and score > 0:
+            best[basis] = (score, stm, layout, unit is not None)
+    if not best and not whole_cons:
+        stm, layout = parse_statement(text, global_unit, doc_layout)
+        if stm:
+            best["Unconsolidated"] = (len(stm), stm, layout, global_unit is not None)
+    return best
+
+
+DIV_RE = re.compile(r"((final|interim|first|second|third)?\s*(interim\s+)?cash\s+dividend[^.\n]{0,160}?"
+                    r"(rs\.?\s*\d+(\.\d+)?|\d+(\.\d+)?\s*%))", re.I)
+BONUS_RE = re.compile(r"(bonus\s+shares?[^.\n]{0,120}?\d+(\.\d+)?\s*%|\d+(\.\d+)?\s*%[^.\n]{0,40}bonus)", re.I)
+
+
+def parse_financial_text(text):
+    if len(text.strip()) < 200:
+        return {"status": "No text in PDF (scanned)", "statements": {}}
+    kind, end = detect_period(text)
+    unit = detect_unit_factor(text)
+    doc_layout = column_layout(text[:3000]) or ("quarter_only" if kind == "quarter" else "cum_only")
+    best = best_statements(text, unit, doc_layout)
+    stmts = {k: v[1] for k, v in best.items()}
+    layouts = {k: v[2] for k, v in best.items()}
+    unit_ok = all(v[3] for v in best.values()) if best else False
+    divs = sorted({re.sub(r"\s+", " ", m.group(1)).strip() for m in DIV_RE.finditer(text)})[:3]
+    bonus = sorted({re.sub(r"\s+", " ", m.group(1)).strip() for m in BONUS_RE.finditer(text)})[:2]
+    n_items = sum(len(v) for v in stmts.values())
+    status = "OK" if n_items >= 3 else ("Partial" if n_items else "No figures found - open link")
+    if n_items and not unit_ok:
+        status += " (unit not stated; values as printed)"
+    return {"status": status, "period_kind": kind, "period_end": end.isoformat() if end else None,
+            "statements": stmts, "layouts": layouts, "dividends": divs, "bonus": bonus}
+
+
+def parse_results_pdf(data: bytes, allow_ocr=True):
+    """Results announcement: usually a 1-3 page scan -> OCR when there is no text layer."""
+    text = pdf_text(data, max_pages=20)
+    source = "text"
+    if len(text.strip()) < 200 and allow_ocr:
+        text = ocr_text(data, max_pages=4)
+        source = "OCR"
+    p = parse_financial_text(text)
+    p["source"] = source
+    if source == "OCR" and p.get("statements"):
+        p["status"] = p["status"] + " (read by OCR - verify)"
+    return p
+
+
+REVIEW_HEAD = re.compile(r"(directors['’`]?\s*(interim\s+)?(review|report)|review\s+report\s+by\s+the\s+directors|"
+                         r"report\s+of\s+the\s+directors|chairman['’`]?s?\s+review)", re.I)
+KEYWORDS = {
+    "outlook": 3, "future": 2, "going forward": 3, "expect": 2, "dividend": 3, "bonus": 2,
+    "increase": 1, "increased": 1, "decrease": 1, "decline": 2, "growth": 2, "grew": 2,
+    "profit": 1, "revenue": 1, "sales": 1, "margin": 2, "due to": 2, "attributable": 1,
+    "policy rate": 3, "interest rate": 2, "inflation": 2, "exchange rate": 2, "devaluation": 2,
+    "circular debt": 3, "super tax": 3, "taxation": 1, "capacity": 2, "expansion": 2,
+    "project": 1, "export": 2, "demand": 2, "challeng": 2, "imf": 2, "energy": 1, "gas": 1,
+    "cost": 1, "earnings per share": 2, "despatch": 2, "volume": 1, "deposits": 1, "advances": 1,
+}
+
+
+def _points_from(body, n):
+    body = re.sub(r"-\n", "", body)
+    body = re.sub(r"\s*\n\s*", " ", body)
+    sents = re.split(r"(?<=[.!?])\s+(?=[A-Z])", body)
+    scored = []
+    for idx, s in enumerate(sents):
+        s = s.strip()
+        if len(s) < 50 or len(s) > 450:
+            continue
+        if sum(ch.isascii() for ch in s) / len(s) < 0.95:
+            continue
+        low = s.lower()
+        if "on behalf of the board" in low or "acknowledge" in low or "thank" in low or "......" in s:
+            continue
+        if "statement of" in low or len(NUM_RE.findall(s)) > 6 or not re.search(r"\b(is|are|was|were|has|have|had|increased|decreased|declined|grew|rose|fell|expect\w*|remain\w*|reported|recorded|stood|improved)\b", low):
+            continue
+        score = sum(w for k, w in KEYWORDS.items() if k in low) + (1 if re.search(r"\d", s) else 0)
+        if score >= 3:
+            scored.append((score, idx, s))
+    top = sorted(scored, reverse=True)[:n]
+    total = sum(x[0] for x in top)
+    top.sort(key=lambda x: x[1])
+    return total, [s for _, _, s in top]
+
+
+def review_points(text, n=6):
+    best = (0, None, [])
+    for m in REVIEW_HEAD.finditer(text):
+        total, pts = _points_from(text[m.start(): m.start() + 12000], n)
+        if total > best[0]:
+            best = (total, m.group(0), pts)
+    return best[1], best[2]
+
+
+def parse_report_pdf(data: bytes):
+    """Quarterly / annual report: text PDF with directors' review and both statements."""
+    pages = pdf_pages(data, max_pages=MAX_REPORT_PAGES)
+    pages = refine_statement_pages(data, pages)
+    text = "\n".join(pages)
+    p = parse_financial_text(text)
+    head, pts = review_points(text)
+    p["source"] = "report"
+    if _n_items(p) < 3 or not pts:
+        # scanned report (or a page layout the text layer garbles): OCR the pages that matter
+        ocr_pages = ocr_report_pages(data, pages)
+        if ocr_pages:
+            otext = "\n".join(ocr_pages)
+            if _n_items(p) < 3:
+                op = parse_financial_text(otext)
+                if _n_items(op) > _n_items(p):
+                    op["status"] += " (read by OCR)"
+                    op["source"] = "report-OCR"
+                    p = op
+            if not pts:
+                head, pts = review_points(otext)
+    p["review_head"], p["review_points"] = head, pts
+    return p
+
+
+def ocr_report_pages(data: bytes, pages, max_ocr=40):
+    """OCR pages with little text (scans), favouring the first pages (directors' review) and
+    any page that mentions profit or loss."""
+    try:
+        import pytesseract
+        import pypdfium2 as pdfium
+    except ImportError:
+        return []
+    idx = [i for i, t in enumerate(pages) if len(t.strip()) < 200][:max_ocr]
+    if not idx:
+        return []
+    out = list(pages)
+    try:
+        doc = pdfium.PdfDocument(data)
+        for i in idx:
+            img = doc[i].render(scale=200 / 72).to_pil().convert("L")
+            out[i] = pytesseract.image_to_string(img, config="--psm 6")
+        doc.close()
+    except Exception as e:
+        log.info("Report OCR failed: %s", e)
+        return []
+    return out
+
+
+# --------------------------------------------------------------------------- PSX quarterly grid
+def quarter_series(st):
+    """Chronological standalone quarters (Rs million / Rs) from the PSX grids, deriving the
+    missing Q4 as annual minus Q1-Q3. Labels are fiscal quarters as PSX shows them."""
+    q, a = st.get("quarterly"), st.get("annual")
+    if not q or not q.get("periods"):
+        return []
+    series = {}
+    for i, lab in enumerate(q["periods"]):
+        m = PERIOD_Q_RE.search(lab or "")
+        if not m:
+            continue
+        qq = int(m.group(1) or m.group(4)); yy = int(m.group(2) or m.group(3))
+        def val(k):
+            v = (q.get(k) or [None] * 99)[i] if i < len(q.get(k) or []) else None
+            return None if v is None else (v if k == "eps" else v / 1000.0)
+        series[(yy, qq)] = {"label": f"Q{qq} {yy}", "sales": val("sales"), "pat": val("pat"),
+                            "eps": val("eps"), "derived": False}
+    if a and a.get("periods"):
+        for i, lab in enumerate(a["periods"]):
+            m = re.search(r"(20\d\d)", lab or "")
+            if not m:
+                continue
+            yy = int(m.group(1))
+            if (yy, 4) in series or not all((yy, k) in series for k in (1, 2, 3)):
+                continue
+            rec = {"label": f"Q4 {yy}", "derived": True}
+            for k in ("sales", "pat", "eps"):
+                av = (a.get(k) or [None] * 99)[i] if i < len(a.get(k) or []) else None
+                parts = [series[(yy, j)][k] for j in (1, 2, 3)]
+                if av is None or any(p is None for p in parts):
+                    rec[k] = None
+                else:
+                    av = av if k == "eps" else av / 1000.0
+                    rec[k] = av - sum(parts)
+            series[(yy, 4)] = rec
+    return [dict(v, key=k) for k, v in sorted(series.items())]
+
+
+def grid_changes(series):
+    if not series:
+        return {}
+    by = {tuple(s["key"]): s for s in series}
+    last = series[-1]
+    y, qn = last["key"]
+    prev = by.get((y, qn - 1) if qn > 1 else (y - 1, 4))
+    ly = by.get((y - 1, qn))
+    out = {"latest_period": last["label"]}
+    for m in ("sales", "pat", "eps"):
+        cur = last.get(m)
+        pq = prev.get(m) if prev else None
+        py = ly.get(m) if ly else None
+        out[m] = {"cur": cur, "prev_q": pq, "prev_y": py, "qoq": pct(cur, pq), "yoy": pct(cur, py)}
+    return out
+
+
+# --------------------------------------------------------------------------- state
+def load_state():
+    if STATE_FILE.exists():
+        try:
+            return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {"companies": {}, "constituents": [], "runs": []}
+
+
+def save_state(state):
+    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = STATE_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(state, indent=1, default=str), encoding="utf-8")
+    os.replace(tmp, STATE_FILE)
+
+
+# --------------------------------------------------------------------------- main per-company
+def _n_items(p):
+    return sum(len(v) for v in (p.get("statements") or {}).values())
+
+
+def process_company(http, c, st, full=False):
+    sym = c["symbol"]
+    info = scrape_company(http, sym)
+    st["name"] = info["name"] or c.get("name") or st.get("name") or sym
+    st["sector"] = info["sector"] or st.get("sector")
+    st["weight"], st["mcap_m"], st["price"] = c.get("weight"), c.get("mcap_m"), c.get("price")
+    st["quarterly"] = info["quarterly"] or st.get("quarterly")
+    st["annual"] = info["annual"] or st.get("annual")
+    st["series"] = quarter_series(st)
+    st["grid"] = grid_changes(st["series"])
+    latest_res, latest_rep, fin_docs = classify_docs(info["docs"])
+    docs_sorted = sorted(info["docs"], key=lambda d: d["date"] or dt.date(1900, 1, 1), reverse=True)
+    st["announcements"] = [{"date": d["date"].isoformat() if d["date"] else None, "title": d["title"][:250],
+                            "tab": d["tab"], "url": d["url"]} for d in docs_sorted[:12]]
+    hist = st.setdefault("history", {})
+
+    def record(doc, parsed, kind):
+        parsed.update(url=doc["url"], title=doc["title"][:250], type=kind,
+                      date=doc["date"].isoformat() if doc["date"] else None)
+        hist[doc["url"]] = parsed
+
+    # 1) latest quarterly / annual report: text PDF -> both statements + directors' review
+    def needs(doc):
+        h = hist.get(doc["url"])
+        return full or h is None or (_n_items(h) < 2 and h.get("attempts", 1) < 3)
+
+    def record_retry(doc, parsed, kind):
+        prev = hist.get(doc["url"], {})
+        parsed["attempts"] = prev.get("attempts", 0) + 1
+        record(doc, parsed, kind)
+
+    if latest_rep and needs(latest_rep):
+        data = http.get(latest_rep["url"], binary=True, timeout=240)
+        record_retry(latest_rep, parse_report_pdf(data), "report")
+    if latest_rep and latest_rep["url"] in hist:
+        r = hist[latest_rep["url"]]
+        st["review_url"], st["review_points"] = r["url"], r.get("review_points") or []
+        st["review_title"], st["review_date"] = r.get("title"), r.get("period_end") or r.get("date")
+
+    # 2) results announcement newer than the report (report not out yet): usually scanned -> OCR
+    rep_date = latest_rep["date"] if latest_rep else None
+    if latest_res and (rep_date is None or (latest_res["date"] and latest_res["date"] > rep_date)):
+        if needs(latest_res):
+            data = http.get(latest_res["url"], binary=True, timeout=120)
+            record_retry(latest_res, parse_results_pdf(data), "result")
+
+    # 3) latest = newest document that yielded figures (else newest document)
+    parsed = sorted(hist.values(), key=lambda p: p.get("date") or "", reverse=True)
+    good = [p for p in parsed if _n_items(p) >= 2]
+    st["latest_result_url"] = (good or parsed or [{}])[0].get("url")
+    st["updated"] = dt.datetime.now().isoformat(timespec="minutes")
+    st["error"] = None
+    return st
+
+
+def reachable(http):
+    try:
+        http.get(f"{BASE}/", tries=2, timeout=20)
+        return True
+    except Exception:
+        return False
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--full", action="store_true", help="re-parse all PDFs")
+    ap.add_argument("--only", default="", help="comma separated symbols")
+    ap.add_argument("--site-only", action="store_true", help="rebuild portal data from saved state")
+    a = ap.parse_args(argv)
+
+    LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
+                        handlers=[logging.FileHandler(LOG_FILE, encoding="utf-8"),
+                                  logging.StreamHandler(sys.stdout)])
+    state = load_state()
+    run = {"start": dt.datetime.now().isoformat(timespec="seconds"), "ok": 0, "failed": [], "note": ""}
+
+    if not a.site_only:
+        http = Http()
+        try:
+            cons = get_constituents(http)
+            state["constituents"] = cons
+            log.info("KSE-100 constituents: %d", len(cons))
+        except Exception as e:
+            log.error("Constituents fetch failed: %s", e)
+            if not reachable(http):
+                log.error("PSX is not reachable from this machine - nothing changed.")
+                return 3
+            cons = state.get("constituents") or []
+            run["note"] = f"Constituents not refreshed ({e}); used saved list of {len(cons)}."
+            if not cons:
+                log.error("No saved constituent list either - cannot continue.")
+                run["note"] = f"FAILED: could not load KSE-100 list from PSX ({e})"
+                state["runs"] = (state.get("runs") or [])[-30:] + [run]
+                save_state(state)
+                build_site(state)
+                return 2
+        only = {s.strip().upper() for s in a.only.split(",") if s.strip()}
+        todo = [c for c in cons if not only or c["symbol"] in only]
+        for n, c in enumerate(todo, 1):
+            sym = c["symbol"]
+            st = state["companies"].setdefault(sym, {})
+            try:
+                process_company(http, c, st, full=a.full)
+                run["ok"] += 1
+                log.info("[%d/%d] %s ok", n, len(todo), sym)
+            except Exception as e:
+                st["error"] = str(e)[:300]
+                run["failed"].append(sym)
+                log.warning("[%d/%d] %s failed: %s", n, len(todo), sym, e)
+                log.debug(traceback.format_exc())
+            if n % 10 == 0:
+                save_state(state)
+        if todo and len(run["failed"]) > 0.8 * len(todo) and not reachable(http):
+            log.error("PSX stopped answering during the run - previous data kept.")
+            return 3
+        save_state(state)
+    run["end"] = dt.datetime.now().isoformat(timespec="seconds")
+    state["runs"] = (state.get("runs") or [])[-30:] + [run]
+    save_state(state)
+    build_site(state)
+    log.info("Portal data written to %s", SITE_DATA)
+    return 0
+
+
+# --------------------------------------------------------------------------- portal data
+def build_site(state):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from site_data import write_site_data
+    write_site_data(state, SITE_DATA)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

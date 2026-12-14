@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KSE-100 Results Portal</title>
+<style>
+:root{
+  --page:#f6f7f9; --surface:#ffffff; --surface-2:#f1f3f6; --line:#e3e6eb;
+  --ink:#191919; --ink-2:#5f6670; --accent:#1b64be; --series:#257de0;
+  --up:#0a7d1e; --up-bg:#e4f4e6; --down:#c42e2f; --down-bg:#fbe7e7;
+  --unc:#f47230; --con:#00a888; --shadow:0 1px 2px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --page:#0b0b0b; --surface:#191919; --surface-2:#222; --line:#2f2f2f;
+    --ink:#efefef; --ink-2:#9c9c9c; --accent:#6aabf1; --series:#338ced;
+    --up:#3fcf57; --up-bg:#14301a; --down:#f07a7b; --down-bg:#3a1a1a; --shadow:none; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.wrap{max-width:1400px;margin:0 auto;padding:0 20px}
+.top{display:flex;align-items:center;gap:16px;height:58px}
+.brand{font-weight:700;font-size:17px;letter-spacing:-.01em;color:var(--ink)}
+.brand span{color:var(--accent)}
+.meta{margin-left:auto;color:var(--ink-2);font-size:12.5px;text-align:right}
+main{padding:20px 0 60px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow)}
+.tile .k{color:var(--ink-2);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.tile .v{font-size:26px;font-weight:650;margin-top:2px}
+.tile .s{color:var(--ink-2);font-size:12px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+input[type=search],select{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:0 10px;font:inherit}
+input[type=search]{min-width:240px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;color:var(--ink-2);padding:0 12px;height:34px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+label.chk{display:flex;gap:6px;align-items:center;color:var(--ink-2)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+.tablewrap{overflow:auto;max-height:calc(100vh - 290px)}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
+th{position:sticky;top:0;background:var(--surface-2);font-size:12px;color:var(--ink-2);font-weight:600;cursor:pointer;user-select:none;z-index:1}
+th.l,td.l{text-align:left}
+th .arrow{opacity:.5;font-size:10px}
+tbody tr{cursor:pointer} tbody tr:hover td{background:var(--surface-2)}
+td.sym{font-weight:650;color:var(--accent);position:sticky;left:0;background:var(--surface)}
+th.sym{position:sticky;left:0;z-index:2}
+td.name{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.grp th{cursor:default;text-align:center;font-size:11px;letter-spacing:.04em;text-transform:uppercase;top:0}
+.chg{display:inline-block;min-width:64px;padding:1px 6px;border-radius:5px;font-weight:600;font-size:12.5px}
+.chg.up{color:var(--up);background:var(--up-bg)} .chg.down{color:var(--down);background:var(--down-bg)}
+.chg.na{color:var(--ink-2)}
+.muted{color:var(--ink-2)} .small{font-size:12px}
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;border:1px solid var(--line);color:var(--ink-2)}
+.badge.ok{border-color:transparent;background:var(--up-bg);color:var(--up)}
+.badge.warn{border-color:transparent;background:#fff3d6;color:#8a5a00}
+@media (prefers-color-scheme: dark){.badge.warn{background:#3a2e10;color:#f2c24b}}
+/* company page */
+.back{display:inline-block;margin-bottom:12px}
+.co-head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;margin-bottom:16px}
+.co-head h1{margin:0;font-size:26px;letter-spacing:-.01em}
+.co-head .sub{color:var(--ink-2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;margin-bottom:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:14px}
+.card h3{margin:0;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px;display:flex;gap:8px;align-items:center}
+.card .body{padding:12px 16px}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.card table td,.card table th{position:static}
+.card table th{cursor:default}
+ul.points{margin:0;padding-left:18px} ul.points li{margin:6px 0}
+.chart svg{display:block;width:100%;height:auto}
+.chart .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--page);padding:5px 8px;border-radius:6px;font-size:12px;white-space:nowrap;transform:translate(-50%,-110%);display:none}
+.chart{position:relative}
+.empty{padding:30px;text-align:center;color:var(--ink-2)}
+.toggle-table{font-size:12px;color:var(--accent);cursor:pointer;background:none;border:0;padding:0;margin-left:auto}
+footer{color:var(--ink-2);font-size:12px;margin-top:24px}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <a class="brand" href="#/">KSE-100 <span>Results Portal</span></a>
+  <div class="meta" id="meta">Loading…</div>
+</div></header>
+<main class="wrap" id="app"><div class="empty">Loading data…</div></main>
+
+<script>
+const S = {data:null, basis:"unc", sort:{key:"weight",dir:-1}, q:"", sector:"", onlyResults:false, cache:{}};
+const $ = (s, el=document) => el.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (v, d=1) => v==null||isNaN(v) ? "–" : Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtBig = v => v==null ? "–" : Math.abs(v)>=1e5 ? fmt(v,0) : fmt(v,1);
+const chg = v => {
+  if (v==null||isNaN(v)) return '<span class="chg na">–</span>';
+  const up = v>=0, a = Math.abs(v)*100;
+  return `<span class="chg ${up?"up":"down"}">${up?"▲":"▼"} ${a>=1000?"999%+":fmt(a,1)+"%"}</span>`;
+};
+const date = s => { if(!s) return "–"; const d=new Date(s); return isNaN(d)? esc(s) : d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}); };
+const checkBadge = r => r.check==="verified" ? '<span class="badge ok" title="PDF figures match PSX\'s own published numbers">✓ Verified</span>'
+  : r.check==="psx" ? '<span class="badge" title="Report not readable yet; showing PSX\'s own standalone quarter">PSX figures</span>'
+  : r.check==="mismatch" ? `<span class="badge warn" title="PDF figures differ from PSX's numbers">Check PDF</span>` : statusBadge(r.status);
+const statusBadge = s => !s ? "" : /^OK$/.test(s) ? '<span class="badge ok">OK</span>'
+  : /Partial|open link|not detected|Could not|scanned/i.test(s) ? `<span class="badge warn" title="${esc(s)}">Check PDF</span>`
+  : `<span class="badge" title="${esc(s)}">${esc(s.length>22?s.slice(0,22)+"…":s)}</span>`;
+
+async function load(){
+  try{
+    const r = await fetch("data/summary.json?v="+Date.now());
+    if(!r.ok) throw new Error(r.status);
+    S.data = await r.json();
+  }catch(e){
+    $("#app").innerHTML = '<div class="empty">No data yet. The first update runs automatically; you can also start it from the repository\'s Actions tab ("Run workflow").</div>';
+    $("#meta").textContent = ""; return;
+  }
+  const lr = S.data.lastRun||{};
+  $("#meta").innerHTML = `Updated ${esc(dtTime(S.data.generated))}<br>${lr.ok??0} companies refreshed${lr.failed&&lr.failed.length?` · ${lr.failed.length} failed`:""} · Source: PSX Data Portal`;
+  route();
+}
+const dtTime = s => { const d=new Date(s); return isNaN(d)? s : d.toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}); };
+window.addEventListener("hashchange", route);
+function route(){
+  if(!S.data) return;
+  const m = location.hash.match(/^#\/c\/([A-Z0-9\-]+)/);
+  if(m) company(m[1]); else home();
+  window.scrollTo(0,0);
+}
+
+/* ---------------- home ---------------- */
+const COLS = [
+  {k:"sym", t:"Symbol", l:1, cls:"sym", g:"co"},
+  {k:"name", t:"Company", l:1, cls:"name", g:"co"},
+  {k:"sector", t:"Sector", l:1, g:"co"},
+  {k:"weight", t:"Index wt", g:"co", f:r=>r.weight==null?"–":fmt(r.weight,2)+"%"},
+  {k:"announced", t:"Announced", g:"res", f:r=>date(r.announced)},
+  {k:"period", t:"Period", l:1, g:"res", f:r=>esc(r.period||"–")},
+  {k:"b.figures", t:"Figures", l:1, g:"res", f:r=>esc(b(r)?.figures||"–")},
+  {k:"b.rev", t:"Revenue", g:"b", f:r=>fmtBig(b(r)?.rev)},
+  {k:"b.revYoY", t:"YoY", g:"b", f:r=>chg(b(r)?.revYoY)},
+  {k:"b.pat", t:"PAT", g:"b", f:r=>fmtBig(b(r)?.pat)},
+  {k:"b.patYoY", t:"YoY", g:"b", f:r=>chg(b(r)?.patYoY)},
+  {k:"b.eps", t:"EPS", g:"b", f:r=>fmt(b(r)?.eps,2)},
+  {k:"b.epsYoY", t:"YoY", g:"b", f:r=>chg(b(r)?.epsYoY)},
+  {k:"psx.latest", t:"Quarter", l:1, g:"psx", f:r=>esc(r.psx?.latest||"–")},
+  {k:"psx.salesQoQ", t:"Sales QoQ", g:"psx", f:r=>chg(r.psx?.salesQoQ)},
+  {k:"psx.salesYoY", t:"Sales YoY", g:"psx", f:r=>chg(r.psx?.salesYoY)},
+  {k:"psx.patQoQ", t:"PAT QoQ", g:"psx", f:r=>chg(r.psx?.patQoQ)},
+  {k:"psx.patYoY", t:"PAT YoY", g:"psx", f:r=>chg(r.psx?.patYoY)},
+  {k:"psx.epsQoQ", t:"EPS QoQ", g:"psx", f:r=>chg(r.psx?.epsQoQ)},
+  {k:"payout", t:"Dividend / bonus", l:1, g:"oth", f:r=>esc(r.payout||"–")},
+  {k:"check", t:"Check", l:1, g:"oth", f:r=>checkBadge(r)},
+];
+const b = r => S.basis==="unc" ? r.unc : r.con;
+const getv = (r,k) => k.startsWith("b.") ? b(r)?.[k.slice(2)] : k.startsWith("psx.") ? r.psx?.[k.slice(4)] : r[k];
+
+function filtered(){
+  const q = S.q.trim().toLowerCase();
+  let rows = S.data.companies.filter(r =>
+    (!q || r.sym.toLowerCase().includes(q) || (r.name||"").toLowerCase().includes(q)) &&
+    (!S.sector || r.sector===S.sector) && (!S.onlyResults || b(r)));
+  const {key,dir} = S.sort;
+  rows.sort((a,c)=>{ const x=getv(a,key), y=getv(c,key);
+    if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1;
+    return (typeof x==="string" ? x.localeCompare(y) : x-y)*dir; });
+  return rows;
+}
+
+function home(){
+  const all = S.data.companies;
+  const sectors = [...new Set(all.map(r=>r.sector).filter(Boolean))].sort();
+  const withRes = all.filter(r=>b(r));
+  const up = withRes.filter(r=>b(r).patYoY>0).length, down = withRes.filter(r=>b(r).patYoY<0).length;
+  const recent = all.filter(r=>r.announced && (Date.now()-new Date(r.announced))<7*864e5).length;
+  const payouts = all.filter(r=>r.payout).length;
+  const basisName = S.basis==="unc"?"Unconsolidated":"Consolidated";
+  $("#app").innerHTML = `
+  <div class="tiles">
+    <div class="tile"><div class="k">Companies tracked</div><div class="v">${all.length}</div><div class="s">KSE-100 constituents</div></div>
+    <div class="tile"><div class="k">${basisName} results read</div><div class="v">${withRes.length}</div><div class="s">from latest results PDFs</div></div>
+    <div class="tile"><div class="k">PAT up YoY</div><div class="v" style="color:var(--up)">${up}</div><div class="s">vs ${down} down (${basisName.toLowerCase()})</div></div>
+    <div class="tile"><div class="k">Announced in last 7 days</div><div class="v">${recent}</div><div class="s">${payouts} with a dividend or bonus</div></div>
+  </div>
+  <div class="controls">
+    <input type="search" id="q" placeholder="Search symbol or company" value="${esc(S.q)}">
+    <select id="sector"><option value="">All sectors</option>${sectors.map(s=>`<option ${s===S.sector?"selected":""}>${esc(s)}</option>`).join("")}</select>
+    <div class="seg" id="basis"><button data-b="unc" class="${S.basis==="unc"?"on":""}">Unconsolidated</button><button data-b="con" class="${S.basis==="con"?"on":""}">Consolidated</button></div>
+    <label class="chk"><input type="checkbox" id="only" ${S.onlyResults?"checked":""}> Only companies with ${basisName.toLowerCase()} figures</label>
+    <span class="muted small" id="count" style="margin-left:auto"></span>
+  </div>
+  <div class="card tablewrap"><table id="tbl"></table></div>
+  <footer>Revenue and PAT in Rs million, EPS in Rs, read from each company's latest quarterly/annual report, or from its results announcement when that is newer (scanned announcements are read by OCR). "Figures" says whether they are the stand-alone quarter or the cumulative period; YoY compares with the same period last year.
+  QoQ uses the standalone quarterly figures published on the PSX company page (Q4 = annual minus Q1–Q3). "✓ Verified" means the figures read from the PDF match PSX's own published numbers; "PSX figures" means the report could not be read yet, so PSX's standalone quarter is shown instead. Click any row for the full company page.</footer>`;
+  $("#q").oninput = e => {S.q=e.target.value; drawTable();};
+  $("#sector").onchange = e => {S.sector=e.target.value; drawTable();};
+  $("#only").onchange = e => {S.onlyResults=e.target.checked; drawTable();};
+  $("#basis").onclick = e => { const v=e.target.dataset.b; if(v){S.basis=v; home();} };
+  drawTable();
+}
+function drawTable(){
+  const rows = filtered();
+  const groups = [["co","Company",4],["res","Latest result",3],["b",S.basis==="unc"?"Unconsolidated · Rs m":"Consolidated · Rs m",6],["psx","PSX quarterly (standalone) · QoQ & YoY",6],["oth","",2]];
+  const arrow = k => S.sort.key===k ? `<span class="arrow">${S.sort.dir>0?"▲":"▼"}</span>` : "";
+  $("#tbl").innerHTML = `<thead>
+    <tr class="grp">${groups.map(([g,t,n])=>`<th colspan="${n}" style="${g==="b"?`box-shadow:inset 0 -3px 0 var(--${S.basis})`:""}">${esc(t)}</th>`).join("")}</tr>
+    <tr>${COLS.map(c=>`<th data-k="${c.k}" class="${c.l?"l":""} ${c.k==="sym"?"sym":""}" style="top:31px">${esc(c.t)} ${arrow(c.k)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(r=>`<tr data-s="${esc(r.sym)}">${COLS.map(c=>`<td class="${c.l?"l":""} ${c.cls||""}" ${c.k==="name"?`title="${esc(r.name)}"`:""}>${c.f?c.f(r):esc(r[c.k]??"–")}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  $("#count").textContent = `${rows.length} of ${S.data.companies.length} companies`;
+  $("#tbl thead").onclick = e => { const th=e.target.closest("th[data-k]"); if(!th) return;
+    const k=th.dataset.k; S.sort = {key:k, dir: S.sort.key===k ? -S.sort.dir : (["sym","name","sector","period"].includes(k)?1:-1)}; drawTable(); };
+  $("#tbl tbody").onclick = e => { const tr=e.target.closest("tr[data-s]"); if(tr) location.hash="#/c/"+tr.dataset.s; };
+}
+
+/* ---------------- company ---------------- */
+async function company(sym){
+  $("#app").innerHTML = '<div class="empty">Loading…</div>';
+  let d = S.cache[sym];
+  if(!d){ try{ const r=await fetch(`data/companies/${sym}.json?v=`+Date.now()); d = await r.json(); S.cache[sym]=d; }
+    catch(e){ $("#app").innerHTML = `<a class="back" href="#/">← All companies</a><div class="empty">No data for ${esc(sym)} yet.</div>`; return; } }
+  const latest = d.results?.[0];
+  const stmtCard = (basis, color) => {
+    const rows = latest?.rows?.[basis];
+    const body = !rows||!rows.length ? `<div class="empty">No ${basis.toLowerCase()} statement found in the latest results announcement.${latest?.url?` <a href="${esc(latest.url)}" target="_blank" rel="noopener">Open PDF</a>`:""}</div>` :
+      `<table><thead><tr><th class="l">Rs million</th><th>Quarter</th><th>Last year</th><th>YoY</th><th>Cumulative</th><th>Last year</th><th>YoY</th></tr></thead><tbody>
+      ${rows.map(x=>{const e=x.item==="EPS", f=v=>e?fmt(v,2):fmtBig(v);
+        return `<tr><td class="l">${esc(x.item==="PBT"?"Profit before tax":x.item==="PAT"?"Profit after tax":x.item==="EPS"?"EPS (Rs)":x.item)}</td><td>${f(x.curQ)}</td><td class="muted">${f(x.prevQ)}</td><td>${chg(x.yoyQ)}</td><td>${f(x.curCum)}</td><td class="muted">${f(x.prevCum)}</td><td>${chg(x.yoyCum)}</td></tr>`}).join("")}
+      </tbody></table>`;
+    return `<div class="card"><h3><span class="dot" style="background:var(--${color})"></span>${basis}</h3><div class="body" style="padding:0;overflow:auto">${body}</div></div>`;
+  };
+  const q = d.quarterly;
+  $("#app").innerHTML = `
+  <a class="back" href="#/">← All companies</a>
+  <div class="co-head">
+    <div><h1>${esc(d.name)} <span class="muted" style="font-weight:500">${esc(d.sym)}</span></h1>
+      <div class="sub">${esc(d.sector||"")}${d.weight!=null?` · Index weight ${fmt(d.weight,2)}%`:""}${d.price!=null?` · Price Rs ${fmt(d.price,2)}`:""}${d.mcap!=null?` · Mkt cap Rs ${fmt(d.mcap,0)} m`:""}</div></div>
+    <div class="sub" style="margin-left:auto;text-align:right">${latest?`Latest result: <b>${esc(latest.period||"")}</b> · announced ${date(latest.date)}<br>${latest.url?`<a href="${esc(latest.url)}" target="_blank" rel="noopener">${latest.type==="report"?"Financial report (PDF)":"Results announcement (PDF)"}</a> · `:""}${checkBadge(d)}`:"No results announcement found"}</div>
+  </div>
+  ${latest?.payout?`<div class="card" style="margin-bottom:14px"><div class="body"><b>Payout announced:</b> ${esc(latest.payout)}</div></div>`:""}
+  <div class="grid2">${stmtCard("Unconsolidated","unc")}${stmtCard("Consolidated","con")}</div>
+  <div class="grid3">
+    ${chartCard("Sales by quarter (Rs m)","sales",q)}
+    ${chartCard("Profit after tax by quarter (Rs m)","pat",q)}
+    ${chartCard("EPS by quarter (Rs)","eps",q)}
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Directors' review: key points ${d.review?.url?`<a class="small" style="margin-left:auto;font-weight:400" href="${esc(d.review.url)}" target="_blank" rel="noopener">Full report (PDF)</a>`:""}</h3>
+      <div class="body">${d.review?.points?.length?`<div class="muted small" style="margin-bottom:6px">${esc((d.review.title||"").split(" | ").filter(x=>!/^\w{3} \d{1,2}, \d{4}$/.test(x)).pop()||"")} ${d.review.date?"· period "+date(d.review.date):""}</div><ul class="points">${d.review.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`
+        : `<div class="muted">${d.review?.url?"Key points could not be read from this report (it may be scanned or Urdu-only). Open the PDF.":"No quarterly or annual report found on PSX yet."}</div>`}</div></div>
+    <div class="card"><h3>Announcements</h3><div class="body">${(d.announcements||[]).length?`<table><tbody>${d.announcements.map(a=>`<tr><td class="l muted small" style="width:90px">${date(a.date)}</td><td class="l" style="white-space:normal">${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc((a.title||"").split(" | ").filter(x=>!/^(PDF|View|\w{3} \d{1,2}, \d{4})$/.test(x)).join(" · ")||"Document")}</a>`:esc(a.title)}</td></tr>`).join("")}</tbody></table>`:'<div class="muted">None found.</div>'}</div></div>
+  </div>
+  ${(d.results||[]).length>1?`<div class="card"><h3>Earlier results read by the portal</h3><div class="body"><table><tbody>${d.results.slice(1).map(r=>`<tr><td class="l">${date(r.date)}</td><td class="l">${esc(r.period||"")}</td><td class="l">${esc(r.payout||"")}</td><td>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">PDF</a>`:""}</td></tr>`).join("")}</tbody></table></div></div>`:""}
+  <footer>Unconsolidated/consolidated figures are read automatically from the PDF text; check against the PDF before acting on them. Quarterly charts use PSX's published standalone figures in Rs million; Q4 is worked out as the annual figure minus Q1–Q3. Last refreshed ${esc(d.updated?dtTime(d.updated):"–")}.</footer>`;
+  document.querySelectorAll(".chart[data-m]").forEach(el=>drawBars(el, q, el.dataset.m));
+  document.querySelectorAll(".toggle-table").forEach(btn=>btn.onclick=()=>{const t=btn.closest(".card").querySelector(".tview"); t.hidden=!t.hidden; btn.textContent=t.hidden?"Show table":"Hide table";});
+}
+function chartCard(title, m, q, unit){
+  const has = q && q[m] && q[m].some(v=>v!=null);
+  return `<div class="card"><h3>${esc(title)}<button class="toggle-table">Show table</button></h3><div class="body">
+    ${has?`<div class="chart" data-m="${m}"></div><div class="tview" hidden><table><tbody>${q.periods.map((p,i)=>`<tr><td class="l">${esc(p)}</td><td>${m==="eps"?fmt(q[m][i],2):fmtBig(q[m][i])}</td><td>${i>0?chg(q[m][i-1]?(q[m][i]-q[m][i-1])/Math.abs(q[m][i-1]):null):""}</td></tr>`).join("")}</tbody></table></div>`
+      :'<div class="muted">PSX has no quarterly figures for this company.</div>'}</div></div>`;
+}
+function drawBars(el, q, m){
+  const vals = q[m], labels = q.periods, n = vals.length;
+  const W=420, H=210, L=48, R=8, T=14, B=34;
+  const nums = vals.filter(v=>v!=null);
+  let max = Math.max(0,...nums), min = Math.min(0,...nums);
+  if(max===min) max = min+1;
+  const pad = (max-min)*0.08; max+= max>0?pad:0; min-= min<0?pad:0;
+  const y = v => T + (max-v)/(max-min)*(H-T-B);
+  const bw = (W-L-R)/n, barW = Math.max(6, Math.min(36, bw-6));
+  const ticks = niceTicks(min,max,4);
+  const short = v => { const a=Math.abs(v); return a>=1e3?fmt(v/1e3,1)+"bn":fmt(v,m==="eps"?1:0); };
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m)} by quarter">`;
+  ticks.forEach(t=>{ svg+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="10" fill="var(--ink-2)">${short(t)}</text>`; });
+  vals.forEach((v,i)=>{
+    const cx = L + bw*i + bw/2;
+    if(v!=null){
+      const y0=y(0), y1=y(v), top=Math.min(y0,y1), h=Math.max(1,Math.abs(y1-y0)), r=Math.min(4,barW/2,h);
+      const neg = v<0;
+      const path = neg
+        ? `M${cx-barW/2},${top} h${barW} v${h-r} a${r},${r} 0 0 1 -${r},${r} h-${barW-2*r} a${r},${r} 0 0 1 -${r},-${r} Z`
+        : `M${cx-barW/2},${top+h} v-${h-r} a${r},${r} 0 0 1 ${r},-${r} h${barW-2*r} a${r},${r} 0 0 1 ${r},${r} v${h-r} Z`;
+      svg+=`<path d="${path}" fill="${neg?"var(--down)":"var(--series)"}" opacity="${i===n-1?1:.72}"/>`;
+    }
+    svg+=`<rect x="${L+bw*i}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent" data-i="${i}"/>`;
+    if(n<=8 || i%Math.ceil(n/8)===0 || i===n-1) svg+=`<text x="${cx}" y="${H-B+14}" text-anchor="middle" font-size="10" fill="var(--ink-2)">${esc(labels[i])}</text>`;
+  });
+  svg+=`<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink-2)" stroke-width="1"/></svg><div class="tip"></div>`;
+  el.innerHTML = svg;
+  const tip = $(".tip", el);
+  el.querySelectorAll("rect[data-i]").forEach(rc=>{
+    rc.onmouseenter = () => { const i=+rc.dataset.i, v=vals[i], p=i>0&&vals[i-1]?(v-vals[i-1])/Math.abs(vals[i-1]):null;
+      tip.innerHTML = `<b>${esc(labels[i])}</b>${q.derived&&q.derived[i]?" (annual − Q1–Q3)":""}: ${m==="eps"?fmt(v,2):fmtBig(v)}${p!=null&&v!=null?` · QoQ ${(p>=0?"+":"")+fmt(p*100,1)}%`:""}`;
+      const box=el.getBoundingClientRect(), sv=el.querySelector("svg").getBoundingClientRect(), sc=sv.width/W;
+      tip.style.left = ((L+bw*i+bw/2)*sc)+"px"; tip.style.top = (y(Math.max(v??0,0))*sc)+"px"; tip.style.display="block"; };
+    rc.onmouseleave = () => tip.style.display="none";
+  });
+}
+function niceTicks(min,max,count){
+  const span=max-min, step0=span/count, mag=Math.pow(10,Math.floor(Math.log10(step0))), err=step0/mag;
+  const step = (err>=7.5?10:err>=3.5?5:err>=1.5?2:1)*mag, out=[];
+  for(let t=Math.ceil(min/step)*step; t<=max+1e-9; t+=step) out.push(+t.toFixed(10));
+  return out;
+}
+load();
+</script>
+</body>
+</html>
