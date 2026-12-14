@@ -734,6 +734,11 @@ def _write(path: Path, obj):
     os.replace(tmp, path)
 
 
+def _portal_mode():
+    import kse100_tracker as _k
+    return _k.portal_mode()
+
+
 def write_site_data(state, out_dir: Path):
     out_dir = Path(out_dir)
     comps = state.get("companies", {})
@@ -895,13 +900,36 @@ def write_site_data(state, out_dir: Path):
             r["retYtd"] = ((t.get("returns") or {}).get("YTD") or {}).get("value")
             r["fromHigh"] = (t.get("high52") or {}).get("fromHigh")
             r["priceAsOf"] = t.get("asOf")
+        if _portal_mode() != "private":
+            for k in ("price", "mcap", "weight", "tech"):
+                d.pop(k, None)
+            f = d.get("fund") or {}
+            for k in ("price", "mcapFull", "pePsx", "chg1y", "chgYtd", "peCalc", "pe", "earningsYield", "ps",
+                      "sectorPe", "indexPe"):
+                f.pop(k, None)
+            f["summary"] = [x for x in f.get("summary") or [] if not x.startswith(("Price-to-earnings", "Market value"))]
+            d["tech"] = None
         _write(out_dir / "companies" / f"{r['sym']}.json", d)
 
     runs = state.get("runs") or []
     last = runs[-1] if runs else {}
+    mode = _portal_mode()
+    if mode != "private":
+        # public website: no PSX market data (prices, index levels, volumes, market values, P/E)
+        for r in rows:
+            for k in ("price", "mcap", "weight", "pe", "sectorPe", "trend", "rsi", "ret1m", "retYtd", "fromHigh", "priceAsOf"):
+                r.pop(k, None)
+        for k in ("tech", "liveChangePts", "liveLevel", "prevClose", "prevCloseDate", "breadth", "aboveSma50", "aboveSma200",
+                  "withSma200", "withTech", "trendCounts", "rsiHigh", "rsiLow", "topUp", "topDown", "pe", "peMedian",
+                  "peCount", "totalMcap", "totalFreeFloatMcap"):
+            idx.pop(k, None)
+        for sct in idx.get("sectors") or []:
+            for k in ("weight", "dayChg", "ret1m", "retYtd", "peMedian"):
+                sct.pop(k, None)
+        idx["summary"] = [x for x in idx.get("summary") or [] if x.startswith("Results for")]
     _write(out_dir / "summary.json", {
         "generated": dt.datetime.now(dt.timezone(dt.timedelta(hours=5))).isoformat(timespec="minutes"),
-        "lastRun": last, "runs": runs[-10:], "index": idx, "companies": rows})
+        "mode": mode, "lastRun": last, "runs": runs[-10:], "index": idx, "companies": rows})
 
 
 # ================================================================ fundamentals & index summary
@@ -1161,7 +1189,7 @@ def index_summary(state, rows, details):
         "ret1m": d["r1m"][0] / d["r1m"][1] if d["r1m"][1] else None,
         "retYtd": d["rytd"][0] / d["rytd"][1] if d["rytd"][1] else None,
         "patGrowth": (d["pat"][0] / d["pat"][1] - 1) if d["pat"][1] > 0 else None,
-        "peMedian": _median(d["pes"])} for d in sec.values()], key=lambda x: -x["weight"])
+        "peMedian": _median(d["pes"])} for d in sec.values()], key=lambda x: (-x["weight"], -x["count"], x["sector"]))
     out["summary"] = index_text(out)
     return out
 

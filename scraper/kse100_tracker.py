@@ -48,6 +48,18 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9",
 }
 PAUSE = 0.6          # seconds between requests (be polite to PSX)
+# "public": company results only (no PSX market data: prices, index levels, volumes, market values).
+# "private": everything, for personal use on your own computer.
+def portal_mode():
+    """'private' when PORTAL_MODE=private or a data/PRIVATE_MODE marker file exists (your PC copy)."""
+    env = os.environ.get("PORTAL_MODE", "").strip().lower()
+    if env:
+        return env
+    return "private" if (Path(__file__).resolve().parent.parent / "data" / "PRIVATE_MODE").exists() else "public"
+
+
+MODE = portal_mode()
+MARKET_CONSTITUENT_KEYS = ("weight", "mcap_m", "price", "ldcp", "chg_pct", "idx_points", "volume", "free_float_m")
 MAX_REPORT_PAGES = 400   # pdfium is fast; annual reports put statements deep inside
 
 log = logging.getLogger("kse100")
@@ -170,6 +182,16 @@ def get_constituents(http: Http):
                     "idx_points": cellnum(ipts), "volume": cellnum(ivol), "free_float_m": cellnum(iff)})
     if len(out) < 50:
         raise RuntimeError(f"Only {len(out)} constituents parsed from KSE100 page")
+    if MODE != "private":
+        for c in out:
+            for k in MARKET_CONSTITUENT_KEYS:
+                c.pop(k, None)
+    else:
+        m = re.search(r"KSE100\s+([\d,]+\.\d+)\s+(-?[\d,]+\.\d+)", soup.get_text(" ", strip=True))
+        if m:
+            out_level = {"level": to_num(m.group(1)), "change": to_num(m.group(2))}
+            for c in out:
+                c["_index"] = out_level
     return out
 
 
@@ -961,13 +983,6 @@ def save_state(state):
 
 
 # --------------------------------------------------------------------------- main per-company
-def fetch_eod(http, sym):
-    import analysis as an
-    txt = http.get(f"{BASE}/timeseries/eod/{sym}", xhr=True, tries=2, timeout=40)
-    data = json.loads(txt).get("data") or []
-    return an.clean_eod(data)
-
-
 def write_chart(sym, tech):
     """Chart series go to their own small file (rewritten only when it changes)."""
     if not tech or "chart" not in tech:
@@ -980,6 +995,138 @@ def write_chart(sym, tech):
         path.write_text(body, encoding="utf-8")
 
 
+PRICES_FILE = ROOT / "data" / "prices.json"
+_PRICES = None
+
+
+def _load_prices():
+    global _PRICES
+    if _PRICES is None:
+        try:
+            _PRICES = json.loads(PRICES_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            _PRICES = {}
+        _PRICES.setdefault("stocks", {})
+        _PRICES.setdefault("index", {})
+        _PRICES.setdefault("tried", {})
+    return _PRICES
+
+
+def _save_prices():
+    if _PRICES is not None:
+        PRICES_FILE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = PRICES_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(_PRICES, separators=(",", ":")), encoding="utf-8")
+        os.replace(tmp, PRICES_FILE)
+
+
+def parse_market_summary(data: bytes, wanted):
+    """PSX 'Market Summary (Closing)' file (a ZIP holding a '|'-separated text file).
+    Returns {symbol: (close, volume)} for the wanted symbols. Each row is checked: open, high,
+    low and close must be consistent (low <= open, close <= high)."""
+    import zipfile
+    out = {}
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        for name in z.namelist():
+            text = z.read(name).decode("latin-1", errors="replace")
+            for line in text.splitlines():
+                f = [x.strip() for x in line.split("|")]
+                if len(f) < 6:
+                    continue
+                sym = next((x for x in f[:3] if x in wanted), None)
+                if not sym or sym in out:
+                    continue
+                # numbers that follow the company name: open, high, low, close, volume, previous close
+                name_i = max((i for i, x in enumerate(f) if re.search(r"[A-Za-z]{3,}", x) and x != sym), default=None)
+                nums = []
+                for x in f[(name_i + 1) if name_i is not None else 1:]:
+                    v = to_num(x) if re.fullmatch(r"-?[\d,]*\.?\d+", x or "") else None
+                    if v is not None:
+                        nums.append(v)
+                if len(nums) < 5:
+                    continue
+                o, h, l, c, vol = nums[:5]
+                if not (l <= c <= h and l <= o <= h and c > 0):
+                    continue
+                out[sym] = (c, vol)
+    return out
+
+
+def update_price_history(http, symbols, days=380):
+    """Fetch missing daily closing files (official PSX downloads) and store closes per symbol."""
+    P = _load_prices()
+    today = dt.datetime.now(dt.timezone(dt.timedelta(hours=5)))
+    wanted = set(symbols)
+    fetched = 0
+    for back in range(days, -1, -1):
+        d = (today - dt.timedelta(days=back)).date()
+        if d.weekday() >= 5:
+            continue
+        if back == 0 and today.hour < 18:
+            continue                                   # today's file appears after the close
+        key = d.isoformat()
+        if key in P["tried"] and (P["tried"][key] == "ok" or back > 3):
+            continue
+        try:
+            data = http.get(f"{BASE}/download/mkt_summary/{key}.Z", binary=True, tries=2, timeout=40)
+            rows = parse_market_summary(data, wanted)
+            for sym, (c, v) in rows.items():
+                P["stocks"].setdefault(sym, {})[key] = [c, v]
+            P["tried"][key] = "ok" if rows else "empty"
+            fetched += 1
+        except Exception as e:
+            P["tried"][key] = "missing"                # holiday or not published
+            log.debug("summary %s: %s", key, e)
+        if fetched and fetched % 25 == 0:
+            _save_prices()
+    _save_prices()
+    log.info("Price history: %d daily files fetched this run", fetched)
+
+
+def strip_market_data(state):
+    """Public mode: remove every PSX market-data field from the saved state."""
+    for c in state.get("constituents") or []:
+        for k in MARKET_CONSTITUENT_KEYS + ("_index",):
+            c.pop(k, None)
+    for st in (state.get("companies") or {}).values():
+        for k in ("quote", "tech", "weight", "mcap_m", "price"):
+            st.pop(k, None)
+        eq = st.get("equity") or {}
+        st["equity"] = {k: eq.get(k) for k in ("shares", "face_value", "free_float_pct")}
+    state.pop("index", None)
+
+
+def record_index_level(cons):
+    """KSE-100 level from the PSX page ticker: stores the previous session's close."""
+    lv = next((c.get("_index") for c in cons if c.get("_index")), None)
+    for c in cons:
+        c.pop("_index", None)
+    if not lv or lv.get("level") is None:
+        return
+    P = _load_prices()
+    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=5)))
+    prev = lv["level"] - (lv.get("change") or 0)
+    # previous trading day
+    d = now.date() - dt.timedelta(days=1)
+    while d.weekday() >= 5:
+        d -= dt.timedelta(days=1)
+    P["index"].setdefault(d.isoformat(), round(prev, 2))
+    if now.hour >= 17 and now.weekday() < 5:
+        P["index"][now.date().isoformat()] = round(lv["level"], 2)
+    _save_prices()
+
+
+def price_history_for(sym):
+    P = _load_prices()
+    rows = P["stocks"].get(sym) or {}
+    return [{"d": d, "c": v[0], "v": v[1]} for d, v in sorted(rows.items())]
+
+
+def index_history():
+    P = _load_prices()
+    return [{"d": d, "c": v, "v": 0} for d, v in sorted(P["index"].items())]
+
+
 def _n_items(p):
     return sum(len(v) for v in (p.get("statements") or {}).values())
 
@@ -989,24 +1136,34 @@ def process_company(http, c, st, full=False, index_eod=None):
     info = scrape_company(http, sym)
     st["name"] = info["name"] or c.get("name") or st.get("name") or sym
     st["sector"] = info["sector"] or st.get("sector")
-    st["weight"], st["mcap_m"], st["price"] = c.get("weight"), c.get("mcap_m"), c.get("price")
+    if MODE == "private":
+        st["weight"], st["mcap_m"], st["price"] = c.get("weight"), c.get("mcap_m"), c.get("price")
+    else:
+        for k in ("weight", "mcap_m", "price"):
+            st.pop(k, None)
     st["quarterly"] = info["quarterly"] or st.get("quarterly")
     st["annual"] = info["annual"] or st.get("annual")
     st["series"] = quarter_series(st)
     st["grid"] = grid_changes(st["series"])
-    st["quote"] = info.get("quote") or st.get("quote")
-    st["equity"] = info.get("equity") or st.get("equity")
     st["ratios"] = info.get("ratios") or st.get("ratios")
     st["description"] = info.get("description") or st.get("description")
-    try:
-        import analysis as an
-        eod = fetch_eod(http, sym)
-        tech = an.technicals(eod, index_eod)
-        write_chart(sym, tech)
-        if tech:
+    eq = info.get("equity") or st.get("equity") or {}
+    if MODE == "private":
+        st["quote"] = info.get("quote") or st.get("quote")
+        st["equity"] = eq
+        try:
+            import analysis as an
+            eod = price_history_for(sym)
+            tech = an.technicals(eod, index_eod) if eod else None
+            write_chart(sym, tech)
             st["tech"] = tech
-    except Exception as e:
-        log.info("%s: price history unavailable (%s)", sym, e)
+        except Exception as e:
+            log.info("%s: technicals unavailable (%s)", sym, e)
+    else:
+        # company information only - no market data
+        st["equity"] = {k: eq.get(k) for k in ("shares", "face_value", "free_float_pct")}
+        for k in ("quote", "tech"):
+            st.pop(k, None)
     latest_res, latest_rep, fin_docs = classify_docs(info["docs"])
     docs_sorted = sorted(info["docs"], key=lambda d: d["date"] or dt.date(1900, 1, 1), reverse=True)
     st["announcements"] = [{"date": d["date"].isoformat() if d["date"] else None, "title": d["title"][:250],
@@ -1102,15 +1259,22 @@ def main(argv=None):
                 build_site(state)
                 return 2
         index_eod = None
-        try:
-            import analysis as an
-            index_eod = fetch_eod(http, "KSE100")
-            itech = an.technicals(index_eod, noun="index", cur="")
-            write_chart("KSE100", itech)
-            state["index"] = {"tech": itech, "updated": dt.datetime.now().isoformat(timespec="minutes")}
-            log.info("KSE-100 history: %d sessions", len(index_eod))
-        except Exception as e:
-            log.warning("KSE-100 history unavailable: %s", e)
+        if MODE == "private":
+            try:
+                import analysis as an
+                record_index_level(cons)
+                update_price_history(http, [c["symbol"] for c in cons])
+                index_eod = index_history()
+                itech = an.technicals(index_eod, noun="index", cur="") if len(index_eod) >= 30 else None
+                write_chart("KSE100", itech)
+                state["index"] = {"tech": itech, "sessions": len(index_eod),
+                                  "since": index_eod[0]["d"] if index_eod else None,
+                                  "updated": dt.datetime.now().isoformat(timespec="minutes")}
+            except Exception as e:
+                log.warning("Price history unavailable: %s", e)
+        else:
+            state.pop("index", None)
+            strip_market_data(state)
         only = {s.strip().upper() for s in a.only.split(",") if s.strip()}
         todo = [c for c in cons if not only or c["symbol"] in only]
         for n, c in enumerate(todo, 1):
@@ -1131,6 +1295,8 @@ def main(argv=None):
             log.error("PSX stopped answering during the run - previous data kept.")
             return 3
         save_state(state)
+    if MODE != "private":
+        strip_market_data(state)
     run["end"] = dt.datetime.now().isoformat(timespec="seconds")
     state["runs"] = (state.get("runs") or [])[-30:] + [run]
     save_state(state)

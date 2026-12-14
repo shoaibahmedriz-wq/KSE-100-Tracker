@@ -6,419 +6,437 @@
 <title>KSE-100 Results Portal</title>
 <style>
 :root{
-  --page:#f6f7f9; --surface:#ffffff; --surface-2:#f1f3f6; --line:#e3e6eb;
-  --ink:#191919; --ink-2:#5f6670; --accent:#1b64be; --series:#257de0;
-  --up:#0a7d1e; --up-bg:#e4f4e6; --down:#c42e2f; --down-bg:#fbe7e7;
-  --unc:#f47230; --con:#00a888; --shadow:0 1px 2px rgba(16,24,40,.06);
-  --warn-bg:#fff3d6; --warn:#8a5a00; --alert-bg:#fff8e6; --alert-line:#f1d58a; --alert-ink:#6b4a00;
+  --page:#f5f6f8; --surface:#fff; --surface-2:#f1f3f6; --line:#e4e7ec;
+  --ink:#16181d; --ink-2:#626a75; --accent:#1b64be; --series:#257de0;
+  --up:#0a7d1e; --up-bg:#e5f5e8; --down:#c42e2f; --down-bg:#fceaea;
+  --unc:#f47230; --con:#00a888; --warn-bg:#fff3d6; --warn:#7a5200;
+  --alert-bg:#fff8e6; --alert-line:#f1d58a; --alert-ink:#6b4a00; --radius:12px;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --page:#0b0b0b; --surface:#191919; --surface-2:#222; --line:#2f2f2f;
-    --ink:#efefef; --ink-2:#9c9c9c; --accent:#6aabf1; --series:#338ced;
-    --up:#3fcf57; --up-bg:#14301a; --down:#f07a7b; --down-bg:#3a1a1a; --shadow:none;
+  :root{ --page:#0d0e10; --surface:#17191c; --surface-2:#202328; --line:#2c3036;
+    --ink:#eef0f3; --ink-2:#9aa1ab; --accent:#6aabf1; --series:#338ced;
+    --up:#3fcf57; --up-bg:#14301a; --down:#f07a7b; --down-bg:#3a1a1a;
     --warn-bg:#3a2e10; --warn:#f2c24b; --alert-bg:#2b2410; --alert-line:#5a4a1a; --alert-ink:#f2d58a; }
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
-header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.wrap{max-width:1440px;margin:0 auto;padding:0 20px}
-.top{display:flex;align-items:center;gap:16px;min-height:58px;padding:6px 0}
-.brand{font-weight:700;font-size:17px;letter-spacing:-.01em;color:var(--ink)} .brand span{color:var(--accent)}
-.meta{margin-left:auto;color:var(--ink-2);font-size:12.5px;text-align:right}
-main{padding:20px 0 60px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:18px}
-.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow)}
-.tile .k{color:var(--ink-2);font-size:12px;font-weight:600}
-.tile .v{font-size:26px;font-weight:650;margin-top:2px}
-.tile .s{color:var(--ink-2);font-size:12px}
-.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
-input[type=search],select{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:0 10px;font:inherit}
-input[type=search]{min-width:240px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
-.seg button{border:0;background:transparent;color:var(--ink-2);padding:0 12px;height:34px;font:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.top{display:flex;align-items:center;gap:20px;height:60px}
+.brand{font-weight:700;font-size:18px;color:var(--ink)} .brand span{color:var(--accent)}
+nav{display:flex;gap:4px;margin-left:12px}
+nav a{padding:7px 12px;border-radius:8px;color:var(--ink-2);font-weight:500}
+nav a.on{background:var(--surface-2);color:var(--ink)} nav a:hover{text-decoration:none;color:var(--ink)}
+.meta{margin-left:auto;color:var(--ink-2);font-size:12.5px;text-align:right;line-height:1.35}
+main{padding:24px 0 60px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em} h2{font-size:18px;margin:28px 0 12px}
+.lead{color:var(--ink-2);margin:0 0 18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.card>.hd{padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.card>.hd small{font-weight:400;color:var(--ink-2);font-size:13px}
+.card>.bd{padding:16px 18px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px}
+.big .card{padding:16px 18px}
+.big .k{color:var(--ink-2);font-size:13px}
+.big .v{font-size:28px;font-weight:700;margin:2px 0}
+.big .s{color:var(--ink-2);font-size:12.5px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list .nm{flex:1;min-width:0}
+.list .nm b{display:block} .list .nm span{color:var(--ink-2);font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list li{cursor:pointer}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+input[type=search],select{height:38px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);padding:0 12px;font:inherit}
+input[type=search]{min-width:260px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;color:var(--ink-2);padding:0 14px;height:36px;font:inherit;cursor:pointer}
 .seg button.on{background:var(--accent);color:#fff}
-label.chk{display:flex;gap:6px;align-items:center;color:var(--ink-2)}
-.hint{color:var(--ink-2);font-size:12.5px;margin:0 0 12px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
-.tablewrap{overflow:auto;max-height:calc(100vh - 300px)}
-table{border-collapse:separate;border-spacing:0;width:100%}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right;vertical-align:top}
-th{position:sticky;top:0;background:var(--surface-2);font-size:12px;color:var(--ink-2);font-weight:600;cursor:pointer;user-select:none;z-index:1;white-space:normal;min-width:70px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;height:38px;padding:0 14px;font:inherit;cursor:pointer}
+.tablewrap{overflow:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:middle}
+th{font-size:12.5px;color:var(--ink-2);font-weight:600;background:var(--surface-2);position:sticky;top:0;cursor:pointer;white-space:normal}
 th.l,td.l{text-align:left}
-th .arrow{opacity:.5;font-size:10px}
-tbody tr{cursor:pointer} tbody tr:hover td{background:var(--surface-2)}
-td.sym{font-weight:650;color:var(--accent);position:sticky;left:0;background:var(--surface)}
-th.sym{position:sticky;left:0;z-index:2}
-td.name{max-width:210px;overflow:hidden;text-overflow:ellipsis}
-td.why-cell{max-width:260px;white-space:normal;min-width:200px}
-.grp th{cursor:default;text-align:center;font-size:11px;letter-spacing:.03em;text-transform:uppercase;top:0}
-.sub2{display:block;font-size:11px;color:var(--ink-2);font-weight:400}
-.chg{display:inline-block;min-width:64px;padding:1px 6px;border-radius:5px;font-weight:600;font-size:12.5px}
-.chg.up{color:var(--up);background:var(--up-bg)} .chg.down{color:var(--down);background:var(--down-bg)}
-.chg.na{color:var(--ink-2)}
-.muted{color:var(--ink-2)} .small{font-size:12px}
-.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+tbody tr:hover td{background:var(--surface-2)}
+#tbl tbody tr{cursor:pointer}
+td .sub2,.sub2{display:block;font-size:11.5px;color:var(--ink-2);font-weight:400}
+.sym{font-weight:700;color:var(--accent)}
+.chg{display:inline-block;min-width:62px;padding:2px 7px;border-radius:6px;font-weight:600;font-size:13px;text-align:center}
+.chg.up{color:var(--up);background:var(--up-bg)} .chg.down{color:var(--down);background:var(--down-bg)} .chg.na{color:var(--ink-2)}
+.badge{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:20px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
 .badge.ok{border-color:transparent;background:var(--up-bg);color:var(--up)}
 .badge.warn,.flag{border-color:transparent;background:var(--warn-bg);color:var(--warn)}
-.flag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;font-weight:600;cursor:help;white-space:nowrap}
-.back{display:inline-block;margin-bottom:12px}
-.co-head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-start;margin-bottom:14px}
-.co-head h1{margin:0;font-size:26px;letter-spacing:-.01em}
+.flag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap}
+.muted{color:var(--ink-2)} .small{font-size:12.5px}
+.empty{padding:28px;text-align:center;color:var(--ink-2)}
+.back{display:inline-block;margin-bottom:14px}
+.co-head{margin-bottom:16px}
 .co-head .sub{color:var(--ink-2)}
-.infobox{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 24px;padding:12px 16px}
-.infobox div b{display:block;font-size:11.5px;color:var(--ink-2);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px;margin-bottom:14px}
+.glance{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:0}
+.glance .nums{border-right:1px solid var(--line);padding:16px 18px}
+.glance .num{padding:8px 0}
+.glance .num b{display:block;font-size:12.5px;color:var(--ink-2);font-weight:500}
+.glance .num span{font-size:24px;font-weight:700;margin-right:8px}
+.glance .txt{padding:16px 22px}
+.glance ul{margin:6px 0 0;padding-left:18px} .glance li{margin:6px 0}
+@media (max-width:760px){.glance{grid-template-columns:1fr}.glance .nums{border-right:0;border-bottom:1px solid var(--line)} nav{display:none}}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:22px 0 16px;overflow:auto}
+.tabs a{padding:10px 14px;color:var(--ink-2);font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs a.on{color:var(--ink);border-bottom-color:var(--accent)} .tabs a:hover{text-decoration:none;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:14px;margin-bottom:14px}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:14px}
-.card h3{margin:0;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card h3{margin:0;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .card h3 .h3sub{font-weight:400;color:var(--ink-2);font-size:12.5px}
 .card .body{padding:12px 16px}
 .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
-.card table td,.card table th{position:static}
-.card table th{cursor:default}
-ul.points{margin:0;padding-left:18px} ul.points li{margin:6px 0}
+ul.points{margin:0;padding-left:18px} ul.points li{margin:7px 0}
 .chart{position:relative} .chart svg{display:block;width:100%;height:auto}
-.chart .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--page);padding:5px 8px;border-radius:6px;font-size:12px;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:3}
-.empty{padding:24px;text-align:center;color:var(--ink-2)}
+.chart .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--page);padding:6px 9px;border-radius:7px;font-size:12px;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:3}
 .toggle-table{font-size:12px;color:var(--accent);cursor:pointer;background:none;border:0;padding:0;margin-left:auto}
-.why h4{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2)}
-.why h4:first-child{margin-top:0}
-.why ul{margin:0;padding-left:18px}.why li{margin:5px 0}
+.why h4,.sec{margin:16px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2)}
+.why h4:first-child{margin-top:0} .why ul{margin:0;padding-left:18px} .why li{margin:6px 0}
 .topic{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);margin-right:6px}
-.alert{background:var(--alert-bg);border:1px solid var(--alert-line);border-radius:8px;padding:8px 12px;margin:6px 0;color:var(--alert-ink)}
-.src{font-size:12px;color:var(--ink-2);margin-bottom:6px}
-footer{color:var(--ink-2);font-size:12.5px;margin-top:24px;line-height:1.6}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 18px;padding:4px 0}
-.kpi{padding:6px 0;border-bottom:1px dashed var(--line)} .kpi b{display:block;font-size:11px;color:var(--ink-2);font-weight:600}
-.kpi span{font-size:15px;font-weight:600} .kpi i{display:block;font-style:normal;font-size:11px;color:var(--ink-2)}
-.idx-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
-.idx-level{font-size:30px;font-weight:700}
+.alert{background:var(--alert-bg);border:1px solid var(--alert-line);border-radius:9px;padding:9px 13px;margin:6px 0;color:var(--alert-ink)}
+.src{font-size:12.5px;color:var(--ink-2);margin-bottom:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:2px 20px}
+.kpi{padding:8px 0;border-bottom:1px dashed var(--line)} .kpi b{display:block;font-size:12px;color:var(--ink-2);font-weight:500}
+.kpi span{font-size:16px;font-weight:600} .kpi i{display:block;font-style:normal;font-size:11.5px;color:var(--ink-2)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.chip{border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:12.5px;background:var(--surface)}
+.chip{border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-size:12.5px;background:var(--surface)}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2);margin:4px 0 2px}
 .legend span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle;background:var(--c)}
-.bar{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden;display:flex}
-.bar i{display:block;height:100%}
-.disclaimer{font-size:12px;color:var(--ink-2);border-top:1px solid var(--line);padding:8px 16px}
-section.idx{margin-bottom:18px}
-footer b{color:var(--ink)}
+.bar{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden;display:flex} .bar i{display:block;height:100%}
+.note{font-size:12.5px;color:var(--ink-2);margin-top:14px}
+.help dt{font-weight:600;margin-top:14px} .help dd{margin:4px 0 0;color:var(--ink-2)}
+.idx-level{font-size:32px;font-weight:700}
+.disclaimer{display:none}
 </style>
 </head>
 <body>
 <header><div class="wrap top">
-  <a class="brand" href="#/">KSE-100 <span>Results Portal</span></a>
-  <div class="meta" id="meta">Loading…</div>
+  <a class="brand" href="#/">KSE-100 <span>Results</span></a>
+  <nav id="nav"></nav>
+  <div class="meta" id="meta"></div>
 </div></header>
-<main class="wrap" id="app"><div class="empty">Loading data…</div></main>
-
+<main class="wrap" id="app"><div class="empty">Loading…</div></main>
 <script>
-const S = {data:null, basis:"unc", sort:{key:"weight",dir:-1}, q:"", sector:"", onlyResults:false, cache:{}};
+const S = {data:null, basis:"unc", sort:{key:"sym",dir:1}, q:"", sector:"", more:false, cache:{}};
 const $ = (s, el=document) => el.querySelector(s);
+const PRIVATE = () => S.data && S.data.mode === "private";
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = (v, d=1) => v==null||isNaN(v) ? "–" : Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
 const fmtBig = v => v==null ? "–" : Math.abs(v)>=1e5 ? fmt(v,0) : fmt(v,1);
+const money = v => v==null ? "–" : Math.abs(v)>=1000 ? "Rs "+fmt(v/1000,1)+"bn" : "Rs "+fmt(v,0)+"m";
 const chg = (v, title) => {
   if (v==null||isNaN(v)) return '<span class="chg na">–</span>';
   const up = v>=0, a = Math.abs(v)*100;
   return `<span class="chg ${up?"up":"down"}" ${title?`title="${esc(title)}"`:""}>${up?"▲":"▼"} ${a>=1000?"999%+":fmt(a,1)+"%"}</span>`;
 };
+const pctWord = v => v==null ? "" : `${v>=0?"up":"down"} ${fmt(Math.abs(v)*100, Math.abs(v)<0.1?1:0)}%`;
 const dateTxt = s => { if(!s) return "–"; const d=new Date(s); return isNaN(d)? esc(s) : d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}); };
-const dtTime = s => { const d=new Date(s); return isNaN(d)? s : d.toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Karachi"})+" (Pakistan time)"; };
+const dtTime = s => { const d=new Date(s); return isNaN(d)? s : d.toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Karachi"}); };
 const cmpTitle = (a,b) => a&&b ? `${a} compared with ${b}` : "";
-
+const pct1 = v => v==null?"–":(v>=0?"+":"")+fmt(v*100,1)+"%";
+const DISCLAIMER = "";
 const CHECK = {
-  "verified": ['ok','✓ Matches PSX','Figures read from the company report agree with the numbers PSX publishes for the same period.'],
-  "psx-corrected": ['','PSX figures','The company report could not be read reliably, so the numbers PSX publishes for this company are shown instead.'],
-  "psx": ['','PSX figures','No readable company report yet, so the numbers PSX publishes for this company are shown.'],
-  "mismatch": ['warn','Differs from PSX','Figures read from the report differ from PSX. Open the report PDF.'],
+  "verified": ['ok','✓ Matches PSX','Figures read from the company report agree with the numbers PSX publishes.'],
+  "psx-corrected": ['','PSX figures','The report could not be read reliably, so PSX\'s published figures are shown.'],
+  "psx": ['','PSX figures','No readable report yet, so PSX\'s published figures are shown.'],
+  "mismatch": ['warn','Check PDF','Figures in the report differ from PSX.'],
 };
-const checkBadge = r => { const c=CHECK[r.check]; return c?`<span class="badge ${c[0]}" title="${esc(c[2])}">${esc(c[1])}</span>`:'<span class="badge">Not checked</span>'; };
+const checkBadge = r => { const c=CHECK[r.check]; return c?`<span class="badge ${c[0]}" title="${esc(c[2])}">${esc(c[1])}</span>`:""; };
+const ITEM_NAME = {"Revenue":"Revenue","Gross profit":"Gross profit","Operating profit":"Operating profit","PBT":"Profit before tax","PAT":"Profit after tax","EPS":"Earnings per share (Rs)"};
+const b = r => S.basis==="unc" ? r.unc : r.con;
+const basisName = () => S.basis==="unc" ? "Company only" : "Group (with subsidiaries)";
+const NOTICE_PUBLIC = "Share prices and technical charts on this site are provided by TradingView (embedded) and linked sites, because PSX licenses its market data.";
 
 async function load(){
-  try{
-    const r = await fetch("data/summary.json?v="+Date.now());
-    if(!r.ok) throw new Error(r.status);
-    S.data = await r.json();
-  }catch(e){
-    $("#app").innerHTML = '<div class="empty">No data yet. The first update runs automatically; you can also start it from the repository\'s Actions tab ("Run workflow").</div>';
-    $("#meta").textContent = ""; return;
-  }
-  const lr = S.data.lastRun||{};
-  $("#meta").innerHTML = `Data refreshed: <b>${esc(dtTime(S.data.generated))}</b><br>Updates every hour, 9 AM–9 PM, Monday–Friday · Source: PSX Data Portal and company reports`;
+  try{ const r = await fetch("data/summary.json?v="+Date.now()); if(!r.ok) throw 0; S.data = await r.json(); }
+  catch(e){ $("#app").innerHTML = '<div class="empty">No data yet. The first update is running; check back soon.</div>'; return; }
+  $("#meta").innerHTML = `${PRIVATE()?"<b>Private copy</b> · ":""}Updated ${esc(dtTime(S.data.generated))}`;
   route();
 }
 window.addEventListener("hashchange", route);
+function navBar(active){
+  const items=[["#/","Overview"],["#/companies","Companies"],["#/sectors","Sectors"],["#/market","Market"],["#/help","How to read"]];
+  $("#nav").innerHTML = items.map(([h,t])=>`<a href="${h}" class="${active===h?"on":""}">${t}</a>`).join("");
+}
 function route(){
   if(!S.data) return;
-  const m = location.hash.match(/^#\/c\/([A-Z0-9\-]+)/);
-  if(m) company(m[1]); else home();
+  const h = location.hash || "#/";
+  let m;
+  if((m = h.match(/^#\/c\/([A-Z0-9\-]+)(?:\/(\w+))?/))) { navBar("#/companies"); company(m[1], m[2]||"summary"); }
+  else if(h.startsWith("#/companies")) { navBar("#/companies"); companies(); }
+  else if(h.startsWith("#/sectors")) { navBar("#/sectors"); sectors(); }
+  else if(h.startsWith("#/market")) { navBar("#/market"); PRIVATE()?market():marketPublic(); }
+  else if(h.startsWith("#/help")) { navBar("#/help"); help(); }
+  else { navBar("#/"); overview(); }
   window.scrollTo(0,0);
 }
 
-/* ---------------- home ---------------- */
-const b = r => S.basis==="unc" ? r.unc : r.con;
-const basisName = () => S.basis==="unc" ? "Unconsolidated (company only)" : "Consolidated (company + subsidiaries)";
-const COLS = [
-  {k:"sym", t:"Symbol", l:1, cls:"sym"},
-  {k:"name", t:"Company", l:1, cls:"name"},
-  {k:"sector", t:"Sector", l:1},
-  {k:"weight", t:"Weight in KSE-100", f:r=>r.weight==null?"–":fmt(r.weight,2)+"%"},
-  {k:"period", t:"Latest report", l:1, f:r=>esc(r.period||"–")+(r.stale?' <span class="badge warn" title="PSX has no results for this company in the last 9 months">Old data</span>':"")},
-  {k:"announced", t:"Filed with PSX on", f:r=>dateTxt(r.announced)},
-  {k:"b.period", t:"Figures are for", l:1, f:r=>b(r)?`${esc(b(r).period||"–")}<span class="sub2">compared with ${esc(b(r).cmpPeriod||"–")}</span>`:"–"},
-  {k:"b.rev", t:"Revenue (Rs m)", f:r=>fmtBig(b(r)?.rev)},
-  {k:"b.revYoY", t:"Revenue change vs same period last year", f:r=>chg(b(r)?.revYoY, cmpTitle(b(r)?.period,b(r)?.cmpPeriod))},
-  {k:"b.pat", t:"Profit after tax (Rs m)", f:r=>fmtBig(b(r)?.pat)},
-  {k:"b.patYoY", t:"Profit change vs same period last year", f:r=>chg(b(r)?.patYoY, cmpTitle(b(r)?.period,b(r)?.cmpPeriod))},
+/* ---------------- overview ---------------- */
+function overview(){
+  const all=S.data.companies, ix=S.data.index||{}, se=ix.season||{};
+  const withPat = all.filter(r=>r.unc&&r.unc.patYoY!=null&&r.psx?.latest===se.quarter);
+  const risers = [...withPat].sort((a,c)=>c.unc.patYoY-a.unc.patYoY).slice(0,6);
+  const fallers = [...withPat].sort((a,c)=>a.unc.patYoY-c.unc.patYoY).slice(0,6);
+  const oneoffs = all.filter(r=>r.oneOff).slice(0,8);
+  const divs = all.filter(r=>r.payout).slice(0,8);
+  const item = (r, right, sub) => `<li data-go="${esc(r.sym)}"><div class="nm"><b>${esc(r.sym)}</b><span>${esc(sub||r.name)}</span></div>${right}</li>`;
+  const t = PRIVATE()? ix.tech : null;
+  $("#app").innerHTML = `
+    <h1>${se.quarter?`Results for ${esc(se.quarter)}`:"KSE-100 results"}</h1>
+    <p class="lead">${se.quarter?`How the KSE-100 companies did in ${esc(se.quarter)} compared with ${esc(se.compare)} (company-only figures).`:""}</p>
+    <div class="big">
+      <div class="card"><div class="k">Companies reported</div><div class="v">${se.reported??"–"}<span class="muted" style="font-size:16px"> / ${all.length}</span></div><div class="s">for ${esc(se.quarter||"the latest quarter")}</div></div>
+      <div class="card"><div class="k">Combined profit</div><div class="v">${chg(se.patGrowth)}</div><div class="s">${money(se.pat)} vs ${money(se.patLy)}</div></div>
+      <div class="card"><div class="k">Combined sales</div><div class="v">${chg(se.salesGrowth)}</div><div class="s">same companies</div></div>
+      <div class="card"><div class="k">Profit up / down</div><div class="v"><span style="color:var(--up)">${se.up??"–"}</span> <span class="muted" style="font-size:18px">/</span> <span style="color:var(--down)">${se.down??"–"}</span></div><div class="s">companies</div></div>
+    </div>
+    ${t?`<div class="card" style="margin-bottom:22px"><div class="hd">KSE-100 index <small>${PRIVATE()?"close on "+dateTxt(t.asOf):""}</small> <a href="#/market" style="margin-left:auto;font-weight:400" class="small">Full market view →</a></div><div class="bd" style="display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center">
+      <span class="idx-level">${fmt(ix.liveLevel??t.close,0)}</span><span class="badge ${t.trend==="Uptrend"?"ok":t.trend==="Downtrend"?"warn":""}">${esc(t.trend||"")}</span>
+      ${["1M","YTD","1Y"].map(k=>`<span class="small muted">${k==="YTD"?"Year to date":k==="1M"?"1 month":"1 year"} ${chg(t.returns?.[k]?.value)}</span>`).join("")}
+      ${ix.pe?`<span class="small muted">P/E ${fmt(ix.pe,1)}x</span>`:""}</div></div>`:""}
+    <div class="cols">
+      <div class="card"><div class="hd">Biggest profit increases</div><div class="bd"><ul class="list">${risers.map(r=>item(r, chg(r.unc.patYoY), `${money(r.unc.pat)} · ${r.unc.period||""}`)).join("")||'<li class="muted">None yet</li>'}</ul></div></div>
+      <div class="card"><div class="hd">Biggest profit falls</div><div class="bd"><ul class="list">${fallers.filter(r=>r.unc.patYoY<0).map(r=>item(r, chg(r.unc.patYoY), `${money(r.unc.pat)} · ${r.unc.period||""}`)).join("")||'<li class="muted">None</li>'}</ul></div></div>
+      <div class="card"><div class="hd">One-off items <small>affected results</small></div><div class="bd"><ul class="list">${oneoffs.map(r=>item(r, '<span class="flag">⚑</span>', r.oneOffNote||r.name)).join("")||'<li class="muted">None found</li>'}</ul></div></div>
+      <div class="card"><div class="hd">Dividends announced</div><div class="bd"><ul class="list">${divs.map(r=>item(r, "", r.payout)).join("")||'<li class="muted">None found</li>'}</ul></div></div>
+    </div>
+    ${PRIVATE()?"":`<p class="note">${NOTICE_PUBLIC}</p>`}`;
+  document.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
+}
+
+/* ---------------- companies ---------------- */
+const BASE_COLS = [
+  {k:"sym", t:"Company", l:1, f:r=>`<span class="sym">${esc(r.sym)}</span><span class="sub2">${esc(r.name)}</span>`},
+  {k:"b.period", t:"Quarter", l:1, f:r=>b(r)?`${esc(b(r).period||"–")}<span class="sub2">vs ${esc(b(r).cmpPeriod||"–")}</span>`:"–"},
+  {k:"b.revYoY", t:"Revenue change", f:r=>chg(b(r)?.revYoY, cmpTitle(b(r)?.period,b(r)?.cmpPeriod))},
+  {k:"b.pat", t:"Profit after tax", f:r=>money(b(r)?.pat)},
+  {k:"b.patYoY", t:"Profit change", f:r=>chg(b(r)?.patYoY, cmpTitle(b(r)?.period,b(r)?.cmpPeriod))},
   {k:"b.eps", t:"EPS (Rs)", f:r=>fmt(b(r)?.eps,2)},
-  {k:"b.epsYoY", t:"EPS change vs same period last year", f:r=>chg(b(r)?.epsYoY, cmpTitle(b(r)?.period,b(r)?.cmpPeriod))},
-  {k:"psx.latest", t:"Latest quarter on PSX", l:1, f:r=>`${esc(r.psx?.latest||"–")}<span class="sub2">${esc(r.psx?.latestFq||"")}</span>`},
-  {k:"psx.salesQoQ", t:"Sales vs previous quarter", f:r=>chg(r.psx?.salesQoQ, cmpTitle(r.psx?.latest,r.psx?.prevLabel))},
-  {k:"psx.salesYoY", t:"Sales vs same quarter last year", f:r=>chg(r.psx?.salesYoY, cmpTitle(r.psx?.latest,r.psx?.lyLabel))},
+  {k:"flags", t:"Notes", l:1, f:r=>[r.oneOff?`<span class="flag" title="${esc(r.oneOffNote||"")}">⚑ One-off</span>`:"", r.payout?`<span class="badge ok" title="${esc(r.payout)}">Dividend</span>`:"", r.stale?'<span class="badge warn">Old data</span>':""].join(" ")},
+];
+const PRIV_COLS = [
+  {k:"pe", t:"P/E", f:r=>r.pe?fmt(r.pe,1)+"x":"–"},
+  {k:"trend", t:"Price trend", l:1, f:r=>r.trend?`<span class="badge ${r.trend==="Uptrend"?"ok":r.trend==="Downtrend"?"warn":""}">${esc(r.trend.replace(" / sideways",""))}</span>`:"–"},
+];
+const MORE_COLS = [
+  {k:"sector", t:"Sector", l:1},
+  {k:"b.rev", t:"Revenue", f:r=>money(b(r)?.rev)},
+  {k:"b.epsYoY", t:"EPS change", f:r=>chg(b(r)?.epsYoY)},
   {k:"psx.patQoQ", t:"Profit vs previous quarter", f:r=>chg(r.psx?.patQoQ, cmpTitle(r.psx?.latest,r.psx?.prevLabel))},
-  {k:"psx.patYoY", t:"Profit vs same quarter last year", f:r=>chg(r.psx?.patYoY, cmpTitle(r.psx?.latest,r.psx?.lyLabel))},
-  {k:"pe", t:"P/E (last 12 months)", f:r=>r.pe?fmt(r.pe,1)+"x":"–"},
-  {k:"trend", t:"Price trend", l:1, f:r=>r.trend?`<span class="badge ${r.trend==="Uptrend"?"ok":r.trend==="Downtrend"?"warn":""}">${esc(r.trend)}</span>`:"–"},
-  {k:"rsi", t:"RSI (14-day)", f:r=>r.rsi!=null?fmt(r.rsi,0):"–"},
-  {k:"ret1m", t:"Share price, last 1 month", f:r=>chg(r.ret1m, r.priceAsOf?`1 month to ${dateTxt(r.priceAsOf)}`:"")},
-  {k:"retYtd", t:"Share price, year to date", f:r=>chg(r.retYtd, r.priceAsOf?`Since 31 Dec to ${dateTxt(r.priceAsOf)}`:"")},
-  {k:"why", t:"Main drivers of the profit change", l:1, cls:"why-cell", f:r=>(r.oneOff?`<span class="flag" title="${esc(r.oneOffNote||"One-off or special item")}">⚑ One-off item</span> `:"")+esc(r.why||"–")+(r.whyPeriod?`<span class="sub2">${esc(r.whyPeriod)}</span>`:"")},
-  {k:"payout", t:"Dividend declared with these results", l:1, f:r=>esc(r.payout||"–")},
+  {k:"announced", t:"Filed on", f:r=>dateTxt(r.announced)},
+  {k:"why", t:"Main driver", l:1, f:r=>esc(r.why||"–")},
   {k:"check", t:"Data check", l:1, f:r=>checkBadge(r)},
 ];
 const getv = (r,k) => k.startsWith("b.") ? b(r)?.[k.slice(2)] : k.startsWith("psx.") ? r.psx?.[k.slice(4)] : r[k];
-
-function filtered(){
-  const q = S.q.trim().toLowerCase();
-  let rows = S.data.companies.filter(r =>
-    (!q || r.sym.toLowerCase().includes(q) || (r.name||"").toLowerCase().includes(q)) &&
-    (!S.sector || r.sector===S.sector) && (!S.onlyResults || b(r)));
-  const {key,dir} = S.sort;
-  rows.sort((a,c)=>{ const x=getv(a,key), y=getv(c,key);
-    if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1;
-    return (typeof x==="string" ? x.localeCompare(y) : x-y)*dir; });
-  return rows;
-}
-
-function home(){
-  const all = S.data.companies;
-  const sectors = [...new Set(all.map(r=>r.sector).filter(Boolean))].sort();
-  const withRes = all.filter(r=>b(r) && b(r).patYoY!=null);
-  const up = withRes.filter(r=>b(r).patYoY>0).length;
-  const since = new Date(Date.now()-7*864e5);
-  const recent = all.filter(r=>r.announced && new Date(r.announced)>=since).length;
-  const oneoff = all.filter(r=>r.oneOff).length;
-  const payouts = all.filter(r=>r.payout).length;
+function companies(){
+  const sectors=[...new Set(S.data.companies.map(r=>r.sector).filter(Boolean))].sort();
   $("#app").innerHTML = `
-  ${indexSummary(S.data.index)}
-  <h2 style="margin:22px 0 10px;font-size:18px">All KSE-100 companies</h2>
-  <div class="tiles">
-    <div class="tile"><div class="k">Companies in the KSE-100 index</div><div class="v">${all.length}</div><div class="s">Index membership as published by PSX</div></div>
-    <div class="tile"><div class="k">Profit higher than the same period last year</div><div class="v" style="color:var(--up)">${up} <span style="font-size:15px;color:var(--ink-2)">of ${withRes.length}</span></div><div class="s">${esc(basisName())} profit after tax, each company's latest reported period</div></div>
-    <div class="tile"><div class="k">Results filed in the last 7 days</div><div class="v">${recent}</div><div class="s">Filed on or after ${dateTxt(since.toISOString())} · ${payouts} declared a dividend</div></div>
-    <div class="tile"><div class="k">Results affected by one-off items</div><div class="v">${oneoff}</div><div class="s">Marked ⚑ in the table; hover for the reason</div></div>
-  </div>
-  <div class="controls">
-    <input type="search" id="q" placeholder="Search symbol or company" value="${esc(S.q)}">
-    <select id="sector"><option value="">All sectors</option>${sectors.map(s=>`<option ${s===S.sector?"selected":""}>${esc(s)}</option>`).join("")}</select>
-    <div class="seg" id="basis"><button data-b="unc" class="${S.basis==="unc"?"on":""}">Unconsolidated (company only)</button><button data-b="con" class="${S.basis==="con"?"on":""}">Consolidated (with subsidiaries)</button></div>
-    <label class="chk"><input type="checkbox" id="only" ${S.onlyResults?"checked":""}> Only companies with ${S.basis==="unc"?"unconsolidated":"consolidated"} figures</label>
-    <span class="muted small" id="count" style="margin-left:auto"></span>
-  </div>
-  <p class="hint">Each row shows the company's <b>latest quarter</b> (three months) against the <b>same three months a year earlier</b>; the exact months are written under "Figures are for". Hover over any % to see exactly which periods it compares. Click a row for the full company page.</p>
-  <div class="card tablewrap"><table id="tbl"></table></div>
-  ${glossary()}`;
-  $("#q").oninput = e => {S.q=e.target.value; drawTable();};
-  $("#sector").onchange = e => {S.sector=e.target.value; drawTable();};
-  $("#only").onchange = e => {S.onlyResults=e.target.checked; drawTable();};
-  $("#basis").onclick = e => { const v=e.target.dataset.b; if(v){S.basis=v; home();} };
+    <h1>Companies</h1><p class="lead">Latest quarter compared with the same quarter a year earlier. Click a company for details.</p>
+    <div class="controls">
+      <input type="search" id="q" placeholder="Search name or symbol" value="${esc(S.q)}">
+      <select id="sector"><option value="">All sectors</option>${sectors.map(x=>`<option ${x===S.sector?"selected":""}>${esc(x)}</option>`).join("")}</select>
+      <div class="seg" id="basis"><button data-b="unc" class="${S.basis==="unc"?"on":""}">Company only</button><button data-b="con" class="${S.basis==="con"?"on":""}">Group</button></div>
+      <button class="btn" id="more">${S.more?"Fewer columns":"More columns"}</button>
+      <span class="muted small" id="count" style="margin-left:auto"></span>
+    </div>
+    <div class="card tablewrap"><table id="tbl"></table></div>
+    ${PRIVATE()?"":`<p class="note">${NOTICE_PUBLIC}</p>`}`;
+  $("#q").oninput=e=>{S.q=e.target.value; drawTable();};
+  $("#sector").onchange=e=>{S.sector=e.target.value; drawTable();};
+  $("#basis").onclick=e=>{const v=e.target.dataset.b; if(v){S.basis=v; companies();}};
+  $("#more").onclick=()=>{S.more=!S.more; companies();};
   drawTable();
-  if(S.data.index?.tech) loadChart("KSE100", $("#idxChart"), "Index");
-  document.querySelectorAll("[data-sector]").forEach(el=>el.onclick=()=>{S.sector=el.dataset.sector; home(); $("#tbl").scrollIntoView({behavior:"smooth"});});
-}
-function glossary(){
-  return `<footer><b>How to read this page</b><br>
-  <b>Quarter</b> = three months, written as the actual months (e.g. Jul–Sep 2026). Each company's own fiscal-quarter name is shown too: for a company whose financial year ends in June, Jul–Sep 2026 is <i>Q1 FY27</i> (the year to June 2027).<br>
-  <b>Unconsolidated</b> = the listed company on its own. <b>Consolidated</b> = the company together with its subsidiaries.<br>
-  <b>vs same period last year (YoY)</b> compares with the same months one year earlier. <b>vs previous quarter (QoQ)</b> compares with the three months immediately before.<br>
-  Amounts are in <b>Rs million</b>; EPS (earnings per share) is in <b>Rs</b>. Unconsolidated revenue, profit and EPS are the figures PSX publishes; other lines come from the company's report.<br>
-  <b>⚑ One-off item</b> = the result was affected by something unusual: an item the directors' review describes as one-off (impairment, gain on sale, super tax, reversal, settlement…), or a case where most of the profit change came from other income, associates, provisions or a sharp change in the tax rate.<br>
-  <b>Old data</b> = PSX has no results for this company in the last 9 months; the figures shown are the latest available, with their dates.<br>
-  <b>P/E (price-to-earnings)</b> = share price ÷ earnings per share over the last 12 months; a lower figure means less is paid for each rupee of earnings. <b>Earnings yield</b> is its inverse.<br>
-  <b>50-/200-day average</b> = the average closing price over the last 50 or 200 trading sessions. <b>Uptrend</b>: price above a rising 50-day average that is above the 200-day; <b>downtrend</b>: the opposite.<br>
-  <b>RSI</b> (relative strength index, 0–100) measures the speed of recent price moves: above 70 is called overbought, below 30 oversold. <b>MACD</b> compares 12- and 26-day averages; above its signal line means short-term momentum is positive.<br>
-  <b>Support / resistance</b> = recent swing lows / highs below and above the current price. <b>Beta</b> = how much the share has moved for each 1% move in the KSE-100 over the last year.<br>
-  All analysis is descriptive and generated automatically from published data; it is not investment advice.</footer>`;
 }
 function drawTable(){
-  const rows = filtered();
-  const groups = [["Company",4],["Latest report",2],[`${basisName()} · latest quarter vs same quarter last year`,7],["PSX published quarterly figures (company only)",5],["Valuation & share price",5],["",3]];
-  const arrow = k => S.sort.key===k ? `<span class="arrow">${S.sort.dir>0?"▲":"▼"}</span>` : "";
-  $("#tbl").innerHTML = `<thead>
-    <tr class="grp">${groups.map(([t,n],i)=>`<th colspan="${n}" style="${i===2?`box-shadow:inset 0 -3px 0 var(--${S.basis})`:""}">${esc(t)}</th>`).join("")}</tr>
-    <tr>${COLS.map(c=>`<th data-k="${c.k}" class="${c.l?"l":""} ${c.k==="sym"?"sym":""}" style="top:31px">${esc(c.t)} ${arrow(c.k)}</th>`).join("")}</tr></thead>
-    <tbody>${rows.map(r=>`<tr data-s="${esc(r.sym)}">${COLS.map(c=>`<td class="${c.l?"l":""} ${c.cls||""}" ${c.k==="name"?`title="${esc(r.name)}"`:""}>${c.f?c.f(r):esc(r[c.k]??"–")}</td>`).join("")}</tr>`).join("")}</tbody>`;
-  $("#count").textContent = `Showing ${rows.length} of ${S.data.companies.length} companies`;
-  $("#tbl thead").onclick = e => { const th=e.target.closest("th[data-k]"); if(!th) return;
-    const k=th.dataset.k; S.sort = {key:k, dir: S.sort.key===k ? -S.sort.dir : (["sym","name","sector","period","why","payout","b.period","psx.latest"].includes(k)?1:-1)}; drawTable(); };
-  $("#tbl tbody").onclick = e => { const tr=e.target.closest("tr[data-s]"); if(tr) location.hash="#/c/"+tr.dataset.s; };
+  const cols = [...BASE_COLS, ...(PRIVATE()?PRIV_COLS:[]), ...(S.more?MORE_COLS:[])];
+  const q=S.q.trim().toLowerCase();
+  let rows=S.data.companies.filter(r=>(!q||r.sym.toLowerCase().includes(q)||(r.name||"").toLowerCase().includes(q))&&(!S.sector||r.sector===S.sector));
+  const {key,dir}=S.sort;
+  rows.sort((a,c)=>{const x=getv(a,key),y=getv(c,key); if(x==null&&y==null)return 0; if(x==null)return 1; if(y==null)return -1; return (typeof x==="string"?x.localeCompare(y):x-y)*dir;});
+  const arrow=k=>S.sort.key===k?(S.sort.dir>0?" ▲":" ▼"):"";
+  $("#tbl").innerHTML=`<thead><tr>${cols.map(c=>`<th data-k="${c.k}" class="${c.l?"l":""}">${esc(c.t)}${arrow(c.k)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(r=>`<tr data-s="${esc(r.sym)}">${cols.map(c=>`<td class="${c.l?"l":""}">${c.f?c.f(r):esc(r[c.k]??"–")}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  $("#count").textContent=`${rows.length} of ${S.data.companies.length}`;
+  $("#tbl thead").onclick=e=>{const th=e.target.closest("th[data-k]"); if(!th||th.dataset.k==="flags")return; const k=th.dataset.k; S.sort={key:k,dir:S.sort.key===k?-S.sort.dir:(["sym","sector","b.period","why","check"].includes(k)?1:-1)}; drawTable();};
+  $("#tbl tbody").onclick=e=>{const tr=e.target.closest("tr[data-s]"); if(tr) location.hash="#/c/"+tr.dataset.s;};
+}
+
+/* ---------------- sectors ---------------- */
+function sectors(){
+  const ix=S.data.index||{}, se=ix.season||{};
+  const P=PRIVATE();
+  $("#app").innerHTML = `<h1>Sectors</h1><p class="lead">Combined company-only profit of each sector for ${esc(se.quarter||"the latest quarter")} compared with ${esc(se.compare||"a year earlier")}. Click a sector to see its companies.</p>
+    <div class="card tablewrap"><table><thead><tr><th class="l">Sector</th><th>Companies</th><th>Profit change</th>${P?"<th>Weight in KSE-100</th><th>Share prices, 1 month</th><th>Share prices, this year</th><th>Median P/E</th>":""}</tr></thead>
+    <tbody>${(ix.sectors||[]).map(x=>`<tr data-sector="${esc(x.sector)}" style="cursor:pointer"><td class="l">${esc(x.sector)}</td><td>${x.count}</td><td>${chg(x.patGrowth)}</td>${P?`<td>${fmt(x.weight,1)}%</td><td>${chg(x.ret1m)}</td><td>${chg(x.retYtd)}</td><td>${x.peMedian?fmt(x.peMedian,1)+"x":"–"}</td>`:""}</tr>`).join("")}</tbody></table></div>`;
+  document.querySelectorAll("[data-sector]").forEach(el=>el.onclick=()=>{S.sector=el.dataset.sector; location.hash="#/companies";});
+}
+
+/* ---------------- market (private) ---------------- */
+function market(){
+  const ix=S.data.index||{}, t=ix.tech, br=ix.breadth||{};
+  $("#app").innerHTML = `<h1>KSE-100 market</h1><p class="lead">${t?`Closing data to ${dateTxt(t.asOf)}.`:"The index history builds up daily from the day the private copy was set up; the chart appears after 30 trading sessions."}</p>
+    ${t?`<div class="card" style="margin-bottom:14px"><div class="bd"><div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline"><span class="idx-level">${fmt(ix.liveLevel??t.close,0)}</span><span class="badge ${t.trend==="Uptrend"?"ok":t.trend==="Downtrend"?"warn":""}">${esc(t.trend||"")}</span></div>${retChips(t)}
+      <div class="legend"><span style="--c:var(--series)">Index</span><span style="--c:var(--unc)">50-day average</span><span style="--c:var(--con)">200-day average</span></div><div class="chart" id="idxChart"></div>
+      <div class="sec">What the chart shows</div><ul class="points">${(t.summary||[]).slice(1,6).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`:""}
+    <div class="cols">
+      <div class="card"><div class="hd">Breadth <small>latest session</small></div><div class="bd">
+        <div class="bar"><i style="width:${br.total?br.up/br.total*100:0}%;background:var(--up)"></i><i style="width:${br.total?br.flat/br.total*100:0}%;background:var(--line)"></i><i style="width:${br.total?br.down/br.total*100:0}%;background:var(--down)"></i></div>
+        <p>${br.up??"–"} rose · ${br.down??"–"} fell · ${br.flat??"–"} unchanged</p>
+        <p class="small muted">${ix.aboveSma200??"–"} of ${ix.withSma200??"–"} stocks above their 200-day average</p></div></div>
+      <div class="card"><div class="hd">Moved the index most <small>latest session</small></div><div class="bd"><ul class="list">
+        ${[...(ix.topUp||[]),...(ix.topDown||[])].map(m=>`<li data-go="${esc(m.sym)}"><div class="nm"><b>${esc(m.sym)}</b><span>${esc(m.name||"")}</span></div><span style="color:var(--${m.points>0?"up":"down"})">${m.points>0?"+":""}${fmt(m.points,1)} pts</span></li>`).join("")||'<li class="muted">No data</li>'}</ul></div></div>
+      <div class="card"><div class="hd">Valuation</div><div class="bd"><div class="kpis">
+        <div class="kpi"><b>Index P/E</b><span>${ix.pe?fmt(ix.pe,1)+"x":"–"}</span><i>last 12 months' earnings</i></div>
+        <div class="kpi"><b>Median stock P/E</b><span>${ix.peMedian?fmt(ix.peMedian,1)+"x":"–"}</span></div>
+        <div class="kpi"><b>Earnings yield</b><span>${ix.pe?fmt(100/ix.pe,1)+"%":"–"}</span></div></div></div></div>
+    </div>`;
+  if(t) loadChart("KSE100", $("#idxChart"), "Index");
+  document.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
+}
+
+/* ---------------- external technical analysis (TradingView embed + links) ---------------- */
+function extLinks(sym){
+  const L=[["SCS Trade: technical snapshot",`https://scstrade.com/stockscreening/SS_TechSnapShot.aspx?symbol=${sym}`],
+           ["SCS Trade: day-end chart",`https://scstrade.com/stockscreening/SS_BasicChart.aspx?symbol=${sym}`],
+           ["TradingView: technicals",`https://www.tradingview.com/symbols/PSX-${sym}/technicals/`],
+           ["PSX: company page",`https://dps.psx.com.pk/company/${sym}`]];
+  return `<div style="display:flex;flex-wrap:wrap;gap:8px">${L.map(([t,u])=>`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${u}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</div>`;
+}
+function externalTech(sym, name){
+  return `<div class="card" style="margin-top:14px"><div class="hd">Price chart and technical indicators <small>provided by TradingView · daily chart with RSI and MACD</small></div>
+    <div class="bd"><div id="tvChart" style="height:520px"></div>
+    <div class="note" style="margin-top:8px">Chart and data from TradingView, shown through its embed. If it stays blank, open one of the links below.</div></div></div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="card"><div class="hd">Technical rating <small>by TradingView, from moving averages and oscillators</small></div><div class="bd"><div id="tvTech" style="height:420px"></div></div></div>
+      <div class="card"><div class="hd">More technical analysis <small>opens on other websites</small></div><div class="bd">${extLinks(sym)}
+        <p class="note">SCS Trade (Standard Capital Securities, a PSX broker) shows moving averages, RSI, MACD, support and resistance and its own trading signals for ${esc(name||sym)}. These are third-party views, not advice.</p></div></div>
+    </div>`;
+}
+function tvWidget(el, src, cfg){
+  if(!el) return;
+  el.innerHTML='<div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>';
+  const sc=document.createElement("script"); sc.src=src; sc.async=true; sc.type="text/javascript";
+  sc.innerHTML=JSON.stringify(cfg); el.firstChild.appendChild(sc);
+}
+function mountTV(sym){
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  tvWidget($("#tvChart"), "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js",
+    {autosize:true, symbol:`PSX:${sym}`, interval:"D", timezone:"Asia/Karachi", theme:dark?"dark":"light", style:"1", locale:"en",
+     allow_symbol_change:false, hide_side_toolbar:true, studies:["STD;RSI","STD;MACD"], support_host:"https://www.tradingview.com"});
+  tvWidget($("#tvTech"), "https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js",
+    {interval:"1D", width:"100%", height:"100%", isTransparent:true, symbol:`PSX:${sym}`, showIntervalTabs:true, displayMode:"single", locale:"en", colorTheme:dark?"dark":"light"});
+}
+function marketPublic(){
+  const links=[["TradingView: KSE-100 technicals","https://www.tradingview.com/symbols/PSX-KSE100/technicals/"],["PSX: KSE-100 index page","https://dps.psx.com.pk/indices/KSE100"]];
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  $("#app").innerHTML = `<h1>KSE-100 market</h1><p class="lead">Index chart and technical indicators provided by TradingView.</p>
+    <div class="card"><div class="hd">KSE-100 index chart <small>by TradingView · daily, with RSI and MACD</small></div><div class="bd"><div id="tvChart" style="height:520px"></div></div></div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="card"><div class="hd">Technical rating <small>by TradingView</small></div><div class="bd"><div id="tvTech" style="height:420px"></div></div></div>
+      <div class="card"><div class="hd">More <small>opens on other websites</small></div><div class="bd"><div style="display:flex;flex-wrap:wrap;gap:8px">${links.map(([t,u])=>`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${u}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</div>
+        <p class="note">If the chart stays blank, use the links above.</p></div></div></div>`;
+  mountTV("KSE100");
+}
+
+/* ---------------- help ---------------- */
+function help(){
+  $("#app").innerHTML = `<h1>How to read this portal</h1><div class="card"><div class="bd"><dl class="help">
+    <dt>Quarter</dt><dd>Three months, written as the actual months (e.g. Jul–Sep 2026). Companies' own fiscal-quarter names are also shown on company pages (for a June year-end, Jul–Sep 2026 is Q1 FY27).</dd>
+    <dt>Company only / Group</dt><dd>Company only (unconsolidated) is the listed company on its own. Group (consolidated) includes its subsidiaries.</dd>
+    <dt>Profit change</dt><dd>Compared with the same three months a year earlier. "vs previous quarter" compares with the three months just before.</dd>
+    <dt>Rs m / bn</dt><dd>Amounts are in rupees million (m) or billion (bn). EPS is earnings per share in rupees.</dd>
+    <dt>⚑ One-off</dt><dd>The result was affected by something unusual — e.g. a one-off gain, impairment, super tax or provision reversal — or most of the profit change came from non-core items.</dd>
+    <dt>✓ Matches PSX</dt><dd>Figures read from the company's report agree with the numbers PSX publishes.</dd>
+    <dt>P/E</dt><dd>Share price ÷ earnings per share over the last 12 months (private copy only).</dd>
+    <dt>Trend, RSI, MACD, averages</dt><dd>Technical measures from daily share prices. On the public site these come from TradingView's embedded chart and links to SCS Trade and TradingView. Uptrend: price above a rising 50-day average that is above the 200-day. RSI above 70 is called overbought, below 30 oversold.</dd>
+    <dt>Not advice</dt><dd>Everything is generated automatically from published reports and data. It describes what the numbers show and is not investment advice.</dd>
+  </dl></div></div>${PRIVATE()?"":`<p class="note">${NOTICE_PUBLIC}</p>`}`;
 }
 
 /* ---------------- company ---------------- */
-const ITEM_NAME = {"Revenue":"Revenue","Gross profit":"Gross profit","Operating profit":"Operating profit","PBT":"Profit before tax","PAT":"Profit after tax","EPS":"Earnings per share (Rs)"};
-async function company(sym){
-  $("#app").innerHTML = '<div class="empty">Loading…</div>';
-  let d = S.cache[sym];
-  if(!d){ try{ const r=await fetch(`data/companies/${sym}.json?v=`+Date.now()); d = await r.json(); S.cache[sym]=d; }
-    catch(e){ $("#app").innerHTML = `<a class="back" href="#/">← All companies</a><div class="empty">No data for ${esc(sym)} yet.</div>`; return; } }
-  const latest = (d.results||[]).find(r=>r.url===d.pdf) || d.results?.[0];
-  const P = latest?.periods || null;
-  const fyTxt = d.fyEnd ? `Financial year ends in ${d.fyEnd==="Jun"?"June":d.fyEnd==="Dec"?"December":d.fyEnd==="Mar"?"March":d.fyEnd==="Sep"?"September":d.fyEnd}` : "Financial year-end not known";
-  const checkTxt = (CHECK[d.check]||["","",""])[2];
-  $("#app").innerHTML = `
-  <a class="back" href="#/">← All companies</a>
-  <div class="co-head">
-    <div><h1>${esc(d.name)} <span class="muted" style="font-weight:500">${esc(d.sym)}</span></h1>
-      <div class="sub">${esc(d.sector||"")} · ${esc(fyTxt)}${d.weight!=null?` · ${fmt(d.weight,2)}% of the KSE-100`:""}${d.price!=null?` · Share price Rs ${fmt(d.price,2)}`:""}${d.mcap!=null?` · Market value Rs ${fmt(d.mcap,0)} m`:""}</div></div>
-  </div>
-  <div class="card" style="margin-bottom:14px"><div class="infobox">
-    <div><b>Latest report</b>${latest?`${esc(d.period||"")}${latest.url?` · <a href="${esc(latest.url)}" target="_blank" rel="noopener">Open PDF</a>`:""}`:esc(d.period||"No report found on PSX")}</div>
-    <div><b>Filed with PSX on</b>${dateTxt(d.announced)}</div>
-    <div><b>Data check</b>${checkBadge(d)} <span class="small muted">${esc(checkTxt)}</span></div>
-    <div><b>Dividend declared with these results</b>${esc(d.payout||"None mentioned")}</div>
-    ${d.stale?`<div><b>Note</b><span class="badge warn">Old data</span> PSX has no results for this company in the last 9 months.</div>`:""}
-  </div></div>
-  ${d.check==="psx-corrected"?`<div class="alert" style="margin-bottom:14px">The figures in the tables below were read automatically from the report PDF but did not agree with PSX's published numbers, so treat them as reference only. The summary table uses PSX's figures for this company.</div>`:""}
-  <div class="grid2">${stmtCard(latest,"Unconsolidated","unc","company only")}${stmtCard(latest,"Consolidated","con","company + subsidiaries")}</div>
-  ${whyCard(d)}
-  ${fundCard(d)}
-  ${techCard(d)}
-  <div class="grid3">
-    ${chartCard("Sales by quarter","sales",d.quarterly,"Rs million")}
-    ${chartCard("Profit after tax by quarter","pat",d.quarterly,"Rs million")}
-    ${chartCard("Earnings per share by quarter","eps",d.quarterly,"Rs")}
-  </div>
-  <div class="grid2">
-    <div class="card"><h3>Directors' review: key points ${d.review?.url?`<a class="small" style="margin-left:auto;font-weight:400" href="${esc(d.review.url)}" target="_blank" rel="noopener">Open full report (PDF)</a>`:""}</h3>
-      <div class="body">${d.review?.points?.length?`<div class="src">From the report for the period ended ${esc(d.review.periods?.end||dateTxt(d.review.date))}${d.review.filed?`, filed ${dateTxt(d.review.filed)}`:""}</div><ul class="points">${d.review.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`
-        : `<div class="muted">${d.review?.url?"The key points could not be read from this report (it may be a scan or in Urdu only). Open the PDF.":"No quarterly or annual report has been found on PSX yet."}</div>`}</div></div>
-    <div class="card"><h3>Recent announcements on PSX</h3><div class="body">${(d.announcements||[]).length?`<table><thead><tr><th class="l">Filed on</th><th class="l">Announcement</th></tr></thead><tbody>${d.announcements.map(a=>`<tr><td class="l muted small" style="width:100px">${dateTxt(a.date)}</td><td class="l" style="white-space:normal">${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title||"Document")}</a>`:esc(a.title)}</td></tr>`).join("")}</tbody></table>`:'<div class="muted">None found.</div>'}</div></div>
-  </div>
-  ${(d.results||[]).length>1?`<div class="card"><h3>Earlier reports read by the portal</h3><div class="body"><table><thead><tr><th class="l">Filed on</th><th class="l">Period</th><th class="l">Dividend</th><th></th></tr></thead><tbody>${d.results.filter(r=>r!==latest).map(r=>`<tr><td class="l">${dateTxt(r.date)}</td><td class="l">${esc(r.periods?(r.periods.curCum?`${r.periods.cumName} to ${r.periods.end} (${r.periods.curCum})`:`Quarter to ${r.periods.end} (${r.periods.curQ})`):(r.period||""))}</td><td class="l">${esc(r.payout||"–")}</td><td>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">PDF</a>`:""}</td></tr>`).join("")}</tbody></table></div></div>`:""}
-  ${glossary()}`;
+async function company(sym, tab){
+  let d=S.cache[sym];
+  if(!d){ $("#app").innerHTML='<div class="empty">Loading…</div>'; try{ d=await fetch(`data/companies/${sym}.json?v=`+Date.now()).then(r=>r.json()); S.cache[sym]=d; }catch(e){ $("#app").innerHTML=`<a class="back" href="#/companies">← Companies</a><div class="empty">No data for ${esc(sym)}.</div>`; return; } }
+  const latest=(d.results||[]).find(r=>r.url===d.pdf)||d.results?.[0];
+  const u=d.unc;
+  const fy={Jun:"June",Dec:"December",Mar:"March",Sep:"September"}[d.fyEnd]||d.fyEnd;
+  const tabs=[["summary","Summary"],["results","Results"],["why","Why it changed"],["fund","Fundamentals"]].concat([["tech","Technical"]]).concat([["review","Directors' review"],["news","Announcements"]]);
+  const sumBullets=[];
+  if(u&&u.pat!=null) sumBullets.push(`Profit after tax was <b>${money(u.pat)}</b> in ${esc(u.period||"the latest quarter")}${u.patYoY!=null?`, <b>${pctWord(u.patYoY)}</b> on ${esc(u.cmpPeriod||"last year")}`:""}.`);
+  if(u&&u.revYoY!=null) sumBullets.push(`Revenue was ${money(u.rev)}, ${pctWord(u.revYoY)}.`);
+  if(d.drivers&&d.drivers.items?.length){ const top=d.drivers.items.find(i=>i.effect!=null); if(top) sumBullets.push(`Biggest driver: ${esc(top.text.replace(/\s*\(.*$/,""))}.`); }
+  if(d.reasons?.length) sumBullets.push(`Management says: ${esc(d.reasons[0].text)}`);
+  if(d.oneOff) sumBullets.push(`<span class="flag">⚑ One-off</span> ${esc(d.oneOffNote||"")}`);
+  if(d.payout) sumBullets.push(`Dividend: ${esc(d.payout)}.`);
+  if(PRIVATE()&&d.tech) sumBullets.push(`Share price Rs ${fmt(d.tech.close,2)} (close ${dateTxt(d.tech.asOf)}), trend: ${esc((d.tech.trend||"").toLowerCase())}${d.fund?.pe?`, P/E ${fmt(d.fund.pe,1)}x`:""}.`);
+  if(d.stale) sumBullets.push(`<span class="badge warn">Old data</span> PSX has no recent results for this company.`);
+  let body="";
+  if(tab==="summary") body=`<div class="card glance">
+      <div class="nums">${u?`<div class="small muted">${esc(u.period||"")} vs ${esc(u.cmpPeriod||"")} · company only</div>
+        <div class="num"><b>Revenue</b><span>${money(u.rev)}</span>${chg(u.revYoY)}</div>
+        <div class="num"><b>Profit after tax</b><span>${money(u.pat)}</span>${chg(u.patYoY)}</div>
+        <div class="num"><b>Earnings per share</b><span>Rs ${fmt(u.eps,2)}</span>${chg(u.epsYoY)}</div>`:'<div class="muted">No results yet.</div>'}
+        <div class="small" style="margin-top:8px">${checkBadge(d)}</div></div>
+      <div class="txt"><b>In short</b><ul>${sumBullets.map(x=>`<li>${x}</li>`).join("")}</ul>
+        <div class="small muted" style="margin-top:12px">${esc(d.period||"")}${d.announced?` · filed ${dateTxt(d.announced)}`:""}${latest?.url?` · <a href="${esc(latest.url)}" target="_blank" rel="noopener">Open report (PDF)</a>`:""}</div></div></div>
+    <div class="grid3" style="margin-top:14px;margin-bottom:4px">${chartCard("Sales","sales",d.quarterly,"Rs million")}${chartCard("Profit after tax","pat",d.quarterly,"Rs million")}${chartCard("Earnings per share","eps",d.quarterly,"Rs")}</div>
+    ${d.quarterly&&(d.quarterly.derived.some(Boolean)||(d.quarterly.missing||[]).some(Boolean))?`<p class="note" style="margin-top:0">Quarterly figures as published by PSX (company only). * = worked out as full year minus the first three quarters. Empty slots = not published by PSX.</p>`:""}`;
+  else if(tab==="results") body=`${d.check==="psx-corrected"?`<div class="alert" style="margin-bottom:14px">These figures were read from the PDF but differ from PSX, so treat them as reference only.</div>`:""}<div class="grid2">${stmtCard(latest,"Unconsolidated","unc","company only")}${stmtCard(latest,"Consolidated","con","group")}</div>`;
+  else if(tab==="why") body=whyCard(d)||'<div class="empty">No explanation could be read for this period.</div>';
+  else if(tab==="fund") body=fundCard(d)+`<p class="note">Automatically generated from published figures; not investment advice.</p>`;
+  else if(tab==="tech") body=(PRIVATE()&&d.tech?techCard(d)+`<p class="note">Automatically generated from daily closing prices; not investment advice.</p>`:"")+externalTech(d.sym, d.name);
+  else if(tab==="review") body=`<div class="card"><h3>Directors' review: key points ${d.review?.url?`<a class="small" style="margin-left:auto;font-weight:400" href="${esc(d.review.url)}" target="_blank" rel="noopener">Full report (PDF)</a>`:""}</h3><div class="body">${d.review?.points?.length?`<div class="src">From the report for the period ended ${esc(d.review.periods?.end||dateTxt(d.review.date))}${d.review.filed?`, filed ${dateTxt(d.review.filed)}`:""}</div><ul class="points">${d.review.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:'<div class="muted">Key points could not be read from the report.</div>'}</div></div>`;
+  else if(tab==="news") body=`<div class="card"><div class="body">${(d.announcements||[]).length?`<table><tbody>${d.announcements.map(a=>`<tr><td class="l muted small" style="width:110px">${dateTxt(a.date)}</td><td class="l" style="white-space:normal">${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title||"Document")}</a>`:esc(a.title)}</td></tr>`).join("")}</tbody></table>`:'<div class="muted">None found.</div>'}</div></div>`;
+  $("#app").innerHTML=`<a class="back" href="#/companies">← Companies</a>
+    <div class="co-head"><h1>${esc(d.name)} <span class="muted" style="font-weight:500">${esc(d.sym)}</span></h1>
+      <div class="sub">${esc(d.sector||"")}${fy?` · financial year ends in ${esc(fy)}`:""}</div></div>
+    <div class="tabs">${tabs.map(([k,t])=>`<a href="#/c/${esc(sym)}/${k}" class="${k===tab?"on":""}">${t}</a>`).join("")}</div>${body}`;
   document.querySelectorAll(".chart[data-m]").forEach(el=>drawBars(el, d.quarterly, el.dataset.m));
-  if(d.tech) loadChart(d.sym, $("#pxChart"), "Share price");
-  document.querySelectorAll(".toggle-table").forEach(btn=>btn.onclick=()=>{const t=btn.closest(".card").querySelector(".tview"); t.hidden=!t.hidden; btn.textContent=t.hidden?"Show as table":"Hide table";});
+  document.querySelectorAll(".toggle-table").forEach(btn=>btn.onclick=()=>{const t=btn.closest(".card").querySelector(".tview"); t.hidden=!t.hidden; btn.textContent=t.hidden?"Table":"Chart only";});
+  if(tab==="tech"&&d.tech&&PRIVATE()) loadChart(d.sym, $("#pxChart"), "Share price");
+  if(tab==="tech") mountTV(d.sym);
 }
-
-function stmtCard(latest, basis, color, who){
-  const rows = latest?.rows?.[basis];
-  const P = latest?.periods;
-  const title = `<h3><span class="dot" style="background:var(--${color})"></span>${basis} <span class="h3sub">(${who}) · Rs million</span></h3>`;
-  if(!rows||!rows.length) return `<div class="card">${title}<div class="empty">No ${basis.toLowerCase()} statement could be read from the latest report.${latest?.url?` <a href="${esc(latest.url)}" target="_blank" rel="noopener">Open PDF</a>`:""}</div></div>`;
-  const hasCum = rows.some(x=>x.curCum!=null) && P?.curCum;
-  const qH = P ? [P.curQ, P.prevQ] : ["Latest quarter","Same quarter last year"];
-  const cH = P && P.curCum ? [P.curCum, P.prevCum] : ["Year to date","Year to date, last year"];
-  return `<div class="card">${title}<div class="body" style="padding:0;overflow:auto">
-    <table><thead><tr><th class="l">Rs million</th><th>${esc(qH[0])}<span class="sub2">this quarter</span></th><th>${esc(qH[1])}<span class="sub2">same quarter last year</span></th><th>Change</th>
-      ${hasCum?`<th>${esc(cH[0])}<span class="sub2">${esc(P.cumName)}, this year</span></th><th>${esc(cH[1])}<span class="sub2">${esc(P.cumName)}, last year</span></th><th>Change</th>`:""}</tr></thead><tbody>
-    ${rows.filter(x=>ITEM_NAME[x.item]).map(x=>{const e=x.item==="EPS", f=v=>e?fmt(v,2):fmtBig(v);
-      return `<tr><td class="l">${esc(ITEM_NAME[x.item])}</td><td>${f(x.curQ)}</td><td class="muted">${f(x.prevQ)}</td><td>${chg(x.yoyQ, cmpTitle(qH[0],qH[1]))}</td>
-        ${hasCum?`<td>${f(x.curCum)}</td><td class="muted">${f(x.prevCum)}</td><td>${chg(x.yoyCum, cmpTitle(cH[0],cH[1]))}</td>`:""}</tr>`}).join("")}
-    </tbody></table>
-    ${!hasCum && P && !P.curCum?`<div class="small muted" style="padding:8px 12px">This is the first quarter of the financial year, so the quarter is also the year to date.</div>`:""}
-  </div></div>`;
-}
-
-function whyCard(d){
-  const nd=d.drivers, rs=d.reasons||[], oo=d.oneOffs||[];
-  if(!nd && !rs.length && !oo.length) return "";
-  const flags=(nd&&nd.flags)||[];
-  const period = nd?.basisLabel || (d.unc?.period&&d.unc?.cmpPeriod?`${d.unc.period} compared with ${d.unc.cmpPeriod}`:"");
-  return `<div class="card" style="margin-bottom:14px"><h3>Why the numbers moved ${period?`<span class="h3sub">${esc(period)}</span>`:""} ${d.oneOff?'<span class="flag">⚑ Includes one-off items</span>':""}</h3><div class="body why">
-    ${flags.length||oo.length?`<h4>One-off or special items</h4>${flags.map(f=>`<div class="alert">⚑ ${esc(f)}</div>`).join("")}${oo.length?`${d.reasonsSource?`<div class="src">As stated in the ${esc(d.reasonsSource)}:</div>`:""}<ul>${oo.map(o=>`<li><span class="topic">${esc(o.tag)}</span>${esc(o.text)}</li>`).join("")}</ul>`:""}`:""}
-    ${nd&&nd.items.length?`<h4>What the figures show (unconsolidated${period?`, ${esc(period)}`:""})</h4><ul>${nd.items.map(i=>`<li>${esc(i.text)}</li>`).join("")}</ul>`:""}
-    ${rs.length?`<h4>Management's explanation</h4>${d.reasonsSource?`<div class="src">From the ${esc(d.reasonsSource)}:</div>`:""}<ul>${rs.map(r=>`<li><span class="topic">${esc(r.topic)}</span>${esc(r.text)}</li>`).join("")}</ul>`:""}
-  </div></div>`;
-}
-
-const pct1 = v => v==null?"–":(v>=0?"+":"")+fmt(v*100,1)+"%";
-const DISCLAIMER = '<div class="disclaimer">This is factual analysis of published figures and prices, generated automatically. It describes what the numbers show and how analysts commonly read them; it is not investment advice or a recommendation to buy or sell.</div>';
 function retChips(t){
   const names={"1W":"1 week","1M":"1 month","3M":"3 months","6M":"6 months","YTD":"Year to date","1Y":"1 year"};
   return `<div class="chips">${Object.entries(names).map(([k,n])=>{const r=t.returns?.[k]; return `<span class="chip" title="${r?.since?`From close on ${dateTxt(r.since)} to close on ${dateTxt(t.asOf)}`:""}">${n}: ${chg(r?.value)}</span>`}).join("")}</div>`;
 }
-function indexSummary(ix){
-  if(!ix) return "";
-  const t=ix.tech, b=ix.breadth||{}, se=ix.season||{};
-  const live = ix.liveLevel!=null && t && ix.liveLevel!==t.close;
-  return `<section class="idx card"><h3>KSE-100 index summary <span class="h3sub">${t?`Closing data to ${dateTxt(t.asOf)}`:""}${live?` · intraday level from PSX at ${esc(dtTime(S.data.generated))}`:""}</span></h3><div class="body">
-    ${t?`<div class="idx-head"><span class="idx-level">${fmt(live?ix.liveLevel:t.close,0)}</span>
-      ${live?`<span>${chg(ix.liveChangePts/ix.prevClose)} (${ix.liveChangePts>=0?"+":""}${fmt(ix.liveChangePts,0)} points) today vs close of ${fmt(ix.prevClose,0)} on ${dateTxt(ix.prevCloseDate)}</span>`
-        :`<span>${chg(t.dayChange)} on ${dateTxt(t.asOf)} vs previous close of ${fmt(t.prevClose,0)}</span>`}
-      <span class="badge ${t.trend==="Uptrend"?"ok":t.trend==="Downtrend"?"warn":""}">${esc(t.trend||"")}</span></div>
-      ${retChips(t)}`:""}
-    <div class="grid2" style="margin:10px 0 0">
-      <div>${t?`<div class="legend"><span style="--c:var(--series)">Index (daily close)</span><span style="--c:var(--unc)">50-day average</span><span style="--c:var(--con)">200-day average</span></div><div class="chart" id="idxChart"></div>`:'<div class="muted">Index price history not available yet.</div>'}</div>
-      <div><h4 style="margin:0 0 6px">What the figures show</h4><ul class="points">${(ix.summary||[]).map(x=>`<li>${esc(x)}</li>`).join("")}${t?(t.summary||[]).slice(1,5).map(x=>`<li>${esc(x)}</li>`).join(""):""}</ul></div>
-    </div>
-    <div class="grid3" style="margin:14px 0 0">
-      <div class="card"><h3>Market breadth <span class="h3sub">latest session</span></h3><div class="body">
-        <div class="bar" title="${b.up} up, ${b.flat} unchanged, ${b.down} down"><i style="width:${b.total?b.up/b.total*100:0}%;background:var(--up)"></i><i style="width:${b.total?b.flat/b.total*100:0}%;background:var(--line)"></i><i style="width:${b.total?b.down/b.total*100:0}%;background:var(--down)"></i></div>
-        <div class="kpis"><div class="kpi"><b>Rose</b><span style="color:var(--up)">${b.up??"–"}</span></div><div class="kpi"><b>Fell</b><span style="color:var(--down)">${b.down??"–"}</span></div><div class="kpi"><b>Unchanged</b><span>${b.flat??"–"}</span></div>
-        <div class="kpi"><b>Above 50-day average</b><span>${ix.aboveSma50??"–"} of ${ix.withTech??"–"}</span></div><div class="kpi"><b>Above 200-day average</b><span>${ix.aboveSma200??"–"} of ${ix.withSma200??"–"}</span></div>
-        <div class="kpi"><b>In uptrend / downtrend</b><span>${ix.trendCounts?.Uptrend??"–"} / ${ix.trendCounts?.Downtrend??"–"}</span></div></div>
-        ${(ix.rsiHigh||[]).length?`<div class="small muted">RSI above 70 (overbought zone): ${ix.rsiHigh.map(esc).join(", ")}</div>`:""}
-        ${(ix.rsiLow||[]).length?`<div class="small muted">RSI below 30 (oversold zone): ${ix.rsiLow.map(esc).join(", ")}</div>`:""}
-      </div></div>
-      <div class="card"><h3>Biggest movers <span class="h3sub">index points added or removed in the latest session</span></h3><div class="body"><table><tbody>
-        ${(ix.topUp||[]).map(m=>`<tr data-go="${esc(m.sym)}"><td class="l"><a href="#/c/${esc(m.sym)}">${esc(m.sym)}</a> <span class="small muted">${esc(m.name||"")}</span></td><td style="color:var(--up)">+${fmt(m.points,1)} pts</td><td>${chg(m.chg)}</td></tr>`).join("")}
-        ${(ix.topDown||[]).map(m=>`<tr><td class="l"><a href="#/c/${esc(m.sym)}">${esc(m.sym)}</a> <span class="small muted">${esc(m.name||"")}</span></td><td style="color:var(--down)">${fmt(m.points,1)} pts</td><td>${chg(m.chg)}</td></tr>`).join("")}
-      </tbody></table></div></div>
-      <div class="card"><h3>Valuation & earnings</h3><div class="body"><div class="kpis">
-        <div class="kpi"><b>Index P/E (last 12 months)</b><span>${ix.pe?fmt(ix.pe,1)+"x":"–"}</span><i>weighted by free-float value; ${ix.peCount||0} profitable companies</i></div>
-        <div class="kpi"><b>Median stock P/E</b><span>${ix.peMedian?fmt(ix.peMedian,1)+"x":"–"}</span></div>
-        <div class="kpi"><b>Earnings yield</b><span>${ix.pe?fmt(100/ix.pe,1)+"%":"–"}</span><i>earnings ÷ market value</i></div>
-        <div class="kpi"><b>Profit growth, ${esc(se.quarter||"latest quarter")}</b><span>${chg(se.patGrowth)}</span><i>combined company-only profit vs ${esc(se.compare||"same quarter last year")}</i></div>
-        <div class="kpi"><b>Sales growth, same period</b><span>${chg(se.salesGrowth)}</span></div>
-        <div class="kpi"><b>Companies with higher / lower profit</b><span>${se.up??"–"} / ${se.down??"–"}</span><i>of ${se.withLy??"–"} that reported ${esc(se.quarter||"")}</i></div>
-      </div></div></div>
-    </div>
-    <div class="card" style="margin-top:14px"><h3>Sectors <span class="h3sub">click a sector to list its companies below</span></h3><div class="body" style="padding:0;overflow:auto"><table>
-      <thead><tr><th class="l">Sector</th><th>Companies</th><th>Weight in KSE-100</th><th>Latest session</th><th>Share prices, 1 month</th><th>Share prices, year to date</th><th>Profit growth, ${esc(se.quarter||"latest quarter")} vs ${esc(se.compare||"last year")}</th><th>Median P/E</th></tr></thead>
-      <tbody>${(ix.sectors||[]).map(x=>`<tr data-sector="${esc(x.sector)}"><td class="l">${esc(x.sector)}</td><td>${x.count}</td><td>${fmt(x.weight,1)}%</td><td>${chg(x.dayChg)}</td><td>${chg(x.ret1m)}</td><td>${chg(x.retYtd)}</td><td>${chg(x.patGrowth)}</td><td>${x.peMedian?fmt(x.peMedian,1)+"x":"–"}</td></tr>`).join("")}</tbody></table>
-      <div class="small muted" style="padding:8px 12px">Sector share-price returns are weighted by free-float market value. Profit growth adds up the company-only profit after tax of the sector's companies that have reported ${esc(se.quarter||"")}.</div></div></div>
-  </div>${DISCLAIMER}</section>`;
-}
+
 function fundCard(d){
   const f=d.fund; if(!f) return "";
   const k=(lab,val,note)=>`<div class="kpi"><b>${esc(lab)}</b><span>${val}</span>${note?`<i>${esc(note)}</i>`:""}</div>`;
   const yr = a => a&&a.length? a[a.length-1] : null;
   const gm=yr(f.grossMargin), nm=yr(f.netMargin), eg=yr(f.epsGrowth);
-  return `<div class="card" style="margin-bottom:14px"><h3>Fundamental analysis <span class="h3sub">share price ${f.price!=null?`Rs ${fmt(f.price,2)}`:"–"}${d.priceAsOf?` (close data to ${dateTxt(d.priceAsOf)})`:""} · company-only figures</span></h3><div class="body">
+  return `<div class="card" style="margin-bottom:14px"><h3>Fundamental analysis <span class="h3sub">${PRIVATE()?`share price ${f.price!=null?`Rs ${fmt(f.price,2)}`:"–"}${d.priceAsOf?` (close data to ${dateTxt(d.priceAsOf)})`:""} · `:""}company-only figures</span></h3><div class="body">
     <div class="kpis">
-      ${k("P/E ratio", f.pe?fmt(f.pe,1)+"x":"–", f.ttmPeriod?`earnings for ${f.ttmPeriod}${f.pePsx&&f.pe===f.pePsx?" · as published by PSX":""}`:"")}
-      ${k("Sector median P/E", f.sectorPe?fmt(f.sectorPe,1)+"x":"–", d.sector||"")}
-      ${k("KSE-100 P/E", f.indexPe?fmt(f.indexPe,1)+"x":"–", "free-float weighted")}
-      ${k("Earnings yield", f.earningsYield?fmt(f.earningsYield*100,1)+"%":"–", "earnings ÷ share price")}
+      ${PRIVATE()?k("P/E ratio", f.pe?fmt(f.pe,1)+"x":"–", f.ttmPeriod?`earnings for ${f.ttmPeriod}${f.pePsx&&f.pe===f.pePsx?" · as published by PSX":""}`:""):""}
+      ${PRIVATE()?k("Sector median P/E", f.sectorPe?fmt(f.sectorPe,1)+"x":"–", d.sector||""):""}
+      ${PRIVATE()?k("KSE-100 P/E", f.indexPe?fmt(f.indexPe,1)+"x":"–", "free-float weighted"):""}
+      ${PRIVATE()?k("Earnings yield", f.earningsYield?fmt(f.earningsYield*100,1)+"%":"–", "earnings ÷ share price"):""}
       ${k("EPS, last 12 months", f.ttmEps!=null?"Rs "+fmt(f.ttmEps,2):"–", f.ttmPeriod||"")}
       ${k("Profit after tax, last 12 months", f.ttmPat!=null?"Rs "+fmtBig(f.ttmPat)+" m":"–", f.ttmMethod?("method: "+f.ttmMethod):"")}
       ${k("Net margin, last 12 months", f.netMarginTtm!=null?fmt(f.netMarginTtm*100,1)+"%":"–", "profit after tax ÷ sales")}
-      ${k("Price-to-sales", f.ps?fmt(f.ps,2)+"x":"–", "market value ÷ last 12 months' sales")}
-      ${k("Market value", f.mcapFull?"Rs "+fmt(f.mcapFull,0)+" m":"–", f.shares?fmt(f.shares,0)+" shares":"")}
+      ${PRIVATE()?k("Price-to-sales", f.ps?fmt(f.ps,2)+"x":"–", "market value ÷ last 12 months' sales"):""}
+      ${PRIVATE()?k("Market value", f.mcapFull?"Rs "+fmt(f.mcapFull,0)+" m":"–", f.shares?fmt(f.shares,0)+" shares":""):""}
       ${k("Free float", f.freeFloatPct!=null?fmt(f.freeFloatPct*100,0)+"%":"–", "shares available for trading")}
       ${k("Sales growth per year", f.salesCagr!=null?pct1(f.salesCagr):"–", f.cagrPeriod||"")}
       ${k("Profit growth per year", f.patCagr!=null?pct1(f.patCagr):"–", f.cagrPeriod||"")}
       ${gm?k("Gross margin", gm.value!=null?fmt(gm.value,1)+"%":"–", gm.year):""}
       ${nm?k("Net margin", nm.value!=null?fmt(nm.value,1)+"%":"–", nm.year):""}
       ${eg?k("EPS growth", eg.value!=null?(eg.value>=0?"+":"")+fmt(eg.value,1)+"%":"–", eg.year+" vs year before"):""}
-      ${k("Share price, 1 year", chg(f.chg1y), "as published by PSX")}
+      ${PRIVATE()?k("Share price, 1 year", chg(f.chg1y), "as published by PSX"):""}
     </div>
     ${(f.annual||[]).length?`<h4 style="margin:12px 0 4px">Annual results (company only, Rs million)</h4><table><thead><tr><th class="l">Financial year</th><th>Sales</th><th>Profit after tax</th><th>EPS (Rs)</th><th>Net margin</th></tr></thead><tbody>${f.annual.map(a=>`<tr><td class="l">${esc(a.year)}</td><td>${fmtBig(a.sales)}</td><td>${fmtBig(a.pat)}</td><td>${fmt(a.eps,2)}</td><td>${a.sales&&a.pat!=null?fmt(a.pat/a.sales*100,1)+"%":"–"}</td></tr>`).join("")}</tbody></table><div class="small muted">EPS for earlier years is as published at the time; bonus issues and share splits are not adjusted, so compare profit rather than EPS across years.</div>`:""}
     <h4 style="margin:12px 0 4px">What the figures show</h4><ul class="points">${(f.summary||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
     ${d.description?`<div class="small muted" style="margin-top:8px"><b>Business:</b> ${esc(d.description)}</div>`:""}
   </div>${DISCLAIMER}</div>`;
 }
+
 function techCard(d){
   const t=d.tech; if(!t) return "";
   const k=(lab,val,note)=>`<div class="kpi"><b>${esc(lab)}</b><span>${val}</span>${note?`<i>${esc(note)}</i>`:""}</div>`;
@@ -445,11 +463,13 @@ function techCard(d){
     <h4 style="margin:12px 0 4px">What the chart shows</h4><ul class="points">${(t.summary||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
   </div>${DISCLAIMER}</div>`;
 }
+
 async function loadChart(sym, el, name){
   if(!el) return;
   try{ const c = await fetch(`data/charts/${sym}.json?v=`+Date.now()).then(r=>r.json()); drawLines(el, c, name); }
   catch(e){ el.innerHTML='<div class="muted small">Price chart not available yet.</div>'; }
 }
+
 function drawLines(el, c, name){
   const n=c.c.length; if(!n){el.innerHTML="";return;}
   const W=Math.max(360, Math.min(1400, el.clientWidth||640)), H=Math.round(Math.min(300, Math.max(220, W*0.32))), L=56, R=10, T=10, B=28;
@@ -472,16 +492,50 @@ function drawLines(el, c, name){
     tip.style.left=(x(i)*sc)+"px"; tip.style.top=(y(c.c[i])*sc)+"px"; tip.style.display="block"; };
   hit.onmouseleave=()=>{tip.style.display="none"; xh.setAttribute("visibility","hidden");};
 }
+
+function stmtCard(latest, basis, color, who){
+  const rows = latest?.rows?.[basis];
+  const P = latest?.periods;
+  const title = `<h3><span class="dot" style="background:var(--${color})"></span>${basis} <span class="h3sub">(${who}) · Rs million</span></h3>`;
+  if(!rows||!rows.length) return `<div class="card">${title}<div class="empty">No ${basis.toLowerCase()} statement could be read from the latest report.${latest?.url?` <a href="${esc(latest.url)}" target="_blank" rel="noopener">Open PDF</a>`:""}</div></div>`;
+  const hasCum = rows.some(x=>x.curCum!=null) && P?.curCum;
+  const qH = P ? [P.curQ, P.prevQ] : ["Latest quarter","Same quarter last year"];
+  const cH = P && P.curCum ? [P.curCum, P.prevCum] : ["Year to date","Year to date, last year"];
+  return `<div class="card">${title}<div class="body" style="padding:0;overflow:auto">
+    <table><thead><tr><th class="l">Rs million</th><th>${esc(qH[0])}<span class="sub2">this quarter</span></th><th>${esc(qH[1])}<span class="sub2">same quarter last year</span></th><th>Change</th>
+      ${hasCum?`<th>${esc(cH[0])}<span class="sub2">${esc(P.cumName)}, this year</span></th><th>${esc(cH[1])}<span class="sub2">${esc(P.cumName)}, last year</span></th><th>Change</th>`:""}</tr></thead><tbody>
+    ${rows.filter(x=>ITEM_NAME[x.item]).map(x=>{const e=x.item==="EPS", f=v=>e?fmt(v,2):fmtBig(v);
+      return `<tr><td class="l">${esc(ITEM_NAME[x.item])}</td><td>${f(x.curQ)}</td><td class="muted">${f(x.prevQ)}</td><td>${chg(x.yoyQ, cmpTitle(qH[0],qH[1]))}</td>
+        ${hasCum?`<td>${f(x.curCum)}</td><td class="muted">${f(x.prevCum)}</td><td>${chg(x.yoyCum, cmpTitle(cH[0],cH[1]))}</td>`:""}</tr>`}).join("")}
+    </tbody></table>
+    ${!hasCum && P && !P.curCum?`<div class="small muted" style="padding:8px 12px">This is the first quarter of the financial year, so the quarter is also the year to date.</div>`:""}
+  </div></div>`;
+}
+
+
+function whyCard(d){
+  const nd=d.drivers, rs=d.reasons||[], oo=d.oneOffs||[];
+  if(!nd && !rs.length && !oo.length) return "";
+  const flags=(nd&&nd.flags)||[];
+  const period = nd?.basisLabel || (d.unc?.period&&d.unc?.cmpPeriod?`${d.unc.period} compared with ${d.unc.cmpPeriod}`:"");
+  return `<div class="card" style="margin-bottom:14px"><h3>Why the numbers moved ${period?`<span class="h3sub">${esc(period)}</span>`:""} ${d.oneOff?'<span class="flag">⚑ Includes one-off items</span>':""}</h3><div class="body why">
+    ${flags.length||oo.length?`<h4>One-off or special items</h4>${flags.map(f=>`<div class="alert">⚑ ${esc(f)}</div>`).join("")}${oo.length?`${d.reasonsSource?`<div class="src">As stated in the ${esc(d.reasonsSource)}:</div>`:""}<ul>${oo.map(o=>`<li><span class="topic">${esc(o.tag)}</span>${esc(o.text)}</li>`).join("")}</ul>`:""}`:""}
+    ${nd&&nd.items.length?`<h4>What the figures show (unconsolidated${period?`, ${esc(period)}`:""})</h4><ul>${nd.items.map(i=>`<li>${esc(i.text)}</li>`).join("")}</ul>`:""}
+    ${rs.length?`<h4>Management's explanation</h4>${d.reasonsSource?`<div class="src">From the ${esc(d.reasonsSource)}:</div>`:""}<ul>${rs.map(r=>`<li><span class="topic">${esc(r.topic)}</span>${esc(r.text)}</li>`).join("")}</ul>`:""}
+  </div></div>`;
+}
+
+
 function chartCard(title, m, q, unit){
   const has = q && q[m] && q[m].some(v=>v!=null);
   const pct = (a,b) => a!=null&&b ? (a-b)/Math.abs(b) : null;
-  return `<div class="card"><h3>${esc(title)} <span class="h3sub">${esc(unit)}, company only, as published on PSX</span><button class="toggle-table">Show as table</button></h3><div class="body">
+  return `<div class="card"><h3>${esc(title)} <span class="h3sub">${esc(unit)}, by quarter</span><button class="toggle-table">Table</button></h3><div class="body">
     ${has?`<div class="chart" data-m="${m}"></div>
-      ${q.derived.some(Boolean)?`<div class="small muted">Quarters marked * are worked out as the full-year figure minus the first three quarters (PSX does not publish the fourth quarter separately).</div>`:""}
-      ${(q.missing||[]).some(Boolean)?`<div class="small muted">Empty slots are quarters for which PSX publishes no figure.</div>`:""}
+
       <div class="tview" hidden><table><thead><tr><th class="l">Quarter</th><th class="l">Fiscal quarter</th><th>${esc(unit)}</th><th>vs previous quarter</th></tr></thead><tbody>${q.months.map((p,i)=>`<tr><td class="l">${esc(p)}${q.derived[i]?" *":""}</td><td class="l muted">${esc(q.fq[i])}</td><td>${q.missing&&q.missing[i]?'<span class="muted">not published by PSX</span>':(m==="eps"?fmt(q[m][i],2):fmtBig(q[m][i]))}</td><td>${i>0?chg(pct(q[m][i],q[m][i-1]), cmpTitle(q.months[i],q.months[i-1])):""}</td></tr>`).join("")}</tbody></table></div>`
       :'<div class="muted">PSX publishes no quarterly figures for this company.</div>'}</div></div>`;
 }
+
 function drawBars(el, q, m){
   const vals = q[m], labels = q.periods, n = vals.length;
   const W=420, H=220, L=48, R=8, T=14, B=40;
@@ -520,12 +574,14 @@ function drawBars(el, q, m){
     rc.onmouseleave = () => tip.style.display="none";
   });
 }
+
 function niceTicks(min,max,count){
   const span=max-min, step0=span/count, mag=Math.pow(10,Math.floor(Math.log10(step0))), err=step0/mag;
   const step = (err>=7.5?10:err>=3.5?5:err>=1.5?2:1)*mag, out=[];
   for(let t=Math.ceil(min/step)*step; t<=max+1e-9; t+=step) out.push(+t.toFixed(10));
   return out;
 }
+
 load();
 </script>
 </body>
