@@ -1,0 +1,21 @@
+name: Probe (one-off checks)
+on:
+  workflow_dispatch:
+    inputs:
+      symbols:
+        description: "Comma separated symbols"
+        default: "LUCK,OGDC,MEBL,FFC,PSO,MARI,HBL,PAKT,ENGROH,EFERT,UBL,SYS,HUBC,NESTLE,INDU,FCCL,POL,PPL"
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - run: python tools/probe_dividends.py "${{ github.event.inputs.symbols }}"
