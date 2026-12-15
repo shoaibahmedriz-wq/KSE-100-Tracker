@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 
-VERSION = 3          # bump when the reading rules change, so documents are read again
+VERSION = 4          # bump when the reading rules change, so documents are read again
 
 ORD = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "fourth": 4, "4th": 4}
 MON = {m: i for i, m in enumerate("january february march april may june july august september october november december".split(), 1)}
@@ -47,10 +47,14 @@ def _fy_of(mid, fy_end_month=None):
     if m.group("lead"):
         return int(m.group("lead"))
     if m.group("y"):
-        y2 = m.group("y2")
-        return (int(y2) if len(y2) == 4 else 2000 + int(y2)) if y2 else int(m.group("y"))
+        y, y2 = int(m.group("y")), m.group("y2")
+        if y2:
+            y2 = int(y2) if len(y2) == 4 else 2000 + int(y2)
+            return y2 if y2 == y + 1 else y
+        return y
     if m.group("ra"):
-        return 2000 + int(m.group("rb"))
+        ra, rb = int(m.group("ra")), int(m.group("rb"))
+        return 2000 + rb if rb == (ra + 1) % 100 else ra
     if m.group("q"):
         return int(m.group("q"))
     return None
@@ -59,8 +63,19 @@ def _fy_of(mid, fy_end_month=None):
 def dividend_events(text, fv=10.0, fy_end_month=None):
     """All cash dividends mentioned as declared/paid for the company itself."""
     body = re.sub(r"\s+", " ", text or "")
-    out, last_final_fy, last_fy, prev_end = [], None, None, 0
+    out, last_final_fy, last_fy, prev_end, nci = [], None, None, 0, False
     for m in DIV_RE.finditer(body):
+        gap = body[prev_end: m.start()] if prev_end else body[max(0, m.start() - 200): m.start()]
+        if re.search(r"non[-\s]?controlling|\bNCI\b|minority", gap, re.I):
+            nci = True                                      # a block of dividends paid by a subsidiary to its minority holders
+        elif re.search(r"transactions\s+with\s+owners|balance\s+(?:as\s+)?at|owners\s+of\s+the|[A-Z]{2,}\s+dividends?\s*:|statement\s+of|directors|board", gap, re.I) or len(gap) > 400:
+            nci = False
+        if nci:
+            prev_end = m.end()
+            continue
+        if re.search(r"already|in\s+addition", body[max(0, m.start() - 70): m.start()], re.I):
+            prev_end = m.end()
+            continue
         ctx = body[max(0, m.start() - 60): m.end() + 40]
         # look back only within this line/sentence: not past the previous dividend or a full stop
         lo = max(prev_end, m.start() - 110)
@@ -102,7 +117,7 @@ def dividend_events(text, fv=10.0, fy_end_month=None):
         sub = re.search(r"subsequent\s+to\s+the\s+year\s+ended\s+(?:\w+\s+\d{1,2},?\s+)?(20\d\d)", mid, re.I)
         fy = int(sub.group(1)) if sub else _fy_of(mid, fy_end_month)
         pe = re.search(r"(?:quarter|period|half[-\s]year|nine\s+months|three\s+months|six\s+months)\s+(?:ended|ending)\s+(?:on\s+)?(?:(\d{1,2})(?:st|nd|rd|th)?\s+)?([a-z]+)\s*(\d{1,2})?,?\s*(20\d\d)", mid, re.I) \
-            or re.match(r"\s*(?:per\s+share\s*)?[-–]\s*(?:(\d{1,2})\s+)?([A-Za-z]+)\s+(\d{1,2})?,?\s*(20\d\d)", after)       # "... Rs 9.0 per share - March 31, 2026"
+            or re.match(r"\s*\)?\s*(?:per\s+share\s*\)?\s*)?[-–]\s*(?:(\d{1,2})\s+)?([A-Za-z]+)\s+(\d{1,2})?,?\s*(20\d\d)", after)       # "... Rs 9.0 per share - March 31, 2026"
         if pe and pe.group(2).lower() not in MON:
             pe = None
         qw = re.search(r"\b(first|second|third|fourth|1st|2nd|3rd|4th)\s+quarter\b", mid, re.I)
