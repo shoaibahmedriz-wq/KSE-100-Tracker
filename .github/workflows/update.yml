@@ -4,10 +4,10 @@ on:
   schedule:
     - cron: "5 4-16 * * 1-5"   # every hour 9:05 AM - 9:05 PM Pakistan time, Monday-Friday
     - cron: "5 14 * * 0,6"     # once on Saturday and Sunday evening
-  workflow_dispatch:            # "Run workflow" button for an update any time
+  workflow_dispatch:            # "Run workflow" button: full update from PSX
   push:
     branches: [main]
-    paths: ["docs/**"]          # republish when the page or data is pushed (e.g. from your PC)
+    paths: ["docs/**", "scraper/**", "requirements.txt", ".github/workflows/**"]
 
 permissions:
   contents: write
@@ -32,26 +32,42 @@ jobs:
         with:
           fetch-depth: 0
 
+      # full  = scheduled / "Run workflow": read new results from PSX (slow)
+      # quick = a code change was pushed: rebuild the site from data already collected (about a minute)
+      # page  = only the web page changed: just republish (seconds)
+      - name: Decide what to do
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" != "push" ]; then echo "mode=full" >> $GITHUB_OUTPUT
+          elif git diff --name-only ${{ github.event.before }} ${{ github.sha }} 2>/dev/null | grep -qE '^(scraper/|requirements.txt)' ; then echo "mode=quick" >> $GITHUB_OUTPUT
+          else echo "mode=page" >> $GITHUB_OUTPUT; fi
+
       - uses: actions/setup-python@v6
-        if: github.event_name != 'push'
+        if: steps.mode.outputs.mode != 'page'
         with:
           python-version: "3.12"
           cache: pip
 
       - name: Install
-        if: github.event_name != 'push'
+        if: steps.mode.outputs.mode != 'page'
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr
-          pip install -r requirements.txt
+          if [ "${{ steps.mode.outputs.mode }}" = "full" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr; fi
+          pip install -q -r requirements.txt
 
       - name: Fetch results from PSX
         id: scrape
-        if: github.event_name != 'push'
+        if: steps.mode.outputs.mode == 'full'
         run: python scraper/kse100_tracker.py
         continue-on-error: true
 
+      - name: Rebuild site from saved data
+        id: rebuild
+        if: steps.mode.outputs.mode == 'quick'
+        run: python scraper/kse100_tracker.py --site-only
+        continue-on-error: true
+
       - name: Save data to the repository
-        if: github.event_name != 'push' && steps.scrape.outcome == 'success'
+        if: (steps.scrape.outcome == 'success' || steps.rebuild.outcome == 'success')
         continue-on-error: true      # the website is still published even if saving fails
         run: |
           git config user.name "kse100-bot"
