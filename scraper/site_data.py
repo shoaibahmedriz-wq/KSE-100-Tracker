@@ -371,7 +371,7 @@ def _basis_summary(stm, basis):
     rv, rvp, l1 = _best(s.get("Revenue"))
     pt, ptp, l2 = _best(s.get("PAT"))
     ep, epp, l3 = _best(s.get("EPS"))
-    return {"rev": rv, "revYoY": _pct(rv, rvp), "pat": pt, "patYoY": _pct(pt, ptp),
+    return {"rev": rv, "revYoY": _pct(rv, rvp), "revLY": rvp, "pat": pt, "patYoY": _pct(pt, ptp), "patLY": ptp,
             "eps": ep, "epsLY": epp, "epsYoY": _pct(ep, epp), "figures": l2 or l1 or l3}
 
 
@@ -763,7 +763,8 @@ def write_site_data(state, out_dir: Path):
         if unc is None and g.get("pat"):
             # PDF unreadable: fall back to PSX's own standalone quarter (always available)
             gs, gp, ge = g.get("sales") or {}, g.get("pat") or {}, g.get("eps") or {}
-            unc = {"rev": gs.get("cur"), "revYoY": gs.get("yoy"), "pat": gp.get("cur"), "patYoY": gp.get("yoy"),
+            unc = {"rev": gs.get("cur"), "revYoY": gs.get("yoy"), "revLY": gs.get("prev_y"),
+                   "pat": gp.get("cur"), "patYoY": gp.get("yoy"), "patLY": gp.get("prev_y"),
                    "eps": ge.get("cur"), "epsLY": ge.get("prev_y"), "epsYoY": ge.get("yoy"),
                    "figures": f"PSX {g.get('latest_period')}"}
             check = "psx" if check != "mismatch" else "psx-corrected"
@@ -831,6 +832,7 @@ def write_site_data(state, out_dir: Path):
                     **{f"{m}{k}": (g.get(m) or {}).get(src) for m in ("sales", "pat", "eps")
                        for k, src in (("", "cur"), ("QoQ", "qoq"), ("YoY", "yoy"))}},
             "payout": res.get("current_dividend") or _review_dividend(st) or None,
+            "fv": (st.get("equity") or {}).get("face_value"),
             "stale": _stale_months(series, fy) if fy else _stale(g.get("latest_period")),
             **_why_fields(st, res, stm if check == "verified" else None, dp),
             "status": status, "check": check, "pdf": res.get("url"), "hasReview": bool(st.get("review_points")),
