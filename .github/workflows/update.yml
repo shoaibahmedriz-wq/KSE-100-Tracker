@@ -28,7 +28,7 @@ jobs:
     env:
       TZ: Asia/Karachi
       PORTAL_MODE: vault                                  # results public; prices only in encrypted files
-      PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD }}     # your password (Settings > Secrets > Actions)
+      PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD || secrets.SHOAIB }}   # your password (Settings > Secrets > Actions)
     steps:
       - uses: actions/checkout@v5
         with:
