@@ -414,7 +414,8 @@ function overview(){
 
 /* ---------------- companies ---------------- */
 const BASE_COLS = [
-  {k:"rank", t:"Rank", f:r=>r.rank!=null?`<b>#${r.rank}</b> ${scoreBar(r.score)}<span class="sub2">${r.sectorOf>1?`${ord(r.sectorRank)} of ${r.sectorOf} in sector`:"only one in sector"}</span>`:'<span class="muted small" title="Not reported for the latest quarter yet">–</span>'},
+  {k:"rank", t:"Index rank", f:r=>r.rank!=null?`<b>#${r.rank}</b> <span class="muted small">of ${r.rankOf}</span><span class="sub2">${scoreBar(r.score)} ${fmt(r.score,0)}/100</span>`:'<span class="muted small" title="Not reported for the latest quarter yet">–</span>'},
+  {k:"sectorRank", t:"Sector rank", f:r=>r.sectorRank!=null?(r.sectorOf>1?`<b>${ord(r.sectorRank)}</b> <span class="muted small">of ${r.sectorOf}</span>`:'<span class="muted small">only one</span>')+`<span class="sub2" title="${esc(r.sector||"")}">${esc(shortSector(r.sector))}</span>`:'<span class="muted small">–</span>'},
   {k:"sym", t:"Company", l:1, f:r=>`<span class="sym">${esc(r.sym)}</span><span class="sub2">${esc(r.name)}</span>`},
   {k:"b.period", t:"Quarter", l:1, f:r=>{ const x=b(r); if(!x) return "–"; const q=fqLabel(x.period, r.fyEnd);
      return `${q?`<b>${esc(q)}</b> · `:""}${esc(x.period||"–")}<span class="sub2">vs ${esc(x.cmpPeriod||"–")}</span>`; }},
@@ -440,7 +441,9 @@ const MORE_COLS = [
   {k:"why", t:"Main driver", l:1, f:r=>esc(r.why||"–")},
   {k:"check", t:"Data check", l:1, f:r=>checkBadge(r)},
 ];
-const getv = (r,k) => k.startsWith("b.") ? b(r)?.[k.slice(2)] : k.startsWith("psx.") ? r.psx?.[k.slice(4)] : r[k];
+const shortSector = x => { x=(x||"").toLowerCase(); return x.length>22 ? x.slice(0,21)+"…" : x; };
+// sector rank sorts within each sector (sector A–Z, then 1st, 2nd, …)
+const getv = (r,k) => k==="sectorRank" ? (r.sectorRank==null ? null : `${r.sector||""}|${String(r.sectorRank).padStart(3,"0")}`) : k.startsWith("b.") ? b(r)?.[k.slice(2)] : k.startsWith("psx.") ? r.psx?.[k.slice(4)] : r[k];
 function companies(){
   const sectors=[...new Set(S.data.companies.map(r=>r.sector).filter(Boolean))].sort();
   $("#app").innerHTML = `
@@ -461,7 +464,7 @@ function companies(){
   drawTable();
 }
 function drawTable(){
-  const cols = PRIVATE() ? [BASE_COLS[0], BASE_COLS[1], PRIV_COLS[0], ...BASE_COLS.slice(2), ...PRIV_COLS.slice(1), ...(S.more?MORE_COLS:[])]
+  const cols = PRIVATE() ? [BASE_COLS[0], BASE_COLS[1], BASE_COLS[2], PRIV_COLS[0], ...BASE_COLS.slice(3), ...PRIV_COLS.slice(1), ...(S.more?MORE_COLS:[])]
                         : [...BASE_COLS, ...(S.more?MORE_COLS:[])];
   const q=S.q.trim().toLowerCase();
   let rows=S.data.companies.filter(r=>(!q||r.sym.toLowerCase().includes(q)||(r.name||"").toLowerCase().includes(q))&&(!S.sector||r.sector===S.sector));
@@ -471,7 +474,7 @@ function drawTable(){
   $("#tbl").innerHTML=`<thead><tr>${cols.map(c=>`<th data-k="${c.k}" class="${c.l?"l":""}">${esc(c.t)}${arrow(c.k)}</th>`).join("")}</tr></thead>
     <tbody>${rows.map(r=>`<tr data-s="${esc(r.sym)}">${cols.map(c=>`<td class="${c.l?"l":""}">${c.f?c.f(r):esc(r[c.k]??"–")}</td>`).join("")}</tr>`).join("")}</tbody>`;
   $("#count").textContent=`${rows.length} of ${S.data.companies.length}`;
-  $("#tbl thead").onclick=e=>{const th=e.target.closest("th[data-k]"); if(!th||th.dataset.k==="flags")return; const k=th.dataset.k; S.sort={key:k,dir:S.sort.key===k?-S.sort.dir:(["sym","sector","b.period","why","check","fyEnd","rank"].includes(k)?1:-1)}; drawTable();};
+  $("#tbl thead").onclick=e=>{const th=e.target.closest("th[data-k]"); if(!th||th.dataset.k==="flags")return; const k=th.dataset.k; S.sort={key:k,dir:S.sort.key===k?-S.sort.dir:(["sym","sector","b.period","why","check","fyEnd","rank","sectorRank"].includes(k)?1:-1)}; drawTable();};
   $("#tbl tbody").onclick=e=>{const tr=e.target.closest("tr[data-s]"); if(tr) location.hash="#/c/"+tr.dataset.s;};
 }
 
