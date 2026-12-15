@@ -652,6 +652,19 @@ def fy_end_month(st, res, series):
     if pe and series:
         d = _dt.date.fromisoformat(pe)
         return ((d.month + 3 * (4 - series[-1]["key"][1]) - 1) % 12) + 1
+    # no report could be read: a results filing's "period ended <Month> <day>, <year>" matched to PSX's latest quarter
+    if series:
+        q = series[-1]["key"][1]
+        for a in st.get("announcements") or []:
+            m = _re.search(r"(?:period|quarter|half[-\s]year|nine\s+months|months)\s+ended\s*(?:on\s+)?(?:\d{1,2}(?:st|nd|rd|th)?\s+)?"
+                           r"([A-Za-z]+)\s*(?:\d{1,2})?,?\s*(\d{4})", a.get("title") or "", _re.I)
+            if not m or m.group(1).lower() not in _MON or not a.get("date"):
+                continue
+            mon, yr = _MON[m.group(1).lower()], int(m.group(2))
+            filed = _dt.date.fromisoformat(a["date"])
+            if 0 <= (filed - _dt.date(yr, mon, 28)).days <= 120:      # a filing for PSX's latest quarter
+                return ((mon + 3 * (4 - q) - 1) % 12) + 1
+            break
     return None
 
 

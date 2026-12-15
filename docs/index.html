@@ -583,6 +583,7 @@ async function company(sym, tab){
         <div class="small muted" style="margin-top:12px">${esc(d.period||"")}${d.announced?` · filed ${dateTxt(d.announced)}`:""}${latest?.url?` · <a href="${esc(latest.url)}" target="_blank" rel="noopener">Open report (PDF)</a>`:""}</div></div></div>
     <div class="grid3" style="margin-top:14px;margin-bottom:4px">${chartCard("Sales","sales",d.quarterly,"Rs million")}${chartCard("Profit after tax","pat",d.quarterly,"Rs million")}${chartCard("Earnings per share","eps",d.quarterly,"Rs")}</div>
     ${d.quarterly&&(d.quarterly.derived.some(Boolean)||(d.quarterly.missing||[]).some(Boolean))?`<p class="note" style="margin-top:0">Quarterly figures as published by PSX (company only). * = worked out as full year minus the first three quarters. Empty slots = not published by PSX.</p>`:""}`;
+  else if(tab==="results" && !(latest?.rows?.Unconsolidated?.length || latest?.rows?.Consolidated?.length)) body=psxOnlyCard(d);
   else if(tab==="results") body=`${d.check==="psx-corrected"?`<div class="alert" style="margin-bottom:14px">These figures were read from the PDF but differ from PSX, so treat them as reference only.</div>`:""}<div class="grid2">${stmtCard(latest,"Unconsolidated","unc","company only")}${stmtCard(latest,"Consolidated","con","group")}</div>`;
   else if(tab==="why") body=whyCard(d)||'<div class="empty">No explanation could be read for this period.</div>';
   else if(tab==="fund") body=fundCard(d)+`<p class="note">Automatically generated from published figures; not investment advice.</p>`;
@@ -591,7 +592,7 @@ async function company(sym, tab){
   else if(tab==="news") body=`<div class="card"><div class="body">${(d.announcements||[]).length?`<table><tbody>${d.announcements.map(a=>`<tr><td class="l muted small" style="width:110px">${dateTxt(a.date)}</td><td class="l" style="white-space:normal">${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title||"Document")}</a>`:esc(a.title)}</td></tr>`).join("")}</tbody></table>`:'<div class="muted">None found.</div>'}</div></div>`;
   $("#app").innerHTML=`<a class="back" href="#/companies">← Companies</a>
     <div class="co-head"><h1>${esc(d.name)} <span class="muted" style="font-weight:500">${esc(d.sym)}</span></h1>
-      <div class="sub">${esc(d.sector||"")} · ${yearType(d)?`${esc(yearType(d))}, so ${esc((d.unc||{}).period||"the latest quarter")} is <b>${esc(fqLabel((d.unc||{}).period, d.fyEnd)||"")}</b>`:"financial year-end not known yet"}</div></div>
+      <div class="sub">${esc(d.sector||"")} · ${yearType(d)?`${esc(yearType(d))}, so ${esc((d.unc||{}).period||"the latest quarter")} is <b>${esc(fqLabel((d.unc||{}).period, d.fyEnd)||"")}</b>`:"financial year-end not stated in its recent PSX filings"}</div></div>
     <div class="tabs">${tabs.map(([k,t])=>`<a href="#/c/${esc(sym)}/${k}" class="${k===tab?"on":""}">${t}</a>`).join("")}</div>${body}`;
   document.querySelectorAll(".chart[data-m]").forEach(el=>drawBars(el, d.quarterly, el.dataset.m));
   document.querySelectorAll(".toggle-table").forEach(btn=>btn.onclick=()=>{const t=btn.closest(".card").querySelector(".tview"); t.hidden=!t.hidden; btn.textContent=t.hidden?"Table":"Chart only";});
@@ -689,6 +690,21 @@ function drawLines(el, c, name){
   hit.onmouseleave=()=>{tip.style.display="none"; xh.setAttribute("visibility","hidden");};
 }
 
+// no statement could be read: say why in plain words, then show PSX's own quarterly figures
+function psxOnlyCard(d){
+  const q=d.quarterly||{}, n=(q.periods||[]).length, last=(d.psx||{}).latestFq||(q.fq||[])[n-1]||"";
+  const scanned=/scanned|no text/i.test(d.status||"");
+  const delay=(d.announcements||[]).find(a=>/extension|postpone|delay|AGM/i.test(a.title||""));
+  const recent = d.announcements?.length ? d.announcements[0] : null;
+  let why;
+  if(scanned && d.pdf) why=`The latest report (filed ${dateTxt(d.announced)}) is a scanned image, so its statements could not be read reliably. The figures below are the ones PSX publishes. <a href="${esc(d.pdf)}" target="_blank" rel="noopener">Open the report (PDF)</a>`;
+  else if(!d.pdf && last && !/2026|2027/.test(last)) why=`${esc(d.name)} has not filed financial results with PSX for a long time. The most recent quarter PSX has figures for is <b>${esc(last)}</b> (PSX's label).${delay?` Its latest related notice: “${esc(delay.title)}” (${dateTxt(delay.date)}).`:""}`;
+  else why=`No financial report for ${esc(d.name)} could be found on PSX${recent?` (its latest notice is “${esc(recent.title)}”, ${dateTxt(recent.date)})`:""}. The figures below are the ones PSX publishes.`;
+  const k=Math.max(0,n-8), cell=(v,dp=0)=>v==null?'<span class="muted">–</span>':fmt(v,dp);
+  const table = n ? `<table><thead><tr><th class="l">Quarter (PSX label)</th><th>Sales (Rs m)</th><th>Profit after tax (Rs m)</th><th>EPS (Rs)</th></tr></thead><tbody>${
+      q.periods.slice(k).map((p,i)=>`<tr><td class="l">${esc((q.fq||q.periods)[k+i])}${q.derived?.[k+i]?' <span class="muted small">(worked out from yearly total)</span>':""}${q.missing?.[k+i]?' <span class="muted small">(not published)</span>':""}</td><td>${cell(q.sales?.[k+i])}</td><td>${cell(q.pat?.[k+i])}</td><td>${cell(q.eps?.[k+i],2)}</td></tr>`).reverse().join("")}</tbody></table>` : '<div class="muted">PSX has no quarterly figures for this company.</div>';
+  return `<div class="card"><div class="hd">Latest results <small>company only · from PSX</small></div><div class="bd"><p style="margin:0 0 12px">${why}</p>${table}</div></div>`;
+}
 function stmtCard(latest, basis, color, who){
   const rows = latest?.rows?.[basis];
   const P = latest?.periods;
