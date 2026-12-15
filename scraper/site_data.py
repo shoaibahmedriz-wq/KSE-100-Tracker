@@ -1127,7 +1127,8 @@ def dividend_summary(st, fy_end, fv, eps_ttm, price=None):
         if e["kind"] != "interim" or e.get("n"):
             continue
         dup = any(same(x["dps"], e["dps"]) and x["fy"] == e["fy"] for x in numbered.values()) \
-            or any(same(x["dps"], e["dps"]) and x["fy"] == e["fy"] for x in loose)
+            or any(same(x["dps"], e["dps"]) and x["fy"] == e["fy"] for x in loose) \
+            or (not e.get("kindSaid", True) and any(same(x["dps"], e["dps"]) and x["fy"] == e["fy"] for x in finals.values()))
         if e.get("new") and e.get("undated"):
             # a new declaration with no year/quarter: if the same amount is already listed (e.g. the final), it is that one
             dup = dup or any(same(x["dps"], e["dps"]) for x in list(finals.values()) if x["fy"] in (cfy, prev_fy))
