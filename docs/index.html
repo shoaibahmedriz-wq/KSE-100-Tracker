@@ -137,6 +137,7 @@ ul.points{margin:0;padding-left:18px} ul.points li{margin:7px 0}
 </div></header>
 <main class="wrap" id="app"><div class="empty">Loading…</div></main>
 <script>
+/* private prices: see scraper/vault.py */
 const S = {data:null, basis:"unc", sort:{key:"sym",dir:1}, q:"", sector:"", more:false, cache:{}};
 const $ = (s, el=document) => el.querySelector(s);
 const PRIVATE = () => S.data && S.data.mode === "private";
