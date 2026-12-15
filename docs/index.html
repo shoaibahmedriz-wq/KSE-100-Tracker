@@ -300,7 +300,7 @@ function market(){
   document.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
 }
 
-/* ---------------- external technical analysis (TradingView embed + links) ---------------- */
+/* ---------------- external technical analysis (links) ---------------- */
 function extLinks(sym){
   const L=[["SCS Trade: technical snapshot",`https://scstrade.com/stockscreening/SS_TechSnapShot.aspx?symbol=${sym}`],
            ["SCS Trade: day-end chart",`https://scstrade.com/stockscreening/SS_BasicChart.aspx?symbol=${sym}`],
@@ -309,39 +309,22 @@ function extLinks(sym){
   return `<div style="display:flex;flex-wrap:wrap;gap:8px">${L.map(([t,u])=>`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${u}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</div>`;
 }
 function externalTech(sym, name){
-  return `<div class="card" style="margin-top:14px"><div class="hd">Price chart and technical indicators <small>provided by TradingView · daily chart with RSI and MACD</small></div>
-    <div class="bd"><div id="tvChart" style="height:520px"></div>
-    <div class="note" style="margin-top:8px">Chart and data from TradingView, shown through its embed. If it stays blank, open one of the links below.</div></div></div>
-    <div class="grid2" style="margin-top:14px">
-      <div class="card"><div class="hd">Technical rating <small>by TradingView, from moving averages and oscillators</small></div><div class="bd"><div id="tvTech" style="height:420px"></div></div></div>
-      <div class="card"><div class="hd">More technical analysis <small>opens on other websites</small></div><div class="bd">${extLinks(sym)}
-        <p class="note">SCS Trade (Standard Capital Securities, a PSX broker) shows moving averages, RSI, MACD, support and resistance and its own trading signals for ${esc(name||sym)}. These are third-party views, not advice.</p></div></div>
-    </div>`;
+  return `<div class="card" style="margin-top:14px"><div class="hd">Technical analysis for ${esc(sym)} <small>opens on other websites</small></div>
+    <div class="bd">${extLinks(sym)}
+    <ul class="note" style="margin:12px 0 0 18px;line-height:1.7">
+      <li><b>SCS Trade: technical snapshot</b>: moving averages, RSI, MACD, support and resistance, and a buy/sell signal for ${esc(name||sym)}.</li>
+      <li><b>SCS Trade: day-end chart</b>: daily price chart.</li>
+      <li><b>TradingView: technicals</b>: overall rating (buy/neutral/sell) from moving averages and oscillators, with a full interactive chart.</li>
+      <li><b>PSX: company page</b>: official price, 52-week range and announcements.</li>
+    </ul>
+    <p class="note">This site can't show PSX prices itself (PSX data needs a licence) and TradingView doesn't allow PSX stocks in its free embedded charts, so these open in a new tab. They are third-party views, not advice.</p></div></div>`;
 }
-function tvWidget(el, src, cfg){
-  if(!el) return;
-  el.innerHTML='<div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>';
-  const sc=document.createElement("script"); sc.src=src; sc.async=true; sc.type="text/javascript";
-  sc.innerHTML=JSON.stringify(cfg); el.firstChild.appendChild(sc);
-}
-function mountTV(sym){
-  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-  tvWidget($("#tvChart"), "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js",
-    {autosize:true, symbol:`PSX:${sym}`, interval:"D", timezone:"Asia/Karachi", theme:dark?"dark":"light", style:"1", locale:"en",
-     allow_symbol_change:false, hide_side_toolbar:true, studies:["STD;RSI","STD;MACD"], support_host:"https://www.tradingview.com"});
-  tvWidget($("#tvTech"), "https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js",
-    {interval:"1D", width:"100%", height:"100%", isTransparent:true, symbol:`PSX:${sym}`, showIntervalTabs:true, displayMode:"single", locale:"en", colorTheme:dark?"dark":"light"});
-}
+function mountTV(sym){}
 function marketPublic(){
-  const links=[["TradingView: KSE-100 technicals","https://www.tradingview.com/symbols/PSX-KSE100/technicals/"],["PSX: KSE-100 index page","https://dps.psx.com.pk/indices/KSE100"]];
-  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-  $("#app").innerHTML = `<h1>KSE-100 market</h1><p class="lead">Index chart and technical indicators provided by TradingView.</p>
-    <div class="card"><div class="hd">KSE-100 index chart <small>by TradingView · daily, with RSI and MACD</small></div><div class="bd"><div id="tvChart" style="height:520px"></div></div></div>
-    <div class="grid2" style="margin-top:14px">
-      <div class="card"><div class="hd">Technical rating <small>by TradingView</small></div><div class="bd"><div id="tvTech" style="height:420px"></div></div></div>
-      <div class="card"><div class="hd">More <small>opens on other websites</small></div><div class="bd"><div style="display:flex;flex-wrap:wrap;gap:8px">${links.map(([t,u])=>`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${u}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</div>
-        <p class="note">If the chart stays blank, use the links above.</p></div></div></div>`;
-  mountTV("KSE100");
+  const links=[["TradingView: KSE-100 technicals","https://www.tradingview.com/symbols/PSX-KSE100/technicals/"],["TradingView: KSE-100 chart","https://www.tradingview.com/symbols/PSX-KSE100/"],["PSX: KSE-100 index page","https://dps.psx.com.pk/indices/KSE100"]];
+  $("#app").innerHTML = `<h1>KSE-100 market</h1><p class="lead">Index level, chart and technical rating open on other websites.</p>
+    <div class="card"><div class="hd">KSE-100 index <small>opens on other websites</small></div><div class="bd"><div style="display:flex;flex-wrap:wrap;gap:8px">${links.map(([t,u])=>`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${u}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</div>
+    <p class="note">For results across the index (profit growth, sectors, who beat or missed), see the Overview and Sectors pages.</p></div></div>`;
 }
 
 /* ---------------- help ---------------- */
