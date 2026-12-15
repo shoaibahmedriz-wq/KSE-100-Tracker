@@ -166,7 +166,7 @@ const patChg = (x, title) => {            // profit change that stays meaningful
 const MON3=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const yearType = r => { const m=MON3.indexOf(r.fyEnd); if(m<0) return null;
   return m===11 ? "Calendar year (Jan–Dec)" : `Fiscal year (${MON3[(m+1)%12]}–${MON3[m]})`; };
-const yearShort = r => { const m=MON3.indexOf(r.fyEnd); return m<0 ? "Not known" : m===11 ? "Calendar" : `${MON3[(m+1)%12]}–${MON3[m]}`; };
+const yearShort = r => { const m=MON3.indexOf(r.fyEnd); return m<0 ? "–" : m===11 ? "CY" : "FY"; };
 // "Jul–Sep 2026" + year-end → "Q1 FY27" (fiscal) or "Q3 2026" (calendar); longer spans → "Q1–Q3 2026"
 function fqLabel(period, fyEnd){
   const m=MON3.indexOf(fyEnd), x=/^([A-Z][a-z]{2})–([A-Z][a-z]{2}) (\d{4})$/.exec(period||"");
@@ -445,7 +445,7 @@ const BASE_COLS = [
   {k:"sym", t:"Company", l:1, f:r=>`<span class="sym">${esc(r.sym)}</span><span class="sub2">${esc(r.name)}</span>`},
   {k:"b.period", t:"Quarter", l:1, f:r=>{ const x=b(r); if(!x) return "–"; const q=fqLabel(x.period, r.fyEnd);
      return `${q?`<b>${esc(q)}</b> · `:""}${esc(x.period||"–")}<span class="sub2">vs ${esc(x.cmpPeriod||"–")}</span>`; }},
-  {k:"fyEnd", t:"Financial year", l:1, f:r=>`<span title="${esc(yearType(r)||"Year-end not known yet")}">${esc(yearShort(r))}</span>`},
+  {k:"fyEnd", t:"Financial year", l:1, f:r=>`<span title="${esc(yearType(r)||"Year-end not stated in recent filings")}">${esc(yearShort(r))}</span>`},
   {k:"b.revYoY", t:"Revenue change", f:r=>chg(b(r)?.revYoY, cmpTitle(b(r)?.period,b(r)?.cmpPeriod))},
   {k:"b.pat", t:"Profit after tax", f:r=>money(b(r)?.pat)},
   {k:"b.patYoY", t:"Profit change", f:r=>patChg(b(r), cmpTitle(b(r)?.period,b(r)?.cmpPeriod))},
@@ -577,6 +577,7 @@ function help(){
     <dt>Quarter</dt><dd>Three months, written as the actual months (e.g. Jul–Sep 2026). Companies' own fiscal-quarter names are also shown on company pages (for a June year-end, Jul–Sep 2026 is Q1 FY27).</dd>
     <dt>Company only / Group</dt><dd>Company only (unconsolidated) is the listed company on its own. Group (consolidated) includes its subsidiaries.</dd>
     <dt>Profit change</dt><dd>Compared with the same three months a year earlier. "vs previous quarter" compares with the three months just before.</dd>
+    <dt>FY / CY</dt><dd>CY = calendar year (January–December): Jul–Sep 2026 is Q3 2026. FY = fiscal year ending in another month, usually June (July–June): Jul–Sep 2026 is Q1 FY27. Hover over FY in the table, or open the company, to see its exact months.</dd>
     <dt>Rank and score</dt><dd>A score out of 100 for the latest quarter's results, used to rank the companies that have reported. It combines five measures from PSX's quarterly figures: profit growth vs the same quarter last year (30%), sales or income growth vs last year (20%), profit margin compared with companies in the same sector (20%), change in margin vs last year (15%) and profit growth vs the previous quarter (15%). Each measure is turned into a percentile ("better than 80% of companies") so one extreme number can't dominate; companies that turned from loss to profit score highest on growth, and those that turned to a loss score lowest. Where PSX gives no sales figure (e.g. holding companies, insurers) the score uses the profit measures only. It describes recent results, not share-price value, and is not investment advice.</dd>
     <dt>Rs m / bn</dt><dd>Amounts are in rupees million (m) or billion (bn). EPS is earnings per share in rupees.</dd>
     <dt>⚑ One-off</dt><dd>The result was affected by something unusual — e.g. a one-off gain, impairment, super tax or provision reversal — or most of the profit change came from non-core items.</dd>
