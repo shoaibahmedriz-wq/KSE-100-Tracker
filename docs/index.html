@@ -464,8 +464,9 @@ function companies(){
   drawTable();
 }
 function drawTable(){
-  const cols = PRIVATE() ? [BASE_COLS[0], BASE_COLS[1], BASE_COLS[2], PRIV_COLS[0], ...BASE_COLS.slice(3), ...PRIV_COLS.slice(1), ...(S.more?MORE_COLS:[])]
+  let cols = PRIVATE() ? [BASE_COLS[0], BASE_COLS[1], BASE_COLS[2], PRIV_COLS[0], ...BASE_COLS.slice(3), ...PRIV_COLS.slice(1), ...(S.more?MORE_COLS:[])]
                         : [...BASE_COLS, ...(S.more?MORE_COLS:[])];
+  if(!S.sector){ cols.splice(cols.findIndex(c=>c.k==="sectorRank"),1); if(S.sort.key==="sectorRank") S.sort={key:"rank",dir:1}; }   // sector rank only for one sector
   const q=S.q.trim().toLowerCase();
   let rows=S.data.companies.filter(r=>(!q||r.sym.toLowerCase().includes(q)||(r.name||"").toLowerCase().includes(q))&&(!S.sector||r.sector===S.sector));
   const {key,dir}=S.sort;
