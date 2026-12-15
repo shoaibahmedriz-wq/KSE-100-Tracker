@@ -441,7 +441,7 @@ function overview(){
 /* ---------------- companies ---------------- */
 const BASE_COLS = [
   {k:"rank", t:"Index rank", f:r=>r.rank!=null?`<b>#${r.rank}</b> <span class="muted small">of ${r.rankOf}</span><span class="sub2">${scoreBar(r.score)} ${fmt(r.score,0)}/100</span>`:'<span class="muted small" title="Not reported for the latest quarter yet">–</span>'},
-  {k:"sectorRank", t:"Sector rank", f:r=>r.sectorRank!=null?(r.sectorOf>1?`<b>${ord(r.sectorRank)}</b> <span class="muted small">of ${r.sectorOf}</span>`:'<span class="muted small">only one</span>')+`<span class="sub2" title="${esc(r.sector||"")}">${esc(shortSector(r.sector))}</span>`:'<span class="muted small">–</span>'},
+  {k:"sectorRank", t:"Sector rank", f:r=>r.sectorRank!=null?(r.sectorOf>1?`<b>${ord(r.sectorRank)}</b> <span class="muted small">of ${r.sectorOf}</span>`:'<span class="muted small">only one</span>')+`<span class="sub2">${scoreBar(r.score)} ${fmt(r.score,0)}/100</span>`:'<span class="muted small">–</span>'},
   {k:"sym", t:"Company", l:1, f:r=>`<span class="sym">${esc(r.sym)}</span><span class="sub2">${esc(r.name)}</span>`},
   {k:"b.period", t:"Quarter", l:1, f:r=>{ const x=b(r); if(!x) return "–"; const q=fqLabel(x.period, r.fyEnd);
      return `${q?`<b>${esc(q)}</b> · `:""}${esc(x.period||"–")}<span class="sub2">vs ${esc(x.cmpPeriod||"–")}</span>`; }},
@@ -495,7 +495,10 @@ function companies(){
 function drawTable(){
   let cols = PRIVATE() ? [BASE_COLS[0], BASE_COLS[1], BASE_COLS[2], PRIV_COLS[0], ...BASE_COLS.slice(3), ...PRIV_COLS.slice(1), ...(S.more?MORE_COLS:[])]
                         : [...BASE_COLS, ...(S.more?MORE_COLS:[])];
-  if(!S.sector){ cols.splice(cols.findIndex(c=>c.k==="sectorRank"),1); if(S.sort.key==="sectorRank") S.sort={key:"rank",dir:1}; }   // sector rank only for one sector
+  // one sector chosen: show its own ranking only; all sectors: show the index ranking only
+  const drop = S.sector ? "rank" : "sectorRank";
+  cols.splice(cols.findIndex(c=>c.k===drop),1);
+  if(S.sort.key===drop) S.sort={key:S.sector?"sectorRank":"rank", dir:S.sort.dir};
   const q=S.q.trim().toLowerCase();
   let rows=S.data.companies.filter(r=>(!q||r.sym.toLowerCase().includes(q)||(r.name||"").toLowerCase().includes(q))&&(!S.sector||r.sector===S.sector));
   const {key,dir}=S.sort;
