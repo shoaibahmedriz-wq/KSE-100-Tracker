@@ -12,12 +12,12 @@ from __future__ import annotations
 
 import re
 
-VERSION = 5          # bump when the reading rules change, so documents are read again
+VERSION = 6          # bump when the reading rules change, so documents are read again
 
 ORD = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "fourth": 4, "4th": 4}
 MON = {m: i for i, m in enumerate("january february march april may june july august september october november december".split(), 1)}
 
-_AMT = r"(?:@|at\s+the\s+rate\s+of|of|:|-|–|amounting\s+to|being)?\s*(?:rs\.?|pkr|rupees)\s*(\d{1,4}(?:\.\d{1,2})?)\s*(?:/-)?\s*(?:per\s+(?:ordinary\s+)?share)?\s*(?:\(?\s*(\d{1,4}(?:\.\d{1,2})?)\s*%\s*\)?)?"
+_AMT = r"(?:@|at\s+the\s+rate\s+of|of|:|-|–|amounting\s+to|being)?\s*(?:rs\.?|re\.?|pkr|rupees?)\s*(\d{1,4}(?:\.\d{1,2})?)(?![\d,]|\.\d)\s*(?:/-)?\s*(?:per\s+(?:ordinary\s+)?share)?\s*(?:\(?\s*(\d{1,4}(?:\.\d{1,2})?)\s*%\s*\)?)?"
 _PCT_ONLY = r"(?:@|at\s+the\s+rate\s+of|of)\s*(\d{1,4}(?:\.\d{1,2})?)\s*%"
 DIV_RE = re.compile(
     r"(?P<head>(?:(?P<ord>first|second|third|fourth|1st|2nd|3rd|4th)\s+)?(?P<kind>final|interim)?\s*(?:cash\s+)?dividend)"
@@ -98,7 +98,7 @@ def dividend_events(text, fv=10.0, fy_end_month=None):
         dps = float(m.group(5)) if m.group(5) else None
         pct = float(m.group(6)) if m.group(6) else (float(m.group(7)) if m.group(7) else None)
         if dps is None:                                    # "@ 725% (Rs 72.50 per share)" / "@ 75% i.e. Rs 7.50"
-            r2 = re.match(r"\s*\(?\s*(?:i\.?\s*e\.?,?\s*)?(?:rs\.?|pkr)\s*(\d{1,4}(?:\.\d{1,2})?)", body[m.end(): m.end() + 30], re.I)
+            r2 = re.match(r"\s*\(?\s*(?:i\.?\s*e\.?,?\s*)?(?:rs\.?|re\.?|pkr)\s*(\d{1,4}(?:\.\d{1,2})?)(?![\d,]|\.\d)", body[m.end(): m.end() + 30], re.I)
             if r2:
                 dps = float(r2.group(1))
         if dps is None and pct is not None and fv:

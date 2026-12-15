@@ -1319,7 +1319,9 @@ def process_company(http, c, st, full=False, index_eod=None):
     #     which a first-quarter report does not
     annual = max((d for d in fin_docs if re.search(r"\bannual\b", d["title"], re.I) and re.search(r"report|accounts|financial\s+statements|transmission", d["title"], re.I)),
                  key=lambda d: d["date"] or dt.date(1900, 1, 1), default=None)
-    if annual and annual is not latest_rep and annual["url"] not in hist:
+    import dividends
+    ha = hist.get(annual["url"]) if annual else None
+    if annual and annual is not latest_rep and (ha is None or (ha.get("div_v", 0) < dividends.VERSION and ha.get("attempts", 1) < 9)):
         try:
             data = http.get(annual["url"], binary=True, timeout=300)
             record_retry(annual, parse_report_pdf(data), "report")
