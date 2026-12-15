@@ -51,6 +51,8 @@ h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em} h2{font-size:18px;margin
 .list.rich li{align-items:flex-start}
 .list.rich .nm span{white-space:normal;overflow:visible;line-height:1.45}
 .list.rich .nm .why{color:var(--ink-3,#6b7280);font-size:12px;margin-top:2px}
+.list.rich .nm .rsn{display:block;font-size:12.5px;color:var(--ink);margin-top:4px;line-height:1.45}
+.list.rich .nm .rsn i{font-style:normal;color:var(--ink-2)}
 .list.rich .nm .lbl{display:inline;font-weight:600;color:var(--ink);font-size:12.5px}
 .amt{font-weight:600;font-size:12.5px;white-space:nowrap;padding:2px 8px;border-radius:20px}
 .amt.up{background:var(--up-bg,#e8f5ec);color:var(--up)} .amt.down{background:var(--down-bg,#fdecec);color:var(--down)}
@@ -207,6 +209,12 @@ function profitMove(now, ly){
   return `Profit ${money(now)}, ${pctWord((now-ly)/ly)} from ${money(ly)}`;
 }
 const amtBadge = d => `<span class="amt ${d>=0?"up":"down"}">${d>=0?"+":"−"}${money(Math.abs(d))}</span>`;
+const reasonLines = r => {
+  const out=[];
+  if(r.driverText) out.push(`<span class="rsn"><i>Why:</i> ${esc(r.driverText)}</span>`);
+  if(r.reasonText&&r.reasonText.length) out.push(`<span class="rsn"><i>Company says:</i> “${esc(r.reasonText[0])}”</span>`);
+  return out.join("") || whyLine(r);
+};
 const whyLine = r => r.why && /Rs/.test(r.why) && (!r.unc || r.unc.figures!=="Cumulative") ? `<span class="why">Main effects on profit: ${esc(r.why)}</span>` : "";
 // one-off notes: first sentence, without "Resultantly," style lead-ins; skip generic notes that are not one-offs
 const ONE_OFF_SKIP = /^Profit (fell|rose) although/;
@@ -258,9 +266,11 @@ function overview(){
     .sort((a,c)=>(/Check whether/.test(a.oneOffNote)?1:0)-(/Check whether/.test(c.oneOffNote)?1:0));
   const divs = all.filter(r=>r.payout).sort((a,c)=>(c.announced||"").localeCompare(a.announced||"")||a.sym.localeCompare(c.sym));
   const item = (r, right, sub, extra="") => `<li data-go="${esc(r.sym)}"><div class="nm"><b>${esc(r.sym)} <span style="display:inline;font-weight:400;color:var(--ink-2);font-size:12px">${esc(r.name)}</span></b><span>${sub}</span>${extra}</div>${right}</li>`;
-  const moverItem = m => item(m.r, amtBadge(m.d), esc(profitMove(m.now, m.ly)), whyLine(m.r));
+  const moverItem = m => item(m.r, amtBadge(m.d), esc(profitMove(m.now, m.ly)), reasonLines(m.r));
   const ooItem = r => { const t=oneOffText(r.oneOffNote); const k=(ONE_OFF_KIND.find(([re])=>re.test(r.oneOffNote))||[0,"One-off"])[1];
-    return item(r, "", `<span class="lbl">${esc(k)}:</span> ${esc(t)}`, /Check whether/.test(r.oneOffNote)?`<span class="why">Spotted from the figures, not stated as one-off by the company</span>`:""); };
+    const spotted=/Check whether|Tax rate moved/.test(r.oneOffNote);
+    const said = spotted && r.reasonText && r.reasonText.length ? `<span class="rsn"><i>Company says:</i> “${esc(r.reasonText[0])}”</span>` : "";
+    return item(r, "", `<span class="lbl">${esc(k)}:</span> ${esc(t)}`, (spotted?`<span class="why">Spotted from the figures, not stated as a one-off by the company</span>`:"")+said); };
   const divItem = r => item(r, "", esc(divText(r.payout, r.fv)), `<span class="why">With results for the ${esc((r.period||"").replace(/^./,c=>c.toLowerCase()))} · announced ${dateTxt(r.announced)}</span>`);
   const listCard = (title, sub, rows, fn, n, id) => `<div class="card"><div class="hd">${title} <small>${sub}</small></div><div class="bd"><ul class="list rich" id="${id}">${rows.slice(0,n).map(fn).join("")||'<li class="muted">None</li>'}</ul>${rows.length>n?`<button class="showall" data-more="${id}">Show all ${rows.length}</button>`:""}</div></div>`;
   const t = PRIVATE()? ix.tech : null;
@@ -286,7 +296,7 @@ function overview(){
     <div class="cols2">
       ${listCard("Biggest profit increases", `by rupee amount · ${cmp}`, risers, moverItem, 6, "lr")}
       ${listCard("Biggest profit falls", `by rupee amount · ${cmp}`, fallers, moverItem, 6, "lf")}
-      ${listCard("One-off items", "that affected profit, from the directors' review or the figures", oneoffs, ooItem, 6, "lo")}
+      ${listCard("One-off items", "what happened and its effect on profit", oneoffs, ooItem, 6, "lo")}
       ${listCard("Dividends announced", "with the latest results, newest first", divs, divItem, 6, "ld")}
     </div>
     ${PRIVATE()?"":`<p class="note">${NOTICE_PUBLIC}</p>`}`;

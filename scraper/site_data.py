@@ -491,10 +491,102 @@ def _why_fields(st, res, verified_stm, dp=None):
     if reasons or oneoffs:
         reasons_src = (f"Directors' review in the report for the {('quarter' if src.get('period_kind') == 'quarter' else (src.get('period_kind') or 'period'))} "
                        f"ended {sp['end']}" if sp else "Directors' review") + (f", filed {_fmt_date(src.get('date'))}" if src.get("date") else "")
+    # profit direction this quarter (PSX's own figures)
+    gp = (st.get("grid") or {}).get("pat") or {}
+    d_now = (gp["cur"] - gp["prev_y"]) if gp.get("cur") is not None and gp.get("prev_y") is not None else (nd or {}).get("dPat")
     return {"why": short, "whyPeriod": (nd or {}).get("basisLabel"), "reasonsSource": reasons_src,
+            "reasonText": _company_reason(st, src, reasons, d_now),
+            "driverText": _driver_text(nd, d_now) or _psx_text(st),
             "oneOff": bool(oneoffs or flags),
             "oneOffNote": (flags[0] if flags else (oneoffs[0]["text"] if oneoffs else None)),
             "reasons": reasons, "oneOffs": oneoffs, "drivers": nd}
+
+
+_GOOD = {"Gross profit": ("higher gross profit", "lower gross profit"), "Taxation": ("a lower tax charge", "a higher tax charge"),
+         "Finance cost": ("lower finance cost", "higher finance cost"), "Other income": ("higher other income", "lower other income"),
+         "Other expenses": ("lower other expenses", "higher other expenses"), "Provisions": ("lower provisions / reversals", "higher provisions"),
+         "Net interest income": ("higher net interest income", "lower net interest income"),
+         "Associates": ("a bigger share of associates' profit", "a smaller share of associates' profit"),
+         "Operating expenses": ("lower operating expenses", "higher operating expenses"),
+         "Non-interest income": ("higher fee and other income", "lower fee and other income")}
+
+
+def _driver_text(nd, d_pat):
+    """One plain sentence from the statement: what pushed profit up or down, in rupees."""
+    if not nd:
+        return None
+    items = [i for i in nd.get("items", []) if i.get("effect") is not None and i.get("label") in _GOOD]
+    if not items:
+        return None
+    d = d_pat if d_pat is not None else sum(i["effect"] for i in items)
+    def words(i):
+        return f"{_GOOD[i['label']][0 if i['effect'] > 0 else 1]} ({'+' if i['effect'] > 0 else '−'}{_fmt_m(i['effect'])})"
+    with_ = sorted([i for i in items if (i["effect"] > 0) == (d >= 0)], key=lambda i: -abs(i["effect"]))[:2]
+    against = sorted([i for i in items if (i["effect"] > 0) != (d >= 0)], key=lambda i: -abs(i["effect"]))[:1]
+    if not with_:
+        return None
+    t = f"Profit {'rose' if d >= 0 else 'fell'} mainly because of " + " and ".join(words(i) for i in with_)
+    if against and abs(against[0]["effect"]) >= 0.15 * abs(with_[0]["effect"]):
+        t += f", partly offset by {words(against[0])}"
+    gm = next((i for i in nd.get("items", []) if i.get("label") == "Gross margin" and i.get("text")), None)
+    nums = [float(x) for x in re.findall(r"(-?\d+(?:\.\d+)?)%", (gm or {}).get("text") or "")]
+    if gm and len(nums) >= 2 and abs(nums[0] - nums[1]) > 15:
+        gm = None                          # a jump this large usually means the figures were misread
+    t += "." + (f" {gm['text']}" if gm else "")
+    if nd.get("basis") == "year-to-date":
+        t += " (Year-to-date figures; the report gives no separate quarter.)"
+    return t
+
+
+def _psx_text(st):
+    """When the report could not be read: what PSX's quarterly sales and profit figures imply."""
+    g = st.get("grid") or {}
+    s, p = (g.get("sales") or {}).get("yoy"), (g.get("pat") or {}).get("yoy")
+    pc, pl = (g.get("pat") or {}).get("cur"), (g.get("pat") or {}).get("prev_y")
+    if s is None or p is None or pc is None or pl is None or pl <= 0 or pc <= 0:
+        return None
+    noun = "income" if re.search(r"bank|modaraba|insurance|invest", st.get("sector") or "", re.I) else "sales"
+    sw = f"{noun} {'up' if s >= 0 else 'down'} {abs(s) * 100:.0f}%"
+    pw = f"profit {'up' if p >= 0 else 'down'} {abs(p) * 100:.0f}%"
+    if s >= 0 and p < s - 0.05:
+        why = f"so costs, finance charges or tax grew faster than {noun}"
+    elif p > s + 0.05:
+        why = "so margins improved or costs, finance charges or tax fell"
+    else:
+        why = f"so profit moved roughly in line with {noun}"
+    return f"PSX figures: {sw}, {pw}, {why}."
+
+
+def _company_reason(st, src, reasons, d_pat, n=2):
+    """Up to two sentences in which the company explains the change, matching its direction."""
+    import kse100_tracker as _k
+    pool = list((src or {}).get("explain") or [])
+    if not pool:                          # reports read before explanations were stored
+        txt = "DIRECTORS' REVIEW\n" + "\n".join([r["text"] for r in reasons] + list(st.get("review_points") or []))
+        pool = _k.profit_explanations(txt)
+    want = "up" if (d_pat or 0) >= 0 else "down"
+    other = "down" if want == "up" else "up"
+    # a quote pointing the other way misleads: drop it if it is about profit, or (for a fall) if it only describes growth
+    own = set(re.findall(r"[a-z]{3,}", (st.get("name") or "").lower())) - {"limited", "company", "the", "pakistan", "corporation"}
+    def other_entity(t):                  # "Power Cement Limited reported…" in a holding company's review
+        m = re.match(r"\s*((?:[A-Z][\w&.'-]*\s+){1,5})(Limited|Ltd\.?|plc|Inc\.?)\b", t)
+        return bool(m) and not (set(re.findall(r"[a-z]{3,}", m.group(1).lower())) & own)
+    pool = [e for e in pool if not other_entity(e["text"])]
+    pool = [e for e in pool if not (e["dir"] == other and (want == "down" or re.search(r"\b(profit|earnings)\b", e["text"], re.I)))]
+    for e in pool:
+        e["_s"] = e["score"] + (2 if e["dir"] == want else 0 if e["dir"] == "mixed" else -2)
+    uniq, seen = [], set()
+    for e in sorted(pool, key=lambda e: -e["_s"]):
+        k = re.sub(r"\W+", "", e["text"].lower())[-120:]
+        if k not in seen:
+            seen.add(k); uniq.append(e)
+    best = uniq[:n]                       # most relevant first
+    def tidy(t):
+        t = re.sub(r"^(DIRECTORS['’]? REVIEW|Directors['’]? Review)\s*", "", t)
+        t = re.sub(r"\s*\b(Directors['’]?\s+(Review|Report)|Quarterly\s+Report|Half[-\s]Yearly\s+Report|Annual\s+Report)\b[^.“”]{0,45}?\b20\d\d(?:[-–]\d\d(?:\d\d)?)?\b", "", t)
+        return re.sub(r"\s{2,}", " ", t).strip()
+    out = [tidy(e["text"]) for e in best if e["_s"] >= 3]
+    return [t if len(t) <= 300 else t[:297].rsplit(" ", 1)[0] + "…" for t in out] or None
 
 
 def calib_doc(p, st):

@@ -758,6 +758,9 @@ def one_off_tag(sent, year=None):
     if year and years and max(years) < year - 1:
         return None                      # describes an old event
     tag = re.sub(r"[\s\ufffe-]+", " ", m.group(0)).strip().lower()
+    if tag == "super tax" and not re.search(r"super\s+tax[^.]{0,60}\b(rate|reduc\w*|decreas\w*|lower\w*|revers\w*|retrospectiv\w*|prior[-\s]year|withdraw\w*|abolish\w*)|"
+                                            r"\b(rate|reduc\w*|decreas\w*|lower\w*|revers\w*|retrospectiv\w*|withdraw\w*|abolish\w*)[^.]{0,40}super\s+tax", sent, re.I):
+        return None                      # "despite higher tax, which included super tax" is not a one-off
     return tag
 
 
@@ -815,14 +818,52 @@ def explain_changes(text, max_reasons=8, max_oneoffs=4):
             break
     oneoffs = []
     year = dt.date.today().year
-    for sent in sents:
+    for i, sent in enumerate(sents):
         tag = one_off_tag(sent, year)
         if not tag or re.search(r"\b(may|might|could|would|expected\s+to)\b", sent, re.I):
             continue
+        if i and re.match(r"(excluding|including|these|this|such|the\s+above|above|said)\b", sent, re.I):
+            sent = sents[i - 1] + " " + sent         # the cause is in the sentence before
         oneoffs.append({"tag": tag, "text": sent})
         if len(oneoffs) >= max_oneoffs:
             break
     return reasons, oneoffs
+
+
+EXPLAIN_SUBJECT = re.compile(r"\b(profit|earnings|loss|revenue|sales|turnover|gross\s+margin|margins?|cost\s+of\s+sales|costs?|"
+                             r"volumes?|despatch\w*|dispatch\w*|prices?|net\s+(interest|mark-?up)\s+income|income|"
+                             r"provisions?|tax\w*|finance\s+costs?|demand|production|tariff)\b", re.I)
+UP_WORD = re.compile(r"\b(increas\w*|grew|growth|rose|risen|higher|improv\w*|surg\w*|jump\w*|up\s+by|expan\w*|recover\w*|strong\w*)\b", re.I)
+DOWN_WORD = re.compile(r"\b(decreas\w*|declin\w*|fell|fallen|lower|drop\w*|reduc\w*|down\s+by|contract\w*|deteriorat\w*|"
+                       r"compress\w*|weak\w*|loss\b|squeez\w*|pressure\w*)\b", re.I)
+
+
+def profit_explanations(text, n=10):
+    """Sentences in which the company explains why sales, costs or profit moved.
+    Looks at the whole narrative part of the report (before the financial statements) as well as
+    the directors' review, so designed reports whose review heading is on the cover still work."""
+    first_stmt = HEAD_RE.search(text)
+    pre = text[: first_stmt.start()] if first_stmt and first_stmt.start() > 3000 else text[:60000]
+    body = re.sub(r"\s+", " ", re.sub(r"-\n", "", pre[:120000])) + " " + _narrative(text)
+    out, seen = [], set()
+    for i, sent in enumerate(_clean_sentences(body)):
+        low = sent.lower()
+        if low[:80] in seen or not REASON_CONNECT.search(sent) or not CHANGE_WORD.search(sent) or not EXPLAIN_SUBJECT.search(sent):
+            continue
+        if re.search(r"\b(outlook|going\s+forward|expect\w*|will\s+continue|in\s+future|anticipat\w*|we\s+believe)\b", low):
+            continue
+        if _NOT_NARRATIVE.search(sent) or re.search(r"\b(ias|ifrs)\s*\d", low):
+            continue
+        seen.add(low[:80])
+        score = (3 if re.search(r"\b(profit|earnings|bottom[-\s]line)\b", low) else 0) + (2 if re.search(r"\d", sent) else 0) + \
+                len(REASON_CONNECT.findall(sent)) + len(EXPLAIN_SUBJECT.findall(sent)) * 0.5 - (2 if len(sent) > 320 else 0)
+        if re.search(r"\b(owing\s+to|due\s+to|as\s+a\s+result\s+of|because\s+of)\s+(the\s+)?(above|these|aforesaid|aforementioned|foregoing)\b|^(resultantly|consequently|accordingly)\b", low):
+            score -= 5                   # restates the result instead of explaining it
+        d = ("up" if UP_WORD.search(sent) and not DOWN_WORD.search(sent) else
+             "down" if DOWN_WORD.search(sent) and not UP_WORD.search(sent) else "mixed")
+        out.append({"text": sent, "dir": d, "score": round(score, 1), "pos": i})
+    out.sort(key=lambda x: -x["score"])
+    return out[:n]
 
 
 CUR_DIV_RE = re.compile(r"[^.]{0,200}\b(dividend)\b[^.]{0,200}\.", re.I)
@@ -881,6 +922,9 @@ def parse_report_pdf(data: bytes):
     p["review_head"], p["review_points"] = head, pts
     p["current_dividend"] = current_dividend(text)
     p["reasons"], p["one_offs"] = explain_changes(text)
+    p["explain"] = profit_explanations(text)
+    if not p["explain"] and 'otext' in locals():
+        p["explain"] = profit_explanations(otext)
     p["diag"] = {"pages": len(pages), "chars": len(text), "has_director_word": bool(re.search(r"director", text, re.I))}
     return p
 
@@ -1179,6 +1223,8 @@ def process_company(http, c, st, full=False, index_eod=None):
     def needs(doc):
         h = hist.get(doc["url"])
         if full or h is None:
+            return True
+        if h.get("type") == "report" and "explain" not in h and h.get("attempts", 1) < 5:
             return True
         if h.get("attempts", 1) >= 3:
             return False
