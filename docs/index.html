@@ -305,6 +305,31 @@ function route(){
   window.scrollTo(0,0);
 }
 
+/* ---------------- dividends ---------------- */
+const divName = e => e ? (e.kind==="final" ? `Final ${e.word||""}` : `${["","1st","2nd","3rd","4th"][Math.min(e.n||0,4)]||""} interim ${e.word||""}`).replace(/\s+/g," ").trim() : "";
+const rs = v => v==null ? "–" : "Rs "+fmt(v, v%1?2:0);
+function divCell(r){
+  const v=r.div; if(!v) return '<span class="muted small" title="The latest report has not been read for dividends yet">–</span>';
+  if(!v.ttm) return '<span class="muted small">None in 12 months</span>';
+  return `<b>${rs(v.ttm)}</b><span class="sub2">${esc(v.cycle||"")}${v.payout!=null?` · ${fmt(v.payout*100,0)}% payout`:""}</span>`;
+}
+function divCard(d){
+  const v=d.dividends;
+  if(!v) return `<div class="card" style="margin-top:14px"><div class="hd">Dividends</div><div class="bd muted">The latest report has not been read for dividends yet; this fills in after the next update.</div></div>`;
+  const L=v.latest, P=PRIVATE();
+  const facts=[
+    ["Latest dividend", L?`${rs(L.dps)} per share <span class="muted small">(${esc(divName(L))}${L.pct?`, ${fmt(L.pct,0)}% of face value`:""}${L.new?", just declared":""})</span>`:"None found"],
+    ["Last 12 months", v.ttm?`<b>${rs(v.ttm)}</b> per share <span class="muted small">(${v.ttmItems.map(e=>`${esc(divName({...e,word:e.fy===v.fy?v.fyWord:(v.lastFy||{}).word}))} ${rs(e.dps)}`).join(" + ")})</span>`:"No cash dividend"],
+    ["Dividend cycle", v.cycle?`${esc(v.cycle)} <span class="muted small">(${esc(v.cycleBasis||"")}: ${esc(v.cycleWhen||"")})</span>`:"No regular dividend found"],
+    ["Payout ratio", v.payout!=null?`<b>${fmt(v.payout*100,0)}%</b> <span class="muted small">of the last 12 months' earnings per share paid out as dividends</span>`:'<span class="muted">–</span>'],
+    ["Dividend yield", P ? (v.yield!=null?`<b>${fmt(v.yield*100,1)}%</b> <span class="muted small">last 12 months' dividends ÷ current price</span>`:'<span class="muted">–</span>') : '<span class="muted small">Shown when prices are on (🔒 Show prices)</span>'],
+    v.lastFy?["Full year "+esc(v.lastFy.word), `${rs(v.lastFy.total)} per share in ${v.lastFy.count} payment${v.lastFy.count>1?"s":""}`]:null,
+    v.thisFy&&v.thisFy.fy!==(v.lastFy||{}).fy?["So far in "+esc(v.thisFy.word), `${rs(v.thisFy.total)} per share in ${v.thisFy.count} payment${v.thisFy.count>1?"s":""}`]:null,
+  ].filter(Boolean);
+  return `<div class="card" style="margin-top:14px"><div class="hd">Dividends <small>cash dividends per share · from the company's reports</small></div><div class="bd">
+    <table class="parts"><tbody>${facts.map(([k,x])=>`<tr><td class="l" style="width:190px"><b>${k}</b></td><td class="l">${x}</td></tr>`).join("")}</tbody></table>
+    ${v.events?.length?`<div class="small muted" style="margin:12px 0 6px">Dividends found</div><div class="chips">${v.events.slice().reverse().map(e=>`<span class="chip">${esc(divName(e))}: <b>${rs(e.dps)}</b></span>`).join("")}</div>`:""}</div></div>`;
+}
 /* ---------------- overview ---------------- */
 const lyOf = (x,k) => x[k+"LY"]!=null ? x[k+"LY"] : (x[k]!=null&&x[k+"YoY"]!=null&&x[k+"YoY"]!==-1&&x[k]/(1+x[k+"YoY"])>0 ? x[k]/(1+x[k+"YoY"]) : null);
 const pl = v => v<0 ? `a loss of ${money(-v)}` : `a profit of ${money(v)}`;
@@ -407,14 +432,18 @@ function overview(){
   const fallers = movers.filter(m=>m.d<0).sort((a,c)=>a.d-c.d);
   const oneoffs = all.filter(r=>r.oneOff && r.oneOffNote && !ONE_OFF_SKIP.test(r.oneOffNote))
     .sort((a,c)=>(/Check whether/.test(a.oneOffNote)?1:0)-(/Check whether/.test(c.oneOffNote)?1:0));
-  const divs = all.filter(r=>r.payout).sort((a,c)=>(c.announced||"").localeCompare(a.announced||"")||a.sym.localeCompare(c.sym));
+  const yields = all.filter(r=>r.div&&r.div.yield).sort((a,c)=>c.div.yield-a.div.yield);
+  const divs = all.filter(r=>r.payout||(r.div&&r.div.latest&&r.div.latest.new)).sort((a,c)=>(c.announced||"").localeCompare(a.announced||"")||a.sym.localeCompare(c.sym));
   const item = (r, right, sub, extra="") => `<li data-go="${esc(r.sym)}"><div class="nm"><b>${esc(r.sym)} <span style="display:inline;font-weight:400;color:var(--ink-2);font-size:12px">${esc(r.name)}</span></b><span>${sub}</span>${extra}</div>${right}</li>`;
   const moverItem = m => item(m.r, amtBadge(m.d), esc(profitMove(m.now, m.ly)), reasonLines(m.r));
   const ooItem = r => { const t=oneOffText(r.oneOffNote); const k=(ONE_OFF_KIND.find(([re])=>re.test(r.oneOffNote))||[0,"One-off"])[1];
     const spotted=/Check whether|Tax rate moved/.test(r.oneOffNote);
     const said = spotted && r.reasonText && r.reasonText.length ? `<span class="rsn"><i>Company says:</i> “${esc(r.reasonText[0])}”</span>` : "";
     return item(r, "", `<span class="lbl">${esc(k)}:</span> ${esc(t)}`, (spotted?`<span class="why">Spotted from the figures, not stated as a one-off by the company</span>`:"")+said); };
-  const divItem = r => item(r, "", esc(divText(r.payout, r.fv)), `<span class="why">With results for the ${esc((r.period||"").replace(/^./,c=>c.toLowerCase()))} · announced ${dateTxt(r.announced)}</span>`);
+  const divItem = r => { const v=r.div||{}, L=v.latest;
+    const main = L ? `${esc(divName(L))}: <b>${rs(L.dps)}</b> per share${L.new?" (just declared)":""}` : esc(divText(r.payout, r.fv));
+    const extra = v.ttm ? `Last 12 months ${rs(v.ttm)} · ${esc(v.cycle||"")}${v.payout!=null?` · payout ${fmt(v.payout*100,0)}%`:""}${PRIVATE()&&v.yield!=null?` · <b>yield ${fmt(v.yield*100,1)}%</b>`:""}` : `With results for the ${esc((r.period||"").replace(/^./,c=>c.toLowerCase()))}`;
+    return item(r, PRIVATE()&&v.yield!=null?`<span class="amt up">${fmt(v.yield*100,1)}%</span>`:"", main, `<span class="why">${extra}</span>`); };
   const listCard = (title, sub, rows, fn, n, id) => `<div class="card"><div class="hd">${title} <small>${sub}</small></div><div class="bd"><ul class="list rich" id="${id}">${rows.slice(0,n).map(fn).join("")||'<li class="muted">None</li>'}</ul>${rows.length>n?`<button class="showall" data-more="${id}">Show all ${rows.length}</button>`:""}</div></div>`;
   const t = PRIVATE()? ix.tech : null;
   const cmp = se.quarter ? `${esc(se.quarter)} vs ${esc(se.compare)}` : "";
@@ -442,10 +471,11 @@ function overview(){
       ${listCard("Biggest profit increases", `by rupee amount · ${cmp}`, risers, moverItem, 6, "lr")}
       ${listCard("Biggest profit falls", `by rupee amount · ${cmp}`, fallers, moverItem, 6, "lf")}
       ${listCard("One-off items", "what happened and its effect on profit", oneoffs, ooItem, 6, "lo")}
-      ${listCard("Dividends announced", "with the latest results, newest first", divs, divItem, 6, "ld")}
+      ${PRIVATE() ? listCard("Highest dividend yield", "last 12 months' dividends ÷ current price", yields, divItem, 6, "ld")
+                  : listCard("Dividends declared", "with the latest results, newest first · yields show when prices are on", divs, divItem, 6, "ld")}
     </div>
     ${PRIVATE()?"":`<p class="note">${NOTICE_PUBLIC}</p>`}`;
-  const all2 = {lr:[risers,moverItem], lf:[fallers,moverItem], lo:[oneoffs,ooItem], ld:[divs,divItem]};
+  const all2 = {lr:[risers,moverItem], lf:[fallers,moverItem], lo:[oneoffs,ooItem], ld:[PRIVATE()?yields:divs,divItem]};
   const bind = () => document.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
   document.querySelectorAll(".big [data-nav]").forEach(el=>el.onclick=e=>{ e.stopPropagation(); const n=el.dataset.nav;
     if(n==="sectors"){ location.hash="#/sectors"; return; } S.chip=n; S.sort={key:S.sector?"sectorRank":"rank",dir:1}; location.hash="#/companies"; });
@@ -469,10 +499,12 @@ const BASE_COLS = [
   {k:"b.pat", t:"Profit after tax", f:r=>money(b(r)?.pat)},
   {k:"b.patYoY", t:"Profit change", f:r=>patChg(b(r), cmpTitle(b(r)?.period,b(r)?.cmpPeriod))},
   {k:"b.eps", t:"EPS (Rs)", f:r=>fmt(b(r)?.eps,2)},
+  {k:"div.ttm", t:"Dividend (12 months)", f:divCell},
   {k:"flags", t:"Notes", l:1, f:r=>[r.oneOff?`<span class="flag" title="${esc(r.oneOffNote||"")}">⚑ One-off</span>`:"", r.payout?`<span class="badge ok" title="${esc(r.payout)}">Dividend</span>`:"", r.stale?'<span class="badge warn">Old data</span>':""].join(" ")},
 ];
 const PRIV_COLS = [
   {k:"price", t:"Price (Rs)", f:r=>r.price!=null?`${fmt(r.price, r.price<100?2:1)}<span class="sub2">${r.dayChg!=null?`${r.dayChg>=0?"+":""}${fmt(r.dayChg*100,2)}% today`:""}</span>`:"–"},
+  {k:"div.yield", t:"Dividend yield", f:r=>r.div&&r.div.yield!=null?`<b>${fmt(r.div.yield*100,1)}%</b>`:'<span class="muted small">–</span>'},
   {k:"fromHigh", t:"From 52-week high", f:r=>r.fromHigh!=null?pct1(r.fromHigh):"–"},
   {k:"pe", t:"P/E", f:r=>r.pe?fmt(r.pe,1)+"x":"–"},
   {k:"trend", t:"Price trend", l:1, f:r=>r.trend?`<span class="badge ${r.trend==="Uptrend"?"ok":r.trend==="Downtrend"?"warn":""}">${esc(r.trend.replace(" / sideways",""))}</span>`:"–"},
@@ -496,7 +528,7 @@ const CHIPS = [
   ["down","Profit down", r=>{const q=r.psx||{}; return isSeason(r)&&q.patLY!=null&&q.pat<q.patLY;}],
   ["loss","In loss", r=>isSeason(r)&&(r.psx||{}).pat<0],
   ["oneoff","⚑ One-offs", r=>!!r.oneOff],
-  ["div","Dividends", r=>!!r.payout],
+  ["div","Pays dividends", r=>!!(r.div&&r.div.ttm)],
   ["notyet","Not reported yet", r=>!isSeason(r)],
 ];
 const isSeason = r => (r.psx||{}).latest===((S.data.index||{}).season||{}).quarter;
@@ -522,15 +554,15 @@ function peekHTML(r){
 }
 function downloadCSV(rows){
   const cell=v=>v==null?"":(/[",\n]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:String(v));
-  const hdr=["Symbol","Company","Sector","Index rank","Sector rank","Score","Quarter","Year type","Sales (Rs m)","Sales change %","Profit after tax (Rs m)","Profit last year (Rs m)","Profit change %","EPS (Rs)","One-off","Dividend"].concat(PRIVATE()?["Price (Rs)","Change today %","P/E"]:[]);
+  const hdr=["Symbol","Company","Sector","Index rank","Sector rank","Score","Quarter","Year type","Sales (Rs m)","Sales change %","Profit after tax (Rs m)","Profit last year (Rs m)","Profit change %","EPS (Rs)","One-off","Latest dividend (Rs)","Dividends last 12 months (Rs)","Dividend cycle","Payout ratio %"].concat(PRIVATE()?["Price (Rs)","Change today %","P/E","Dividend yield %"]:[]);
   const lines=rows.map(r=>{const q=r.psx||{}, x=b(r)||{}; return [r.sym,r.name,r.sector,r.rank,r.sectorRank,r.score!=null?Math.round(r.score):null,
     `${fqLabel(x.period,r.fyEnd)||""} ${x.period||""}`.trim(), yearShort(r), q.sales!=null?Math.round(q.sales):null, q.salesYoY!=null?(q.salesYoY*100).toFixed(1):null,
-    q.pat!=null?Math.round(q.pat):null, q.patLY!=null?Math.round(q.patLY):null, q.patYoY!=null&&q.patLY>0&&q.pat>0?(q.patYoY*100).toFixed(1):null, x.eps, r.oneOff?"yes":"", r.payout||""]
-    .concat(PRIVATE()?[r.price, r.dayChg!=null?(r.dayChg*100).toFixed(2):null, r.pe!=null?r.pe.toFixed(1):null]:[]).map(cell).join(",");});
+    q.pat!=null?Math.round(q.pat):null, q.patLY!=null?Math.round(q.patLY):null, q.patYoY!=null&&q.patLY>0&&q.pat>0?(q.patYoY*100).toFixed(1):null, x.eps, r.oneOff?"yes":"", r.div?.latest?.dps, r.div?r.div.ttm:null, r.div?.cycle, r.div?.payout!=null?(r.div.payout*100).toFixed(0):null]
+    .concat(PRIVATE()?[r.price, r.dayChg!=null?(r.dayChg*100).toFixed(2):null, r.pe!=null?r.pe.toFixed(1):null, r.div?.yield!=null?(r.div.yield*100).toFixed(2):null]:[]).map(cell).join(",");});
   const blob=new Blob(["\ufeff"+[hdr.join(","),...lines].join("\n")],{type:"text/csv"});
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`KSE-100 results ${((S.data.index||{}).season||{}).quarter||""}${S.sector?" "+S.sector:""}.csv`.replace(/[^\w .-]+/g,"-"); a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
-const getv = (r,k) => k==="sectorRank" ? (r.sectorRank==null ? null : `${r.sector||""}|${String(r.sectorRank).padStart(3,"0")}`) : k.startsWith("b.") ? b(r)?.[k.slice(2)] : k.startsWith("psx.") ? r.psx?.[k.slice(4)] : r[k];
+const getv = (r,k) => k.startsWith("div.") ? r.div?.[k.slice(4)] : k==="sectorRank" ? (r.sectorRank==null ? null : `${r.sector||""}|${String(r.sectorRank).padStart(3,"0")}`) : k.startsWith("b.") ? b(r)?.[k.slice(2)] : k.startsWith("psx.") ? r.psx?.[k.slice(4)] : r[k];
 function companies(){
   const sectors=[...new Set(S.data.companies.map(r=>r.sector).filter(Boolean))].sort();
   $("#app").innerHTML = `
@@ -657,6 +689,7 @@ function help(){
     <dt>Quarter</dt><dd>Three months, written as the actual months (e.g. Jul–Sep 2026). Companies' own fiscal-quarter names are also shown on company pages (for a June year-end, Jul–Sep 2026 is Q1 FY27).</dd>
     <dt>Company only / Group</dt><dd>Company only (unconsolidated) is the listed company on its own. Group (consolidated) includes its subsidiaries.</dd>
     <dt>Profit change</dt><dd>Compared with the same three months a year earlier. "vs previous quarter" compares with the three months just before.</dd>
+    <dt>Dividends</dt><dd>Cash dividends per share, read from each company's latest quarterly and annual reports. <b>Last 12 months</b> adds up the dividends for the latest four quarters (this year's interims plus last year's later interims and final). <b>Cycle</b> is how often it paid in its last full year (quarterly, twice a year, once a year). <b>Payout ratio</b> = last 12 months' dividends ÷ last 12 months' earnings per share (above 100% means it paid out more than it earned). <b>Dividend yield</b> = last 12 months' dividends ÷ current share price; shown only when prices are on.</dd>
     <dt>FY / CY</dt><dd>CY = calendar year (January–December): Jul–Sep 2026 is Q3 2026. FY = fiscal year ending in another month, usually June (July–June): Jul–Sep 2026 is Q1 FY27. Hover over FY in the table, or open the company, to see its exact months.</dd>
     <dt>Rank and score</dt><dd>A score out of 100 for the latest quarter's results, used to rank the companies that have reported. It combines five measures from PSX's quarterly figures: profit growth vs the same quarter last year (30%), sales or income growth vs last year (20%), profit margin compared with companies in the same sector (20%), change in margin vs last year (15%) and profit growth vs the previous quarter (15%). Each measure is turned into a percentile ("better than 80% of companies") so one extreme number can't dominate; companies that turned from loss to profit score highest on growth, and those that turned to a loss score lowest. Where PSX gives no sales figure (e.g. holding companies, insurers) the score uses the profit measures only. It describes recent results, not share-price value, and is not investment advice.</dd>
     <dt>Rs m / bn</dt><dd>Amounts are in rupees million (m) or billion (bn). EPS is earnings per share in rupees.</dd>
@@ -686,7 +719,7 @@ async function company(sym, tab){
   if(PRIVATE()&&d.tech) sumBullets.push(`Share price Rs ${fmt(d.tech.close,2)} (close ${dateTxt(d.tech.asOf)}), trend: ${esc((d.tech.trend||"").toLowerCase())}${d.fund?.pe?`, P/E ${fmt(d.fund.pe,1)}x`:""}.`);
   if(d.stale) sumBullets.push(`<span class="badge warn">Old data</span> PSX has no recent results for this company.`);
   let body="";
-  if(tab==="summary") body=rankCard(d)+`<div class="card glance" style="margin-top:14px">
+  if(tab==="summary") body=rankCard(d)+divCard(d)+`<div class="card glance" style="margin-top:14px">
       <div class="nums">${u?`<div class="small muted">${esc(u.period||"")} vs ${esc(u.cmpPeriod||"")} · company only</div>
         <div class="num"><b>Revenue</b><span>${money(u.rev)}</span>${chg(u.revYoY)}</div>
         <div class="num"><b>Profit after tax</b><span>${money(u.pat)}</span>${patChg(u)}</div>
@@ -699,7 +732,7 @@ async function company(sym, tab){
   else if(tab==="results" && !(latest?.rows?.Unconsolidated?.length || latest?.rows?.Consolidated?.length)) body=psxOnlyCard(d);
   else if(tab==="results") body=`${d.check==="psx-corrected"?`<div class="alert" style="margin-bottom:14px">These figures were read from the PDF but differ from PSX, so treat them as reference only.</div>`:""}<div class="grid2">${stmtCard(latest,"Unconsolidated","unc","company only")}${stmtCard(latest,"Consolidated","con","group")}</div>`;
   else if(tab==="why") body=whyCard(d)||'<div class="empty">No explanation could be read for this period.</div>';
-  else if(tab==="fund") body=fundCard(d)+`<p class="note">Automatically generated from published figures; not investment advice.</p>`;
+  else if(tab==="fund") body=fundCard(d)+divCard(d)+`<p class="note">Automatically generated from published figures; not investment advice.</p>`;
   else if(tab==="tech") body=(PRIVATE()&&d.tech?techCard(d)+`<p class="note">Automatically generated from daily closing prices; not investment advice.</p>`:"")+externalTech(d.sym, d.name);
   else if(tab==="review") body=`<div class="card"><h3>Directors' review: key points ${d.review?.url?`<a class="small" style="margin-left:auto;font-weight:400" href="${esc(d.review.url)}" target="_blank" rel="noopener">Full report (PDF)</a>`:""}</h3><div class="body">${d.review?.points?.length?`<div class="src">From the report for the period ended ${esc(d.review.periods?.end||dateTxt(d.review.date))}${d.review.filed?`, filed ${dateTxt(d.review.filed)}`:""}</div><ul class="points">${d.review.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:'<div class="muted">Key points could not be read from the report.</div>'}</div></div>`;
   else if(tab==="news") body=`<div class="card"><div class="body">${(d.announcements||[]).length?`<table><tbody>${d.announcements.map(a=>`<tr><td class="l muted small" style="width:110px">${dateTxt(a.date)}</td><td class="l" style="white-space:normal">${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title||"Document")}</a>`:esc(a.title)}</td></tr>`).join("")}</tbody></table>`:'<div class="muted">None found.</div>'}</div></div>`;

@@ -1006,6 +1006,10 @@ def write_site_data(state, out_dir: Path):
         d = details[r["sym"]]
         for k in ("score", "rank", "rankOf", "sectorRank", "sectorOf", "scoreParts"):
             d[k] = r.get(k)
+        fym = _MON3.index(r["fyEnd"]) + 1 if r.get("fyEnd") in _MON3 else None
+        dv = dividend_summary(st, fym, r.get("fv"), ((d.get("fund") or {}).get("ttmEps")), r.get("price") if _portal_mode() == "private" else None)
+        d["dividends"] = dv
+        r["div"] = {k: dv.get(k) for k in ("ttm", "cycle", "payout", "yield", "latest", "fyWord", "lastFy")} if dv else None
         q = d.get("quarterly") or {}
         if q.get("pat"):
             r["spark"] = {"m": (q.get("months") or q.get("periods") or [])[-8:], "v": q["pat"][-8:]}
@@ -1055,6 +1059,111 @@ def write_site_data(state, out_dir: Path):
     _write(out_dir / "summary.json", {
         "generated": dt.datetime.now(dt.timezone(dt.timedelta(hours=5))).isoformat(timespec="minutes"),
         "mode": mode, "lastRun": last, "runs": runs[-10:], "index": idx, "companies": rows})
+
+
+# ================================================================ dividends
+_MON3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def _fy_word(fy, fy_end):
+    if not fy:
+        return ""
+    return str(fy) if fy_end in (None, 12) else f"FY{str(fy)[2:]}"
+
+
+def dividend_summary(st, fy_end, fv, eps_ttm, price=None):
+    """Cash dividends from the latest report (and any newer results announcement): latest, last 12 months,
+    cycle and payout ratio. Returns None when no document with dividend information has been read yet."""
+    hist = st.get("history") or {}
+    rep = hist.get(st.get("review_url") or "") or {}
+    if "div_events" not in rep:
+        return None                                # latest report not yet read for dividends
+    rep_date = rep.get("date") or ""
+    cutoff = (_dt.date.fromisoformat(rep_date) - _dt.timedelta(days=430)).isoformat() if rep_date else ""
+    # latest report, the annual report and any newer results announcement (all from the last ~14 months)
+    docs = [rep] + [h for h in hist.values() if h is not rep and "div_events" in h and (h.get("date") or "") >= cutoff
+                    and (h.get("type") == "report" or (h.get("date") or "") > rep_date)]
+    series = st.get("series") or []
+    key = (series[-1].get("key") if series else None) or [None, None]
+    cfy, q = key[0], key[1]                         # current financial year and latest reported quarter in it
+    fv = fv or 10.0
+    evs, seen_new = [], set()
+    for doc in docs:
+        for e in doc.get("div_events") or []:
+            e = dict(e)
+            if e.get("dps") is None and e.get("pct"):
+                e["dps"] = round(e["pct"] * fv / 100, 4)
+            if not e.get("dps"):
+                continue
+            if e.get("fy") is None and e.get("periodEnd") and fy_end:
+                y, m = map(int, e["periodEnd"].split("-"))
+                e["fy"] = y if m <= fy_end else y + 1
+            if e.get("fy") is None and e.get("new"):
+                e["fy"] = cfy
+            if e.get("fy") is None:
+                continue
+            if e.get("new"):
+                k = (e["fy"], e["kind"], e["dps"])
+                if k in seen_new:
+                    continue
+                seen_new.add(k)
+            evs.append(e)
+    # same dividend listed twice (e.g. company and group statements): keep one
+    uniq, keys = [], set()
+    for e in evs:
+        k = (e["fy"], e["kind"], e.get("n"), e["dps"], e.get("new"))
+        if k not in keys:
+            keys.add(k)
+            uniq.append(e)
+    evs = uniq
+    # a newly declared interim without a number follows the ones already paid that year
+    for e in evs:
+        if e.get("new") and e["kind"] == "interim" and not e.get("n"):
+            same = [x for x in evs if x is not e and x["fy"] == e["fy"] and x["kind"] == "interim" and not x.get("new")]
+            e["n"] = (max([x.get("n") or 0 for x in same] or [0]) + 1) if same else (q if q and q < 4 else 1)
+    # drop an undated duplicate of a numbered interim (same year and amount) that is not a new declaration
+    evs = [e for e in evs if e.get("n") or e["kind"] == "final" or e.get("new")
+           or not any(x is not e and x["fy"] == e["fy"] and x["kind"] == e["kind"] and abs(x["dps"] - e["dps"]) < 1e-6 and x.get("n") for x in evs)]
+    slot = lambda e: 4 if e["kind"] == "final" else (e.get("n") or 2)
+    evs.sort(key=lambda e: (e["fy"], slot(e)))
+    if cfy is None and evs:
+        cfy = max(e["fy"] for e in evs)
+    q = q or 4
+    cur = [e for e in evs if e["fy"] == cfy]
+    prev = [e for e in evs if e["fy"] == (cfy or 0) - 1]
+    ttm_ev = cur + ([e for e in prev if slot(e) > q] if q < 4 else [])
+    ttm = round(sum(e["dps"] for e in ttm_ev), 2)
+    def cyc(events):
+        n = len(events)
+        return {0: None, 1: "Once a year", 2: "Twice a year", 3: "Three times a year"}.get(n, "Quarterly")
+    # cycle: last full year's pattern, or this year's interims so far plus last year's final if that shows more payments
+    prev_n = len(prev)
+    cur_int = [e for e in cur if e["kind"] == "interim"]
+    pattern = cur_int + [e for e in prev if e["kind"] == "final"]
+    if len(pattern) > prev_n:
+        basis, label_fy = pattern, cfy
+    else:
+        basis, label_fy = (prev or cur), ((cfy or 0) - 1 if prev else cfy)
+    cycle = cyc(basis)
+    names = sorted(basis, key=slot)
+    when = ", ".join(("final" if e["kind"] == "final" else f"{['', '1st', '2nd', '3rd', '4th'][min(e.get('n') or 0, 4)] or 'interim'}") for e in names)
+    latest = next((e for e in reversed(evs) if e.get("new")), evs[-1] if evs else None)
+    out = {
+        "fy": cfy, "fyWord": _fy_word(cfy, fy_end), "quarter": q,
+        "ttm": ttm if evs else 0.0, "ttmCount": len(ttm_ev),
+        "ttmItems": [{"fy": e["fy"], "kind": e["kind"], "n": e.get("n"), "dps": e["dps"]} for e in ttm_ev],
+        "cycle": cycle, "cycleBasis": (_fy_word(label_fy, fy_end) + (" (interims so far + last year's final)" if basis is pattern else "")) if basis else None,
+        "cycleWhen": when or None,
+        "lastFy": {"fy": (cfy or 0) - 1, "word": _fy_word((cfy or 0) - 1, fy_end), "total": round(sum(e["dps"] for e in prev), 2),
+                   "count": len(prev)} if prev else None,
+        "thisFy": {"fy": cfy, "word": _fy_word(cfy, fy_end), "total": round(sum(e["dps"] for e in cur), 2), "count": len(cur)} if cur else None,
+        "latest": {"fy": latest["fy"], "word": _fy_word(latest["fy"], fy_end), "kind": latest["kind"], "n": latest.get("n"),
+                   "dps": latest["dps"], "pct": round(latest["dps"] / fv * 100, 1) if fv else None, "new": bool(latest.get("new"))} if latest else None,
+        "events": [{"fy": e["fy"], "word": _fy_word(e["fy"], fy_end), "kind": e["kind"], "n": e.get("n"), "dps": e["dps"]} for e in evs][-12:],
+        "payout": round(ttm / eps_ttm, 3) if evs and eps_ttm and eps_ttm > 0 else None,
+        "yield": round(ttm / price, 4) if evs and price else None,
+    }
+    return out
 
 
 # ================================================================ financial performance ranking
