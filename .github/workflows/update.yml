@@ -79,6 +79,9 @@ jobs:
           git pull --rebase -X theirs origin main || { git rebase --abort; git pull --no-rebase -X ours origin main; }
           git push origin HEAD:main
 
+      - name: Use the newest data before publishing
+        run: git pull -q --ff-only origin main || true
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
