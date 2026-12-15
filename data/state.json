@@ -368,12 +368,62 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "For the nine months ended September 30, 2026, profit before taxation stood at Rs. 47,181 million, reflecting a 14% decrease from Rs. 54,815 million in the corresponding period ended September 30, 2025.",
+       "dir": "down",
+       "score": 7.0,
+       "pos": 46
+      },
+      {
+       "text": "However, imports increased by approximately 15% to US$21.33 billion from US$18.61 billion, partly reflecting elevated energy prices.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 14
+      },
+      {
+       "text": "The Bank recorded markup / interest income of Rs. 260,813 million for the nine months ended September 30, 2026, compared to Rs. 221,750 million for the nine months ended September 30, 2025, reflecting an increase of 18%.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 34
+      },
+      {
+       "text": "Fee income stood at Rs. 12,332 million for the nine months ended September 30, 2026, compared to Rs. 11,783 million for the corresponding period last year; registering increase of Rs. 549 million or 5%, mainly on account of higher card related fee, card acquiring business, branch banking fee, partially offset by lower commission on remittances and investment banking.",
+       "dir": "mixed",
+       "score": 3.5,
+       "pos": 39
+      },
+      {
+       "text": "Cumulatively, non-markup or non-interest income of the Bank stood at Rs. 23,033 million for the nine months ended September 30, 2026, reflecting a 9% increase from Rs. 21,174 million in the corresponding period last year.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 42
+      },
+      {
+       "text": "Meanwhile global inflation is projected to increase to 4.1% in 2027 compared with earlier projection of 3.9% in July WEO, driven mainly by energy and food prices.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 64
+      },
+      {
+       "text": "This increase primarily stems on account of higher average volumes of mark-up bearing assets.",
+       "dir": "up",
+       "score": 2.5,
+       "pos": 35
+      },
+      {
+       "text": "This increase is on account of higher borrowing expense, deposit cost and interest expense on right of use asset.",
+       "dir": "up",
+       "score": 1.5,
+       "pos": 37
+      }
+     ],
      "diag": {
       "pages": 105,
       "chars": 212758,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288114.pdf",
      "title": "Transmission of Quarterly Report for the period ended September 30, 2026",
      "type": "report",
@@ -392,8 +442,8 @@
    "review_title": "Transmission of Quarterly Report for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288114.pdf",
-   "updated": "2026-12-15T10:34",
-   "error": "GET https://dps.psx.com.pk/company/ABL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:42",
+   "error": null,
    "equity": {
     "shares": 1145073830.0,
     "face_value": 10.0,
@@ -714,12 +764,26 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Gross profit margin of your Company improved to 38% versus 34% during the same period last year mainly driven by cost optimization and various other efficiency measures taken across the Company as well as change in product mix.",
+       "dir": "up",
+       "score": 8.5,
+       "pos": 10
+      },
+      {
+       "text": "Pharmaceutical sales increased by 7% driven by the sustained performance of established brands, while Nutritional sales decreased by 5%.",
+       "dir": "mixed",
+       "score": 4.0,
+       "pos": 8
+      }
+     ],
      "diag": {
       "pages": 19,
       "chars": 37355,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287822.pdf",
      "title": "Transmission of Quarterly Reports for the Period Ended September 30, 2026",
      "type": "report",
@@ -738,8 +802,8 @@
    "review_title": "Transmission of Quarterly Reports for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287822.pdf",
-   "updated": "2026-12-15T10:34",
-   "error": "GET https://dps.psx.com.pk/company/ABOT failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:42",
+   "error": null,
    "equity": {
     "shares": 97900302.0,
     "face_value": 10.0,
@@ -1119,12 +1183,26 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "The consolidated gross profit margin improved to 61.3% from 59.4%, driven by operational efficiencies, stringent cost controls and a favorable shift in sales mix, while the net profit margin improved to 14.4%.",
+       "dir": "up",
+       "score": 9.0,
+       "pos": 21
+      },
+      {
+       "text": "Operating Results of the Company During the nine months ended September 30, 2026, AGP Limited recorded net sales of PKR 13,369 million, reflecting an 8.9% decline over the corresponding period last year.",
+       "dir": "down",
+       "score": 3.5,
+       "pos": 10
+      }
+     ],
      "diag": {
       "pages": 45,
       "chars": 80946,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288076.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -1143,8 +1221,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288076.pdf",
-   "updated": "2026-12-15T10:34",
-   "error": "GET https://dps.psx.com.pk/company/AGP failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:42",
+   "error": null,
    "equity": {
     "shares": 280000000.0,
     "face_value": 10.0,
@@ -1470,12 +1548,38 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Power Cement Limited reported a profit after tax of PKR 1,050.54 million, compared to PKR 804.36 million in the corresponding period last year, supported by higher sales volumes, operational efficiencies, and lower finance costs.",
+       "dir": "mixed",
+       "score": 8.5,
+       "pos": 17
+      },
+      {
+       "text": "Fatima Fertilizer Company Limited recorded a consolidated profit of PKR 9,519.28 million, reflecting continued operational growth.",
+       "dir": "up",
+       "score": 6.5,
+       "pos": 14
+      },
+      {
+       "text": "Arif Habib Limited reported a profit after tax of PKR 272.80 million, compared to PKR 246.39 million in the corresponding period last year, supported by increased market share, growth in its retail client base, enhancements to its digital platforms, and strong activity across mergers and acquisitions, initial public offerings, and delistings.",
+       "dir": "up",
+       "score": 5.0,
+       "pos": 12
+      },
+      {
+       "text": "Inflation averaged 10.2%, compared to 4.3% last year, largely due to higher food, electricity and fuel prices.",
+       "dir": "up",
+       "score": 4.5,
+       "pos": 3
+      }
+     ],
      "diag": {
       "pages": 46,
       "chars": 98425,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288220.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -1494,8 +1598,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288220.pdf",
-   "updated": "2026-12-15T10:34",
-   "error": "GET https://dps.psx.com.pk/company/AHCL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:42",
+   "error": null,
    "equity": {
     "shares": 4216967470.0,
     "face_value": 1.0,
@@ -1801,12 +1905,26 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Investment income decreased by 18% mainly due to decline in Net realized gains on investments.",
+       "dir": "down",
+       "score": 4.5,
+       "pos": 1
+      },
+      {
+       "text": "This inflation range is still higher than the State Bank of Pakistan\u2019s (SBP) targeted range mainly due to upward pressure from higher fuel and electricity costs.",
+       "dir": "mixed",
+       "score": 2.5,
+       "pos": 8
+      }
+     ],
      "diag": {
       "pages": 90,
       "chars": 196716,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288118.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -1825,8 +1943,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288118.pdf",
-   "updated": "2026-12-15T10:34",
-   "error": "GET https://dps.psx.com.pk/company/AICL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:42",
+   "error": null,
    "equity": {
     "shares": 350000000.0,
     "face_value": 10.0,
@@ -2198,12 +2316,32 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "The Company measures financial assets at amortized cost if both of the following conditions are met: be designated at fair value through profit or loss on initial recognition if doing so eliminates, or significantly reduces, an accounting mismatch.",
+       "dir": "down",
+       "score": 5.5,
+       "pos": 135
+      },
+      {
+       "text": "Basic EPS is calculated by dividing the profit or loss attributable to ordinary shareholders of the Company by weighted average number of ordinary shares outstanding during the year.",
+       "dir": "down",
+       "score": 5.0,
+       "pos": 182
+      },
+      {
+       "text": "Diluted EPS is calculated by adjusting basic EPS with weighted average number of ordinary shares that would be issued on conversion of all dilutive potential ordinary shares into ordinary shares and post-tax effect of changes in profit or loss attributable to ordinary shareholders of the Company that would result from conversion of all dilutive potential ordinary shares into ordinary shares.",
+       "dir": "down",
+       "score": 3.5,
+       "pos": 191
+      }
+     ],
      "diag": {
       "pages": 61,
       "chars": 127098,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287305.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -2218,8 +2356,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2025-06-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287305.pdf",
-   "updated": "2026-12-15T10:34",
-   "error": "GET https://dps.psx.com.pk/company/AIRLINK failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:42",
+   "error": null,
    "equity": {
     "shares": 395269231.0,
     "face_value": 10.0,
@@ -2610,8 +2748,22 @@
      ],
      "one_offs": [
       {
-       "tag": "reversal",
+       "tag": "reversal of credit loss",
        "text": "Reflecting improved asset quality and effective recovery efforts, the Bank recorded a reversal of credit loss allowance of Rs. 1,796 million, compared with a charge of Rs. 807 million in the corresponding period last year."
+      }
+     ],
+     "explain": [
+      {
+       "text": "Non mark-up income remained a key contributor to overall revenue with robust growth of 50%, increasing to Rs. 19.5 billion compared to Rs. 13.1 billion for the same period last year, supported by broad-based growth across major income streams.",
+       "dir": "up",
+       "score": 4.5,
+       "pos": 18
+      },
+      {
+       "text": "Reflecting improved asset quality and effective recovery efforts, the Bank recorded a reversal of credit loss allowance of Rs. 1,796 million, compared with a charge of Rs. 807 million in the corresponding period last year.",
+       "dir": "mixed",
+       "score": 3.5,
+       "pos": 28
       }
      ],
      "diag": {
@@ -2619,7 +2771,7 @@
       "chars": 195366,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287560.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -2653,8 +2805,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287560.pdf",
-   "updated": "2026-12-15T10:34",
-   "error": "GET https://dps.psx.com.pk/company/AKBL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:42",
+   "error": null,
    "equity": {
     "shares": 1449299207.0,
     "face_value": 10.0,
@@ -2995,12 +3147,32 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Gross profit increased during the period, primarily reflecting the impact of changes in petroleum product prices, sales volumes and prudent inventory management.",
+       "dir": "up",
+       "score": 7.0,
+       "pos": 6
+      },
+      {
+       "text": "This growth was primarily attributable to an increase in selling prices coupled with a 10% increase in overall sales volume.",
+       "dir": "up",
+       "score": 5.5,
+       "pos": 5
+      },
+      {
+       "text": "Net finance income declined slightly by 2%, reflecting the impact of movements in benchmark interest rates on returns from the Company\u2019s bank deposits and financial investments.",
+       "dir": "down",
+       "score": 3.5,
+       "pos": 7
+      }
+     ],
      "diag": {
       "pages": 39,
       "chars": 53904,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287510.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
      "type": "report",
@@ -3019,8 +3191,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287510.pdf",
-   "updated": "2026-12-15T10:34",
-   "error": "GET https://dps.psx.com.pk/company/APL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:42",
+   "error": null,
    "equity": {
     "shares": 124416000.0,
     "face_value": 10.0,
@@ -3358,12 +3530,44 @@
        "text": "Resultantly, profit after tax increased by 20% to Rs. 11.5 billion supported by the reduction of super tax rate."
       }
      ],
+     "explain": [
+      {
+       "text": "Gross profit increased from Rs. 15.9 billion to Rs. 18.8 billion as a result of higher sales volumes, better sales mix and exchange rate stability.",
+       "dir": "up",
+       "score": 8.0,
+       "pos": 23
+      },
+      {
+       "text": "Sales and marketing expenses rose by 26% to Rs. 3.0 billion, mainly due to higher sales volumes and increased freight costs.",
+       "dir": "up",
+       "score": 6.0,
+       "pos": 24
+      },
+      {
+       "text": "Headline inflation remained elevated at 10.3%, primarily on account of higher energy prices, while the State Bank of Pakistan maintained the policy rate at 11.5%.",
+       "dir": "up",
+       "score": 4.5,
+       "pos": 12
+      },
+      {
+       "text": "The increase in the obligation due to the passage of time (unwinding of discount) has been recognized as a finance cost. 10.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 74
+      },
+      {
+       "text": "Resultantly, profit after tax increased by 20% to Rs. 11.5 billion supported by the reduction of super tax rate.",
+       "dir": "mixed",
+       "score": 2.5,
+       "pos": 29
+      }
+     ],
      "diag": {
       "pages": 26,
       "chars": 46826,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288171.pdf",
      "title": "Transmission of Half Yearly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -3382,8 +3586,8 @@
    "review_title": "Transmission of Half Yearly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288171.pdf",
-   "updated": "2026-12-15T10:34",
-   "error": "GET https://dps.psx.com.pk/company/ATLH failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:42",
+   "error": null,
    "equity": {
     "shares": 124087935.0,
     "face_value": 10.0,
@@ -3784,12 +3988,26 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "The NRV write down is mainly due to decline in the selling prices of certain petroleum products. 13.",
+       "dir": "down",
+       "score": 4.5,
+       "pos": 73
+      },
+      {
+       "text": "The increase in capacity utilization was primarily attributable to stable crude oil supply including receipts from new discoveries in the northern oilfields and improved product dispatches.",
+       "dir": "up",
+       "score": 2.5,
+       "pos": 16
+      }
+     ],
      "diag": {
       "pages": 62,
       "chars": 100969,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288061.pdf",
      "title": "Transmission of Quarterly Financial Statement for the Period Ended September 30, 2026",
      "type": "report",
@@ -3807,8 +4025,8 @@
    "review_title": "Transmission of Quarterly Financial Statement for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288061.pdf",
-   "updated": "2026-12-15T10:34",
-   "error": "GET https://dps.psx.com.pk/company/ATRL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:43",
+   "error": null,
    "equity": {
     "shares": 106616250.0,
     "face_value": 10.0,
@@ -4187,10 +4405,43 @@
        "text": "Driven by a 20.8% YoY robust growth, total deposits stood at PKR 2.62 trillion as at September 30, 2026 and Current account deposits closed at PKR 1.10 trillion, an increase of 16.9% YoY."
       }
      ],
-     "one_offs": [
+     "one_offs": [],
+     "explain": [
       {
-       "tag": "revaluation",
-       "text": "Forward foreign exchange (FX) contracts Derivative instruments The valuation is determined by interpolating the FX revaluation rates announced by the SBP."
+       "text": "Bank Alfalah\u2019s cost to income ratio improved to 58.1% in 9M26 from 62.6% in 9M25 as a result of high revenue growth along with contained expenses.",
+       "dir": "up",
+       "score": 4.5,
+       "pos": 33
+      },
+      {
+       "text": "NII reached PKR 104.82 billion representing 5.5% YoY increase on account of higher average CA volumes and improved margins on credits.",
+       "dir": "up",
+       "score": 4.0,
+       "pos": 29
+      },
+      {
+       "text": "Headline inflation in Pakistan increased to 10.3% year-on-year in September 2026, compared to 5.8% in September 2025, driven by elevated food and energy costs.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 19
+      },
+      {
+       "text": "Besides this, Non-Funded Income (NFI) posted strong growth of 31.1% over SPLY; driven largely by strategic rebalancing of the portfolio to capture capital gains based on favorable yield curve movements.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 30
+      },
+      {
+       "text": "The Bank\u2019s operating expenses increased by just 4.1% reflecting impact of Bank\u2019s ongoing cost optimisation initiatives.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 32
+      },
+      {
+       "text": "Headline inflation remained in double digits through the quarter, reaching 11.1% in August before easing to 10.3% in September, taking average inflation for 1QFY27 to 10.2%, driven primarily by higher transport, fuel and electricity costs.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 42
       }
      ],
      "diag": {
@@ -4198,7 +4449,7 @@
       "chars": 278132,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287601.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -4217,8 +4468,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287601.pdf",
-   "updated": "2026-12-15T10:34",
-   "error": "GET https://dps.psx.com.pk/company/BAFL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:43",
+   "error": null,
    "equity": {
     "shares": 3154330238.0,
     "face_value": 5.0,
@@ -4591,12 +4842,13 @@
      "current_dividend": "Interim cash dividend: Rs 3.5 per share (35%)",
      "reasons": [],
      "one_offs": [],
+     "explain": [],
      "diag": {
       "pages": 109,
       "chars": 213018,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287652.pdf",
      "title": "BAHL-Transmission of Quarterly Report for the period ended September 30, 2026",
      "type": "report",
@@ -4613,8 +4865,8 @@
    "review_title": "BAHL-Transmission of Quarterly Report for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287652.pdf",
-   "updated": "2026-12-15T10:34",
-   "error": "GET https://dps.psx.com.pk/company/BAHL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:43",
+   "error": null,
    "equity": {
     "shares": 1111425419.0,
     "face_value": 10.0,
@@ -4984,12 +5236,26 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "This downward trend in both volume and yields led to a substantial decrease in the Bank\u2019s income from investments, reaching Rs. 8.459 billion for the current period, compared to Rs. 12.845 billion in the comparable prior period.",
+       "dir": "down",
+       "score": 4.0,
+       "pos": 28
+      },
+      {
+       "text": "The fiscal performance in July FY2027 remained broadly consistent with consolidation e orts, supported by sustained revenue growth and maintenance of primary surplus.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 55
+      }
+     ],
      "diag": {
       "pages": 107,
       "chars": 208769,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/attachment/288296-1.pdf",
      "title": "BML | Bank Makramah Limited (Formerly: Summit Bank Limited) Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -5008,8 +5274,8 @@
    "review_title": "BML | Bank Makramah Limited (Formerly: Summit Bank Limited) Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/attachment/288296-1.pdf",
-   "updated": "2026-12-15T10:34",
-   "error": "GET https://dps.psx.com.pk/company/BML failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:43",
+   "error": null,
    "equity": {
     "shares": 1027888469.0,
     "face_value": 10.0,
@@ -5324,13 +5590,44 @@
        "text": "Finance costs rose to Rs. 19,661 thousand from Rs. 14,523 thousand, mainly because of higher short-term borrowings used to finance the seasonal build\ufffeup of inventory."
       }
      ],
-     "one_offs": [],
+     "one_offs": [
+      {
+       "tag": "deferred tax credit",
+       "text": "After accounting for a deferred tax credit of Rs. 13,109 thousand, the loss after tax was Rs. 71,766 thousand, against a profit after tax of Rs. 23,668 thousand in the corresponding period."
+      }
+     ],
+     "explain": [
+      {
+       "text": "Finance costs rose to Rs. 19,661 thousand from Rs. 14,523 thousand, mainly because of higher short-term borrowings used to finance the seasonal build\ufffeup of inventory.",
+       "dir": "up",
+       "score": 4.5,
+       "pos": 20
+      },
+      {
+       "text": "The decline in sales was mainly due to delayed lifting of the Company\u2019s products by dealers, caused by the late onset of the winter season.",
+       "dir": "down",
+       "score": 2.5,
+       "pos": 12
+      },
+      {
+       "text": "Because sales volume was lower, fixed manufacturing overheads were spread over a much smaller turnover.",
+       "dir": "down",
+       "score": 2.5,
+       "pos": 16
+      },
+      {
+       "text": "The macroeconomic stabilisation of the previous year has given way to renewed inflationary pressure, driven largely by higher international oil prices amid instability in the Middle East.",
+       "dir": "mixed",
+       "score": 1.5,
+       "pos": 28
+      }
+     ],
      "diag": {
       "pages": 13,
       "chars": 22060,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/286995.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -5349,8 +5646,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/286995.pdf",
-   "updated": "2026-12-15T10:34",
-   "error": "GET https://dps.psx.com.pk/company/BNWM failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:43",
+   "error": null,
    "equity": {
     "shares": 9506250.0,
     "face_value": 10.0,
@@ -5614,12 +5911,20 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Profit Before Tax rose to Rs. 30.46 billion, representing L5yo yearon-year growth, while Profit After Tax increased to Rs. 14.53 billion, reflecting a 22Yo improvement over the corresponding period last year.",
+       "dir": "up",
+       "score": 8.0,
+       "pos": 16
+      }
+     ],
      "diag": {
       "pages": 86,
       "chars": 199926,
       "has_director_word": true
      },
-     "attempts": 3,
+     "attempts": 4,
      "url": "https://dps.psx.com.pk/download/document/287419.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -5638,8 +5943,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287419.pdf",
-   "updated": "2026-12-15T10:34",
-   "error": "GET https://dps.psx.com.pk/company/BOP failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:43",
+   "error": null,
    "equity": {
     "shares": 3271569319.0,
     "face_value": 10.0,
@@ -5957,12 +6262,32 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Higher revenue was driven by increase in sales volumes and improvement in selling prices.",
+       "dir": "up",
+       "score": 3.0,
+       "pos": 14
+      },
+      {
+       "text": "The decline in export volumes was attributable to border closure with Afghanistan and geopolitical situation.",
+       "dir": "down",
+       "score": 1.5,
+       "pos": 6
+      },
+      {
+       "text": "Domestic demand continues to show growth, supported by infrastructure development and housing construction momentum.",
+       "dir": "up",
+       "score": 1.5,
+       "pos": 42
+      }
+     ],
      "diag": {
       "pages": 23,
       "chars": 45493,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288359.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
      "type": "report",
@@ -5981,8 +6306,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288359.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/BWCL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:43",
+   "error": null,
    "equity": {
     "shares": 596252783.0,
     "face_value": 10.0,
@@ -6332,12 +6657,44 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Operating Performance: Sales revenue increased by 2% despite lower On behalf of the Board of Directors volumes, mainly reflecting improved retention, which partially offset inflationary pressures and higher production costs.",
+       "dir": "mixed",
+       "score": 6.5,
+       "pos": 19
+      },
+      {
+       "text": "In parallel, the Company continues to The Company\u2019s total sales volume declined by 15%, explore diversification beyond cement, with a focus mainly owing to the absence of exports following the on sustainable growth and long-term value creation. continued closure of the Afghan border.",
+       "dir": "mixed",
+       "score": 6.0,
+       "pos": 16
+      },
+      {
+       "text": "Cost of sales rose by 3%, mainly due to higher fuel and power costs and increases in raw material, packing material and other input costs.",
+       "dir": "up",
+       "score": 5.5,
+       "pos": 20
+      },
+      {
+       "text": "Finance costs Karachi: October 22, 2026 fell by 51%, primarily due to the repayment of longterm loans and export refinance facilities.",
+       "dir": "down",
+       "score": 4.5,
+       "pos": 23
+      },
+      {
+       "text": "Total industry dispatches rose by 4% year- in infrastructure, housing and reconstruction could on-year, driven by an 8% increase in domestic sales. further support cement consumption.",
+       "dir": "up",
+       "score": 4.0,
+       "pos": 10
+      }
+     ],
      "diag": {
       "pages": 16,
       "chars": 23652,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287895.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
      "type": "report",
@@ -6356,8 +6713,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287895.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/CHCC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:43",
+   "error": null,
    "equity": {
     "shares": 194295038.0,
     "face_value": 10.0,
@@ -6622,12 +6979,13 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [],
      "diag": {
       "pages": 32,
       "chars": 62844,
       "has_director_word": true
      },
-     "attempts": 3,
+     "attempts": 4,
      "url": "https://dps.psx.com.pk/download/document/287870.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -6645,8 +7003,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287870.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/CNERGY failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:43",
+   "error": null,
    "equity": {
     "shares": 5493447571.0,
     "face_value": 10.0,
@@ -6983,10 +7341,19 @@
        "text": "Despite margin pressure resulting from escalating material costs, absolute gross profit increased by 7.89%."
       }
      ],
-     "one_offs": [
+     "one_offs": [],
+     "explain": [
       {
-       "tag": "prior-year",
-       "text": "Profits after tax followed a similar trajectory, expanding by 7.99% against the prior-year period."
+       "text": "Despite margin pressure resulting from escalating material costs, absolute gross profit increased by 7.89%.",
+       "dir": "mixed",
+       "score": 7.5,
+       "pos": 3
+      },
+      {
+       "text": "This revenue expansion was driven by a strategic combination of price adjustments and higher sales volumes.",
+       "dir": "up",
+       "score": 3.0,
+       "pos": 2
       }
      ],
      "diag": {
@@ -6994,7 +7361,7 @@
       "chars": 29434,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287978.pdf",
      "title": "TRANSMISSION OF QUARTERLY REPORT FOR THE PERIOD ENDED 30 SEPTEMBER 2026",
      "type": "report",
@@ -7011,8 +7378,8 @@
    "review_title": "TRANSMISSION OF QUARTERLY REPORT FOR THE PERIOD ENDED 30 SEPTEMBER 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287978.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/COLG failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:43",
+   "error": null,
    "equity": {
     "shares": 242773288.0,
     "face_value": 10.0,
@@ -7343,12 +7710,13 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [],
      "diag": {
       "pages": 36,
       "chars": 63067,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288326.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -7367,8 +7735,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288326.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/CPHL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:44",
+   "error": null,
    "equity": {
     "shares": 228461200.0,
     "face_value": 10.0,
@@ -7627,12 +7995,13 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [],
      "diag": {
       "pages": 17,
       "chars": 131931,
       "has_director_word": true
      },
-     "attempts": 3,
+     "attempts": 4,
      "url": "https://dps.psx.com.pk/download/document/288247.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 2026",
      "type": "report",
@@ -7644,8 +8013,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288247.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/DCR failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:44",
+   "error": null,
    "equity": {
     "shares": 2223700000.0,
     "face_value": 10.0,
@@ -8031,14 +8400,13 @@
        "text": "Finance costs rose, reflecting a full quarter\u2019s cost of the USD 101 million facility drawn in the final week of the preceding year to finance the Company\u2019s investment in Rafhan Maize Products Company Limited (RMPL), which shareholders will recall had no bearing on last year\u2019s results."
       }
      ],
-     "one_offs": [
+     "one_offs": [],
+     "explain": [
       {
-       "tag": "reversal",
-       "text": "The reversal remained wholly attributable to the North Zone, where export volumes were nil for the quarter against 0.66 million tons last year, the Afghanistan border having remained closed throughout; the entire national export book is now shipped from the South Zone."
-      },
-      {
-       "tag": "exchange gain",
-       "text": "An improvement in parity over the quarter produced an exchange gain on the facility."
+       "text": "Finance costs rose, reflecting a full quarter\u2019s cost of the USD 101 million facility drawn in the final week of the preceding year to finance the Company\u2019s investment in Rafhan Maize Products Company Limited (RMPL), which shareholders will recall had no bearing on last year\u2019s results.",
+       "dir": "up",
+       "score": 4.0,
+       "pos": 28
       }
      ],
      "diag": {
@@ -8046,7 +8414,7 @@
       "chars": 80166,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287896.pdf",
      "title": "Transmission of Quarterly Financial Statements for the period ended September 30, 2026",
      "type": "report",
@@ -8065,8 +8433,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287896.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/DGKC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:44",
+   "error": null,
    "equity": {
     "shares": 438119097.0,
     "face_value": 10.0,
@@ -8437,12 +8805,38 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "GSOP prices rose sharply after the outbreak of the Middle East war in late February, driven by higher sulphuric acid and Sulphur costs and supply disruptions, leading to import prices up from USD ~600/ton to USD ~800/ton.",
+       "dir": "up",
+       "score": 4.5,
+       "pos": 54
+      },
+      {
+       "text": "DAP prices rose to ~PKR 17,000/bag during the quarter vs. ~PKR 13,500/bag during the same period last year, driven by high import costs.",
+       "dir": "up",
+       "score": 4.0,
+       "pos": 45
+      },
+      {
+       "text": "The improvement was mainly driven by higher urea margins following the rollback of discounts and subsequent pricing actions, which offset higher input costs from the regional conflict.",
+       "dir": "up",
+       "score": 4.0,
+       "pos": 68
+      },
+      {
+       "text": "Phosphate supply stayed tight, however, because Chinese export restrictions remained in place and the limited Saudi supply had to be rerouted, which meant higher logistics costs and longer lead times.",
+       "dir": "up",
+       "score": 1.5,
+       "pos": 20
+      }
+     ],
      "diag": {
       "pages": 59,
       "chars": 346,
       "has_director_word": false
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288018.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -8476,8 +8870,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288018.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/EFERT failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:45",
+   "error": null,
    "equity": {
     "shares": 1335299375.0,
     "face_value": 10.0,
@@ -8868,16 +9262,58 @@
      ],
      "one_offs": [
       {
-       "tag": "one-off",
-       "text": "Excluding these one-off impacts, owners\u2019 share PAT increased from PKR 21,427 million to PKR 29,092 million during the current period."
+       "tag": "one off",
+       "text": "The restatement primarily reflects the derecognition, in the books of Deodar (Private) Limited (\u201cDPL\u201d), of lease equalization revenue of PKR 986 million and embedded derivative income of PKR 3,004 million previously recognized during the nine months ended September 30, 2025. Excluding these one-off impacts, owners\u2019 share PAT increased from PKR 21,427 million to PKR 29,092 million during the current period."
+      }
+     ],
+     "explain": [
+      {
+       "text": "The increase in core earnings is driven by the inclusion of Deodar for the full nine months, compared with four months last year following its consolidation in June 2025, and improved performance across other group companies.",
+       "dir": "up",
+       "score": 7.5,
+       "pos": 26
       },
       {
-       "tag": "settlement",
-       "text": "The result also includes a one\ufffeoff gain from remeasuring the Sindh Infrastructure Development Cess liability, following the settlement agreed with the Government of Sindh."
+       "text": "Polymers The polymer business reported a modest profit compared with a significant loss last year, primarily because of stronger PVC margins and higher hydrogen peroxide sales.",
+       "dir": "mixed",
+       "score": 7.0,
+       "pos": 44
       },
       {
-       "tag": "prior year",
-       "text": "While PVC pricing and margins improved relative to the prior year, market conditions remained subdued compared to historical levels due to continued industry oversupply."
+       "text": "Telecom Infrastructure (Towers) The telecom infrastructure business delivered a steady performance, supported by reliable network availability and the continued integration of Deodar into a single platform, although higher taxation and finance costs weighed on earnings.",
+       "dir": "up",
+       "score": 5.5,
+       "pos": 55
+      },
+      {
+       "text": "Terminals Earnings for the period were impacted by lower LNG imports and reduced throughput, primarily due to regional geopolitical disruptions.",
+       "dir": "down",
+       "score": 5.5,
+       "pos": 84
+      },
+      {
+       "text": "In Pakistan, this fed through to consumer prices: CPI inflation rose to 10.3% in September 2026 from 5.8% a year earlier, and the index increased 3.7% over the quarter, driven largely by higher petrol prices while food and electricity prices remained relatively stable.",
+       "dir": "up",
+       "score": 4.5,
+       "pos": 8
+      },
+      {
+       "text": "Global DAP prices rose to nearly US$935/ton in July, driven by constrained Chinese supply and elevated sulphur costs, before easing to US$903/ton by late September on weaker affordability-driven demand.",
+       "dir": "mixed",
+       "score": 4.5,
+       "pos": 37
+      },
+      {
+       "text": "While PVC pricing and margins improved relative to the prior year, market conditions remained subdued compared to historical levels due to continued industry oversupply.",
+       "dir": "up",
+       "score": 1.5,
+       "pos": 47
+      },
+      {
+       "text": "Trading The trading business delivered improved profitability compared to the corresponding period last year, supported by higher margins across key product segments, expansion into new product categories and geographies, and continued growth in trade finance activities.",
+       "dir": "up",
+       "score": 1.5,
+       "pos": 99
       }
      ],
      "diag": {
@@ -8885,7 +9321,7 @@
       "chars": 42471,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288033.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
      "type": "report",
@@ -8919,8 +9355,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288033.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/ENGROH failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:46",
+   "error": null,
    "equity": {
     "shares": 1204231994.0,
     "face_value": 10.0,
@@ -9289,8 +9725,40 @@
      ],
      "one_offs": [
       {
-       "tag": "reversal",
+       "tag": "net reversal",
        "text": "The Bank recorded a net reversal of provisions of PKR 1.3 billion during the period, compared to a net reversal of PKR 4.2 billion in the same period last year."
+      }
+     ],
+     "explain": [
+      {
+       "text": "Total expenses increased by 7.3% during 9M\u201926, mainly due to inflationary pressures and variable costs associated with business growth.",
+       "dir": "mixed",
+       "score": 4.5,
+       "pos": 51
+      },
+      {
+       "text": "Total revenue increased by 6.2% over 9M\u201925 and stood at PKR 74.6 billion in 9M\u201926, reflecting Bank\u2019s ability to maintain strong topline momentum despite lower policy rate environment versus same period last year.",
+       "dir": "mixed",
+       "score": 3.5,
+       "pos": 45
+      },
+      {
+       "text": "Net spreads earned were PKR 52.3 billion, with the impact of margin compression partially offset by growth in current deposits.",
+       "dir": "mixed",
+       "score": 3.5,
+       "pos": 46
+      },
+      {
+       "text": "Non-funded income recorded a healthy growth of 22.8% to over PKR 22.3 billion during 9M\u201926, reflecting improved performance across its key components.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 47
+      },
+      {
+       "text": "Fee and commission income increased by 17.0% to over PKR 11.1 billion, supported by continued momentum in core banking activities.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 48
       }
      ],
      "diag": {
@@ -9298,7 +9766,7 @@
       "chars": 250241,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287535.pdf",
      "title": "Transmission of Quarterly Report for the Third Quarter ended September 30, 2026",
      "type": "report",
@@ -9332,8 +9800,8 @@
    "review_title": "Transmission of Quarterly Report for the Third Quarter ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287535.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/FABL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:46",
+   "error": null,
    "equity": {
     "shares": 1517696526.0,
     "face_value": 10.0,
@@ -9680,10 +10148,31 @@
        "text": "Finance Cost declined by 14.4%, while Other Income declined by 63.7% mainly due to limited valuation gain on PSX-listed investments held by the wholly owned subsidiary Fatima Capital Limited."
       }
      ],
-     "one_offs": [
+     "one_offs": [],
+     "explain": [
       {
-       "tag": "shutdown",
-       "text": "Combined fertilizer production was 8.5% lower than in the same period last year, mainly due to an 88-day shutdown at the Sheikhupura plant following the suspension of gas supplies amid supply disruptions caused by the on-going regional conflict."
+       "text": "Combined fertilizer production was 8.5% lower than in the same period last year, mainly due to an 88-day shutdown at the Sheikhupura plant following the suspension of gas supplies amid supply disruptions caused by the on-going regional conflict.",
+       "dir": "down",
+       "score": 5.5,
+       "pos": 26
+      },
+      {
+       "text": "Finance Cost declined by 14.4%, while Other Income declined by 63.7% mainly due to limited valuation gain on PSX-listed investments held by the wholly owned subsidiary Fatima Capital Limited.",
+       "dir": "down",
+       "score": 5.0,
+       "pos": 32
+      },
+      {
+       "text": "Toward the close of Q3-2026, the market underwent some correction due to buyer resistance and end-user affordability constraints; prices softened to USD 907/MT CFR Pakistan despite a further increase in key raw material costs.",
+       "dir": "up",
+       "score": 4.0,
+       "pos": 16
+      },
+      {
+       "text": "Administrative Expenses increased by 28.7%, while Distribution Costs increased by 11.5% due to higher transportation and product storage costs.",
+       "dir": "up",
+       "score": 4.0,
+       "pos": 31
       }
      ],
      "diag": {
@@ -9691,7 +10180,7 @@
       "chars": 74083,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287909.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -9710,8 +10199,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287909.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/FATIMA failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:46",
+   "error": null,
    "equity": {
     "shares": 2100000000.0,
     "face_value": 10.0,
@@ -10042,12 +10531,26 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "The gross profit margin increased to 36% (up 13% YOY from 32%) in SPLY, driven primarily by stability in retention prices, higher local dispatches Directors\u2019 Review FCCL 1\u00b0 Quarterly Report 2026-27 and successful cost optimization initiatives taken by the Management.",
+       "dir": "up",
+       "score": 8.5,
+       "pos": 8
+      },
+      {
+       "text": "Break up of domestic and exports is as under: - oo (Quantity in million tons) [\u2014i~idSCsat FV 27 QLFY 26 Variance (%) ce Company dispatches during Q1 FY 26 remained 1.45 million tons as compared to 1.50 million tons of SPLY, a decrease of 4% (YoY) on account of suspension of exports to Afghanistan.",
+       "dir": "down",
+       "score": 3.5,
+       "pos": 6
+      }
+     ],
      "diag": {
       "pages": 24,
       "chars": 2986,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287906.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended 2026-09-30",
      "type": "report",
@@ -10066,8 +10569,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 2026-09-30",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287906.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/FCCL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:46",
+   "error": null,
    "equity": {
     "shares": 2452847220.0,
     "face_value": 10.0,
@@ -10441,12 +10944,44 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Financial Performance Aggregate revenue increased by 16% to PKR 327 billion mainly due to higher urea sales volume.",
+       "dir": "up",
+       "score": 5.5,
+       "pos": 16
+      },
+      {
+       "text": "Shortage of gas led to a decline in production of Granular Urea by 15% to 281 thousand tonnes while Sona DAP production decreased to 586 thousand tonnes compared to 622 thousand tonnes of last year due to supply constraints of raw material.",
+       "dir": "down",
+       "score": 5.0,
+       "pos": 12
+      },
+      {
+       "text": "Fertilizer Market Domestic Urea market increased to 4,404 thousand tonnes compared to 4,205 thousand tonnes during last year due to higher demand and advance Rabi stocking by dealers.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 6
+      },
+      {
+       "text": "DAP market at 775 thousand tonnes, however decreased by 3% as opposed to last year due to lower indigenous production and decrease in imports.",
+       "dir": "down",
+       "score": 3.5,
+       "pos": 7
+      },
+      {
+       "text": "Supply constraints as well as rising phosphoric acid prices led to decrease local production of DAP while escalating international prices resulted in lower procurement of DAP.",
+       "dir": "down",
+       "score": 2.5,
+       "pos": 8
+      }
+     ],
      "diag": {
       "pages": 50,
       "chars": 86638,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287804.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 Sep 2026",
      "type": "report",
@@ -10480,8 +11015,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 Sep 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287804.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/FFC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:46",
+   "error": null,
    "equity": {
     "shares": 1439023262.0,
     "face_value": 10.0,
@@ -10805,12 +11340,26 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Pakistan\u2019s macroeconomic environment came under considerable strain during the period, driven largely by the Middle East conflict of 2026, which pushed fuel, energy, and import costs sharply higher.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 5
+      },
+      {
+       "text": "Compounding matters further, disruptions to global supply chains have led to shortages of key imported raw materials and higher transportation costs.",
+       "dir": "up",
+       "score": 1.5,
+       "pos": 7
+      }
+     ],
      "diag": {
       "pages": 56,
       "chars": 96251,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287958.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -10843,8 +11392,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287958.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/FFL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:47",
+   "error": null,
    "equity": {
     "shares": 2519963139.0,
     "face_value": 10.0,
@@ -11143,10 +11692,13 @@
        "text": "Macroeconomic environment remains challenging, average inflation is increased primarily on account of higher energy costs, volatility in global oil prices due to geopolitical tensions in the Middle East."
       }
      ],
-     "one_offs": [
+     "one_offs": [],
+     "explain": [
       {
-       "tag": "impairment",
-       "text": "Consequently, as per the ECL model under IFRS 9, the impairment impact is not materially different than provisioning requirements under Modaraba Regulations, 2021."
+       "text": "Macroeconomic environment remains challenging, average inflation is increased primarily on account of higher energy costs, volatility in global oil prices due to geopolitical tensions in the Middle East.",
+       "dir": "up",
+       "score": 4.0,
+       "pos": 22
       }
      ],
      "diag": {
@@ -11154,7 +11706,7 @@
       "chars": 47858,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288162.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
      "type": "report",
@@ -11173,8 +11725,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288162.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/FHAM failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:47",
+   "error": null,
    "equity": {
     "shares": 110830500.0,
     "face_value": 10.0,
@@ -11510,12 +12062,50 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Gross margins improved sharply to 12.21% from 7.51%, reflecting the Company's continued focus on energy efficiency, stronger operational discipline and the benefit of the reduction in gas levy.",
+       "dir": "mixed",
+       "score": 3.5,
+       "pos": 12
+      },
+      {
+       "text": "The rise in Distribution costs is primarily attributed to the increase in exports, rising fuel cost and logistic charges.",
+       "dir": "up",
+       "score": 3.0,
+       "pos": 28
+      },
+      {
+       "text": "The sales of knitted bedding products recorded higher volumes driven by the management's efforts to expand Company's market footprint.",
+       "dir": "up",
+       "score": 2.0,
+       "pos": 33
+      },
+      {
+       "text": "Gross margins improved significantly on account of better utilization of energy mix, including, grid and renewable energy, reduction in gas levy and optimized product mix.",
+       "dir": "mixed",
+       "score": 1.5,
+       "pos": 27
+      },
+      {
+       "text": "Despite higher working capital requirements and ongoing capital investment in renewable energy and energy-efficient machinery, finance costs remained broadly stable owing to an optimized blend of local and foreign currency financing alongwith the benefit of lower rates under Export Refinance Scheme.",
+       "dir": "mixed",
+       "score": 1.5,
+       "pos": 30
+      },
+      {
+       "text": "However, margins were slightly affected due to increase in conversion overheads.",
+       "dir": "up",
+       "score": 1.5,
+       "pos": 34
+      }
+     ],
      "diag": {
       "pages": 32,
       "chars": 46290,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/attachment/288300-1.pdf",
      "title": "GADT | Gadoon Textile Mills Limited Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -11534,8 +12124,8 @@
    "review_title": "GADT | Gadoon Textile Mills Limited Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/attachment/288300-1.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/GADT failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:47",
+   "error": null,
    "equity": {
     "shares": 28029583.0,
     "face_value": 10.0,
@@ -11939,10 +12529,13 @@
        "text": "Manufacturing related activity strengthened, supported by higher vehicle production and sales, increased domestic cement dispatches and growth across several large-scale industries."
       }
      ],
-     "one_offs": [
+     "one_offs": [],
+     "explain": [
       {
-       "tag": "exceptional",
-       "text": "Related Party Transactions All transactions with related parties have been executed at arm\u2019s length and have been disclosed in the condensed interim financial statements. 5 Future Outlook The Company has delivered exceptional financial results for the three months period ended September 30, 2026."
+       "text": "Manufacturing related activity strengthened, supported by higher vehicle production and sales, increased domestic cement dispatches and growth across several large-scale industries.",
+       "dir": "up",
+       "score": 2.5,
+       "pos": 5
       }
      ],
      "diag": {
@@ -11950,7 +12543,7 @@
       "chars": 60551,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287818.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -11969,8 +12562,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287818.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/GAL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:47",
+   "error": null,
    "equity": {
     "shares": 57002500.0,
     "face_value": 10.0,
@@ -12131,6 +12724,12 @@
    },
    "announcements": [
     {
+     "date": "2026-12-15",
+     "title": "Certified Copies of Resolutions Passed by the shareholders in the Extraordinary General Meeting",
+     "tab": "Board Meetings",
+     "url": "https://dps.psx.com.pk/download/document/291047.pdf"
+    },
+    {
      "date": "2026-12-14",
      "title": "Election of Directors of Ghani Glass Limited",
      "tab": "Others",
@@ -12195,12 +12794,6 @@
      "title": "Board Meeting",
      "tab": "Board Meetings",
      "url": "https://dps.psx.com.pk/download/document/286359.pdf"
-    },
-    {
-     "date": "2026-10-07",
-     "title": "Transmission of Annual Report for the Year Ended June 30, 2026",
-     "tab": "Financial Results",
-     "url": "https://dps.psx.com.pk/download/document/285037.pdf"
     }
    ],
    "history": {
@@ -12298,12 +12891,20 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Gross profit increased significantly to PKR 3.16 billion from PKR 2.11 billion, reflecting an improvement in the Company's profitability.",
+       "dir": "up",
+       "score": 6.5,
+       "pos": 13
+      }
+     ],
      "diag": {
       "pages": 14,
       "chars": 20407,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288231.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
      "type": "report",
@@ -12322,8 +12923,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288231.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/GHGL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:47",
+   "error": null,
    "equity": {
     "shares": 999714838.0,
     "face_value": 10.0,
@@ -12495,6 +13096,12 @@
    },
    "announcements": [
     {
+     "date": "2026-12-15",
+     "title": "Notice to Shareholders for filing claims of Unclaimed Dividends",
+     "tab": "Others",
+     "url": "https://dps.psx.com.pk/download/document/291049.pdf"
+    },
+    {
      "date": "2026-11-06",
      "title": "Dissemination Of Video Recording Of Corporate Briefing Session",
      "tab": "Others",
@@ -12559,12 +13166,6 @@
      "title": "Notice of Annual General Meeting - Post Publication",
      "tab": "Board Meetings",
      "url": "https://dps.psx.com.pk/download/document/283090.pdf"
-    },
-    {
-     "date": "2026-09-18",
-     "title": "Notice of Annual General Meeting (Prior to Publication)",
-     "tab": "Board Meetings",
-     "url": "https://dps.psx.com.pk/download/document/282958.pdf"
     }
    ],
    "history": {
@@ -12652,18 +13253,14 @@
      ],
      "current_dividend": null,
      "reasons": [],
-     "one_offs": [
-      {
-       "tag": "court",
-       "text": "Essar Asset Management (Pvt.) Limited has been withheld in view of the restraining order dated November 16, 2018 passed by the Hon'ble High Court of Sindh in Suit No. 2149 of 2018. 8."
-      }
-     ],
+     "one_offs": [],
+     "explain": [],
      "diag": {
       "pages": 18,
       "chars": 23607,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287659.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -12679,8 +13276,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287659.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/GHNI failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:47",
+   "error": null,
    "equity": {
     "shares": 42608844.0,
     "face_value": 10.0,
@@ -12999,12 +13596,20 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "This higher gross profit percentage is due to price increases through deregulation of non-essential products and various profitability and sustainability measures.",
+       "dir": "up",
+       "score": 5.0,
+       "pos": 36
+      }
+     ],
      "diag": {
       "pages": 16,
       "chars": 38374,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288010.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -13023,8 +13628,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288010.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/GLAXO failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:47",
+   "error": null,
    "equity": {
     "shares": 318467278.0,
     "face_value": 10.0,
@@ -13314,12 +13919,13 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [],
      "diag": {
       "pages": 11,
       "chars": 34504,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288235.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -13338,8 +13944,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288235.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/HALEON failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:47",
+   "error": null,
    "equity": {
     "shares": 117054508.0,
     "face_value": 10.0,
@@ -13722,8 +14328,46 @@
      ],
      "one_offs": [
       {
-       "tag": "reversal",
+       "tag": "provision reversal",
        "text": "A provision reversal during the quarter helped contain 9M\u201926 provision charge to Rs 4.1 billion compared to Rs 7.8 billion in 9M\u201925."
+      }
+     ],
+     "explain": [
+      {
+       "text": "Average daily volumes on the KSE-100 declined by 12% quarter-on-quarter, with a sharper 42% drop in the month of Sep\u201926 reflecting the more restrained approach adopted by investors.",
+       "dir": "down",
+       "score": 3.5,
+       "pos": 28
+      },
+      {
+       "text": "This was driven by a double-digit growth in fees of 15% and steady support from treasury related income.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 47
+      },
+      {
+       "text": "This was driven by a double-digit growth in fees of 22% and steady support from treasury related income.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 113
+      },
+      {
+       "text": "Pakistan\u2019s economic pick-up has led to a surge in the import bill, fuelled by domestic demand and elevated commodity prices.",
+       "dir": "up",
+       "score": 2.0,
+       "pos": 15
+      },
+      {
+       "text": "The Bank\u2019s revenue remained robust, despite the impact of spread compression, supported by tighter cost controls.",
+       "dir": "down",
+       "score": 2.0,
+       "pos": 33
+      },
+      {
+       "text": "Recent resurgence of Middle East conflict has led to further increase in already elevated global commodity prices.",
+       "dir": "up",
+       "score": 1.5,
+       "pos": 13
       }
      ],
      "diag": {
@@ -13731,7 +14375,7 @@
       "chars": 308263,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287750.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -13765,8 +14409,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287750.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/HBL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:47",
+   "error": null,
    "equity": {
     "shares": 1466852508.0,
     "face_value": 10.0,
@@ -14044,18 +14688,14 @@
      ],
      "current_dividend": null,
      "reasons": [],
-     "one_offs": [
-      {
-       "tag": "court",
-       "text": "Selected explanatory notes have been included to explain events and transactions that ar Chairman\u2019s Review Management / 1 Company\u2019s Structure 2 Review Report 3 Condensed Interim Financial Statements Honda Atlas Cars (Pakistan) Limited 8,945 3,934 27.55 , primarily attributable to the adjustment of Sindh Infrastructure Development Cess (SIDC) pursuant to the order of the Federal Constitution Court (FCC)."
-      }
-     ],
+     "one_offs": [],
+     "explain": [],
      "diag": {
       "pages": 29,
       "chars": 44128,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/290310.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
      "type": "report",
@@ -14069,8 +14709,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290310.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/HCAR failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:47",
+   "error": null,
    "equity": {
     "shares": 142800000.0,
     "face_value": 10.0,
@@ -14281,8 +14921,8 @@
    ],
    "history": {},
    "latest_result_url": null,
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/HGFA failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:47",
+   "error": null,
    "equity": {
     "shares": 283500000.0,
     "face_value": 10.0,
@@ -14598,12 +15238,26 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "However, these gains were offset by a higher effective tax rate, and profit after tax remained broadly unchanged compared with the corresponding period last year.",
+       "dir": "up",
+       "score": 5.5,
+       "pos": 16
+      },
+      {
+       "text": "This growth was driven by a favourable product mix, higher volumes, and improved price realisation, and was further supported by portfolio diversification and a strengthened market position.",
+       "dir": "up",
+       "score": 3.0,
+       "pos": 12
+      }
+     ],
      "diag": {
       "pages": 62,
       "chars": 105496,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287931.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -14621,8 +15275,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287931.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/HINOON failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:48",
+   "error": null,
    "equity": {
     "shares": 52983368.0,
     "face_value": 10.0,
@@ -14945,12 +15599,13 @@
       }
      ],
      "one_offs": [],
+     "explain": [],
      "diag": {
       "pages": 108,
       "chars": 182382,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287910.pdf",
      "title": "Transmission of Quarterly and Nine Months Accounts for the period ended September 30, 2026",
      "type": "report",
@@ -14969,8 +15624,8 @@
    "review_title": "Transmission of Quarterly and Nine Months Accounts for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287910.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/HMB failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:48",
+   "error": null,
    "equity": {
     "shares": 1047831480.0,
     "face_value": 10.0,
@@ -15300,12 +15955,26 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "The increase in profits is mainly due to a higher share of profits from associates and joint ventures, higher income on short-term money market investments and lower finance costs. e Unconsolidated net profit during the period under review was Rs. 8,118 million, resulting in EPS of Rs. 6.26 compared to net profit of Rs. 7,894 million and EPS of Rs. 6.09 during the same period last year.",
+       "dir": "mixed",
+       "score": 7.0,
+       "pos": 17
+      },
+      {
+       "text": "The increase in unconsolidated profit is mainly due to higher dividend income from subsidiaries and higher income on short-term money market investments.",
+       "dir": "up",
+       "score": 6.5,
+       "pos": 18
+      }
+     ],
      "diag": {
       "pages": 43,
       "chars": 42,
       "has_director_word": false
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287398.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -15321,8 +15990,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287398.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/HUBC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:48",
+   "error": null,
    "equity": {
     "shares": 1297154400.0,
     "face_value": 10.0,
@@ -15565,12 +16234,13 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [],
      "diag": {
       "pages": 1,
       "chars": 0,
       "has_director_word": false
      },
-     "attempts": 3,
+     "attempts": 4,
      "url": "https://dps.psx.com.pk/download/document/288246.pdf",
      "title": "Placement of Quarterly Report for the period ended September 30, 2026",
      "type": "report",
@@ -15582,8 +16252,8 @@
    "review_title": "Placement of Quarterly Report for the period ended September 30, 2026",
    "review_date": "2026-10-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288246.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/IBFL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:48",
+   "error": null,
    "equity": {
     "shares": 310506995.0,
     "face_value": 10.0,
@@ -15946,12 +16616,32 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "UNCONSOLIDATED FINANCIAL REVIEW The Company delivered a strong performance during the first quarter of FY2027, reflecting strong revenue growth, improved operating profitability and a significant increase in earnings.",
+       "dir": "up",
+       "score": 7.0,
+       "pos": 19
+      },
+      {
+       "text": "The Group\u2019s performance remained broadly in line with the Parent Company\u2019s unconsolidated results, however, due to 20% decline in sales of the subsidiary company, the subsidiary company incurred losses leading to fall in profitability of the Group, in comparison to Parent\u2019s standalone financial results.",
+       "dir": "down",
+       "score": 3.5,
+       "pos": 26
+      },
+      {
+       "text": "This overall improvement was driven by higher sales volumes and enhanced capacity utilization, a favorable product mix, and Management\u2019s continued focus on optimizing key cost drivers.",
+       "dir": "up",
+       "score": 2.5,
+       "pos": 22
+      }
+     ],
      "diag": {
       "pages": 60,
       "chars": 76193,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287967.pdf",
      "title": "Transmission of 1st Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -15970,8 +16660,8 @@
    "review_title": "Transmission of 1st Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287967.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/ILP failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:49",
+   "error": null,
    "equity": {
     "shares": 1401709468.0,
     "face_value": 10.0,
@@ -16283,12 +16973,13 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [],
      "diag": {
       "pages": 17,
       "chars": 41425,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288414.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended  30/09/2026",
      "type": "report",
@@ -16303,8 +16994,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended  30/09/2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288414.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/IMAGE failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:49",
+   "error": null,
    "equity": {
     "shares": 230369650.0,
     "face_value": 10.0,
@@ -16637,12 +17328,32 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "The improvement in profitability primarily INDUS MOTOR COMPANY LIMITED 3 Quarter ended September 30, 2026 Directors\u2019 Report For the Quarter Ended September 30, 2026 stems from higher sales volumes, effective cost control measures, increased localization efforts, increase in other income, and supported by a relatively favorable exchange rate environment.",
+       "dir": "up",
+       "score": 4.0,
+       "pos": 21
+      },
+      {
+       "text": "Automobile Industry Performance During the first quarter of FY 2026-27, Pakistan\u2019s automobile sector continued its recovery momentum, supported by improved macroeconomic stability and lower auto-financing costs.",
+       "dir": "mixed",
+       "score": 3.5,
+       "pos": 7
+      },
+      {
+       "text": "The growth in sales was supported by sustained demand across the Company\u2019s product portfolio, mainly pertaining to Toyota Corolla and Yaris in the passenger car segment, and the Toyota Fortuner in the premium SUV segment.",
+       "dir": "up",
+       "score": 3.0,
+       "pos": 16
+      }
+     ],
      "diag": {
       "pages": 26,
       "chars": 46304,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288191.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -16661,8 +17372,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288191.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/INDU failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:49",
+   "error": null,
    "equity": {
     "shares": 78600000.0,
     "face_value": 10.0,
@@ -16997,12 +17708,20 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Earnings per share increased to Rs. 5.07 from Rs. 1.43, reflecting a strong turnaround in financial performance.",
+       "dir": "up",
+       "score": 6.5,
+       "pos": 19
+      }
+     ],
      "diag": {
       "pages": 52,
       "chars": 95849,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288110.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
      "type": "report",
@@ -17020,8 +17739,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288110.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/INIL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:49",
+   "error": null,
    "equity": {
     "shares": 131881860.0,
     "face_value": 10.0,
@@ -17362,8 +18081,28 @@
      ],
      "one_offs": [
       {
-       "tag": "one-off",
+       "tag": "one off",
        "text": "Reported profit includes a one-off pre-tax gain of approximately PKR 2,008 million arising from the remeasurement of Sindh Infrastructure Development Cess (SIDC) liability."
+      }
+     ],
+     "explain": [
+      {
+       "text": "Gross profit margin increased to 14.34% from 11.25% in the corresponding period last year, reflecting improved core margins.",
+       "dir": "up",
+       "score": 7.5,
+       "pos": 12
+      },
+      {
+       "text": "Operational and Financial Performance Sales volumes increased by 7% compared to the corresponding period last year, driven by higher domestic sales.",
+       "dir": "up",
+       "score": 4.5,
+       "pos": 8
+      },
+      {
+       "text": "The geographical location an Financial Performance Sales volumes increased by 7% compared to the corresponding period last year, driven by higher domestic sales.",
+       "dir": "up",
+       "score": 4.5,
+       "pos": 80
       }
      ],
      "diag": {
@@ -17371,7 +18110,7 @@
       "chars": 42484,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288195.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -17390,8 +18129,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288195.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/ISL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:49",
+   "error": null,
    "equity": {
     "shares": 435000000.0,
     "face_value": 10.0,
@@ -17759,12 +18498,38 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Despite slight decrease in the gross turnover of the Company, the profit after tax earned this time is higher compared to corresponding period last year mainly due to better profitability on carryover sugar stocks which were sold at better prices.",
+       "dir": "mixed",
+       "score": 7.0,
+       "pos": 21
+      },
+      {
+       "text": "Other income has also increased from Rs. 1,912 million to Rs. 4,681 million mainly due to dividend income from Deharki Sugar Mills (Pvt.) Limited (DSML) being 100 % owned subsidiary of the Company and increase in net fair value gain of sugarcane crop at the point of harvest.",
+       "dir": "up",
+       "score": 5.0,
+       "pos": 22
+      },
+      {
+       "text": "The finance cost has increased by Rs. 623 million compared to the similar period last year due to higher utilization of working capital loans for making timely payments to growers and secondly increase in the Policy Rate by 1% on 27 April 2026 by SBP.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 23
+      },
+      {
+       "text": "The profitability achieved in the period under review has mainly come from sugar, co-generation and sugarcane corporate farms whereas there has been nominal loss in newly established ethanol division caused by higher depreciation and finance cost.",
+       "dir": "mixed",
+       "score": 2.0,
+       "pos": 19
+      }
+     ],
      "diag": {
       "pages": 68,
       "chars": 109842,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/280538.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30-Jun-2026",
      "type": "report",
@@ -17783,8 +18548,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-Jun-2026",
    "review_date": "2026-03-31",
    "latest_result_url": "https://dps.psx.com.pk/download/document/280538.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/JDWS failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:49",
+   "error": null,
    "equity": {
     "shares": 57776661.0,
     "face_value": 10.0,
@@ -18068,22 +18833,14 @@
      ],
      "current_dividend": null,
      "reasons": [],
-     "one_offs": [
-      {
-       "tag": "unrealised",
-       "text": "The divestment of 15% of the units through the Offer for Sale generated proceeds of PKR 1,013 million, and the Company recognised a combined realised and unrealised gain of PKR 1,034 million on its investment during the period."
-      },
-      {
-       "tag": "impairment",
-       "text": "The Company is also the member of Association of Builders and Developers of Pakistan (ABAD). 1.3 These condensed unconsolidated interim financial statements are the separate financial statements of the Company, in which investment in subsidiary has been accounted for at cost less accumulated impairment losses, if any."
-      }
-     ],
+     "one_offs": [],
+     "explain": [],
      "diag": {
       "pages": 46,
       "chars": 74652,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287987.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -18099,8 +18856,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287987.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/JVDC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:49",
+   "error": null,
    "equity": {
     "shares": 380860447.0,
     "face_value": 10.0,
@@ -18372,12 +19129,13 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [],
      "diag": {
       "pages": 27,
       "chars": 26,
       "has_director_word": false
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287525.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -18391,8 +19149,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287525.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/KAPCO failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:49",
+   "error": null,
    "equity": {
     "shares": 880253228.0,
     "face_value": 10.0,
@@ -18590,8 +19348,8 @@
    ],
    "history": {},
    "latest_result_url": null,
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/KEL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:49",
+   "error": null,
    "equity": {
     "shares": 27615194245.0,
     "face_value": 3.5,
@@ -18950,12 +19708,50 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Gross profit grew from Rs. 3.54 billion to Rs. 4.95 billion, with the gross profit margin improving from 34.39% to 41.78%, reflecting enhanced cost efficiency and improved operational performance.",
+       "dir": "up",
+       "score": 8.0,
+       "pos": 20
+      },
+      {
+       "text": "Total sales volumes declined by 2.97% from 702,887 tons to 682,024 tons year-on-year, primarily due to the suspension of export sales following the closure of the Pakistan\u2013 Afghanistan border, which disrupted cross\ufffeborder trade and curtailed the Company\u2019s export activities.",
+       "dir": "down",
+       "score": 6.5,
+       "pos": 15
+      },
+      {
+       "text": "The accounting and reporting standards applic financial performance during the 1QFY27, with net sales increasing from Rs. 10.29 billion to Rs. 11.84 billion compared with the corresponding period last year due to growth in domestic dispatches and improved sales prices.",
+       "dir": "up",
+       "score": 5.0,
+       "pos": 45
+      },
+      {
+       "text": "In contrast, local sales increased by 4.37%, from 653,461 tons to 682,024 tons reflecting improved domestic market absorption and broadly aligning with the positive industry trend.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 16
+      },
+      {
+       "text": "Other income declined from Rs. 1.47 billion to Rs. 0.94 billion, partly due to subdued returns on equity investments in stock market.",
+       "dir": "down",
+       "score": 3.5,
+       "pos": 21
+      },
+      {
+       "text": "UNCONSOLIDATED FINANCIAL PERFORMANCE Cement Industry Review During the first quarter of FY2026\u201327, Pakistan\u2019s cement sector recorded a 3.90% year-on-year growth from 12.65 million tons to 13.14 million tons in total dispatches, with domestic dispatches increasing by 7.82% from 10.06 million tons to 10.85 million tons, reflecting a recovery in construction activity amid gradual macroeconomic stabilization.",
+       "dir": "up",
+       "score": 2.0,
+       "pos": 10
+      }
+     ],
      "diag": {
       "pages": 52,
       "chars": 82782,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288135.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
      "type": "report",
@@ -18974,8 +19770,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288135.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/KOHC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:50",
+   "error": null,
    "equity": {
     "shares": 919306485.0,
     "face_value": 2.0,
@@ -19310,12 +20106,26 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "The profit before tax of the Company\u2019s Spinning divisions increased over those of the previous quarter, largely driven by the increased prices of Chinese yarns.",
+       "dir": "up",
+       "score": 6.5,
+       "pos": 7
+      },
+      {
+       "text": "The results of the Home Textiles division are depressed, largely as a result of shipments being delayed at the request of customers who are unable to absorb the very rapid increase in freight costs.",
+       "dir": "up",
+       "score": 2.5,
+       "pos": 16
+      }
+     ],
      "diag": {
       "pages": 39,
       "chars": 70088,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287846.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended 30.09.2026",
      "type": "report",
@@ -19333,8 +20143,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 30.09.2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287846.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/KTML failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:50",
+   "error": null,
    "equity": {
     "shares": 1346497280.0,
     "face_value": 2.0,
@@ -19729,12 +20539,62 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Finance costs increased by 41% over the SPLY, reflecting higher borrowings to fund working capital requirements, 50 basis point increase in the policy rate and unwinding of discount on the Sindh Infrastructure and Development Cess (SIDC) liability . Consequently, Profit after Tax (PAT), at PKR 1,534 million and Earnings per Share (EPS), at PKR 3.32 were 37% lower compared to the SPLY respectively.",
+       "dir": "mixed",
+       "score": 6.0,
+       "pos": 7
+      },
+      {
+       "text": "The Net Turnover of the Polyester Business stood at PKR 10,123 million, an increase of 10% compared to the SPLY, primarily driven by higher sales volumes and improved PSF prices.",
+       "dir": "up",
+       "score": 6.0,
+       "pos": 9
+      },
+      {
+       "text": "The Operating Result increased by 64% to PKR 285 million, reflecting higher volumes and better pricing, which led to improved margins.",
+       "dir": "up",
+       "score": 5.0,
+       "pos": 10
+      },
+      {
+       "text": "The Net Turnover of the Animal Health & Agri Sciences Business stood at PKR 2,406 million, an increase of 7% compared to the SPLY, while the Operating Result increased by 20% to PKR 308 million, driven by seasonal demand, improved broiler and egg prices, and effective commercial execution.",
+       "dir": "up",
+       "score": 4.5,
+       "pos": 32
+      },
+      {
+       "text": "The Net Turnover of the Soda Ash Business declined by 5% to PKR 9,335 million, while the Operating Result decreased by 50% to PKR 933 million compared to the SPLY, reflecting lower net realisations amid sustained pressure from imports and increased energy costs.",
+       "dir": "mixed",
+       "score": 4.0,
+       "pos": 14
+      },
+      {
+       "text": "This performance was partially offset by subdued Agrochemicals demand, reflecting lower farm-gate prices for hybrid rice and low pest pressure.",
+       "dir": "down",
+       "score": 3.0,
+       "pos": 33
+      },
+      {
+       "text": "The Polyester Business delivered an improved Operating Result, supported by higher volumes and improved domestic PSF prices, which rose in line with higher crude oil and petrochemical prices.",
+       "dir": "up",
+       "score": 2.5,
+       "pos": 4
+      },
+      {
+       "text": "Soda Ash Business During the quarter under review, the Soda Ash Business remained under pressure from low priced imports amid global oversupply and higher energy costs due to the ongoing Middle East conflict.",
+       "dir": "mixed",
+       "score": 1.5,
+       "pos": 13
+      }
+     ],
      "diag": {
       "pages": 48,
       "chars": 108820,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288102.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -19753,8 +20613,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288102.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/LCI failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:50",
+   "error": null,
    "equity": {
     "shares": 461795250.0,
     "face_value": 2.0,
@@ -20125,12 +20985,68 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Net Profit Profit before tax of your Company increased during the quarter from PKR 19.2 billion in SPLY to PKR 22.2 billion primarily driven by higher cement sales, dividend and financial income.",
+       "dir": "up",
+       "score": 9.5,
+       "pos": 66
+      },
+      {
+       "text": "Average inflation increased to 10.2% during the quarter, compared to 4.3% in the corresponding period last year, reflecting higher food prices and persistent energy cost pressures amid the prolonged Middle East conflict.",
+       "dir": "mixed",
+       "score": 4.0,
+       "pos": 13
+      },
+      {
+       "text": "The Polyester business delivered improved performance, supported by higher sales volumes and domestic polyester staple fiber (PSF) prices, reflecting the increase in crude oil and petrochemical prices amid ongoing Middle East tensions.",
+       "dir": "up",
+       "score": 4.0,
+       "pos": 38
+      },
+      {
+       "text": "The increase was primarily attributable to higher sales volumes, rising raw and packing material costs, and elevated energy costs amid supply chain disruptions and market volatility arising from the ongoing Middle East conflict.",
+       "dir": "up",
+       "score": 4.0,
+       "pos": 62
+      },
+      {
+       "text": "Sales in the DRC and Iraq experienced slight decline due to the prevailing geopolitical 2 Lucky Cement Limited 6-A, Mohammad Ali Housing Society, A.",
+       "dir": "down",
+       "score": 3.5,
+       "pos": 29
+      },
+      {
+       "text": "This led to higher smartphone prices, adversely affecting consumer purchasing power and consequently reducing overall sales volumes in the sector.",
+       "dir": "mixed",
+       "score": 2.5,
+       "pos": 48
+      },
+      {
+       "text": "Accordingly, an after-tax profit of PKR 17.1 billion was achieved during the quarter under review, reflecting a growth of 17.2% as compared to PKR 14.6 billion reported during the SPLY.",
+       "dir": "up",
+       "score": 2.0,
+       "pos": 67
+      },
+      {
+       "text": "The recovery in domestic demand was supported by improving economic activity and a stable interest rate environment.",
+       "dir": "up",
+       "score": 1.5,
+       "pos": 26
+      },
+      {
+       "text": "It is worth noting, however, that overall cement demand has remained subdued for the past several years, posting negative growth due to macroeconomic challenges, fiscal tightening, and limited development spending, making the current improvement a sign of gradual stabilization rather than a full recovery.",
+       "dir": "up",
+       "score": 1.5,
+       "pos": 27
+      }
+     ],
      "diag": {
       "pages": 42,
       "chars": 3804,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288146.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended - September 30, 2026",
      "type": "report",
@@ -20144,8 +21060,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended - September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288146.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/LUCK failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:50",
+   "error": null,
    "equity": {
     "shares": 1465000000.0,
     "face_value": 2.0,
@@ -20536,12 +21452,13 @@
       }
      ],
      "one_offs": [],
+     "explain": [],
      "diag": {
       "pages": 64,
       "chars": 125548,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288151.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -20560,8 +21477,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288151.pdf",
-   "updated": "2026-12-15T10:35",
-   "error": "GET https://dps.psx.com.pk/company/MARI failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:51",
+   "error": null,
    "equity": {
     "shares": 1200622500.0,
     "face_value": 10.0,
@@ -20882,12 +21799,44 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Net markup income increased to Rs. 114.8 billion (9M'25: Rs. 108.8 billion), supported by balance sheet growth and a lower cost of deposits resulting from sustained mobilization of current account deposits.",
+       "dir": "mixed",
+       "score": 5.0,
+       "pos": 13
+      },
+      {
+       "text": "Non-markup income increased by 14% year-on-year to Rs. 29.6 billion (9M'25: Rs. 26 billion), reflecting broad-based growth across key revenue streams.",
+       "dir": "up",
+       "score": 4.0,
+       "pos": 15
+      },
+      {
+       "text": "Fee and commission income rose by 26% to Rs. 17.6 billion, driven by sustained momentum in the Bank's digital banking franchise, higher transaction volumes, and greater customer engagement.",
+       "dir": "up",
+       "score": 4.0,
+       "pos": 16
+      },
+      {
+       "text": "Total income for the period stood at Rs. 144.3 billion, reflecting a 7% year-on-year increase.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 12
+      },
+      {
+       "text": "Looking ahead, MCB Bank remains well-positioned to sustain its growth trajectory, supported by a strong capital base, ample liquidity, a growing deposit franchise, diversified revenue streams, and disciplined risk management.",
+       "dir": "up",
+       "score": 1.5,
+       "pos": 37
+      }
+     ],
      "diag": {
       "pages": 41,
       "chars": 211433,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/attachment/287767-1.pdf",
      "title": "MCB | MCB Bank Limited Transmission of Quarterly Report for the Period Ended 30th September 2026",
      "type": "report",
@@ -20921,8 +21870,8 @@
    "review_title": "MCB | MCB Bank Limited Transmission of Quarterly Report for the Period Ended 30th September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/attachment/287767-1.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/MCB failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:51",
+   "error": null,
    "equity": {
     "shares": 1185060006.0,
     "face_value": 10.0,
@@ -21256,12 +22205,38 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "The Bank reported a Profit after Tax (PAT) of Rs 74.5 billion, compared to Rs 67.2 billion in the corresponding period last year, reflecting an increase of 10.9%.",
+       "dir": "up",
+       "score": 7.0,
+       "pos": 8
+      },
+      {
+       "text": "Foreign exchange income also recorded a significant increase of 73%, rising to Rs. 7.0 billion from Rs. 4.1 billion in 9M 2025, mainly supported by higher volumes of trade and home remittance flows.",
+       "dir": "up",
+       "score": 5.0,
+       "pos": 43
+      },
+      {
+       "text": "The increase in expenses primarily reflects the addition of 112 new branches since 9M 2025, together with incremental staff and information technology costs and inflation.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 46
+      },
+      {
+       "text": "The onset of the conflict in the Middle East during the year resulted in renewed inflationary pressures, primarily driven by higher energy prices.",
+       "dir": "mixed",
+       "score": 2.5,
+       "pos": 19
+      }
+     ],
      "diag": {
       "pages": 62,
       "chars": 144677,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287198.pdf",
      "title": "TRANSMISSION OF QUARTERLY REPORT OF MEEZAN BANK LIMITED FOR THE PERIOD ENDED SEPTEMBER 30, 2026",
      "type": "report",
@@ -21280,8 +22255,8 @@
    "review_title": "TRANSMISSION OF QUARTERLY REPORT OF MEEZAN BANK LIMITED FOR THE PERIOD ENDED SEPTEMBER 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287198.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/MEBL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:51",
+   "error": null,
    "equity": {
     "shares": 1807096448.0,
     "face_value": 10.0,
@@ -21620,10 +22595,49 @@
        "text": "During the current financial year 2026-2027; due to prevailing war scenario in the Middle East, prices of international coal and pet coke have substantially increased which have negative impact on fuel costs."
       }
      ],
-     "one_offs": [
+     "one_offs": [],
+     "explain": [
       {
-       "tag": "court",
-       "text": "Abdul Rehman Qureshi - Advocate High Court Registered Office 42-Lawrence Road, Lahore."
+       "text": "Domestic sales volume was 1,043,781 tons, representing an increase of 7.34% mainly due to increase in demand of cement in local market.",
+       "dir": "up",
+       "score": 5.5,
+       "pos": 8
+      },
+      {
+       "text": "The export sales volume fell down from 57,162 tons to 4,564 tons, decreased by 92.02% from the previous period mainly due to closure of trade with Afghanistan.",
+       "dir": "down",
+       "score": 5.0,
+       "pos": 9
+      },
+      {
+       "text": "For the period under consideration, the following comparative data on capacity utilization and cement dispatches is provided: Total cement sales volume of 1,048,345 tons in the period represents a 1.82% increase over 1,029,560 tons sold during the same period last year.",
+       "dir": "up",
+       "score": 4.5,
+       "pos": 7
+      },
+      {
+       "text": "During the current financial year 2026-2027; due to prevailing war scenario in the Middle East, prices of international coal and pet coke have substantially increased which have negative impact on fuel costs.",
+       "dir": "up",
+       "score": 4.0,
+       "pos": 26
+      },
+      {
+       "text": "The Company\u2019s top line increased by 21.77% as a result of 7.34% quantitative increase in local dispatches.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 5
+      },
+      {
+       "text": "Sales rate per bag of cement increased primarily owing to the inflationary impact on costs as compared with the comparative period.",
+       "dir": "up",
+       "score": 3.0,
+       "pos": 6
+      },
+      {
+       "text": "Global pet coke prices increased during the current fiscal year due to disruption in supply chain on account of Iran-USA war.",
+       "dir": "up",
+       "score": 2.5,
+       "pos": 10
       }
      ],
      "diag": {
@@ -21631,7 +22645,7 @@
       "chars": 73468,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287851.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended 30.09.2026",
      "type": "report",
@@ -21650,8 +22664,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 30.09.2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287851.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/MLCF failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:51",
+   "error": null,
    "equity": {
     "shares": 1047562608.0,
     "face_value": 10.0,
@@ -22034,12 +23048,20 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "During the three-month period ended September 30, 2026, the Company sold 3,013 tractors, compared to 2,177 units in the same period last year, reflecting an increase of 38.4% in sales volume.",
+       "dir": "up",
+       "score": 4.0,
+       "pos": 12
+      }
+     ],
      "diag": {
       "pages": 48,
       "chars": 75507,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288353.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended 2026-09-30",
      "type": "report",
@@ -22058,8 +23080,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 2026-09-30",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288353.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/MTL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:51",
+   "error": null,
    "equity": {
     "shares": 399031894.0,
     "face_value": 5.0,
@@ -22391,12 +23413,20 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "However, the Company may face challenges due to uncertainties relating to inflation, rising raw material costs, higher taxes, road blockages and regional uncertainty.",
+       "dir": "up",
+       "score": 2.0,
+       "pos": 24
+      }
+     ],
      "diag": {
       "pages": 24,
       "chars": 2515,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287585.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -22412,8 +23442,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287585.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/MUREB failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:51",
+   "error": null,
    "equity": {
     "shares": 27663631.0,
     "face_value": 10.0,
@@ -22585,6 +23615,12 @@
    },
    "announcements": [
     {
+     "date": "2026-12-15",
+     "title": "INTIMATION REGARDING INCREASE IN SHAREHOLDING PURSUANT TO SUBDIVISION OF SHARE CAPITAL",
+     "tab": "Others",
+     "url": "https://dps.psx.com.pk/download/document/291051.pdf"
+    },
+    {
      "date": "2026-12-14",
      "title": "Credit of Ordinary Shares Pursuant to the Sub-Division of Shares under Section 85(1)(c) of the Companies Act, 2017",
      "tab": "Others",
@@ -22607,12 +23643,6 @@
      "title": "Notice of Closure of Share Transfer Books For Change of Face Value",
      "tab": "Others",
      "url": "https://dps.psx.com.pk/download/document/290260.pdf"
-    },
-    {
-     "date": "2026-11-27",
-     "title": "BOOK CLOSURE OF SUBDIVISION OF SHARES - NATIONAL FOODS LIMITED",
-     "tab": "Others",
-     "url": "https://dps.psx.com.pk/download/document/290210.pdf"
     },
     {
      "date": "2026-10-30",
@@ -22734,12 +23764,34 @@
      ],
      "one_offs": [
       {
-       "tag": "discontinued",
-       "text": "Earnings from discontinued operations include profit from A-1 Bags & Supplies Inc up to Q1 FY26 with NCI share 3."
+       "tag": "discontinued operations",
+       "text": "Profit after tax from continuing operations increased by 11% to PKR 888 million, while total profit after tax declined by 46% because the comparative quarter included PKR 833 million from discontinued operations."
+      }
+     ],
+     "explain": [
+      {
+       "text": "On an unconsolidated basis, profit after tax declined by 12% to PKR 916 million, mainly driven by the lower gross margins.",
+       "dir": "down",
+       "score": 8.5,
+       "pos": 52
       },
       {
-       "tag": "discontinued",
-       "text": "Profit after tax from continuing operations increased by 11% to PKR 888 million, while total profit after tax declined by 46% because the comparative quarter included PKR 833 million from discontinued operations."
+       "text": "Profit after tax from continuing operations increased by 11% to PKR 888 million, while total profit after tax declined by 46% because the comparative quarter included PKR 833 million from discontinued operations.",
+       "dir": "mixed",
+       "score": 8.0,
+       "pos": 51
+      },
+      {
+       "text": "Consolidated gross profit was broadly stable at PKR 3.9 billion; however, gross margin declined by 3.6 percentage points, reflecting higher packaging and freight costs that were not fully recovered through pricing during the quarter.",
+       "dir": "mixed",
+       "score": 7.5,
+       "pos": 50
+      },
+      {
+       "text": "Operating and financial performance The Group\u2019s consolidated net sales increased by 9% to PKR 11.1 billion, supported by growth in both local and international operations.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 49
       }
      ],
      "diag": {
@@ -22747,7 +23799,7 @@
       "chars": 102264,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287882.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -22766,8 +23818,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287882.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/NATF failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:52",
+   "error": null,
    "equity": {
     "shares": 1165576250.0,
     "face_value": 1.0,
@@ -23151,8 +24203,28 @@
      ],
      "one_offs": [
       {
-       "tag": "reversal",
+       "tag": "net reversal",
        "text": "For the nine\u2010month period under review, credit loss allowance amounted to a net reversal of PKR 6.0 Bn, as compared to a charge of PKR 0.9 Bn for the corresponding nine\u2010 month period of 2025. 3 \uf0a7 Taxation and Profit After\u2010tax Taxation charge for the period amounted to PKR 53.9 Bn as against PKR 76.1 Bn for 9M'25."
+      }
+     ],
+     "explain": [
+      {
+       "text": "Net assets stood at PKR 470.2 Bn as of September 30, 2026, compared to PKR 531.4 Bn at year\u2010end 2025, reflecting a decline mainly due to appropriation of profit for dividend payout.",
+       "dir": "down",
+       "score": 8.5,
+       "pos": 43
+      },
+      {
+       "text": "The increase in investments at cost was primarily attributable to Federal Government Securities measured at amortised cost, reflecting the Bank\u2019s investment strategy in the prevailing interest\u2010rate environment. 4 \uf0a7 Deposits & Funding As of September 30, 2026, total deposits amounted to PKR 4,012.7 Bn which is PKR 416.5 Bn or 9.4% lower than the Dec'25 levels of PKR 4,429.3 Bn.",
+       "dir": "mixed",
+       "score": 4.0,
+       "pos": 39
+      },
+      {
+       "text": "Likewise, on the back of average policy rate, the Bank\u2019s cost of funds for 9M'26 dropped to close at PKR 406.5 Bn, depicting a decrease of PKR 3.5 Bn or 0.8% as compared to PKR 410.0 Bn for the similar 9M period of 2025.",
+       "dir": "down",
+       "score": 3.5,
+       "pos": 26
       }
      ],
      "diag": {
@@ -23160,7 +24232,7 @@
       "chars": 269793,
       "has_director_word": true
      },
-     "attempts": 3,
+     "attempts": 4,
      "url": "https://dps.psx.com.pk/download/document/287533.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -23172,8 +24244,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287533.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/NBP failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:52",
+   "error": null,
    "equity": {
     "shares": 2127512862.0,
     "face_value": 10.0,
@@ -23505,18 +24577,13 @@
        "text": "The revenue of the company has increased due to increased generation demand from Power Purchaser as compared to same quarter last year, correspondingly increasing the raw material consumption."
       }
      ],
-     "one_offs": [
+     "one_offs": [],
+     "explain": [
       {
-       "tag": "arbitration",
-       "text": "Government of Pakistan has also agreed to unconditionally and irrevocably withdraw and extinguish all claims against the Company under the Arbitration Submission Agreement as more fully explained in note 9.1.1 (ix) to the annual published preceding financial statements of the Company for the year ended 30 June 2026. 2."
-      },
-      {
-       "tag": "court",
-       "text": "The Honourable Lahore High Court through its order dated 09 January 2017 has allowed initiation of adjudication proceedings after issuance of audit report."
-      },
-      {
-       "tag": "court",
-       "text": "The Honourable Lahore High Court declared on 09 November 2018 that the show cause notice was issued without having jurisdiction."
+       "text": "The revenue of the company has increased due to increased generation demand from Power Purchaser as compared to same quarter last year, correspondingly increasing the raw material consumption.",
+       "dir": "up",
+       "score": 2.0,
+       "pos": 5
       }
      ],
      "diag": {
@@ -23524,7 +24591,7 @@
       "chars": 33224,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288007.pdf",
      "title": "Transmission of Quarterly Financial Statements for the period ended September 30,2026",
      "type": "report",
@@ -23540,8 +24607,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the period ended September 30,2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288007.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/NCPL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:52",
+   "error": null,
    "equity": {
     "shares": 367346939.0,
     "face_value": 10.0,
@@ -23845,18 +24912,13 @@
        "text": "However, at the operating profit level, this improvement was reduced to 5.9% mainly due to increased investment behind our brands and higher distribution costs, driven by fuel prices."
       }
      ],
-     "one_offs": [
+     "one_offs": [],
+     "explain": [
       {
-       "tag": "prior year",
-       "text": "Business Performance Review: Net sales for the nine-month period ended September 30, 2026, amounted to PKR 160 billion, representing an increase of 6.3% compared to the same period of the prior year."
-      },
-      {
-       "tag": "prior year",
-       "text": "An improved topline, disciplined overhead management, and continuous focus on value chain optimization initiatives have resulted in an increase of 8.1% in gross profit as compared to the same period of the prior year."
-      },
-      {
-       "tag": "prior year",
-       "text": "Net profit after tax improved by 3.1% as compared to the same period of the prior year, despite the impact of higher taxation expense."
+       "text": "However, at the operating profit level, this improvement was reduced to 5.9% mainly due to increased investment behind our brands and higher distribution costs, driven by fuel prices.",
+       "dir": "mixed",
+       "score": 9.5,
+       "pos": 6
       }
      ],
      "diag": {
@@ -23864,7 +24926,7 @@
       "chars": 32505,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/286984.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -23881,8 +24943,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/286984.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/NESTLE failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:52",
+   "error": null,
    "equity": {
     "shares": 45349584.0,
     "face_value": 10.0,
@@ -24286,10 +25348,13 @@
        "text": "This growth was primarily due to increase in export sales by Rs. 5.498 billion from Rs. 25.018 billion to Rs. 30.516 billion."
       }
      ],
-     "one_offs": [
+     "one_offs": [],
+     "explain": [
       {
-       "tag": "court",
-       "text": "Aurangzeb Khan, Advocate, Chamber No. 6, District Court, Faisalabad."
+       "text": "This growth was primarily due to increase in export sales by Rs. 5.498 billion from Rs. 25.018 billion to Rs. 30.516 billion.",
+       "dir": "up",
+       "score": 4.5,
+       "pos": 19
       }
      ],
      "diag": {
@@ -24297,7 +25362,7 @@
       "chars": 122794,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288136.pdf",
      "title": "Transmission of Quarterly Financial Statements for the period ended September 30,2026",
      "type": "report",
@@ -24316,8 +25381,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the period ended September 30,2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288136.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/NML failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:52",
+   "error": null,
    "equity": {
     "shares": 351599848.0,
     "face_value": 10.0,
@@ -24479,8 +25544,8 @@
    "announcements": [],
    "history": {},
    "latest_result_url": null,
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/NOVENTRA failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:52",
+   "error": null,
    "equity": {
     "shares": 1514207200.0,
     "face_value": 10.0,
@@ -24829,18 +25894,31 @@
        "text": "Consequently, other income decreased to Rs. 113 million from a comparatively higher other income of Rs. 436 million, during same period last year, due to utilization of surplus funds in acquisition of long-term investment in the aforementioned companies."
       }
      ],
-     "one_offs": [
+     "one_offs": [],
+     "explain": [
       {
-       "tag": "arbitration",
-       "text": "Government of Pakistan has also agreed to unconditionally and irrevocably withdraw and extinguish all claims against the Company under the Arbitration Submission Agreement as more fully explained in note 10.1.1(vi) to the preceding annual published financial statements of the Company for the year ended 30 June 2026. 2."
+       "text": "The decline in profit is mainly attributable to lower other income which is partly offset by recognizing the share of profit (amounting Rs.210 million) from the associated company, as per the equity method of accounting. sector, adversely affecting the Company's liquidity and increasing its reliance on short term borrowings to meet working capital requirements.",
+       "dir": "mixed",
+       "score": 7.5,
+       "pos": 11
       },
       {
-       "tag": "super tax",
-       "text": "Subsequent to the reporting period, on 15 October 2026 the Company filed a reference before the Honourable Lahore June 2026, DCIR raised another demand of Rupees 2.824 million relating to default surcharge on aforementioned super tax."
+       "text": "Nishat Power Lim FINANCIAL PERFORMANCE 2025: Rs. 1,672 million), an increase of 393%, mainly due to higher dispatch resulting from the improved capacity factor.",
+       "dir": "up",
+       "score": 5.5,
+       "pos": 88
       },
       {
-       "tag": "super tax",
-       "text": "Through its order dated 29 September 2026, ATIR annulled the default surcharge order, holding that default surcharge shall be charged only on the tax finally determined as unpaid upon re-computation of the super tax liability."
+       "text": "Cost of sales increased accordingly to Rs. 7,730 million (September 2025: Rs. 1,282 million) on account of higher generation and the resulting fuel consumption.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 4
+      },
+      {
+       "text": "Consequently, other income decreased to Rs. 113 million from a comparatively higher other income of Rs. 436 million, during same period last year, due to utilization of surplus funds in acquisition of long-term investment in the aforementioned companies.",
+       "dir": "mixed",
+       "score": -1.0,
+       "pos": 7
       }
      ],
      "diag": {
@@ -24848,7 +25926,7 @@
       "chars": 41179,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288158.pdf",
      "title": "Transmission of Quarterly Financial Statements for the period  ended September 30,2026",
      "type": "report",
@@ -24867,8 +25945,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the period  ended September 30,2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288158.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/NPL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:52",
+   "error": null,
    "equity": {
     "shares": 354088500.0,
     "face_value": 10.0,
@@ -25218,10 +26296,31 @@
        "text": "Profitability was partly offset by higher operating expenses, mainly amortization, rent, fees and taxes, and depreciation, and by higher exploration and prospecting expenditure."
       }
      ],
-     "one_offs": [
+     "one_offs": [],
+     "explain": [
       {
-       "tag": "court",
-       "text": "Pursuant to the decision of the Honorable Supreme Court of Pakistan in 2022, during the quarter the entire share holding held by OGDCL Employees\u2019 Enpowerment Trust (OEET) has been transferred back to GoP."
+       "text": "Higher sales are primarily attributable to favorable price and volume variances partially offset by appreciation of the Pak Rupee against the US Dollar and the adverse impact of forced production curtailment by SNGPL and UPL amounting to Rs 9.721 billion.",
+       "dir": "up",
+       "score": 7.0,
+       "pos": 80
+      },
+      {
+       "text": "The curtailment reflected lower gas offtake by SNGPL, owing to system constraints, from the operated Qadirpur, Nashpa and Bettani fields and the non-operated TAL, Waziristan and Adhi fields, and lower offtake by UPL from the Uch field owing to reduced demand from the power purchaser.",
+       "dir": "down",
+       "score": 2.5,
+       "pos": 41
+      },
+      {
+       "text": "Profitability was partly offset by higher operating expenses, mainly amortization, rent, fees and taxes, and depreciation, and by higher exploration and prospecting expenditure.",
+       "dir": "up",
+       "score": 2.5,
+       "pos": 82
+      },
+      {
+       "text": "These were partially compensated by higher finance and other income, primarily interest income on investments and bank deposits.",
+       "dir": "up",
+       "score": 2.0,
+       "pos": 83
       }
      ],
      "diag": {
@@ -25229,7 +26328,7 @@
       "chars": 154013,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288050.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -25248,8 +26347,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288050.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/OGDC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:52",
+   "error": null,
    "equity": {
     "shares": 4300928400.0,
     "face_value": 10.0,
@@ -25582,12 +26681,68 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Gross profit increased by 8.18% to Rs. 13,748 million from Rs. 12,709 million, reflecting improved operational efficiency, effective cost management, and optimized procurement practices.",
+       "dir": "up",
+       "score": 7.0,
+       "pos": 50
+      },
+      {
+       "text": "Cement dispatches also rose by 2.8% to approximately 8.5 million tonnes, driven by stronger domestic demand, which offset lower exports.",
+       "dir": "mixed",
+       "score": 4.0,
+       "pos": 26
+      },
+      {
+       "text": "Automobile production rose by 57.0%, supported by growth in wearing apparel, tobacco and electrical equipment.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 24
+      },
+      {
+       "text": "Financial charges also declined by Rs. 11 million due to lower borrowing costs and improved working capital management.",
+       "dir": "mixed",
+       "score": 3.5,
+       "pos": 51
+      },
+      {
+       "text": "This growth was supported by higher sales volumes, an improved product mix, and better market demand amid easing inflation and declining interest rates.",
+       "dir": "mixed",
+       "score": 2.5,
+       "pos": 49
+      },
+      {
+       "text": "This growth was supported by higher sales volumes, a favorable product mix, and improved market reach, alongside a gradual recovery in consumer confidence and demand.",
+       "dir": "up",
+       "score": 2.5,
+       "pos": 55
+      },
+      {
+       "text": "The increase primarily reflected higher global oil prices and their impact on domestic energy, transport and food costs.",
+       "dir": "up",
+       "score": 2.0,
+       "pos": 28
+      },
+      {
+       "text": "Sales growth was driven by rising urbanization, changing customer preferences, and increased consumer purchasing power.",
+       "dir": "up",
+       "score": 1.5,
+       "pos": 48
+      },
+      {
+       "text": "This growth was supported by continued demand for transmission and distribution infrastructure, investments in the energy sector, and increased activity in industrial and construction-related segments.",
+       "dir": "up",
+       "score": 1.5,
+       "pos": 60
+      }
+     ],
      "diag": {
       "pages": 18,
       "chars": 35976,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/289222.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
      "type": "report",
@@ -25606,8 +26761,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/289222.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/PAEL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:52",
+   "error": null,
    "equity": {
     "shares": 923649501.0,
     "face_value": 10.0,
@@ -25936,12 +27091,26 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Gross Profit increased by 23%, while Operating Profit grew by 21%, reflecting strong commercial performance and a continued focus on operational efficiency.",
+       "dir": "up",
+       "score": 7.0,
+       "pos": 23
+      },
+      {
+       "text": "Domestic cigarette volumes increased by 22% compared with the corresponding period last year, supported by improved operating conditions for the legitimate industry as the Government continued its enforcement against illicit trade.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 10
+      }
+     ],
      "diag": {
       "pages": 39,
       "chars": 61714,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287820.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended 30-09-2026",
      "type": "report",
@@ -25975,8 +27144,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287820.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/PAKT failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:52",
+   "error": null,
    "equity": {
     "shares": 255493792.0,
     "face_value": 10.0,
@@ -26299,8 +27468,22 @@
      ],
      "one_offs": [
       {
-       "tag": "reversal",
+       "tag": "net reversal",
        "text": "In accordance with IFRS 9, the Company recorded a net reversal of Rs. 0.59 million in provisions for potential lease and loan losses, reflecting an improvement in the assessed credit quality of the portfolio."
+      }
+     ],
+     "explain": [
+      {
+       "text": "However, profit after taxation decreased to Rs. 11.47 million from Rs. 12.41 million, primarily due to an increase in the tax provision.",
+       "dir": "mixed",
+       "score": 9.0,
+       "pos": 16
+      },
+      {
+       "text": "However, this increase was more than offset by a significant reduction in finance costs, which declined to Rs. 0.69 million from Rs. 2.20 million in the corresponding period of the previous year, primarily due to lower utilisation of borrowing facilities during the period.",
+       "dir": "mixed",
+       "score": 5.5,
+       "pos": 19
       }
      ],
      "diag": {
@@ -26308,7 +27491,7 @@
       "chars": 32278,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287616.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -26327,8 +27510,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287616.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/PGLC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:52",
+   "error": null,
    "equity": {
     "shares": 49471110.0,
     "face_value": 10.0,
@@ -26591,10 +27774,19 @@
        "text": "FINANCIAL PERFORMANCE During the period, the Company reported a net profit after tax, reflecting a significant improvement in financial performance, primarily supported by higher cargo volumes and stronger terminal activity during the year."
       }
      ],
-     "one_offs": [
+     "one_offs": [],
+     "explain": [
       {
-       "tag": "court",
-       "text": "Adnan Ahmed Yousuf Adil Chartered Accountants Cavish Court, A-35, Block 7 & 8, KCHSU Shahrah-e-Faisal, Karachi-75350, Pakistan PAKISTAN INTERNATIONAL BULK TERMINAL LIMITED 04 Directors' Report The Directors are pleased to present the condensed interim financial statements of Pakistan International Bulk Terminal Limited (the \"Company\") for the period ended September 30, 2026."
+       "text": "FINANCIAL PERFORMANCE During the period, the Company reported a net profit after tax, reflecting a significant improvement in financial performance, primarily supported by higher cargo volumes and stronger terminal activity during the year.",
+       "dir": "up",
+       "score": 7.5,
+       "pos": 9
+      },
+      {
+       "text": "The increase in cargo volumes was supported by developments in the regional energy and supply environment, including disruptions in regional energy supplies, constraints in the availability of re- gasified liquefied natural gas (RLNG) in Pakistan, and the closure of the Pakistan-Afghanistan border, which contributed to greater reliance on coal as an alternative energy source.",
+       "dir": "up",
+       "score": -0.5,
+       "pos": 7
       }
      ],
      "diag": {
@@ -26602,7 +27794,7 @@
       "chars": 7041,
       "has_director_word": true
      },
-     "attempts": 3,
+     "attempts": 4,
      "url": "https://dps.psx.com.pk/download/document/287885.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -26616,8 +27808,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287885.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/PIBTL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:53",
+   "error": null,
    "equity": {
     "shares": 1786092772.0,
     "face_value": 10.0,
@@ -26964,22 +28156,31 @@
        "text": "Owing to above factors, net profit after tax recorded 73.37% growth to Rs. 2,208.9 million (SPLY: Rs. 1,274.1 million), despite higher taxation charge, which included super tax and current tax provisions."
       }
      ],
-     "one_offs": [
+     "one_offs": [],
+     "explain": [
       {
-       "tag": "court",
-       "text": "DIRECTORS\u2019 REPORT TO THE SHAREHOLDERS FINANCIAL STATEMENTS 4 Regarding mineral royalty, the appeal challenging the Punjab Government\u2019s revision of the royalty rate from Rs. 250 per ton to 6% of the ex-factory price remains pending before the Federal Constitutional Court."
+       "text": "After other expenses of Rs. 188.1 million, mainly on account of provisions for WPPF and WWF, operating profit increased by 52.5% to Rs. 3,373.4 million.",
+       "dir": "up",
+       "score": 8.0,
+       "pos": 12
       },
       {
-       "tag": "court",
-       "text": "In accordance with the Court\u2019s directions, the Company continues to pay royalty at Rs. 182.50 per ton, secures the differential amount through bank guarantees, and is recording full provision in financial statements."
+       "text": "During the period under review, the cost of sales increased by 19.89%, primarily driven by higher sales volume and rising input costs specifically fuel component.",
+       "dir": "up",
+       "score": 6.0,
+       "pos": 6
       },
       {
-       "tag": "super tax",
-       "text": "Owing to above factors, net profit after tax recorded 73.37% growth to Rs. 2,208.9 million (SPLY: Rs. 1,274.1 million), despite higher taxation charge, which included super tax and current tax provisions."
+       "text": "Finance costs turned into net finance income during the period from Rs. 214.3 million charges during comparative period, reflecting the Company\u2019s effective financial management and debt-free balance sheet.",
+       "dir": "mixed",
+       "score": 4.0,
+       "pos": 13
       },
       {
-       "tag": "court",
-       "text": "The proposed effective date is July 1, 2026, or such other date as the Lahore High Court may fix."
+       "text": "Owing to above factors, net profit after tax recorded 73.37% growth to Rs. 2,208.9 million (SPLY: Rs. 1,274.1 million), despite higher taxation charge, which included super tax and current tax provisions.",
+       "dir": "up",
+       "score": 4.0,
+       "pos": 14
       }
      ],
      "diag": {
@@ -26987,7 +28188,7 @@
       "chars": 37393,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288180.pdf",
      "title": "Transmission of Quarterly Report for the period ended 300926",
      "type": "report",
@@ -27006,8 +28207,8 @@
    "review_title": "Transmission of Quarterly Report for the period ended 300926",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288180.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/PIOC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:53",
+   "error": null,
    "equity": {
     "shares": 227148793.0,
     "face_value": 10.0,
@@ -27358,20 +28559,70 @@
      ],
      "one_offs": [
       {
-       "tag": "court",
-       "text": "Based on the judgment of the Federal Constitutional Court of Pakistan dated April 29, 2026 and management's assessment of the relevant provisions of the Income Tax Ordinance, 2001, capital gains arising on disposal of the relevant investments are considered exempt from tax, subject to compliance with the applicable holding period requirements."
-      },
-      {
-       "tag": "unrealised",
-       "text": "Accordingly, the deferred tax liability of Rs 2,326.588 million previously recognised in respect of such unrealised fair value gains was reversed during the period."
-      },
-      {
-       "tag": "one-time",
+       "tag": "one time",
        "text": "Other income also includes a one-time net gain on account of settlement arrangement on Sindh Infrastructure Development Cess (SIDC) amounting to Rs.1,076 million."
+      }
+     ],
+     "explain": [
+      {
+       "text": "HPL has generated profit before tax of Rs 3,698 million during the first half of the year 2026 as compared to Rs 2,346 million in the comparable period of the prior year, representing an increase of 58%, primarily driven by expansion in gross margins reflecting a favourable product mix.",
+       "dir": "up",
+       "score": 9.5,
+       "pos": 87
       },
       {
-       "tag": "prior year",
-       "text": "PCL has achieved net sales of Rs 30,378 million during the first half of the year 2026 as compared to Rs 25,844 million in the comparable period of the prior year representing increase of 18%."
+       "text": "The profit growth is lower than the revenue growth primarily on account of higher raw material costs resulting in gross margin compression, and a near doubling of financial charges reflecting higher utilisation of short\ufffeterm working capital facilities.",
+       "dir": "mixed",
+       "score": 8.0,
+       "pos": 63
+      },
+      {
+       "text": "The improvement is primarily attributable to significant growth in sales volumes and an expansion in gross margins, reflecting the operational benefits of the expanded BOPP capacity, complemented by lower finance costs and one-time SIDC adjustment of Rs 444 million.",
+       "dir": "mixed",
+       "score": 7.0,
+       "pos": 78
+      },
+      {
+       "text": "The improvement in operating profit is primarily attributable to a substantial recovery in the Paper & Board, Plastics and Corn Starch segments together with continued growth in the Pharmaceutical segment which was partly offset by lower results in the Packaging and Ink divisions.",
+       "dir": "mixed",
+       "score": 6.5,
+       "pos": 40
+      },
+      {
+       "text": "The increased dividends were offset by the increase in finance cost by 62% mainly on account of increase in borrowings of the Company made last year for making investments in group companies.",
+       "dir": "up",
+       "score": 5.5,
+       "pos": 16
+      },
+      {
+       "text": "The significant improvement is primarily attributable to higher sales volumes, a substantial reduction in raw material costs through more efficient corn procurement, and lower finance costs on account of declining markup rates.",
+       "dir": "mixed",
+       "score": 5.0,
+       "pos": 73
+      },
+      {
+       "text": "The significant reduction in loss is primarily attributable to an improvement in gross margins and lower finance costs on account of declining markup rates.",
+       "dir": "mixed",
+       "score": 4.5,
+       "pos": 53
+      },
+      {
+       "text": "Investment income increased to Rs 936 million (2025: Rs 110 million) on account of a higher dividend from the Group's investment in Nestl\u00e9 Pakistan Limited.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 43
+      },
+      {
+       "text": "This is mainly due to product mix variation, increased finance cost and depreciation expense on account of the new factory at Kasur.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 58
+      },
+      {
+       "text": "The improvement is primarily attributable to lower finance costs and higher other income.",
+       "dir": "mixed",
+       "score": 3.0,
+       "pos": 69
       }
      ],
      "diag": {
@@ -27379,7 +28630,7 @@
       "chars": 71107,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/281960.pdf",
      "title": "Transmission of Half Yearly Report for the Period Ended 30 June 2026",
      "type": "report",
@@ -27475,8 +28726,8 @@
    "review_title": "Transmission of Half Yearly Report for the Period Ended 30 June 2026",
    "review_date": "2026-06-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287482.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/PKGS failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:53",
+   "error": null,
    "equity": {
     "shares": 89379504.0,
     "face_value": 10.0,
@@ -27867,12 +29118,32 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Other income increased by 58% to Rs 2,939 million, mainly due to higher income on bank deposits and mutual-fund investments.",
+       "dir": "up",
+       "score": 5.0,
+       "pos": 28
+      },
+      {
+       "text": "The increase was principally driven by higher realized prices for crude oil and gas, which increased by 31% and 10% respectively.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 23
+      },
+      {
+       "text": "Consequently, gross profit increased by 24% to Rs 10,574 million, notwithstanding a 29% increase in cost of sales, primarily attributable to higher operating costs and royalty charges.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 25
+      }
+     ],
      "diag": {
       "pages": 48,
       "chars": 70292,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287836.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
      "type": "report",
@@ -27891,8 +29162,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287836.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/POL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:53",
+   "error": null,
    "equity": {
     "shares": 283855104.0,
     "face_value": 10.0,
@@ -28224,12 +29495,38 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Basic earnings per share (EPS) improved to Rs. 0.80 from Rs. 0.60, reflecting the Company's continued improvement in profitability and financial performance.",
+       "dir": "up",
+       "score": 6.5,
+       "pos": 26
+      },
+      {
+       "text": "Domestic dispatches increased by 7.82%, supported by revival in private sector construction activity, driven by lower borrowing costs and government home financing schemes.",
+       "dir": "mixed",
+       "score": 5.0,
+       "pos": 16
+      },
+      {
+       "text": "Net finance costs declined by 18.68% to Rs. 410 million from Rs. 505 million in the corresponding period last year, supported by lower borrowing levels, reduced interest rates and prudent financial management.",
+       "dir": "down",
+       "score": 3.5,
+       "pos": 24
+      },
+      {
+       "text": "However, inflationary pressures resurfaced, driven by higher global commodity and petroleum prices amid geopolitical tensions in the Middle East.",
+       "dir": "mixed",
+       "score": 1.5,
+       "pos": 13
+      }
+     ],
      "diag": {
       "pages": 21,
       "chars": 34305,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288077.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -28248,8 +29545,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288077.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/POWER failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:53",
+   "error": null,
    "equity": {
     "shares": 1291733004.0,
     "face_value": 10.0,
@@ -28563,12 +29860,50 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Ton 49,385 9,567 Profitability Profitability increased by 26% compared to the corresponding period, primarily driven by higher sales revenue (as explained above) and increased other income resulting from higher interest on improved liquidity.",
+       "dir": "up",
+       "score": 6.5,
+       "pos": 9
+      },
+      {
+       "text": "The increase is primarily attributable to positive volume variance amounting to Rs 12,272 million, coupled with positive price variance of Rs 4,914 million.",
+       "dir": "up",
+       "score": 5.0,
+       "pos": 6
+      },
+      {
+       "text": "Positive volume variance is mainly attributable to higher sales volumes amid easing of gas curtailment on SNGPL\u2019s network at Nashpa, Tal and Sui fields, coupled with additional production from discovery wells of Nashpa, Tal, Dhok Sultan and Gambat South.",
+       "dir": "up",
+       "score": 4.0,
+       "pos": 7
+      },
+      {
+       "text": "Producing Fields Sui The field maintained strong operational performance during the first quarter of FY 2026-27, achieving average gas sales of 182 MMscfd compared to 159 MMscfd during the corresponding period owing to higher gas off takes by SNGPL amid easing of gas curtailment.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 43
+      },
+      {
+       "text": "Average gas sales improved to ~115 MMscfd compared to ~108 MMscfd during the corresponding period owing to higher gas off-takes by GENCO-II.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 50
+      },
+      {
+       "text": "This performance was supported by stable and efficient operations at the Sui Field Gas Compressor Station and Sui Purification Plant, enabling the field to sustain production in line with its operational targets.",
+       "dir": "down",
+       "score": 1.5,
+       "pos": 44
+      }
+     ],
      "diag": {
       "pages": 54,
       "chars": 30097,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287983.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -28587,8 +29922,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287983.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/PPL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:53",
+   "error": null,
    "equity": {
     "shares": 2720967548.0,
     "face_value": 10.0,
@@ -28893,12 +30228,32 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Profit before tax was PKR. 1,556 million, primarily due to the decrease in the finance cost as compared to the PKR 944 million in the same period last year.",
+       "dir": "down",
+       "score": 8.5,
+       "pos": 28
+      },
+      {
+       "text": "During the period, the Company achieved net revenue of PKR 12,945 million, reflecting an increase of PKR 1,557 million from PKR 11,388 million in comparison with the corresponding period last year.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 26
+      },
+      {
+       "text": "Key indicators pointed to improving fundamentals, including a notable easing of inflationary pressures, largely attributed to the decline in energy and food prices.",
+       "dir": "mixed",
+       "score": 2.5,
+       "pos": 12
+      }
+     ],
      "diag": {
       "pages": 56,
       "chars": 110464,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/253189.pdf",
      "title": "Transmission of Quarterly Report for the period ended March 31, 2025",
      "type": "report",
@@ -28917,8 +30272,8 @@
    "review_title": "Transmission of Quarterly Report for the period ended March 31, 2025",
    "review_date": "2025-03-31",
    "latest_result_url": "https://dps.psx.com.pk/download/document/253189.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/PSEL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:53",
+   "error": null,
    "equity": {
     "shares": 32524250.0,
     "face_value": 10.0,
@@ -29316,10 +30671,13 @@
        "text": "The performance was driven by higher sales volumes and an improved product mix, partly offset by higher finance costs."
       }
      ],
-     "one_offs": [
+     "one_offs": [],
+     "explain": [
       {
-       "tag": "settlement",
-       "text": "The Board welcomes the Government of Pakistan\u2019s plan for circular debt reduction and the settlement of other receivables."
+       "text": "The performance was driven by higher sales volumes and an improved product mix, partly offset by higher finance costs.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 19
       }
      ],
      "diag": {
@@ -29327,7 +30685,7 @@
       "chars": 16724,
       "has_director_word": false
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287807.pdf",
      "title": "Transmission of Quarterly Report for the period ended September 30, 2026",
      "type": "report",
@@ -29346,8 +30704,8 @@
    "review_title": "Transmission of Quarterly Report for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287807.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/PSO failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:54",
+   "error": null,
    "equity": {
     "shares": 469473300.0,
     "face_value": 10.0,
@@ -29719,12 +31077,13 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [],
      "diag": {
       "pages": 41,
       "chars": 63459,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288268.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -29743,8 +31102,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288268.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/PSX failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:54",
+   "error": null,
    "equity": {
     "shares": 801476600.0,
     "face_value": 10.0,
@@ -30064,12 +31423,62 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Consolidated operating profit grew by 181% YoY, while the Group reported a net profit of Rs. 4.7 billion, reflecting the benefits of the successful amalgamation, coupled with continued operational efficiencies and revenue growth.",
+       "dir": "up",
+       "score": 7.5,
+       "pos": 6
+      },
+      {
+       "text": "Ubank generated revenue of Rs. 18.3 billion and reported operating profit during the period, compared to operating loss in the corresponding period last year, reflecting an improvement in its operating performance.",
+       "dir": "mixed",
+       "score": 7.5,
+       "pos": 11
+      },
+      {
+       "text": "PTCL posted operating profit of Rs. 11 billion and reported net profit of Rs. 3 billion, reflecting a 343% YoY improvement.",
+       "dir": "up",
+       "score": 7.0,
+       "pos": 8
+      },
+      {
+       "text": "PTML reported an operating profit of Rs. 33.5 billion, representing a 181% YoY increase, reflecting the positive impact of the Telenor Pakistan amalgamation, together with higher revenues and improved operating performance.",
+       "dir": "up",
+       "score": 6.5,
+       "pos": 10
+      },
+      {
+       "text": "Consolidated revenue grew by 62% YoY, primarily driven by sustained growth in the fixed broadband, enterprise and wholesale segments, along with strong mobile segment performance following the successful amalgamation of Ufone and Telenor under PTML.",
+       "dir": "up",
+       "score": 5.5,
+       "pos": 5
+      },
+      {
+       "text": "PTCL revenue grew by 9% YoY, driven by a 26% increase in Flash Fiber revenue and a 15% growth in Business Solutions, supported by 13% growth in Carrier & Wholesale services while international business revenue has increased by 11% YoY.",
+       "dir": "up",
+       "score": 5.5,
+       "pos": 7
+      },
+      {
+       "text": "Mobile business (PTML) revenue increased by 139% year-on-year (YoY), driven by the consolidation of Telenor Pakistan following the amalgamation, along with continued growth across the Corporate and Retail segments.",
+       "dir": "up",
+       "score": 4.5,
+       "pos": 9
+      },
+      {
+       "text": "Despite these challenges, demand for high-speed broadband, enterprise ICT solutions, cloud services and digital connectivity remained robust, reflecting sustained digital adoption and increasing data consumption across consumer and enterprise segments.",
+       "dir": "up",
+       "score": 1.5,
+       "pos": 2
+      }
+     ],
      "diag": {
       "pages": 54,
       "chars": 104412,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288113.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -30088,8 +31497,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288113.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/PTC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:54",
+   "error": null,
    "equity": {
     "shares": 3774000000.0,
     "face_value": 10.0,
@@ -30415,12 +31824,20 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "The growth in sales revenue, despite of decline in sales volume in the four-wheeler segment, was attributable to a favorable product mix in the four-wheeler segment, supplemented by a higher sales volume in the three-wheeler segment.",
+       "dir": "mixed",
+       "score": 4.0,
+       "pos": 27
+      }
+     ],
      "diag": {
       "pages": 26,
       "chars": 39524,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287650.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -30439,8 +31856,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287650.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/SAZEW failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:54",
+   "error": null,
    "equity": {
     "shares": 60445961.0,
     "face_value": 10.0,
@@ -30763,12 +32180,32 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Revenue was lower by PKR 9.8bn primarily due to lower interest rates.",
+       "dir": "down",
+       "score": 4.5,
+       "pos": 47
+      },
+      {
+       "text": "Economy Economy has demonstrated clear signs of stabilization and growing resilience with GDP growth of 3.65% in FY-26 attributed to prudent policy management, lower policy rate, a stable exchange rate and moderate inflation despite elevated global oil prices and supply chain disruptions.",
+       "dir": "mixed",
+       "score": 3.5,
+       "pos": 16
+      },
+      {
+       "text": "Total expenses declined by 1% from comparative period reflecting strong cost discipline despite investment in our people and infrastructure.",
+       "dir": "mixed",
+       "score": 3.5,
+       "pos": 48
+      }
+     ],
      "diag": {
       "pages": 40,
       "chars": 104586,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287666.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -30787,8 +32224,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287666.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/SCBPL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:54",
+   "error": null,
    "equity": {
     "shares": 3871585021.0,
     "face_value": 10.0,
@@ -31189,12 +32626,50 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Profit from operations increased by 22% year-on-year, driven by higher sales and improved gross profit margins, partially offset by a modest increase in operating expenses.",
+       "dir": "up",
+       "score": 9.0,
+       "pos": 49
+      },
+      {
+       "text": "The Group recorded a profit after tax of Rs. 1,195 million, reflecting a growth of 31% compared to Rs. 914 million in the corresponding period last year.",
+       "dir": "up",
+       "score": 7.0,
+       "pos": 50
+      },
+      {
+       "text": "Financial highlights The Company reported revenue of Rs. 8.45 billion, reflecting a marginal decline compared to the corresponding period last year.",
+       "dir": "down",
+       "score": 3.5,
+       "pos": 3
+      },
+      {
+       "text": "Distribution and administrative expenses declined by 3% year-on-year, reflecting the Company\u2019s continued focus on cost discipline and operational efficiency.",
+       "dir": "down",
+       "score": 3.5,
+       "pos": 8
+      },
+      {
+       "text": "Financial highlights The Group reported revenue of Rs. 11.18 billion, reflecting a growth of 15.24% over last year.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 45
+      },
+      {
+       "text": "This improvement was primarily driven by price adjustments and a favorable shift in the product mix.",
+       "dir": "up",
+       "score": 2.5,
+       "pos": 48
+      }
+     ],
      "diag": {
       "pages": 43,
       "chars": 75041,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287878.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended 30/09/2026",
      "type": "report",
@@ -31213,8 +32688,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 30/09/2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287878.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/SEARL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:54",
+   "error": null,
    "equity": {
     "shares": 588218590.0,
     "face_value": 10.0,
@@ -31475,12 +32950,20 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Operating costs increased from Rs. 6,375 million to Rs. 7,380 million, primarily reflecting the higher level of business activity and rising operational expenses.",
+       "dir": "up",
+       "score": 4.5,
+       "pos": 7
+      }
+     ],
      "diag": {
       "pages": 55,
       "chars": 71424,
       "has_director_word": true
      },
-     "attempts": 3,
+     "attempts": 4,
      "url": "https://dps.psx.com.pk/download/document/287515.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
      "type": "report",
@@ -31495,8 +32978,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287515.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/SHFA failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:54",
+   "error": null,
    "equity": {
     "shares": 63293243.0,
     "face_value": 10.0,
@@ -31828,10 +33311,14 @@
       {
        "tag": "super tax",
        "text": "Accordingly, there was no UFG disallowance in the reported period. \uf0a7 Decrease in Super tax rate from 10% to 8%."
-      },
+      }
+     ],
+     "explain": [
       {
-       "tag": "flood",
-       "text": "Rehabilitation and Protection Measure, Transmission Pipelines near Jalalpur Pirwala, Multan Permanent rehabilitation and protective work on the 36\" dia old, 30\" dia and 24\u201d dia flood-affected pipeline section near Jalalpur Pirwala is in progress."
+       "text": "The gain / loss amounting to Rs 7,873.850 million (June 30, 2026: Rs 7,873.850 million) owing to the difference between the current and historical rates is required to be passed on to the Company.",
+       "dir": "down",
+       "score": 3.5,
+       "pos": 106
       }
      ],
      "diag": {
@@ -31839,7 +33326,7 @@
       "chars": 58886,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/290267.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
      "type": "report",
@@ -31856,8 +33343,8 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290267.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/SNGP failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:54",
+   "error": null,
    "equity": {
     "shares": 634216665.0,
     "face_value": 10.0,
@@ -32159,14 +33646,19 @@
        "text": "Real GDP grew by a provisional 3.7% in FY2026, supported by 5.0% growth in Large-Scale Manufacturing."
       }
      ],
-     "one_offs": [
+     "one_offs": [],
+     "explain": [
       {
-       "tag": "retrospectively",
-       "text": "Accordingly, as required by IAS 33 \u2018Earnings per Share\u2019, the weighted average number of ordinary shares and earnings per share for all periods presented have been retrospectively adjusted for the share split."
+       "text": "Net profit after tax increase substantially to Rs. 1,955 million from Rs. 578 million in the prior year, driven primarily by higher dividend income from associated companies and lower finance costs.",
+       "dir": "mixed",
+       "score": 8.0,
+       "pos": 18
       },
       {
-       "tag": "prior year",
-       "text": "Net profit after tax increase substantially to Rs. 1,955 million from Rs. 578 million in the prior year, driven primarily by higher dividend income from associated companies and lower finance costs."
+       "text": "Supported by disciplined pricing and manufacturing efficiencies, gross profit increased by 46% to Rs. 23.4 billion from Rs. 16.0 billion (expanding gross margin from 20.6% to 23.2%).",
+       "dir": "up",
+       "score": 7.0,
+       "pos": 26
       }
      ],
      "diag": {
@@ -32174,7 +33666,7 @@
       "chars": 127323,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287955.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -32208,8 +33700,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287955.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/SRVI failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:55",
+   "error": null,
    "equity": {
     "shares": 469875000.0,
     "face_value": 1.0,
@@ -32381,6 +33873,12 @@
    },
    "announcements": [
     {
+     "date": "2026-12-15",
+     "title": "Notice of Corporate Briefing Session",
+     "tab": "Others",
+     "url": "https://dps.psx.com.pk/download/document/291062.pdf"
+    },
+    {
      "date": "2026-11-30",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "tab": "Financial Results",
@@ -32445,12 +33943,6 @@
      "title": "Board Meeting",
      "tab": "Board Meetings",
      "url": "https://dps.psx.com.pk/download/document/287500.pdf"
-    },
-    {
-     "date": "2026-10-27",
-     "title": "Application for Extension of Time for Submission of 1st Quarter Accounts for the Period Ended September 30, 2026",
-     "tab": "Financial Results",
-     "url": "https://dps.psx.com.pk/download/document/286987.pdf"
     }
    ],
    "history": {
@@ -32608,12 +34100,26 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "The Key highlight was the Profit despite strict challenges due to drastic reduction in bulk business (Captive Power Plants), coupled with the challenge of limitations in RLNG/Indigenous gas availability arising from the US-Iran war, reflecting strong commitment to operational discipline and business ethics.",
+       "dir": "mixed",
+       "score": 5.5,
+       "pos": 11
+      },
+      {
+       "text": "Indigenous gas supplies declined from 638 MMCFD to 615 MMCFD compared to the first quarter of last year, alongside a 3,833 MMCF reduction in sales to Captive Power customers due to higher tariffs and off-grid levies, a segment characterized by lower UFG.",
+       "dir": "mixed",
+       "score": 3.5,
+       "pos": 16
+      }
+     ],
      "diag": {
       "pages": 80,
       "chars": 146256,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/290308.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -32632,8 +34138,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290308.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/SSGC failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:55",
+   "error": null,
    "equity": {
     "shares": 880916309.0,
     "face_value": 10.0,
@@ -32946,12 +34452,26 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Due to the recovery in economy the management is quite happy to earn a net profit after tax Rs.173,811 Million during the period.",
+       "dir": "up",
+       "score": 7.0,
+       "pos": 3
+      },
+      {
+       "text": "Review of Operations During the period under review our sales have increased due to the increase in demand and stability in international market and expansion in local market and better economic situation in the country.",
+       "dir": "up",
+       "score": 2.0,
+       "pos": 2
+      }
+     ],
      "diag": {
       "pages": 10,
       "chars": 10748,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288117.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
      "type": "report",
@@ -32967,8 +34487,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288117.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/SSOM failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:55",
+   "error": null,
    "equity": {
     "shares": 5658400.0,
     "face_value": 10.0,
@@ -33348,10 +34868,14 @@
       {
        "tag": "exchange loss",
        "text": "Net profit and EPS are negatively impacted by exchange loss of Rs. 187.56 million against exchange gain of Rs. 282.89 million in the same period last year."
-      },
+      }
+     ],
+     "explain": [
       {
-       "tag": "settlement",
-       "text": "Moreover, there is lower interest income from related parties due to settlement of intercompany loans."
+       "text": "Moreover, there is lower interest income from related parties due to settlement of intercompany loans.",
+       "dir": "down",
+       "score": 1.5,
+       "pos": 11
       }
      ],
      "diag": {
@@ -33359,7 +34883,7 @@
       "chars": 136375,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287062.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -33393,8 +34917,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287062.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/SYS failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:55",
+   "error": null,
    "equity": {
     "shares": 1530982855.0,
     "face_value": 2.0,
@@ -33666,12 +35190,38 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Net sales amounted to Rs. 7,985 million, reflecting an increase of 6.50% over the corresponding period of the previous year, driven by an 8.89% growth in local sales to Rs. 7,871 million.",
+       "dir": "up",
+       "score": 5.0,
+       "pos": 18
+      },
+      {
+       "text": "This improvement was primarily attributable to efficiency gains in production, effective cost control measures and an improved product mix, which together resulted in a reduction in cost of sales despite higher sales volumes.",
+       "dir": "mixed",
+       "score": 4.5,
+       "pos": 21
+      },
+      {
+       "text": "Finance cost declined further to Rs. 24 million, reflecting the Company\u2019s minimal reliance on external borrowings, while higher other income also contributed positively to the results.",
+       "dir": "mixed",
+       "score": 4.0,
+       "pos": 23
+      },
+      {
+       "text": "Large scale manufacturing maintained its growth momentum, supported by a strong revival in automobile production and sales and an increase in domestic cement dispatches, reflecting underlying strength in construction activity.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 9
+      }
+     ],
      "diag": {
       "pages": 18,
       "chars": 17649,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287932.pdf",
      "title": "Transmission of 1st Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -33685,8 +35235,8 @@
    "review_title": "Transmission of 1st Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287932.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/TGL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:55",
+   "error": null,
    "equity": {
     "shares": 172167188.0,
     "face_value": 10.0,
@@ -34096,10 +35646,25 @@
        "text": "Profit after taxes and customer diversification, while monitoring automotive levies increased significantly to Rs. 2.5 billion, compared policy developments and leveraging strong technical with Rs. 182 million in the corresponding period of the capabilities and customer relationships to support previous year, primarily attributable to dividends from growth. energy investments."
       }
      ],
-     "one_offs": [
+     "one_offs": [],
+     "explain": [
       {
-       "tag": "shut down",
-       "text": "In September 2015, MHPL shut down and dismantled its store in compliance with the judgement passed by the Supreme Court and has handed over the land to the relevant authority."
+       "text": "Profit after taxes and customer diversification, while monitoring automotive levies increased significantly to Rs. 2.5 billion, compared policy developments and leveraging strong technical with Rs. 182 million in the corresponding period of the capabilities and customer relationships to support previous year, primarily attributable to dividends from growth. energy investments.",
+       "dir": "up",
+       "score": 6.0,
+       "pos": 1
+      },
+      {
+       "text": "Domestic prices in Bangladesh firmed during the quarter on the back of steady mill demand and increased demand from India and cross-border movements.",
+       "dir": "up",
+       "score": 2.5,
+       "pos": 10
+      },
+      {
+       "text": "Sales momentum slowed further towards the end of the quarter due to a sharp increase in ocean freight and disruptions arising from the US-Iran conflict which delayed overseas shipments for dry date importers and sacking.",
+       "dir": "up",
+       "score": 1.5,
+       "pos": 7
       }
      ],
      "diag": {
@@ -34107,7 +35672,7 @@
       "chars": 76385,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288069.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -34126,8 +35691,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288069.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/THALL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:55",
+   "error": null,
    "equity": {
     "shares": 81029917.0,
     "face_value": 5.0,
@@ -34526,12 +36091,32 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "Total industry dispatches increased by 4% year-on-year, primarily driven by an 8% growth in domestic sales.",
+       "dir": "up",
+       "score": 5.0,
+       "pos": 8
+      },
+      {
+       "text": "Export dispatches, however, declined by 11%, mainly due to the continued closure of the Afghan border, although sea-borne exports recorded encouraging growth of 19%.",
+       "dir": "mixed",
+       "score": 4.5,
+       "pos": 9
+      },
+      {
+       "text": "Domestic cement demand registered an improvement during the quarter, supported by government-led infrastructure initiatives, the Prime Minister\u2019s subsidized housing finance scheme and a gradual revival in construction activity.",
+       "dir": "up",
+       "score": 1.5,
+       "pos": 7
+      }
+     ],
      "diag": {
       "pages": 37,
       "chars": 67816,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/290348.pdf",
      "title": "Trnasmission of Quarterly accounts for the period Ended Sep 30th, 2026",
      "type": "report",
@@ -34550,8 +36135,8 @@
    "review_title": "Trnasmission of Quarterly accounts for the period Ended Sep 30th, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290348.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/THCCL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:55",
+   "error": null,
    "equity": {
     "shares": 498590625.0,
     "face_value": 2.0,
@@ -34854,12 +36439,13 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [],
      "diag": {
       "pages": 43,
       "chars": 6420,
       "has_director_word": false
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288666.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended",
      "type": "report",
@@ -34873,8 +36459,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288666.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/TPLRF1 failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:56",
+   "error": null,
    "equity": {
     "shares": 1835000000.0,
     "face_value": 10.0,
@@ -35170,12 +36756,26 @@
       }
      ],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "This increase is due to net profit earned by TRGIL during the financial period, due to reasons explained in the following paragraph.",
+       "dir": "up",
+       "score": 6.5,
+       "pos": 16
+      },
+      {
+       "text": "TRGIL) was Rupees 3.7 billion, before taxation, reflecting the increase in value of our share in TRGIL to Rupees 40.3 billion.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 20
+      }
+     ],
      "diag": {
       "pages": 22,
       "chars": 25458,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/288286.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -35192,8 +36792,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288286.pdf",
-   "updated": "2026-12-15T10:36",
-   "error": "GET https://dps.psx.com.pk/company/TRG failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:56",
+   "error": null,
    "equity": {
     "shares": 545390665.0,
     "face_value": 10.0,
@@ -35514,8 +37114,22 @@
      ],
      "one_offs": [
       {
-       "tag": "reversal",
+       "tag": "net provision reversal",
        "text": "Net provision reversal of Rs. 4.5 billion for 9M\u201926 against a net provision reversal of Rs. 4.7 billion in 9M\u201925 reflecting continued recovery momentum."
+      }
+     ],
+     "explain": [
+      {
+       "text": "Net provision reversal of Rs. 4.5 billion for 9M\u201926 against a net provision reversal of Rs. 4.7 billion in 9M\u201925 reflecting continued recovery momentum.",
+       "dir": "up",
+       "score": 4.0,
+       "pos": 30
+      },
+      {
+       "text": "This was driven by staff costs increasing by 49% year-on-year to Rs. 52.6 billion, property related expenses rising 51% year on year to Rs. 17.6 billion and IT expenses increasing 28% year-on-year to Rs. 10.1 billion.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 29
       }
      ],
      "diag": {
@@ -35523,7 +37137,7 @@
       "chars": 343480,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287948.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -35554,8 +37168,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287948.pdf",
-   "updated": "2026-12-15T10:37",
-   "error": "GET https://dps.psx.com.pk/company/UBL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:56",
+   "error": null,
    "equity": {
     "shares": 2504247750.0,
     "face_value": 5.0,
@@ -35698,6 +37312,12 @@
    },
    "announcements": [
     {
+     "date": "2026-12-15",
+     "title": "DISCLOSURE UNDER SECURITIES ACT, 2015 AND LISTED COMPANIES (SUBSTANTIAL ACQUISITION OF VOTING SHARES AND TAKEOVERS) REGULATIONS 2017",
+     "tab": "Others",
+     "url": "https://dps.psx.com.pk/download/document/291045.pdf"
+    },
+    {
      "date": "2026-10-28",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "tab": "Financial Results",
@@ -35738,12 +37358,6 @@
      "title": "Board Meeting and Closed Period Q2-2026",
      "tab": "Board Meetings",
      "url": "https://dps.psx.com.pk/download/document/279227.pdf"
-    },
-    {
-     "date": "2026-06-18",
-     "title": "Transfer of Nominee Shares - Unilever Pakistan Foods Limited",
-     "tab": "Others",
-     "url": "https://dps.psx.com.pk/download/document/278780.pdf"
     },
     {
      "date": "2026-04-30",
@@ -35852,12 +37466,20 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [
+      {
+       "text": "The Company delivered robust sales growth of 25.0%, supported by sustained volume growth across all product segments, mainly led by Knorr Noodles, Unilever Food Solutions and Rafhan.",
+       "dir": "up",
+       "score": 5.0,
+       "pos": 7
+      }
+     ],
      "diag": {
       "pages": 17,
       "chars": 6837,
       "has_director_word": true
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287371.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -35871,8 +37493,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287371.pdf",
-   "updated": "2026-12-15T10:37",
-   "error": "GET https://dps.psx.com.pk/company/UPFL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:57",
+   "error": null,
    "equity": {
     "shares": 6369932.0,
     "face_value": 10.0,
@@ -36194,12 +37816,13 @@
      "current_dividend": null,
      "reasons": [],
      "one_offs": [],
+     "explain": [],
      "diag": {
       "pages": 11,
       "chars": 104,
       "has_director_word": false
      },
-     "attempts": 2,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287939.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -36215,8 +37838,8 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287939.pdf",
-   "updated": "2026-12-15T10:37",
-   "error": "GET https://dps.psx.com.pk/company/YOUW failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "updated": "2026-12-15T12:57",
+   "error": null,
    "equity": {
     "shares": 172352500.0,
     "face_value": 10.0,
@@ -37047,6 +38670,13 @@
    "failed": [],
    "note": "",
    "end": "2026-12-15T12:28:18"
+  },
+  {
+   "start": "2026-12-15T12:41:55",
+   "ok": 100,
+   "failed": [],
+   "note": "",
+   "end": "2026-12-15T12:57:15"
   }
  ]
 }
