@@ -1121,3 +1121,4 @@
 2026-12-15 12:10:03,915 WARNING [99/100] UPFL failed: GET https://dps.psx.com.pk/company/UPFL failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
 2026-12-15 12:10:16,219 WARNING [100/100] YOUW failed: GET https://dps.psx.com.pk/company/YOUW failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
 2026-12-15 12:10:17,479 INFO Portal data written to /home/runner/work/KSE-100-Tracker/KSE-100-Tracker/docs/data
+2026-12-15 12:16:23,598 INFO Portal data written to /home/claude/kse-100-tracker/docs/data

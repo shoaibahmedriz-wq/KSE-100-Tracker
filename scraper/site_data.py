@@ -830,7 +830,7 @@ def write_site_data(state, out_dir: Path):
                     "prevLabel": (psx_lbl["prev"] or {}).get("months"),
                     "lyLabel": (psx_lbl["ly"] or {}).get("months"),
                     **{f"{m}{k}": (g.get(m) or {}).get(src) for m in ("sales", "pat", "eps")
-                       for k, src in (("", "cur"), ("QoQ", "qoq"), ("YoY", "yoy"))}},
+                       for k, src in (("", "cur"), ("QoQ", "qoq"), ("YoY", "yoy"), ("LY", "prev_y"))}},
             "payout": res.get("current_dividend") or _review_dividend(st) or None,
             "fv": (st.get("equity") or {}).get("face_value"),
             "stale": _stale_months(series, fy) if fy else _stale(g.get("latest_period")),

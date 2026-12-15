@@ -37026,6 +37026,13 @@
    ],
    "note": "Constituents not refreshed (GET https://dps.psx.com.pk/indices/KSE100 failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))); used saved list of 100.",
    "end": "2026-12-15T12:10:17"
+  },
+  {
+   "start": "2026-12-15T12:16:23",
+   "ok": 0,
+   "failed": [],
+   "note": "",
+   "end": "2026-12-15T12:16:23"
   }
  ]
 }

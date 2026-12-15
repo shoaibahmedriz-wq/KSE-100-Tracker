@@ -207,7 +207,7 @@ function profitMove(now, ly){
   return `Profit ${money(now)}, ${pctWord((now-ly)/ly)} from ${money(ly)}`;
 }
 const amtBadge = d => `<span class="amt ${d>=0?"up":"down"}">${d>=0?"+":"−"}${money(Math.abs(d))}</span>`;
-const whyLine = r => r.why && /Rs/.test(r.why) ? `<span class="why">Main effects on profit: ${esc(r.why)}</span>` : "";
+const whyLine = r => r.why && /Rs/.test(r.why) && (!r.unc || r.unc.figures!=="Cumulative") ? `<span class="why">Main effects on profit: ${esc(r.why)}</span>` : "";
 // one-off notes: first sentence, without "Resultantly," style lead-ins; skip generic notes that are not one-offs
 const ONE_OFF_SKIP = /^Profit (fell|rose) although/;
 const ONE_OFF_KIND = [[/super ?tax|tax rate/i,"Tax change"],[/SIDC|cess/i,"Cess settlement"],[/discontinued/i,"Discontinued business"],
@@ -234,11 +234,26 @@ function divText(p, fv){
   if(!rs&&pc) p=p.replace(/([\d.]+)%$/, (m,x)=>`Rs ${fmt(+x*fv/100, (+x*fv)%100?2:0)} per share (${x}% of the Rs ${fmt(fv,0)} face value)`);
   return p;
 }
+const qLY = (x,k) => x[k+"LY"]!=null ? x[k+"LY"] : lyOf({[k]:x[k],[k+"YoY"]:x[k+"YoY"]},k);
+function sectorSeason(rows, se){            // headline numbers for one sector, same basis as the index-wide ones
+  const rep = rows.filter(r=>r.psx&&r.psx.pat!=null&&r.psx.latest===se.quarter);
+  const p = rep.map(r=>[r.psx.pat, qLY(r.psx,"pat")]).filter(([a,b])=>b!=null);
+  const v = rep.map(r=>[r.psx.sales, qLY(r.psx,"sales")]).filter(([a,b])=>a!=null&&b!=null&&b>0);
+  const sum = (xs,i)=>xs.reduce((t,x)=>t+x[i],0);
+  const pat=sum(p,0), patLy=sum(p,1), rev=sum(v,0), revLy=sum(v,1);
+  return {...se, reported:rep.length, withLy:p.length, pat, patLy,
+    patGrowth: patLy ? (pat-patLy)/Math.abs(patLy) : null, salesGrowth: revLy ? (rev-revLy)/revLy : null,
+    up:p.filter(([a,b])=>a>b).length, down:p.filter(([a,b])=>a<b).length};
+}
 function overview(){
-  const all=S.data.companies, ix=S.data.index||{}, se=ix.season||{};
-  const movers = all.filter(r=>r.unc&&r.unc.pat!=null&&r.psx?.latest===se.quarter).map(r=>{const ly=lyOf(r.unc,"pat"); return ly==null?null:{r, now:r.unc.pat, ly, d:r.unc.pat-ly};}).filter(Boolean);
-  const risers = movers.filter(m=>m.d>0).sort((a,c)=>c.d-a.d).slice(0,6);
-  const fallers = movers.filter(m=>m.d<0).sort((a,c)=>a.d-c.d).slice(0,6);
+  const all0=S.data.companies, ix=S.data.index||{}, se0=ix.season||{};
+  const sectors=[...new Set(all0.map(r=>r.sector).filter(Boolean))].sort();
+  if(S.sector && !sectors.includes(S.sector)) S.sector="";
+  const all = S.sector ? all0.filter(r=>r.sector===S.sector) : all0;
+  const se = S.sector ? sectorSeason(all, se0) : se0;
+  const movers = all.filter(r=>r.psx&&r.psx.pat!=null&&r.psx.latest===se.quarter).map(r=>{const ly=qLY(r.psx,"pat"); return ly==null?null:{r, now:r.psx.pat, ly, d:r.psx.pat-ly};}).filter(Boolean);
+  const risers = movers.filter(m=>m.d>0).sort((a,c)=>c.d-a.d);
+  const fallers = movers.filter(m=>m.d<0).sort((a,c)=>a.d-c.d);
   const oneoffs = all.filter(r=>r.oneOff && r.oneOffNote && !ONE_OFF_SKIP.test(r.oneOffNote))
     .sort((a,c)=>(/Check whether/.test(a.oneOffNote)?1:0)-(/Check whether/.test(c.oneOffNote)?1:0));
   const divs = all.filter(r=>r.payout).sort((a,c)=>(c.announced||"").localeCompare(a.announced||"")||a.sym.localeCompare(c.sym));
@@ -252,10 +267,15 @@ function overview(){
   const cmp = se.quarter ? `${esc(se.quarter)} vs ${esc(se.compare)}` : "";
   $("#app").innerHTML = `
     <h1>${se.quarter?`Results for ${esc(se.quarter)}`:"KSE-100 results"}</h1>
-    <p class="lead">${se.quarter?`How the KSE-100 companies did in ${esc(se.quarter)} compared with ${esc(se.compare)} (company-only figures).`:""}</p>
+    <p class="lead">${se.quarter?`How ${S.sector?`the ${esc(S.sector.toLowerCase())} companies in the KSE-100`:"the KSE-100 companies"} did in ${esc(se.quarter)} compared with ${esc(se.compare)} (company-only figures).`:""}</p>
+    <div class="filters" style="display:flex;gap:10px;align-items:center;margin:0 0 16px">
+      <label for="ovSector" class="small muted">Sector</label>
+      <select id="ovSector"><option value="">All sectors (${all0.length} companies)</option>${sectors.map(x=>`<option value="${esc(x)}" ${x===S.sector?"selected":""}>${esc(x)} (${all0.filter(r=>r.sector===x).length})</option>`).join("")}</select>
+      ${S.sector?`<button class="showall" id="ovClear" style="padding:0">Show all sectors</button>`:""}
+    </div>
     <div class="big">
       <div class="card"><div class="k">Companies reported</div><div class="v">${se.reported??"–"}<span class="muted" style="font-size:16px"> / ${all.length}</span></div><div class="s">for ${esc(se.quarter||"the latest quarter")}</div></div>
-      <div class="card"><div class="k">Combined profit</div><div class="v">${chg(se.patGrowth)}</div><div class="s">${money(se.pat)} vs ${money(se.patLy)}</div></div>
+      <div class="card"><div class="k">Combined profit</div><div class="v">${chg(se.patGrowth)}</div><div class="s">${money(se.pat)} vs ${money(se.patLy)}${S.sector?` · ${se.withLy} companies`:""}</div></div>
       <div class="card"><div class="k">Combined sales</div><div class="v">${chg(se.salesGrowth)}</div><div class="s">same companies</div></div>
       <div class="card"><div class="k">Profit up / down</div><div class="v"><span style="color:var(--up)">${se.up??"–"}</span> <span class="muted" style="font-size:18px">/</span> <span style="color:var(--down)">${se.down??"–"}</span></div><div class="s">companies</div></div>
     </div>
@@ -272,6 +292,8 @@ function overview(){
     ${PRIVATE()?"":`<p class="note">${NOTICE_PUBLIC}</p>`}`;
   const all2 = {lr:[risers,moverItem], lf:[fallers,moverItem], lo:[oneoffs,ooItem], ld:[divs,divItem]};
   const bind = () => document.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
+  $("#ovSector").onchange=e=>{S.sector=e.target.value; overview();};
+  if($("#ovClear")) $("#ovClear").onclick=()=>{S.sector=""; overview();};
   document.querySelectorAll("[data-more]").forEach(btn=>btn.onclick=()=>{const [rows,fn]=all2[btn.dataset.more]; $("#"+btn.dataset.more).innerHTML=rows.map(fn).join(""); btn.remove(); bind();});
   bind();
 }
