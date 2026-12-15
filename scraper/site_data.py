@@ -1089,7 +1089,8 @@ def dividend_summary(st, fy_end, fv, eps_ttm, price=None):
     key = (series[-1].get("key") if series else None) or [None, None]
     cfy, q = key[0], key[1]                         # current financial year and latest reported quarter in it
     fv = fv or 10.0
-    evs, seen_new = [], set()
+    prev_fy = (cfy - 1) if cfy else None
+    raw = []
     for doc in docs:
         for e in doc.get("div_events") or []:
             e = dict(e)
@@ -1097,35 +1098,46 @@ def dividend_summary(st, fy_end, fv, eps_ttm, price=None):
                 e["dps"] = round(e["pct"] * fv / 100, 4)
             if not e.get("dps"):
                 continue
-            if e.get("fy") is None and e.get("periodEnd") and fy_end:
-                y, m = map(int, e["periodEnd"].split("-"))
-                e["fy"] = y if m <= fy_end else y + 1
-            if e.get("fy") is None and e.get("new"):
-                e["fy"] = cfy
+            if e.get("periodEnd") and fy_end:
+                y, mo = map(int, e["periodEnd"].split("-"))
+                if e.get("fy") is None:
+                    e["fy"] = y if mo <= fy_end else y + 1
+                if e["kind"] == "interim" and not e.get("n"):
+                    e["n"] = ((mo - fy_end - 1) % 12) // 3 + 1
+            e["undated"] = e.get("fy") is None
+            if e["undated"] and e.get("new"):
+                e["fy"] = (prev_fy if (q or 4) < 4 else cfy) if e["kind"] == "final" else cfy
             if e.get("fy") is None:
                 continue
-            if e.get("new"):
-                k = (e["fy"], e["kind"], e["dps"])
-                if k in seen_new:
-                    continue
-                seen_new.add(k)
-            evs.append(e)
-    # same dividend listed twice (e.g. company and group statements): keep one
-    uniq, keys = [], set()
-    for e in evs:
-        k = (e["fy"], e["kind"], e.get("n"), e["dps"], e.get("new"))
-        if k not in keys:
-            keys.add(k)
-            uniq.append(e)
-    evs = uniq
-    # a newly declared interim without a number follows the ones already paid that year
-    for e in evs:
-        if e.get("new") and e["kind"] == "interim" and not e.get("n"):
-            same = [x for x in evs if x is not e and x["fy"] == e["fy"] and x["kind"] == "interim" and not x.get("new")]
-            e["n"] = (max([x.get("n") or 0 for x in same] or [0]) + 1) if same else (q if q and q < 4 else 1)
-    # drop an undated duplicate of a numbered interim (same year and amount) that is not a new declaration
-    evs = [e for e in evs if e.get("n") or e["kind"] == "final" or e.get("new")
-           or not any(x is not e and x["fy"] == e["fy"] and x["kind"] == e["kind"] and abs(x["dps"] - e["dps"]) < 1e-6 and x.get("n") for x in evs)]
+            raw.append(e)
+    same = lambda a, b: abs(a - b) < 1e-6
+    # 1) one final per year (statement figure preferred)
+    finals = {}
+    for e in sorted(raw, key=lambda e: (not e.get("stmt"), e.get("undated", False))):
+        if e["kind"] == "final":
+            finals.setdefault(e["fy"], e)
+    # 2) numbered interims: one per year and number
+    numbered = {}
+    for e in sorted(raw, key=lambda e: (not e.get("stmt"), e.get("undated", False))):
+        if e["kind"] == "interim" and e.get("n"):
+            numbered.setdefault((e["fy"], e["n"]), e)
+    # 3) unnumbered interims: drop repeats of a numbered/listed one with the same amount
+    loose = []
+    for e in raw:
+        if e["kind"] != "interim" or e.get("n"):
+            continue
+        dup = any(same(x["dps"], e["dps"]) and x["fy"] == e["fy"] for x in numbered.values()) \
+            or any(same(x["dps"], e["dps"]) and x["fy"] == e["fy"] for x in loose)
+        if e.get("new") and e.get("undated"):
+            # a new declaration with no year/quarter: if the same amount is already listed (e.g. the final), it is that one
+            dup = dup or any(same(x["dps"], e["dps"]) for x in list(finals.values()) if x["fy"] in (cfy, prev_fy))
+            if not dup:
+                e["n"] = max([k[1] for k in numbered if k[0] == e["fy"]] or [0]) + 1
+                numbered[(e["fy"], e["n"])] = e
+                continue
+        if not dup:
+            loose.append(e)
+    evs = list(finals.values()) + list(numbered.values()) + loose
     slot = lambda e: 4 if e["kind"] == "final" else (e.get("n") or 2)
     evs.sort(key=lambda e: (e["fy"], slot(e)))
     if cfy is None and evs:
@@ -1149,7 +1161,8 @@ def dividend_summary(st, fy_end, fv, eps_ttm, price=None):
     cycle = cyc(basis)
     names = sorted(basis, key=slot)
     when = ", ".join(("final" if e["kind"] == "final" else f"{['', '1st', '2nd', '3rd', '4th'][min(e.get('n') or 0, 4)] or 'interim'}") for e in names)
-    latest = next((e for e in reversed(evs) if e.get("new")), evs[-1] if evs else None)
+    news = [e for e in evs if e.get("new")]
+    latest = max(news, key=lambda e: (e["fy"], slot(e))) if news else (evs[-1] if evs else None)
     out = {
         "fy": cfy, "fyWord": _fy_word(cfy, fy_end), "quarter": q,
         "ttm": ttm if evs else 0.0, "ttmCount": len(ttm_ev),

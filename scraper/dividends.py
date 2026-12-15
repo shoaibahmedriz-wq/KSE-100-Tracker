@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 
-VERSION = 2          # bump when the reading rules change, so documents are read again
+VERSION = 3          # bump when the reading rules change, so documents are read again
 
 ORD = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "fourth": 4, "4th": 4}
 MON = {m: i for i, m in enumerate("january february march april may june july august september october november december".split(), 1)}
@@ -32,7 +32,8 @@ NOT_DECLARED = re.compile(r"\b(dividend\s+income|dividend\s+received|dividend\s+
                           r"non[-\s]?controlling|\bnci\b|by\s+subsidiar|from\s+(?:subsidiar|associat)|discount\s+model|policy|preference|"
                           r"dividend\s+per\s+share|dividends?\s+to\s+shareholders|dividend\s+distribution|distributed|total\s+(?:cash\s+)?dividend|"
                           r"aggregat|bringing|cumulative|payout\s+ratio|withholding|instead\s+of|filer|tax\s+rate|record\s+annual|"
-                          r"last\s+\w+\s+(?:fiscal\s+)?years|highest[-\s]ever\s+annual)\b", re.I)
+                          r"last\s+\w+\s+(?:fiscal\s+)?years|highest[-\s]ever\s+annual|taking|takes|to\s+date|so\s+far|already|in\s+addition|"
+                          r"\w+[-\s]months?\s+dividends)\b", re.I)
 PER_SHARE = re.compile(r"^\s*(?:\(\s*20\d\d[^)]{0,30}\)\s*)?(?:/-|/–)?\s*(?:\(?\d{1,4}(?:\.\d+)?\s*%\)?\s*)?(?:per\s+(?:ordinary\s+)?share|/share|/-|\(\s*\d)", re.I)
 BIG_AMOUNT = re.compile(r"^\s*(?:,\d{3}|\s*(?:million|billion|bn|mn|crore)\b)", re.I)
 STATEMENT_ROW = re.compile(r"\(\d{1,3}(?:,\d{3})+\)|(?:-\s+){2,}-|(?:–\s+){2,}–")
@@ -95,12 +96,18 @@ def dividend_events(text, fv=10.0, fy_end_month=None):
         if not n and qn and kind != "final":
             n = int(qn.group(1) or qn.group(2))
         after = body[m.end(): m.end() + 110]
-        nxt = re.search(r"dividend", after, re.I)
-        after = after[: nxt.start()] if nxt else after          # stop at the next dividend line
-        mid = m.group("mid") + " " + after
+        nxt = re.search(r"dividend|\.\s+[A-Z]", after)
+        after = after[: nxt.start()] if nxt else after          # stop at the next dividend line or sentence
+        mid = re.sub(r"\(\s*20\d\d[^)]{0,40}\)", " ", m.group("mid") + " " + after)   # drop comparatives "(2024-25: 25%)"
         sub = re.search(r"subsequent\s+to\s+the\s+year\s+ended\s+(?:\w+\s+\d{1,2},?\s+)?(20\d\d)", mid, re.I)
         fy = int(sub.group(1)) if sub else _fy_of(mid, fy_end_month)
-        pe = re.search(r"(?:quarter|period|half[-\s]year|nine\s+months|three\s+months|six\s+months)\s+ended\s+(?:on\s+)?(?:(\d{1,2})(?:st|nd|rd|th)?\s+)?([a-z]+)\s*(\d{1,2})?,?\s*(20\d\d)", mid, re.I)
+        pe = re.search(r"(?:quarter|period|half[-\s]year|nine\s+months|three\s+months|six\s+months)\s+(?:ended|ending)\s+(?:on\s+)?(?:(\d{1,2})(?:st|nd|rd|th)?\s+)?([a-z]+)\s*(\d{1,2})?,?\s*(20\d\d)", mid, re.I) \
+            or re.match(r"\s*(?:per\s+share\s*)?[-–]\s*(?:(\d{1,2})\s+)?([A-Za-z]+)\s+(\d{1,2})?,?\s*(20\d\d)", after)       # "... Rs 9.0 per share - March 31, 2026"
+        if pe and pe.group(2).lower() not in MON:
+            pe = None
+        qw = re.search(r"\b(first|second|third|fourth|1st|2nd|3rd|4th)\s+quarter\b", mid, re.I)
+        if not n and qw and kind != "final":
+            n = ORD[qw.group(1).lower()]
         if fy is None and pe and pe.group(2).lower() in MON and fy_end_month:
             mon, yr = MON[pe.group(2).lower()], int(pe.group(4))
             fy = yr if mon <= fy_end_month else yr + 1
@@ -108,8 +115,10 @@ def dividend_events(text, fv=10.0, fy_end_month=None):
             kind = "final"
         if kind == "final" and fy:
             last_final_fy = fy
-        explicit = fy is not None
-        if fy is None and stmt:                      # undated line inside a statement table: follows the last dated one
+        if pe and not sub and not re.search(r"(?:year|fy)\s*(?:ended|ending)?\s*(?:on\s+)?\S*\s*\S*\s*20\d\d|\b20\d\d\s*[-–]\s*\d\d", m.group("mid"), re.I):
+            fy = None                                # a dated row: the year is worked out from the date and the year-end later
+        explicit = fy is not None or bool(pe)
+        if fy is None and stmt and not pe:                      # undated line inside a statement table: follows the last dated one
             fy = (last_final_fy + 1) if (kind != "final" and last_final_fy and (last_fy is None or last_fy <= last_final_fy)) else last_fy
         if fy:
             last_fy = fy
