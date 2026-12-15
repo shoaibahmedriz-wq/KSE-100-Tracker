@@ -631,9 +631,15 @@ def fy_name(y, qn, fy_end):
     return f"Q{qn} FY{str(y)[2:]} (year to {_ABBR[fy_end]} {y})"
 
 
-def fy_end_month(st, res, series):
+# year-ends checked by hand on PSX's "Financial Reports" list, for companies with no recent filings to read
+FY_END_KNOWN = {"KEL": 6}      # K-Electric: quarterly reports end Sep/Dec/Mar, annual report for the year to June
+
+
+def fy_end_month(st, res, series, sym=None):
     """Company's financial year-end month: from verified figures, from 'year ended' titles,
     or from an annual document. None if unknown."""
+    if (sym or "").upper() in FY_END_KNOWN:
+        return FY_END_KNOWN[sym.upper()]
     pe = res.get("period_end") if res else None
     pat = (((res or {}).get("statements") or {}).get("Unconsolidated") or {}).get("PAT") or {}
     if pe and series:
@@ -879,7 +885,7 @@ def write_site_data(state, out_dir: Path):
                    "figures": f"PSX {g.get('latest_period')}"}
             check = "psx" if check != "mismatch" else "psx-corrected"
         series = st.get("series") or []
-        fy = fy_end_month(st, res, series)
+        fy = fy_end_month(st, res, series, sym)
         disp = _with_gaps(series)
         labels = series_labels(disp, fy)
         dp = doc_periods(res) if res else None
