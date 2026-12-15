@@ -57,6 +57,8 @@ h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em} h2{font-size:18px;margin
 .amt{font-weight:600;font-size:12.5px;white-space:nowrap;padding:2px 8px;border-radius:20px}
 .amt.up{background:var(--up-bg,#e8f5ec);color:var(--up)} .amt.down{background:var(--down-bg,#fdecec);color:var(--down)}
 .btn.primary{background:var(--accent,#1a5fd0);border-color:var(--accent,#1a5fd0);color:#fff}
+.sbar{display:inline-block;width:70px;height:6px;border-radius:3px;background:var(--line);vertical-align:middle;overflow:hidden}.sbar i{display:block;height:100%;border-radius:3px}
+table.parts td{padding:6px 8px;border-bottom:1px solid var(--line)} table.parts{width:100%;border-collapse:collapse}
 .lockbtn{margin-left:8px;border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
 .unlock-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50}
 .unlock{width:min(380px,92vw);padding:20px}
@@ -172,6 +174,23 @@ function fqLabel(period, fyEnd){
   if(n%3||qs<1) return null;
   const fy = m===11 ? String(y) : `FY${String(e<=m?y:y+1).slice(2)}`;
   return (n===3 ? `Q${qe}` : `Q${qs}–Q${qe}`) + " " + fy;
+}
+const ord = n => n+(["th","st","nd","rd"][(n%100-20)%10]||["th","st","nd","rd"][n%100]||"th");
+const scoreBar = v => `<span class="sbar"><i style="width:${Math.max(3,Math.min(100,v||0))}%;background:${v>=67?"var(--up)":v>=34?"#d29a2a":"var(--down)"}"></i></span>`;
+function partValue(p){
+  const v=p.value; if(v==null) return "–";
+  if(p.key==="margin") return fmt(v*100,1)+"%";
+  if(p.key==="marginChange") return (v>=0?"+":"")+fmt(v*100,1)+" pts";
+  if(v>=2) return "turned to profit / 3×+"; if(v<=-1) return "to loss / loss wider";
+  return (v>=0?"+":"")+fmt(v*100,0)+"%";
+}
+function rankCard(d){
+  if(d.rank==null) return "";
+  const sec = d.sectorOf>1 ? `${ord(d.sectorRank)} of ${d.sectorOf} in ${esc((d.sector||"").toLowerCase())}` : `only ${esc((d.sector||"").toLowerCase())} company in the index`;
+  return `<div class="card" style="margin-top:14px"><div class="hd">Financial performance rank <small>${esc((d.psx||{}).latest||"")} results · <a href="#/help">how it's worked out</a></small></div><div class="bd">
+    <div style="display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px"><span style="font-size:28px;font-weight:700">#${d.rank}</span><span class="muted">of ${d.rankOf} KSE-100 companies · ${sec}</span><span>Score <b>${fmt(d.score,0)}</b>/100 ${scoreBar(d.score)}</span></div>
+    <table class="parts"><tbody>${(d.scoreParts||[]).map(p=>`<tr><td class="l">${esc(p.label)} <span class="muted small">(${Math.round(p.weight*100)}%)</span></td><td>${partValue(p)}</td><td>${p.pctile==null?'<span class="muted small">not available</span>':`${scoreBar(p.pctile)} <span class="small muted">${p.pctile>=100?(p.key==="margin"?"best in sector":"best in KSE-100"):p.pctile<=0?"lowest":`better than ${p.pctile}%`}</span>`}</td></tr>`).join("")}</tbody></table>
+  </div></div>`;
 }
 const pctWord = v => v==null ? "" : `${v>=0?"up":"down"} ${fmt(Math.abs(v)*100, Math.abs(v)<0.1?1:0)}%`;
 const dateTxt = s => { if(!s) return "–"; const d=new Date(s); return isNaN(d)? esc(s) : d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}); };
@@ -324,6 +343,18 @@ function sectorSeason(rows, se){            // headline numbers for one sector, 
     patGrowth: patLy ? (pat-patLy)/Math.abs(patLy) : null, salesGrowth: revLy ? (rev-revLy)/revLy : null,
     up:p.filter(([a,b])=>a>b).length, down:p.filter(([a,b])=>a<b).length};
 }
+function rankedCard(rows){
+  const r = rows.filter(x=>x.rank!=null).sort((a,c)=>a.rank-c.rank);
+  if(!r.length) return "";
+  const n = S.sector ? r.length : 10, top = r.slice(0,n), low = S.sector ? [] : r.slice(-5).reverse();
+  const line = x => { const q=x.psx||{}, sg=q.salesLY>0&&q.sales!=null?(q.sales-q.salesLY)/q.salesLY:null;
+    return `${esc(profitMove(q.pat, q.patLY))}${sg!=null?` · sales ${pctWord(sg)}`:""}`; };
+  const li = x => `<li data-go="${esc(x.sym)}"><div class="nm"><b>#${S.sector?x.sectorRank:x.rank} ${esc(x.sym)} <span style="display:inline;font-weight:400;color:var(--ink-2);font-size:12px">${esc(x.name)}</span></b><span>${line(x)}</span></div><span class="small" style="white-space:nowrap">${fmt(x.score,0)} ${scoreBar(x.score)}</span></li>`;
+  return `<div class="card" style="margin-bottom:14px"><div class="hd">${S.sector?"Ranking in this sector":"Best financial performance"} <small>score out of 100 from profit growth, sales growth, margins and momentum · <a href="#/help">how it works</a> · <a href="#/companies" id="seeRank">full ranking →</a></small></div>
+    <div class="bd" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:0 28px">
+      <ul class="list rich">${top.slice(0,Math.ceil(top.length/2)).map(li).join("")}</ul><ul class="list rich">${top.slice(Math.ceil(top.length/2)).map(li).join("")}</ul>
+      ${low.length?`<div class="small muted" style="grid-column:1/-1;margin:12px 0 0">Weakest</div><ul class="list rich">${low.slice(0,3).map(li).join("")}</ul><ul class="list rich">${low.slice(3).map(li).join("")}</ul>`:""}</div></div>`;
+}
 function overview(){
   const all0=S.data.companies, ix=S.data.index||{}, se0=ix.season||{};
   const sectors=[...new Set(all0.map(r=>r.sector).filter(Boolean))].sort();
@@ -364,6 +395,7 @@ function overview(){
       <span class="idx-level">${fmt(ix.liveLevel??t.close,0)}</span><span class="badge ${t.trend==="Uptrend"?"ok":t.trend==="Downtrend"?"warn":""}">${esc(t.trend||"")}</span>
       ${["1M","YTD","1Y"].map(k=>`<span class="small muted">${k==="YTD"?"Year to date":k==="1M"?"1 month":"1 year"} ${chg(t.returns?.[k]?.value)}</span>`).join("")}
       ${ix.pe?`<span class="small muted">P/E ${fmt(ix.pe,1)}x</span>`:""}</div></div>`:""}
+    ${rankedCard(all)}
     <div class="cols2">
       ${listCard("Biggest profit increases", `by rupee amount · ${cmp}`, risers, moverItem, 6, "lr")}
       ${listCard("Biggest profit falls", `by rupee amount · ${cmp}`, fallers, moverItem, 6, "lf")}
@@ -373,6 +405,7 @@ function overview(){
     ${PRIVATE()?"":`<p class="note">${NOTICE_PUBLIC}</p>`}`;
   const all2 = {lr:[risers,moverItem], lf:[fallers,moverItem], lo:[oneoffs,ooItem], ld:[divs,divItem]};
   const bind = () => document.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
+  if($("#seeRank")) $("#seeRank").onclick=()=>{S.sort={key:"rank",dir:1};};
   $("#ovSector").onchange=e=>{S.sector=e.target.value; overview();};
   if($("#ovClear")) $("#ovClear").onclick=()=>{S.sector=""; overview();};
   document.querySelectorAll("[data-more]").forEach(btn=>btn.onclick=()=>{const [rows,fn]=all2[btn.dataset.more]; $("#"+btn.dataset.more).innerHTML=rows.map(fn).join(""); btn.remove(); bind();});
@@ -381,6 +414,7 @@ function overview(){
 
 /* ---------------- companies ---------------- */
 const BASE_COLS = [
+  {k:"rank", t:"Rank", f:r=>r.rank!=null?`<b>#${r.rank}</b> ${scoreBar(r.score)}<span class="sub2">${r.sectorOf>1?`${ord(r.sectorRank)} of ${r.sectorOf} in sector`:"only one in sector"}</span>`:'<span class="muted small" title="Not reported for the latest quarter yet">–</span>'},
   {k:"sym", t:"Company", l:1, f:r=>`<span class="sym">${esc(r.sym)}</span><span class="sub2">${esc(r.name)}</span>`},
   {k:"b.period", t:"Quarter", l:1, f:r=>{ const x=b(r); if(!x) return "–"; const q=fqLabel(x.period, r.fyEnd);
      return `${q?`<b>${esc(q)}</b> · `:""}${esc(x.period||"–")}<span class="sub2">vs ${esc(x.cmpPeriod||"–")}</span>`; }},
@@ -427,7 +461,7 @@ function companies(){
   drawTable();
 }
 function drawTable(){
-  const cols = PRIVATE() ? [BASE_COLS[0], PRIV_COLS[0], ...BASE_COLS.slice(1), ...PRIV_COLS.slice(1), ...(S.more?MORE_COLS:[])]
+  const cols = PRIVATE() ? [BASE_COLS[0], BASE_COLS[1], PRIV_COLS[0], ...BASE_COLS.slice(2), ...PRIV_COLS.slice(1), ...(S.more?MORE_COLS:[])]
                         : [...BASE_COLS, ...(S.more?MORE_COLS:[])];
   const q=S.q.trim().toLowerCase();
   let rows=S.data.companies.filter(r=>(!q||r.sym.toLowerCase().includes(q)||(r.name||"").toLowerCase().includes(q))&&(!S.sector||r.sector===S.sector));
@@ -437,7 +471,7 @@ function drawTable(){
   $("#tbl").innerHTML=`<thead><tr>${cols.map(c=>`<th data-k="${c.k}" class="${c.l?"l":""}">${esc(c.t)}${arrow(c.k)}</th>`).join("")}</tr></thead>
     <tbody>${rows.map(r=>`<tr data-s="${esc(r.sym)}">${cols.map(c=>`<td class="${c.l?"l":""}">${c.f?c.f(r):esc(r[c.k]??"–")}</td>`).join("")}</tr>`).join("")}</tbody>`;
   $("#count").textContent=`${rows.length} of ${S.data.companies.length}`;
-  $("#tbl thead").onclick=e=>{const th=e.target.closest("th[data-k]"); if(!th||th.dataset.k==="flags")return; const k=th.dataset.k; S.sort={key:k,dir:S.sort.key===k?-S.sort.dir:(["sym","sector","b.period","why","check","fyEnd"].includes(k)?1:-1)}; drawTable();};
+  $("#tbl thead").onclick=e=>{const th=e.target.closest("th[data-k]"); if(!th||th.dataset.k==="flags")return; const k=th.dataset.k; S.sort={key:k,dir:S.sort.key===k?-S.sort.dir:(["sym","sector","b.period","why","check","fyEnd","rank"].includes(k)?1:-1)}; drawTable();};
   $("#tbl tbody").onclick=e=>{const tr=e.target.closest("tr[data-s]"); if(tr) location.hash="#/c/"+tr.dataset.s;};
 }
 
@@ -507,6 +541,7 @@ function help(){
     <dt>Quarter</dt><dd>Three months, written as the actual months (e.g. Jul–Sep 2026). Companies' own fiscal-quarter names are also shown on company pages (for a June year-end, Jul–Sep 2026 is Q1 FY27).</dd>
     <dt>Company only / Group</dt><dd>Company only (unconsolidated) is the listed company on its own. Group (consolidated) includes its subsidiaries.</dd>
     <dt>Profit change</dt><dd>Compared with the same three months a year earlier. "vs previous quarter" compares with the three months just before.</dd>
+    <dt>Rank and score</dt><dd>A score out of 100 for the latest quarter's results, used to rank the companies that have reported. It combines five measures from PSX's quarterly figures: profit growth vs the same quarter last year (30%), sales or income growth vs last year (20%), profit margin compared with companies in the same sector (20%), change in margin vs last year (15%) and profit growth vs the previous quarter (15%). Each measure is turned into a percentile ("better than 80% of companies") so one extreme number can't dominate; companies that turned from loss to profit score highest on growth, and those that turned to a loss score lowest. Where PSX gives no sales figure (e.g. holding companies, insurers) the score uses the profit measures only. It describes recent results, not share-price value, and is not investment advice.</dd>
     <dt>Rs m / bn</dt><dd>Amounts are in rupees million (m) or billion (bn). EPS is earnings per share in rupees.</dd>
     <dt>⚑ One-off</dt><dd>The result was affected by something unusual — e.g. a one-off gain, impairment, super tax or provision reversal — or most of the profit change came from non-core items.</dd>
     <dt>✓ Matches PSX</dt><dd>Figures read from the company's report agree with the numbers PSX publishes.</dd>
@@ -534,7 +569,7 @@ async function company(sym, tab){
   if(PRIVATE()&&d.tech) sumBullets.push(`Share price Rs ${fmt(d.tech.close,2)} (close ${dateTxt(d.tech.asOf)}), trend: ${esc((d.tech.trend||"").toLowerCase())}${d.fund?.pe?`, P/E ${fmt(d.fund.pe,1)}x`:""}.`);
   if(d.stale) sumBullets.push(`<span class="badge warn">Old data</span> PSX has no recent results for this company.`);
   let body="";
-  if(tab==="summary") body=`<div class="card glance">
+  if(tab==="summary") body=rankCard(d)+`<div class="card glance" style="margin-top:14px">
       <div class="nums">${u?`<div class="small muted">${esc(u.period||"")} vs ${esc(u.cmpPeriod||"")} · company only</div>
         <div class="num"><b>Revenue</b><span>${money(u.rev)}</span>${chg(u.revYoY)}</div>
         <div class="num"><b>Profit after tax</b><span>${money(u.pat)}</span>${patChg(u)}</div>

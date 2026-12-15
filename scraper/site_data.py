@@ -928,7 +928,7 @@ def write_site_data(state, out_dir: Path):
                     "prevLabel": (psx_lbl["prev"] or {}).get("months"),
                     "lyLabel": (psx_lbl["ly"] or {}).get("months"),
                     **{f"{m}{k}": (g.get(m) or {}).get(src) for m in ("sales", "pat", "eps")
-                       for k, src in (("", "cur"), ("QoQ", "qoq"), ("YoY", "yoy"), ("LY", "prev_y"))}},
+                       for k, src in (("", "cur"), ("QoQ", "qoq"), ("YoY", "yoy"), ("LY", "prev_y"), ("PQ", "prev_q"))}},
             "payout": res.get("current_dividend") or _review_dividend(st) or None,
             "fv": (st.get("equity") or {}).get("face_value"),
             "stale": _stale_months(series, fy) if fy else _stale(g.get("latest_period")),
@@ -981,9 +981,12 @@ def write_site_data(state, out_dir: Path):
         details[r["sym"]]["fund"] = fundamentals(st, r, fy, labels, _median(pe_by.get(r.get("sector") or "Other", [])), None,
                                                  details[r["sym"]]["_stm"])
     idx = index_summary(state, rows, details)
+    rank_rows(rows, (idx.get("season") or {}).get("quarter"))
     for r in rows:
         st = comps.get(r["sym"], {})
         d = details[r["sym"]]
+        for k in ("score", "rank", "rankOf", "sectorRank", "sectorOf", "scoreParts"):
+            d[k] = r.get(k)
         fy, labels = d.pop("_fyLabels")
         d["fund"] = fundamentals(st, r, fy, labels, _median(pe_by.get(r.get("sector") or "Other", [])), idx.get("pe"),
                                  d.pop("_stm"))
@@ -1030,6 +1033,95 @@ def write_site_data(state, out_dir: Path):
     _write(out_dir / "summary.json", {
         "generated": dt.datetime.now(dt.timezone(dt.timedelta(hours=5))).isoformat(timespec="minutes"),
         "mode": mode, "lastRun": last, "runs": runs[-10:], "index": idx, "companies": rows})
+
+
+# ================================================================ financial performance ranking
+SCORE_WEIGHTS = (("profitGrowth", 0.30, "Profit growth vs same quarter last year", "index"),
+                 ("salesGrowth", 0.20, "Sales / income growth vs last year", "index"),
+                 ("margin", 0.20, "Profit margin (profit ÷ sales), against sector peers", "sector"),
+                 ("marginChange", 0.15, "Margin change vs last year", "index"),
+                 ("profitQoQ", 0.15, "Profit growth vs previous quarter", "index"))
+
+
+def _growth(now, ly):
+    """Growth that stays sensible when either year is a loss; capped so one extreme value can't dominate."""
+    if now is None or ly is None:
+        return None
+    if ly <= 0:
+        return 2.0 if now > 0 else (0.5 if now > ly else -1.0)   # to profit / loss smaller / loss wider
+    return max(-2.0, min(2.0, (now - ly) / ly))
+
+
+def _pctile(values):
+    """{key: 0..100 percentile} for {key: value}, ties share the average rank."""
+    items = sorted((v, k) for k, v in values.items() if v is not None)
+    n = len(items)
+    out, i = {}, 0
+    while i < n:
+        j = i
+        while j + 1 < n and items[j + 1][0] == items[i][0]:
+            j += 1
+        p = 100.0 * ((i + j) / 2) / (n - 1) if n > 1 else 50.0
+        for t in range(i, j + 1):
+            out[items[t][1]] = p
+        i = j + 1
+    return out
+
+
+def rank_rows(rows, season):
+    """Score (0-100) and rank every company that has reported the current quarter, from PSX's quarterly figures."""
+    m = {}
+    for r in rows:
+        q = r.get("psx") or {}
+        if not season or q.get("latest") != season or q.get("pat") is None:
+            continue
+        pat, patly, sal, sally = q.get("pat"), q.get("patLY"), q.get("sales"), q.get("salesLY")
+        mg = pat / sal if sal and sal > 0 else None
+        mgly = patly / sally if patly is not None and sally and sally > 0 else None
+        prev_q = q.get("patPQ")
+        m[r["sym"]] = {"profitGrowth": _growth(pat, patly), "salesGrowth": _growth(sal, sally) if sal and sally else None,
+                       "margin": max(-1.0, min(1.0, mg)) if mg is not None else None,
+                       "marginChange": max(-0.5, min(0.5, mg - mgly)) if mg is not None and mgly is not None else None,
+                       "profitQoQ": _growth(pat, prev_q),
+                       "_sector": r.get("sector") or "Other"}
+    pct = {}
+    for key, _, _, scope in SCORE_WEIGHTS:
+        if scope == "index":
+            pct[key] = _pctile({s: v[key] for s, v in m.items()})
+        else:
+            pct[key] = {}
+            for sec in {v["_sector"] for v in m.values()}:
+                peers = {s: v[key] for s, v in m.items() if v["_sector"] == sec}
+                if sum(x is not None for x in peers.values()) >= 3:
+                    pct[key].update(_pctile(peers))
+                else:                                       # too few peers: compare with the whole index
+                    allp = _pctile({s: v[key] for s, v in m.items()})
+                    pct[key].update({s: allp.get(s) for s in peers})
+    scores = {}
+    for s in m:
+        parts, tot, wsum = [], 0.0, 0.0
+        for key, w, label, scope in SCORE_WEIGHTS:
+            p = pct[key].get(s)
+            parts.append({"key": key, "label": label, "weight": w, "pctile": None if p is None else round(p),
+                          "value": m[s][key]})
+            if p is not None:
+                tot += w * p
+                wsum += w
+        if wsum >= 0.449:                                    # at least both profit-growth measures
+            scores[s] = (round(tot / wsum, 1), parts)
+    order = sorted(scores, key=lambda s: -scores[s][0])
+    by_sec = {}
+    for s in order:
+        by_sec.setdefault(m[s]["_sector"], []).append(s)
+    for r in rows:
+        s = r["sym"]
+        if s in scores:
+            r["score"], r["scoreParts"] = scores[s]
+            r["rank"], r["rankOf"] = order.index(s) + 1, len(order)
+            sec = by_sec[m[s]["_sector"]]
+            r["sectorRank"], r["sectorOf"] = sec.index(s) + 1, len(sec)
+        else:
+            r["score"] = r["rank"] = r["sectorRank"] = None
 
 
 # ================================================================ fundamentals & index summary
