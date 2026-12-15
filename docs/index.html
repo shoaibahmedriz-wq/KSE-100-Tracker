@@ -285,7 +285,7 @@ function overview(){
     </div>
     <div class="big">
       <div class="card"><div class="k">Companies reported</div><div class="v">${se.reported??"–"}<span class="muted" style="font-size:16px"> / ${all.length}</span></div><div class="s">for ${esc(se.quarter||"the latest quarter")}</div></div>
-      <div class="card"><div class="k">Combined profit</div><div class="v">${chg(se.patGrowth)}</div><div class="s">${money(se.pat)} vs ${money(se.patLy)}${S.sector?` · ${se.withLy} companies`:""}</div></div>
+      <div class="card"><div class="k">Combined profit</div><div class="v">${patChg({pat:se.pat, patLY:se.patLy, patYoY:se.patGrowth})}</div><div class="s">${se.pat<0?"Loss of "+money(-se.pat):money(se.pat)} vs ${se.patLy<0?"loss of "+money(-se.patLy):money(se.patLy)}${S.sector?` · ${se.withLy} ${se.withLy===1?"company":"companies"}`:""}</div></div>
       <div class="card"><div class="k">Combined sales</div><div class="v">${chg(se.salesGrowth)}</div><div class="s">same companies</div></div>
       <div class="card"><div class="k">Profit up / down</div><div class="v"><span style="color:var(--up)">${se.up??"–"}</span> <span class="muted" style="font-size:18px">/</span> <span style="color:var(--down)">${se.down??"–"}</span></div><div class="s">companies</div></div>
     </div>
