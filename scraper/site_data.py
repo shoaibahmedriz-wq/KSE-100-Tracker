@@ -1007,7 +1007,8 @@ def write_site_data(state, out_dir: Path):
         for k in ("score", "rank", "rankOf", "sectorRank", "sectorOf", "scoreParts"):
             d[k] = r.get(k)
         fym = _MON3.index(r["fyEnd"]) + 1 if r.get("fyEnd") in _MON3 else None
-        dv = dividend_summary(st, fym, r.get("fv"), ((d.get("fund") or {}).get("ttmEps")), r.get("price") if _portal_mode() == "private" else None)
+        dv = dividend_summary(st, fym, r.get("fv"), ((d.get("fund") or {}).get("ttmEps")), r.get("price") if _portal_mode() == "private" else None,
+                              r.get("payout"))
         d["dividends"] = dv
         r["div"] = {k: dv.get(k) for k in ("ttm", "cycle", "payout", "yield", "latest", "fyWord", "lastFy")} if dv else None
         q = d.get("quarterly") or {}
@@ -1071,7 +1072,7 @@ def _fy_word(fy, fy_end):
     return str(fy) if fy_end in (None, 12) else f"FY{str(fy)[2:]}"
 
 
-def dividend_summary(st, fy_end, fv, eps_ttm, price=None):
+def dividend_summary(st, fy_end, fv, eps_ttm, price=None, stated_text=None):
     """Cash dividends from the latest report (and any newer results announcement): latest, last 12 months,
     cycle and payout ratio. Returns None when no document with dividend information has been read yet."""
     hist = st.get("history") or {}
@@ -1110,6 +1111,21 @@ def dividend_summary(st, fy_end, fv, eps_ttm, price=None):
             if e.get("fy") is None:
                 continue
             raw.append(e)
+    # the dividend stated with the latest results (results announcement or report) if the statements gave nothing for this year
+    stated = None
+    texts = [stated_text] + [h.get("current_dividend") for h in sorted(hist.values(), key=lambda h: h.get("date") or "", reverse=True)
+                             if (h.get("date") or "") >= (rep_date or "")]
+    for t in [t for t in texts if t][:1]:
+        kind = re.search(r"\b(final|interim)\b", t, re.I)
+        a = re.search(r"rs\s*([\d.]+)\s*per\s+share", t, re.I)
+        pc = re.search(r"([\d.]+)\s*%", t)
+        dps = float(a.group(1)) if a else (round(float(pc.group(1)) * fv / 100, 4) if pc else None)
+        if dps:
+            k = (kind.group(1) if kind else "interim").lower()
+            stated = {"fy": cfy if k != "final" else (prev_fy if (q or 4) < 4 else cfy), "kind": k, "n": None, "dps": dps,
+                      "new": True, "undated": True, "stmt": False, "kindSaid": bool(kind)}
+    if stated and not any(e.get("new") and abs(e["dps"] - stated["dps"]) < 1e-6 for e in raw):
+        raw.append(stated)
     same = lambda a, b: abs(a - b) < 1e-6
     # 1) one final per year (statement figure preferred)
     finals = {}
@@ -1159,7 +1175,8 @@ def dividend_summary(st, fy_end, fv, eps_ttm, price=None):
         basis, label_fy = pattern, cfy
     else:
         basis, label_fy = (prev or cur), ((cfy or 0) - 1 if prev else cfy)
-    cycle = cyc(basis)
+    # only claim a cycle when the year's history was read (not just the one dividend just declared)
+    cycle = cyc(basis) if (len(basis) >= 2 or any(not e.get("new") for e in basis)) else None
     names = sorted(basis, key=slot)
     when = ", ".join(("final" if e["kind"] == "final" else f"{['', '1st', '2nd', '3rd', '4th'][min(e.get('n') or 0, 4)] or 'interim'}") for e in names)
     news = [e for e in evs if e.get("new")]

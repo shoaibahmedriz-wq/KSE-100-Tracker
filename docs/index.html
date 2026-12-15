@@ -311,7 +311,7 @@ const rs = v => v==null ? "–" : "Rs "+fmt(v, v%1?2:0);
 function divCell(r){
   const v=r.div; if(!v) return '<span class="muted small" title="The latest report has not been read for dividends yet">–</span>';
   if(!v.ttm) return '<span class="muted small">None in 12 months</span>';
-  return `<b>${rs(v.ttm)}</b><span class="sub2">${esc(v.cycle||"")}${v.payout!=null?` · ${fmt(v.payout*100,0)}% payout`:""}</span>`;
+  return `<b>${rs(v.ttm)}</b><span class="sub2">${esc(v.cycle||"cycle not known yet")}${v.payout!=null?` · ${fmt(v.payout*100,0)}% payout`:""}</span>`;
 }
 function divCard(d){
   const v=d.dividends;
@@ -320,13 +320,13 @@ function divCard(d){
   const facts=[
     ["Latest dividend", L?`${rs(L.dps)} per share <span class="muted small">(${esc(divName(L))}${L.pct?`, ${fmt(L.pct,0)}% of face value`:""}${L.new?", just declared":""})</span>`:"None found"],
     ["Last 12 months", v.ttm?`<b>${rs(v.ttm)}</b> per share <span class="muted small">(${v.ttmItems.map(e=>`${esc(divName({...e,word:e.fy===v.fy?v.fyWord:(v.lastFy||{}).word}))} ${rs(e.dps)}`).join(" + ")})</span>`:"No cash dividend"],
-    ["Dividend cycle", v.cycle?`${esc(v.cycle)} <span class="muted small">(${esc(v.cycleBasis||"")}: ${esc(v.cycleWhen||"")})</span>`:"No regular dividend found"],
+    ["Dividend cycle", v.cycle?`${esc(v.cycle)} <span class="muted small">(${esc(v.cycleBasis||"")}: ${esc(v.cycleWhen||"")})</span>`:(v.ttm?'<span class="muted">Not known yet — only the latest dividend could be read so far</span>':"No regular dividend found")],
     ["Payout ratio", v.payout!=null?`<b>${fmt(v.payout*100,0)}%</b> <span class="muted small">of the last 12 months' earnings per share paid out as dividends</span>`:'<span class="muted">–</span>'],
     ["Dividend yield", P ? (v.yield!=null?`<b>${fmt(v.yield*100,1)}%</b> <span class="muted small">last 12 months' dividends ÷ current price</span>`:'<span class="muted">–</span>') : '<span class="muted small">Shown when prices are on (🔒 Show prices)</span>'],
     v.lastFy?["Full year "+esc(v.lastFy.word), `${rs(v.lastFy.total)} per share in ${v.lastFy.count} payment${v.lastFy.count>1?"s":""}`]:null,
     v.thisFy&&v.thisFy.fy!==(v.lastFy||{}).fy?["So far in "+esc(v.thisFy.word), `${rs(v.thisFy.total)} per share in ${v.thisFy.count} payment${v.thisFy.count>1?"s":""}`]:null,
   ].filter(Boolean);
-  return `<div class="card" style="margin-top:14px"><div class="hd">Dividends <small>cash dividends per share · from the company's reports</small></div><div class="bd">
+  return `<div class="card" style="margin-top:14px"><div class="hd">Dividends <small>cash dividends per share · read from the company's latest quarterly and annual reports · check the report before relying on it</small></div><div class="bd">
     <table class="parts"><tbody>${facts.map(([k,x])=>`<tr><td class="l" style="width:190px"><b>${k}</b></td><td class="l">${x}</td></tr>`).join("")}</tbody></table>
     ${v.events?.length?`<div class="small muted" style="margin:12px 0 6px">Dividends found</div><div class="chips">${v.events.slice().reverse().map(e=>`<span class="chip">${esc(divName(e))}: <b>${rs(e.dps)}</b></span>`).join("")}</div>`:""}</div></div>`;
 }
@@ -442,7 +442,7 @@ function overview(){
     return item(r, "", `<span class="lbl">${esc(k)}:</span> ${esc(t)}`, (spotted?`<span class="why">Spotted from the figures, not stated as a one-off by the company</span>`:"")+said); };
   const divItem = r => { const v=r.div||{}, L=v.latest;
     const main = L ? `${esc(divName(L))}: <b>${rs(L.dps)}</b> per share${L.new?" (just declared)":""}` : esc(divText(r.payout, r.fv));
-    const extra = v.ttm ? `Last 12 months ${rs(v.ttm)} · ${esc(v.cycle||"")}${v.payout!=null?` · payout ${fmt(v.payout*100,0)}%`:""}${PRIVATE()&&v.yield!=null?` · <b>yield ${fmt(v.yield*100,1)}%</b>`:""}` : `With results for the ${esc((r.period||"").replace(/^./,c=>c.toLowerCase()))}`;
+    const extra = v.ttm ? `Last 12 months ${rs(v.ttm)}${v.cycle?` · ${esc(v.cycle)}`:""}${v.payout!=null?` · payout ${fmt(v.payout*100,0)}%`:""}${PRIVATE()&&v.yield!=null?` · <b>yield ${fmt(v.yield*100,1)}%</b>`:""}` : `With results for the ${esc((r.period||"").replace(/^./,c=>c.toLowerCase()))}`;
     return item(r, PRIVATE()&&v.yield!=null?`<span class="amt up">${fmt(v.yield*100,1)}%</span>`:"", main, `<span class="why">${extra}</span>`); };
   const listCard = (title, sub, rows, fn, n, id) => `<div class="card"><div class="hd">${title} <small>${sub}</small></div><div class="bd"><ul class="list rich" id="${id}">${rows.slice(0,n).map(fn).join("")||'<li class="muted">None</li>'}</ul>${rows.length>n?`<button class="showall" data-more="${id}">Show all ${rows.length}</button>`:""}</div></div>`;
   const t = PRIVATE()? ix.tech : null;
