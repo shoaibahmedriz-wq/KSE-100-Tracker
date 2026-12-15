@@ -61,6 +61,18 @@ h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em} h2{font-size:18px;margin
 table.parts td{padding:6px 8px;border-bottom:1px solid var(--line)} table.parts{width:100%;border-collapse:collapse}
 .rkey td,.rkey th{white-space:normal !important} .rkey table{min-width:0 !important}
 .rkey summary{cursor:pointer;padding:14px 18px;list-style:none} .rkey summary::-webkit-details-marker{display:none} .rkey summary:before{content:'▸ ';color:var(--ink-2)} .rkey[open] summary:before{content:'▾ '}
+.chips2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip2{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink);transition:background .15s,border-color .15s}
+.chip2:hover{border-color:var(--accent,#1a5fd0)} .chip2.on{background:var(--accent,#1a5fd0);border-color:var(--accent,#1a5fd0);color:#fff}
+.chip2 .n{opacity:.7;margin-left:4px;font-size:12px}
+.star{cursor:pointer;color:#c9a227;font-size:16px;margin-right:6px;user-select:none} .star.off{color:var(--line)} .star:hover{transform:scale(1.2);display:inline-block}
+#tbl tbody tr{transition:background .12s} #tbl tbody tr:hover{background:var(--surface-2)}
+#peek{position:fixed;z-index:40;width:330px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:12px 14px;font-size:12.5px;pointer-events:none;display:none}
+#peek h4{margin:0 0 2px;font-size:14px} #peek .why{color:var(--ink-2);margin-top:6px;line-height:1.45}
+.big .card{cursor:pointer;transition:transform .12s,box-shadow .12s} .big .card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.big .card .go{font-size:12px;color:var(--accent,#1a5fd0);opacity:0;transition:opacity .12s} .big .card:hover .go{opacity:1}
+.divbar{display:inline-block;position:relative;width:160px;height:10px;background:var(--surface-2);border-radius:5px;vertical-align:middle}
+.divbar i{position:absolute;top:0;height:100%;border-radius:5px} .divbar:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--ink-2);opacity:.4}
 .lockbtn{margin-left:8px;border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
 .unlock-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50}
 .unlock{width:min(380px,92vw);padding:20px}
@@ -142,7 +154,7 @@ ul.points{margin:0;padding-left:18px} ul.points li{margin:7px 0}
 <main class="wrap" id="app"><div class="empty">Loading…</div></main>
 <script>
 /* private prices: see scraper/vault.py */
-const S = {data:null, basis:"unc", sort:{key:"sym",dir:1}, q:"", sector:"", more:false, cache:{}};
+const S = {chip:"all", watch:new Set((()=>{try{return JSON.parse(localStorage.getItem("kse100.watch")||"[]")}catch(e){return []}})()), data:null, basis:"unc", sort:{key:"sym",dir:1}, q:"", sector:"", more:false, cache:{}};
 const $ = (s, el=document) => el.querySelector(s);
 const PRIVATE = () => S.data && S.data.mode === "private";
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -270,7 +282,12 @@ async function load(){
   let pw=null; try{ pw=localStorage.getItem(VAULT_KEY); }catch(e){}
   if(pw && !(await unlock(pw, true))) { try{localStorage.removeItem(VAULT_KEY);}catch(e){} }
 }
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", ()=>{ hidePeek(); route(); });
+document.addEventListener("keydown", e=>{
+  if(e.key==="/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault();
+    if(!location.hash.startsWith("#/companies")) location.hash="#/companies"; setTimeout(()=>{const q=$("#q"); if(q){q.focus(); q.select();}},50); }
+  if(e.key==="Escape" && document.activeElement.id==="q"){ S.q=""; document.activeElement.value=""; drawTable(); }
+});
 function navBar(active){
   const items=[["#/","Overview"],["#/companies","Companies"],["#/sectors","Sectors"],["#/market","Market"],["#/help","How to read"]];
   $("#nav").innerHTML = items.map(([h,t])=>`<a href="${h}" class="${active===h?"on":""}">${t}</a>`).join("");
@@ -410,10 +427,10 @@ function overview(){
       ${S.sector?`<button class="showall" id="ovClear" style="padding:0">Show all sectors</button>`:""}
     </div>
     <div class="big">
-      <div class="card"><div class="k">Companies reported</div><div class="v">${se.reported??"–"}<span class="muted" style="font-size:16px"> / ${all.length}</span></div><div class="s">for ${esc(se.quarter||"the latest quarter")}</div></div>
-      <div class="card"><div class="k">Combined profit</div><div class="v">${patChg({pat:se.pat, patLY:se.patLy, patYoY:se.patGrowth})}</div><div class="s">${se.pat<0?"Loss of "+money(-se.pat):money(se.pat)} vs ${se.patLy<0?"loss of "+money(-se.patLy):money(se.patLy)}${S.sector?` · ${se.withLy} ${se.withLy===1?"company":"companies"}`:""}</div></div>
-      <div class="card"><div class="k">Combined sales</div><div class="v">${chg(se.salesGrowth)}</div><div class="s">same companies</div></div>
-      <div class="card"><div class="k">Profit up / down</div><div class="v"><span style="color:var(--up)">${se.up??"–"}</span> <span class="muted" style="font-size:18px">/</span> <span style="color:var(--down)">${se.down??"–"}</span></div><div class="s">companies</div></div>
+      <div class="card" data-nav="all" title="See these companies"><div class="k">Companies reported <span class="go">→</span></div><div class="v">${se.reported??"–"}<span class="muted" style="font-size:16px"> / ${all.length}</span></div><div class="s">for ${esc(se.quarter||"the latest quarter")}</div></div>
+      <div class="card" data-nav="sectors" title="See each sector"><div class="k">Combined profit <span class="go">by sector →</span></div><div class="v">${patChg({pat:se.pat, patLY:se.patLy, patYoY:se.patGrowth})}</div><div class="s">${se.pat<0?"Loss of "+money(-se.pat):money(se.pat)} vs ${se.patLy<0?"loss of "+money(-se.patLy):money(se.patLy)}${S.sector?` · ${se.withLy} ${se.withLy===1?"company":"companies"}`:""}</div></div>
+      <div class="card" data-nav="sectors" title="See each sector"><div class="k">Combined sales <span class="go">by sector →</span></div><div class="v">${chg(se.salesGrowth)}</div><div class="s">same companies</div></div>
+      <div class="card" data-nav="up" title="Click the green number for companies whose profit rose, the red one for those whose profit fell"><div class="k">Profit up / down <span class="go">→</span></div><div class="v"><span style="color:var(--up)" data-nav="up">${se.up??"–"}</span> <span class="muted" style="font-size:18px">/</span> <span style="color:var(--down)" data-nav="down">${se.down??"–"}</span></div><div class="s">companies · click a number</div></div>
     </div>
     ${t?`<div class="card" style="margin-bottom:22px"><div class="hd">KSE-100 index <small>${PRIVATE()?"close on "+dateTxt(t.asOf):""}</small> <a href="#/market" style="margin-left:auto;font-weight:400" class="small">Full market view →</a></div><div class="bd" style="display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center">
       <span class="idx-level">${fmt(ix.liveLevel??t.close,0)}</span><span class="badge ${t.trend==="Uptrend"?"ok":t.trend==="Downtrend"?"warn":""}">${esc(t.trend||"")}</span>
@@ -430,6 +447,8 @@ function overview(){
     ${PRIVATE()?"":`<p class="note">${NOTICE_PUBLIC}</p>`}`;
   const all2 = {lr:[risers,moverItem], lf:[fallers,moverItem], lo:[oneoffs,ooItem], ld:[divs,divItem]};
   const bind = () => document.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
+  document.querySelectorAll(".big [data-nav]").forEach(el=>el.onclick=e=>{ e.stopPropagation(); const n=el.dataset.nav;
+    if(n==="sectors"){ location.hash="#/sectors"; return; } S.chip=n; S.sort={key:S.sector?"sectorRank":"rank",dir:1}; location.hash="#/companies"; });
   if($("#openKey")) $("#openKey").onclick=e=>{e.preventDefault(); const k=document.querySelector(".rkey"); k.open=true; k.scrollIntoView({behavior:"smooth",block:"start"});};
   if($("#seeRank")) $("#seeRank").onclick=()=>{S.sort={key:"rank",dir:1};};
   $("#ovSector").onchange=e=>{S.sector=e.target.value; overview();};
@@ -442,7 +461,7 @@ function overview(){
 const BASE_COLS = [
   {k:"rank", t:"Index rank", f:r=>r.rank!=null?`<b>#${r.rank}</b> <span class="muted small">of ${r.rankOf}</span><span class="sub2">${scoreBar(r.score)} ${fmt(r.score,0)}/100</span>`:'<span class="muted small" title="Not reported for the latest quarter yet">–</span>'},
   {k:"sectorRank", t:"Sector rank", f:r=>r.sectorRank!=null?(r.sectorOf>1?`<b>${ord(r.sectorRank)}</b> <span class="muted small">of ${r.sectorOf}</span>`:'<span class="muted small">only one</span>')+`<span class="sub2">${scoreBar(r.score)} ${fmt(r.score,0)}/100</span>`:'<span class="muted small">–</span>'},
-  {k:"sym", t:"Company", l:1, f:r=>`<span class="sym">${esc(r.sym)}</span><span class="sub2">${esc(r.name)}</span>`},
+  {k:"sym", t:"Company", l:1, f:r=>`<span class="star ${S.watch.has(r.sym)?"":"off"}" data-star="${esc(r.sym)}" title="${S.watch.has(r.sym)?"Remove from":"Add to"} my list">${S.watch.has(r.sym)?"★":"☆"}</span><span class="sym">${esc(r.sym)}</span><span class="sub2">${esc(r.name)}</span>`},
   {k:"b.period", t:"Quarter", l:1, f:r=>{ const x=b(r); if(!x) return "–"; const q=fqLabel(x.period, r.fyEnd);
      return `${q?`<b>${esc(q)}</b> · `:""}${esc(x.period||"–")}<span class="sub2">vs ${esc(x.cmpPeriod||"–")}</span>`; }},
   {k:"fyEnd", t:"Financial year", l:1, f:r=>`<span title="${esc(yearType(r)||"Year-end not stated in recent filings")}">${esc(yearShort(r))}</span>`},
@@ -469,6 +488,48 @@ const MORE_COLS = [
 ];
 const shortSector = x => { x=(x||"").toLowerCase(); return x.length>22 ? x.slice(0,21)+"…" : x; };
 // sector rank sorts within each sector (sector A–Z, then 1st, 2nd, …)
+const CHIPS = [
+  ["all","All", r=>true],
+  ["watch","★ My list", r=>S.watch.has(r.sym)],
+  ["top","Top 20 ranked", r=>r.rank!=null&&r.rank<=20],
+  ["up","Profit up", r=>{const q=r.psx||{}; return isSeason(r)&&q.patLY!=null&&q.pat>q.patLY;}],
+  ["down","Profit down", r=>{const q=r.psx||{}; return isSeason(r)&&q.patLY!=null&&q.pat<q.patLY;}],
+  ["loss","In loss", r=>isSeason(r)&&(r.psx||{}).pat<0],
+  ["oneoff","⚑ One-offs", r=>!!r.oneOff],
+  ["div","Dividends", r=>!!r.payout],
+  ["notyet","Not reported yet", r=>!isSeason(r)],
+];
+const isSeason = r => (r.psx||{}).latest===((S.data.index||{}).season||{}).quarter;
+function saveWatch(){ try{localStorage.setItem("kse100.watch", JSON.stringify([...S.watch]));}catch(e){} }
+function sparkSVG(sp){
+  const v=(sp&&sp.v)||[]; if(!v.length) return "";
+  const W=300,H=70,n=v.length,bw=W/n, vs=v.filter(x=>x!=null), pos=Math.max(0,...vs), neg=Math.max(0,...vs.map(x=>-x)), mx=Math.max(1,pos+neg),
+        mid=2+(H-4)*pos/mx, sc=(H-4)/mx;
+  return `<svg viewBox="0 0 ${W} ${H+14}" width="100%" style="display:block;margin-top:6px">${v.map((x,i)=>{ if(x==null) return `<text x="${i*bw+bw/2}" y="${Math.min(H-2,mid+3)}" font-size="9" text-anchor="middle" fill="currentColor" opacity=".4">n/a</text>`;
+      const h=Math.max(1,Math.abs(x)*sc); return `<rect x="${i*bw+3}" y="${x>=0?mid-h:mid}" width="${bw-6}" height="${h}" rx="2" fill="${x>=0?"var(--up)":"var(--down)"}" opacity="${i===n-1?1:.55}"/>`; }).join("")}
+    <line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="currentColor" opacity=".2"/>
+    <text x="0" y="${H+12}" font-size="9" fill="currentColor" opacity=".6">${esc((sp.m||[])[0]||"")}</text><text x="${W}" y="${H+12}" font-size="9" text-anchor="end" fill="currentColor" opacity=".6">${esc((sp.m||[])[n-1]||"")}</text></svg>`;
+}
+function peekHTML(r){
+  const q=r.psx||{};
+  return `<h4>${esc(r.sym)} <span class="muted" style="font-weight:400;font-size:12px">${esc(r.name)}</span></h4>
+    <div class="muted">${esc(r.sector||"")}${r.rank!=null?` · #${r.rank} of ${r.rankOf} · ${ord(r.sectorRank)} in sector · score ${fmt(r.score,0)}`:""}</div>
+    ${PRIVATE()&&r.price!=null?`<div style="margin-top:4px"><b>Rs ${fmt(r.price,2)}</b> ${r.dayChg!=null?chg(r.dayChg):""}</div>`:""}
+    <div style="margin-top:6px"><b>${esc(q.latest||"")}</b>: ${esc(profitMove(q.pat,q.patLY))}</div>
+    <div class="muted small" style="margin-top:6px">Profit after tax, last ${((r.spark||{}).v||[]).length} quarters</div>${sparkSVG(r.spark)}
+    ${r.driverText||(r.reasonText||[])[0]?`<div class="why">${esc(r.driverText||r.reasonText[0])}</div>`:""}
+    <div class="muted small" style="margin-top:6px">Click to open · ☆ to add to my list</div>`;
+}
+function downloadCSV(rows){
+  const cell=v=>v==null?"":(/[",\n]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:String(v));
+  const hdr=["Symbol","Company","Sector","Index rank","Sector rank","Score","Quarter","Year type","Sales (Rs m)","Sales change %","Profit after tax (Rs m)","Profit last year (Rs m)","Profit change %","EPS (Rs)","One-off","Dividend"].concat(PRIVATE()?["Price (Rs)","Change today %","P/E"]:[]);
+  const lines=rows.map(r=>{const q=r.psx||{}, x=b(r)||{}; return [r.sym,r.name,r.sector,r.rank,r.sectorRank,r.score!=null?Math.round(r.score):null,
+    `${fqLabel(x.period,r.fyEnd)||""} ${x.period||""}`.trim(), yearShort(r), q.sales!=null?Math.round(q.sales):null, q.salesYoY!=null?(q.salesYoY*100).toFixed(1):null,
+    q.pat!=null?Math.round(q.pat):null, q.patLY!=null?Math.round(q.patLY):null, q.patYoY!=null&&q.patLY>0&&q.pat>0?(q.patYoY*100).toFixed(1):null, x.eps, r.oneOff?"yes":"", r.payout||""]
+    .concat(PRIVATE()?[r.price, r.dayChg!=null?(r.dayChg*100).toFixed(2):null, r.pe!=null?r.pe.toFixed(1):null]:[]).map(cell).join(",");});
+  const blob=new Blob(["\ufeff"+[hdr.join(","),...lines].join("\n")],{type:"text/csv"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`KSE-100 results ${((S.data.index||{}).season||{}).quarter||""}${S.sector?" "+S.sector:""}.csv`.replace(/[^\w .-]+/g,"-"); a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
 const getv = (r,k) => k==="sectorRank" ? (r.sectorRank==null ? null : `${r.sector||""}|${String(r.sectorRank).padStart(3,"0")}`) : k.startsWith("b.") ? b(r)?.[k.slice(2)] : k.startsWith("psx.") ? r.psx?.[k.slice(4)] : r[k];
 function companies(){
   const sectors=[...new Set(S.data.companies.map(r=>r.sector).filter(Boolean))].sort();
@@ -482,9 +543,11 @@ function companies(){
       <button class="btn" id="keyBtn">Ranking key</button>
       <span class="muted small" id="count" style="margin-left:auto"></span>
     </div>
+    <div style="display:flex;gap:10px;align-items:flex-start"><div class="chips2" id="chips" style="flex:1"></div><button class="chip2" id="csvBtn" title="Download the rows shown as a spreadsheet (CSV)">⬇ Download</button></div>
     <div id="keyBox">${S.showKey?rankingKey(true):""}</div>
     <div class="card tablewrap"><table id="tbl"></table></div>
     ${PRIVATE()?"":`<p class="note">${NOTICE_PUBLIC}</p>`}`;
+  $("#csvBtn").onclick=()=>downloadCSV(S.lastRows||[]);
   $("#keyBtn").onclick=()=>{S.showKey=!S.showKey; $("#keyBox").innerHTML=S.showKey?rankingKey(true):""; };
   $("#q").oninput=e=>{S.q=e.target.value; drawTable();};
   $("#sector").onchange=e=>{S.sector=e.target.value; drawTable();};
@@ -500,7 +563,11 @@ function drawTable(){
   cols.splice(cols.findIndex(c=>c.k===drop),1);
   if(S.sort.key===drop) S.sort={key:S.sector?"sectorRank":"rank", dir:S.sort.dir};
   const q=S.q.trim().toLowerCase();
-  let rows=S.data.companies.filter(r=>(!q||r.sym.toLowerCase().includes(q)||(r.name||"").toLowerCase().includes(q))&&(!S.sector||r.sector===S.sector));
+  const base=S.data.companies.filter(r=>(!q||r.sym.toLowerCase().includes(q)||(r.name||"").toLowerCase().includes(q))&&(!S.sector||r.sector===S.sector));
+  const chip=(CHIPS.find(c=>c[0]===S.chip)||CHIPS[0]);
+  let rows=base.filter(chip[2]);
+  $("#chips").innerHTML=CHIPS.map(([k,t,f])=>{const n=base.filter(f).length; return (k==="watch"||k==="all"||n)?`<button class="chip2 ${S.chip===k?"on":""}" data-chip="${k}">${t}<span class="n">${n}</span></button>`:"";}).join("");
+  $("#chips").onclick=e=>{const c=e.target.closest("[data-chip]"); if(c){S.chip=c.dataset.chip; drawTable();}};
   const {key,dir}=S.sort;
   rows.sort((a,c)=>{const x=getv(a,key),y=getv(c,key); if(x==null&&y==null)return 0; if(x==null)return 1; if(y==null)return -1; return (typeof x==="string"?x.localeCompare(y):x-y)*dir;});
   const arrow=k=>S.sort.key===k?(S.sort.dir>0?" ▲":" ▼"):"";
@@ -508,17 +575,30 @@ function drawTable(){
     <tbody>${rows.map(r=>`<tr data-s="${esc(r.sym)}">${cols.map(c=>`<td class="${c.l?"l":""}">${c.f?c.f(r):esc(r[c.k]??"–")}</td>`).join("")}</tr>`).join("")}</tbody>`;
   $("#count").textContent=`${rows.length} of ${S.data.companies.length}`;
   $("#tbl thead").onclick=e=>{const th=e.target.closest("th[data-k]"); if(!th||th.dataset.k==="flags")return; const k=th.dataset.k; S.sort={key:k,dir:S.sort.key===k?-S.sort.dir:(["sym","sector","b.period","why","check","fyEnd","rank","sectorRank"].includes(k)?1:-1)}; drawTable();};
-  $("#tbl tbody").onclick=e=>{const tr=e.target.closest("tr[data-s]"); if(tr) location.hash="#/c/"+tr.dataset.s;};
+  S.lastRows=rows;
+  if(!rows.length) $("#tbl tbody").innerHTML=`<tr><td colspan="${cols.length}" class="l muted" style="padding:28px;text-align:center">${S.chip==="watch"?"Your list is empty. Click the ☆ next to any company to add it.":"No companies match."}</td></tr>`;
+  $("#tbl tbody").onclick=e=>{
+    const st=e.target.closest("[data-star]");
+    if(st){ e.stopPropagation(); const k=st.dataset.star; S.watch.has(k)?S.watch.delete(k):S.watch.add(k); saveWatch(); drawTable(); return; }
+    const tr=e.target.closest("tr[data-s]"); if(tr){ hidePeek(); location.hash="#/c/"+tr.dataset.s; } };
+  const bySym=Object.fromEntries(S.data.companies.map(r=>[r.sym,r]));
+  $("#tbl tbody").onmousemove=e=>{ const tr=e.target.closest("tr[data-s]"); const pk=peekBox(); if(!tr||matchMedia("(hover: none)").matches){pk.style.display="none";return;}
+    if(pk.dataset.s!==tr.dataset.s){ pk.innerHTML=peekHTML(bySym[tr.dataset.s]); pk.dataset.s=tr.dataset.s; }
+    pk.style.display="block"; const w=pk.offsetWidth,h=pk.offsetHeight; let x=e.clientX+18, y=e.clientY+14;
+    if(x+w>innerWidth-8) x=e.clientX-w-18; if(y+h>innerHeight-8) y=innerHeight-h-8; pk.style.left=x+"px"; pk.style.top=y+"px"; };
+  $("#tbl tbody").onmouseleave=hidePeek;
 }
+function peekBox(){ let p=document.getElementById("peek"); if(!p){ p=document.createElement("div"); p.id="peek"; document.body.appendChild(p);} return p; }
+function hidePeek(){ const p=document.getElementById("peek"); if(p){p.style.display="none"; p.dataset.s="";} }
 
 /* ---------------- sectors ---------------- */
 function sectors(){
   const ix=S.data.index||{}, se=ix.season||{};
   const P=PRIVATE();
   $("#app").innerHTML = `<h1>Sectors</h1><p class="lead">Combined company-only profit of each sector for ${esc(se.quarter||"the latest quarter")} compared with ${esc(se.compare||"a year earlier")}. Click a sector to see its companies.</p>
-    <div class="card tablewrap"><table><thead><tr><th class="l">Sector</th><th>Companies</th><th>Profit change</th>${P?"<th>Weight in KSE-100</th><th>Share prices, 1 month</th><th>Share prices, this year</th><th>Median P/E</th>":""}</tr></thead>
-    <tbody>${(ix.sectors||[]).map(x=>`<tr data-sector="${esc(x.sector)}" style="cursor:pointer"><td class="l">${esc(x.sector)}</td><td>${x.count}</td><td>${chg(x.patGrowth)}</td>${P?`<td>${fmt(x.weight,1)}%</td><td>${chg(x.ret1m)}</td><td>${chg(x.retYtd)}</td><td>${x.peMedian?fmt(x.peMedian,1)+"x":"–"}</td>`:""}</tr>`).join("")}</tbody></table></div>`;
-  document.querySelectorAll("[data-sector]").forEach(el=>el.onclick=()=>{S.sector=el.dataset.sector; location.hash="#/companies";});
+    <div class="card tablewrap"><table><thead><tr><th class="l">Sector</th><th>Companies</th><th>Profit change <span class="muted small">(bar: −100% … +100%)</span></th>${P?"<th>Weight in KSE-100</th><th>Share prices, 1 month</th><th>Share prices, this year</th><th>Median P/E</th>":""}</tr></thead>
+    <tbody>${(ix.sectors||[]).map(x=>`<tr data-sector="${esc(x.sector)}" style="cursor:pointer"><td class="l">${esc(x.sector)}</td><td>${x.count}</td><td>${chg(x.patGrowth)} <span class="divbar" title="Profit change ${pct1(x.patGrowth)}">${x.patGrowth==null?"":`<i style="${x.patGrowth>=0?`left:50%;width:${Math.min(50,Math.abs(x.patGrowth)*50)}%;background:var(--up)`:`right:50%;width:${Math.min(50,Math.abs(x.patGrowth)*50)}%;background:var(--down)`}"></i>`}</span></td>${P?`<td>${fmt(x.weight,1)}%</td><td>${chg(x.ret1m)}</td><td>${chg(x.retYtd)}</td><td>${x.peMedian?fmt(x.peMedian,1)+"x":"–"}</td>`:""}</tr>`).join("")}</tbody></table></div>`;
+  document.querySelectorAll("[data-sector]").forEach(el=>el.onclick=()=>{S.sector=el.dataset.sector; S.chip="all"; S.sort={key:"sectorRank",dir:1}; location.hash="#/companies";});
 }
 
 /* ---------------- market (private) ---------------- */

@@ -1006,6 +1006,9 @@ def write_site_data(state, out_dir: Path):
         d = details[r["sym"]]
         for k in ("score", "rank", "rankOf", "sectorRank", "sectorOf", "scoreParts"):
             d[k] = r.get(k)
+        q = d.get("quarterly") or {}
+        if q.get("pat"):
+            r["spark"] = {"m": (q.get("months") or q.get("periods") or [])[-8:], "v": q["pat"][-8:]}
         fy, labels = d.pop("_fyLabels")
         d["fund"] = fundamentals(st, r, fy, labels, _median(pe_by.get(r.get("sector") or "Other", [])), idx.get("pe"),
                                  d.pop("_stm"))
