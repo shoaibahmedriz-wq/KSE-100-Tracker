@@ -56,6 +56,10 @@ h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em} h2{font-size:18px;margin
 .list.rich .nm .lbl{display:inline;font-weight:600;color:var(--ink);font-size:12.5px}
 .amt{font-weight:600;font-size:12.5px;white-space:nowrap;padding:2px 8px;border-radius:20px}
 .amt.up{background:var(--up-bg,#e8f5ec);color:var(--up)} .amt.down{background:var(--down-bg,#fdecec);color:var(--down)}
+.btn.primary{background:var(--accent,#1a5fd0);border-color:var(--accent,#1a5fd0);color:#fff}
+.lockbtn{margin-left:8px;border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.unlock-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50}
+.unlock{width:min(380px,92vw);padding:20px}
 .showall{background:none;border:0;color:var(--accent,#1a5fd0);cursor:pointer;padding:8px 0 0;font:inherit;font-size:13px}
 .list li{cursor:pointer}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
@@ -186,11 +190,63 @@ const b = r => S.basis==="unc" ? r.unc : r.con;
 const basisName = () => S.basis==="unc" ? "Company only" : "Group (with subsidiaries)";
 const NOTICE_PUBLIC = "Share prices are not shown on this site because PSX licenses its market data. Each company's Technical tab links to SCS Trade, TradingView and PSX for prices and charts.";
 
+/* ---------------- private prices: encrypted bundle, opened with the owner's password ---------------- */
+const VAULT_KEY = "kse100.pw";
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function openVault(pw){
+  const box = await fetch("data/vault.enc?v="+Date.now()).then(r=>{ if(!r.ok) throw new Error("none"); return r.json(); });
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(box.salt), iterations:box.iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(box.iv)}, key, b64(box.data));   // throws on a wrong password
+  const text = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  return JSON.parse(text).files;
+}
+async function getJSON(path){                       // private bundle first, then the public files
+  if(S.vault && S.vault[path]) return S.vault[path];
+  const r = await fetch(`data/${path}?v=`+Date.now()); if(!r.ok) throw new Error(r.status); return r.json();
+}
+function lockUI(){
+  const btn = S.vault ? `<button class="lockbtn" id="lockBtn" title="Hide prices and forget the password on this device">🔓 Prices on</button>`
+                      : `<button class="lockbtn" id="unlockBtn" title="Show prices and technical analysis (owner only)">🔒 Show prices</button>`;
+  $("#meta").innerHTML = `${PRIVATE()?"<b>Private view</b> · ":""}Updated ${esc(dtTime(S.data.generated))} ${btn}`;
+  if($("#unlockBtn")) $("#unlockBtn").onclick = showUnlock;
+  if($("#lockBtn")) $("#lockBtn").onclick = () => { try{localStorage.removeItem(VAULT_KEY);}catch(e){} S.vault=null; S.data=S.pub; S.cache={}; lockUI(); route(); };
+}
+function showUnlock(msg){
+  const d = document.createElement("div"); d.className="unlock-bg";
+  d.innerHTML = `<form class="unlock card"><h3 style="margin:0 0 6px">Show prices</h3>
+    <p class="small muted" style="margin:0 0 12px">Prices and technical analysis are stored encrypted. Enter your password to open them.</p>
+    <input type="password" id="pw" placeholder="Password" autocomplete="current-password" style="width:100%">
+    <label class="small" style="display:flex;gap:6px;align-items:center;margin:10px 0"><input type="checkbox" id="rem" checked> Remember on this device</label>
+    <div class="small" id="pwMsg" style="color:var(--down);min-height:18px">${msg?esc(msg):""}</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="pwCancel">Cancel</button><button class="btn primary" id="pwGo">Open</button></div></form>`;
+  document.body.appendChild(d); $("#pw").focus();
+  $("#pwCancel").onclick = () => d.remove();
+  d.querySelector("form").onsubmit = async e => {
+    e.preventDefault(); $("#pwGo").disabled = true; $("#pwMsg").style.color="var(--ink-2)"; $("#pwMsg").textContent = "Opening…";
+    const ok = await unlock($("#pw").value, $("#rem").checked);
+    if(ok) d.remove(); else { $("#pwGo").disabled=false; $("#pwMsg").style.color="var(--down)"; $("#pwMsg").textContent = S.vaultErr || "Wrong password."; }
+  };
+}
+async function unlock(pw, remember){
+  try{
+    const files = await openVault(pw);
+    S.vault = files; S.data = files["summary.json"] || S.pub; S.cache = {};
+    if(remember){ try{localStorage.setItem(VAULT_KEY, pw);}catch(e){} }
+    lockUI(); route(); return true;
+  }catch(e){
+    S.vaultErr = e.message==="none" ? "Prices are not available yet (the first private update has not run)." : "Wrong password.";
+    return false;
+  }
+}
+
 async function load(){
-  try{ const r = await fetch("data/summary.json?v="+Date.now()); if(!r.ok) throw 0; S.data = await r.json(); }
+  try{ const r = await fetch("data/summary.json?v="+Date.now()); if(!r.ok) throw 0; S.data = await r.json(); S.pub = S.data; }
   catch(e){ $("#app").innerHTML = '<div class="empty">No data yet. The first update is running; check back soon.</div>'; return; }
-  $("#meta").innerHTML = `${PRIVATE()?"<b>Private copy</b> · ":""}Updated ${esc(dtTime(S.data.generated))}`;
+  lockUI();
   route();
+  let pw=null; try{ pw=localStorage.getItem(VAULT_KEY); }catch(e){}
+  if(pw && !(await unlock(pw, true))) { try{localStorage.removeItem(VAULT_KEY);}catch(e){} }
 }
 window.addEventListener("hashchange", route);
 function navBar(active){
@@ -335,6 +391,8 @@ const BASE_COLS = [
   {k:"flags", t:"Notes", l:1, f:r=>[r.oneOff?`<span class="flag" title="${esc(r.oneOffNote||"")}">⚑ One-off</span>`:"", r.payout?`<span class="badge ok" title="${esc(r.payout)}">Dividend</span>`:"", r.stale?'<span class="badge warn">Old data</span>':""].join(" ")},
 ];
 const PRIV_COLS = [
+  {k:"price", t:"Price (Rs)", f:r=>r.price!=null?`${fmt(r.price, r.price<100?2:1)}<span class="sub2">${r.dayChg!=null?`${r.dayChg>=0?"+":""}${fmt(r.dayChg*100,2)}% today`:""}</span>`:"–"},
+  {k:"fromHigh", t:"From 52-week high", f:r=>r.fromHigh!=null?pct1(r.fromHigh):"–"},
   {k:"pe", t:"P/E", f:r=>r.pe?fmt(r.pe,1)+"x":"–"},
   {k:"trend", t:"Price trend", l:1, f:r=>r.trend?`<span class="badge ${r.trend==="Uptrend"?"ok":r.trend==="Downtrend"?"warn":""}">${esc(r.trend.replace(" / sideways",""))}</span>`:"–"},
 ];
@@ -368,7 +426,8 @@ function companies(){
   drawTable();
 }
 function drawTable(){
-  const cols = [...BASE_COLS, ...(PRIVATE()?PRIV_COLS:[]), ...(S.more?MORE_COLS:[])];
+  const cols = PRIVATE() ? [BASE_COLS[0], PRIV_COLS[0], ...BASE_COLS.slice(1), ...PRIV_COLS.slice(1), ...(S.more?MORE_COLS:[])]
+                        : [...BASE_COLS, ...(S.more?MORE_COLS:[])];
   const q=S.q.trim().toLowerCase();
   let rows=S.data.companies.filter(r=>(!q||r.sym.toLowerCase().includes(q)||(r.name||"").toLowerCase().includes(q))&&(!S.sector||r.sector===S.sector));
   const {key,dir}=S.sort;
@@ -459,7 +518,7 @@ function help(){
 /* ---------------- company ---------------- */
 async function company(sym, tab){
   let d=S.cache[sym];
-  if(!d){ $("#app").innerHTML='<div class="empty">Loading…</div>'; try{ d=await fetch(`data/companies/${sym}.json?v=`+Date.now()).then(r=>r.json()); S.cache[sym]=d; }catch(e){ $("#app").innerHTML=`<a class="back" href="#/companies">← Companies</a><div class="empty">No data for ${esc(sym)}.</div>`; return; } }
+  if(!d){ $("#app").innerHTML='<div class="empty">Loading…</div>'; try{ d=await getJSON(`companies/${sym}.json`); S.cache[sym]=d; }catch(e){ $("#app").innerHTML=`<a class="back" href="#/companies">← Companies</a><div class="empty">No data for ${esc(sym)}.</div>`; return; } }
   const latest=(d.results||[]).find(r=>r.url===d.pdf)||d.results?.[0];
   const u=d.unc;
   const fy={Jun:"June",Dec:"December",Mar:"March",Sep:"September"}[d.fyEnd]||d.fyEnd;
@@ -563,7 +622,7 @@ function techCard(d){
 
 async function loadChart(sym, el, name){
   if(!el) return;
-  try{ const c = await fetch(`data/charts/${sym}.json?v=`+Date.now()).then(r=>r.json()); drawLines(el, c, name); }
+  try{ const c = await getJSON(`charts/${sym}.json`); drawLines(el, c, name); }
   catch(e){ el.innerHTML='<div class="muted small">Price chart not available yet.</div>'; }
 }
 

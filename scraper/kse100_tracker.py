@@ -53,12 +53,21 @@ PAUSE = 0.6          # seconds between requests (be polite to PSX)
 def portal_mode():
     """'private' when PORTAL_MODE=private or a data/PRIVATE_MODE marker file exists (your PC copy)."""
     env = os.environ.get("PORTAL_MODE", "").strip().lower()
+    if env == "vault":                    # public site + password-protected market data
+        return "private" if os.environ.get("PORTAL_PASSWORD") else "public"
     if env:
         return env
     return "private" if (Path(__file__).resolve().parent.parent / "data" / "PRIVATE_MODE").exists() else "public"
 
 
 MODE = portal_mode()
+# vault: the repository and website stay public; market data is kept only in encrypted files
+VAULT = os.environ.get("PORTAL_MODE", "").strip().lower() == "vault" and bool(os.environ.get("PORTAL_PASSWORD"))
+_TMP = Path(os.environ.get("RUNNER_TEMP") or __import__("tempfile").gettempdir())
+VAULT_SITE = _TMP / "kse_vault_site"          # private site data, before encryption (never in the repository)
+MARKET_ENC = Path(__file__).resolve().parent.parent / "data" / "market.enc"
+PRICES_ENC = Path(__file__).resolve().parent.parent / "data" / "prices.enc"
+VAULT_ENC_NAME = "vault.enc"
 MARKET_CONSTITUENT_KEYS = ("weight", "mcap_m", "price", "ldcp", "chg_pct", "idx_points", "volume", "free_float_m")
 MAX_REPORT_PAGES = 400   # pdfium is fast; annual reports put statements deep inside
 
@@ -1010,17 +1019,61 @@ def grid_changes(series):
 
 
 # --------------------------------------------------------------------------- state
+COMPANY_MARKET_KEYS = ("quote", "tech", "weight", "mcap_m", "price")
+
+
+def split_market(state):
+    """(state without market data, market data) - the first is safe to publish."""
+    import copy
+    pub = copy.deepcopy(state)
+    market = {"constituents": {}, "companies": {}, "index": pub.pop("index", None)}
+    for c in pub.get("constituents") or []:
+        m = {k: c.pop(k) for k in MARKET_CONSTITUENT_KEYS + ("_index",) if k in c}
+        if m:
+            market["constituents"][c.get("symbol")] = m
+    for sym, st in (pub.get("companies") or {}).items():
+        m = {k: st.pop(k) for k in COMPANY_MARKET_KEYS if k in st}
+        eq = st.get("equity") or {}
+        m["equity"] = eq
+        st["equity"] = {k: eq.get(k) for k in ("shares", "face_value", "free_float_pct")}
+        market["companies"][sym] = m
+    return pub, market
+
+
+def merge_market(state, market):
+    for c in state.get("constituents") or []:
+        c.update((market.get("constituents") or {}).get(c.get("symbol")) or {})
+    for sym, m in (market.get("companies") or {}).items():
+        st = (state.get("companies") or {}).get(sym)
+        if st is not None:
+            st.update(m)
+    if market.get("index") is not None:
+        state["index"] = market["index"]
+    return state
+
+
 def load_state():
+    state = {"companies": {}, "constituents": [], "runs": []}
     if STATE_FILE.exists():
         try:
-            return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+            state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
         except Exception:
             pass
-    return {"companies": {}, "constituents": [], "runs": []}
+    if VAULT and MARKET_ENC.exists():
+        try:
+            import vault
+            merge_market(state, vault.open_sealed(MARKET_ENC.read_text(encoding="utf-8"), os.environ["PORTAL_PASSWORD"]))
+        except Exception as e:
+            log.warning("Saved market data could not be opened (%s) - starting it again", type(e).__name__)
+    return state
 
 
 def save_state(state):
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    if VAULT:
+        import vault
+        state, market = split_market(state)
+        MARKET_ENC.write_text(vault.seal(market, os.environ["PORTAL_PASSWORD"]), encoding="utf-8")
     tmp = STATE_FILE.with_suffix(".tmp")
     tmp.write_text(json.dumps(state, indent=1, default=str), encoding="utf-8")
     os.replace(tmp, STATE_FILE)
@@ -1032,14 +1085,14 @@ def write_chart(sym, tech):
     if not tech or "chart" not in tech:
         return
     chart = tech.pop("chart")
-    path = SITE_DATA / "charts" / f"{sym}.json"
+    path = (VAULT_SITE if VAULT else SITE_DATA) / "charts" / f"{sym}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     body = json.dumps(chart, separators=(",", ":"))
     if not path.exists() or path.read_text(encoding="utf-8") != body:
         path.write_text(body, encoding="utf-8")
 
 
-PRICES_FILE = ROOT / "data" / "prices.json"
+PRICES_FILE = (_TMP / "kse_prices.json") if VAULT else (ROOT / "data" / "prices.json")
 _PRICES = None
 
 
@@ -1047,7 +1100,12 @@ def _load_prices():
     global _PRICES
     if _PRICES is None:
         try:
-            _PRICES = json.loads(PRICES_FILE.read_text(encoding="utf-8"))
+            if VAULT:
+                import vault
+                _PRICES = vault.open_sealed(PRICES_ENC.read_text(encoding="utf-8"), os.environ["PORTAL_PASSWORD"]) \
+                    if PRICES_ENC.exists() else {}
+            else:
+                _PRICES = json.loads(PRICES_FILE.read_text(encoding="utf-8"))
         except Exception:
             _PRICES = {}
         _PRICES.setdefault("stocks", {})
@@ -1057,6 +1115,11 @@ def _load_prices():
 
 
 def _save_prices():
+    if _PRICES is not None and VAULT:
+        import vault
+        PRICES_ENC.parent.mkdir(parents=True, exist_ok=True)
+        PRICES_ENC.write_text(vault.seal(_PRICES, os.environ["PORTAL_PASSWORD"]), encoding="utf-8")
+        return
     if _PRICES is not None:
         PRICES_FILE.parent.mkdir(parents=True, exist_ok=True)
         tmp = PRICES_FILE.with_suffix(".tmp")
@@ -1354,8 +1417,44 @@ def main(argv=None):
 # --------------------------------------------------------------------------- portal data
 def build_site(state):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from site_data import write_site_data
-    write_site_data(state, SITE_DATA)
+    import site_data
+    if not VAULT:
+        site_data.write_site_data(state, SITE_DATA)
+        return
+    import copy
+    import shutil
+    import vault
+    # 1) the public website: results only
+    pub, _ = split_market(state)
+    strip_market_data(pub)
+    site_data.MODE_OVERRIDE = "public"
+    site_data.write_site_data(pub, SITE_DATA)
+    shutil.rmtree(SITE_DATA / "charts", ignore_errors=True)
+    # 2) the private website data: results + prices + technicals, sealed with the owner's password
+    full = copy.deepcopy(state)
+    try:
+        import analysis as an
+        idx = index_history()
+        if len(idx) >= 30:
+            itech = an.technicals(idx, noun="index", cur="")
+            write_chart("KSE100", itech)
+            full.setdefault("index", {})["tech"] = itech
+        for sym, st in (full.get("companies") or {}).items():
+            eod = price_history_for(sym)
+            if eod:
+                t = an.technicals(eod, idx or None)
+                write_chart(sym, t)
+                st["tech"] = t
+    except Exception as e:
+        log.warning("Technicals not rebuilt: %s", e)
+    site_data.MODE_OVERRIDE = "private"
+    site_data.write_site_data(full, VAULT_SITE)
+    site_data.MODE_OVERRIDE = None
+    files = {}
+    for f in sorted(VAULT_SITE.rglob("*.json")):
+        files[f.relative_to(VAULT_SITE).as_posix()] = json.loads(f.read_text(encoding="utf-8"))
+    (SITE_DATA / VAULT_ENC_NAME).write_text(vault.seal({"files": files}, os.environ["PORTAL_PASSWORD"]), encoding="utf-8")
+    log.info("Private data sealed: %d files", len(files))
 
 
 if __name__ == "__main__":

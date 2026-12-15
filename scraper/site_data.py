@@ -826,7 +826,12 @@ def _write(path: Path, obj):
     os.replace(tmp, path)
 
 
+MODE_OVERRIDE = None                       # set by the scraper when it builds both public and private data
+
+
 def _portal_mode():
+    if MODE_OVERRIDE:
+        return MODE_OVERRIDE
     import kse100_tracker as _k
     return _k.portal_mode()
 
@@ -911,6 +916,7 @@ def write_site_data(state, out_dir: Path):
             "sym": sym, "name": st.get("name") or cname.get(sym) or sym, "sector": st.get("sector"),
             "weight": st.get("weight") if st.get("weight") is not None else cinfo.get(sym, {}).get("weight"),
             "price": st.get("price") if st.get("price") is not None else cinfo.get(sym, {}).get("price"),
+            "dayChg": cinfo.get(sym, {}).get("chg_pct"),
             "mcap": st.get("mcap_m") if st.get("mcap_m") is not None else cinfo.get(sym, {}).get("mcap_m"),
             "announced": res.get("date"),
             "period": report_period,
@@ -1011,7 +1017,7 @@ def write_site_data(state, out_dir: Path):
     if mode != "private":
         # public website: no PSX market data (prices, index levels, volumes, market values, P/E)
         for r in rows:
-            for k in ("price", "mcap", "weight", "pe", "sectorPe", "trend", "rsi", "ret1m", "retYtd", "fromHigh", "priceAsOf"):
+            for k in ("price", "dayChg", "mcap", "weight", "pe", "sectorPe", "trend", "rsi", "ret1m", "retYtd", "fromHigh", "priceAsOf"):
                 r.pop(k, None)
         for k in ("tech", "liveChangePts", "liveLevel", "prevClose", "prevCloseDate", "breadth", "aboveSma50", "aboveSma200",
                   "withSma200", "withTech", "trendCounts", "rsiHigh", "rsiLow", "topUp", "topDown", "pe", "peMedian",
