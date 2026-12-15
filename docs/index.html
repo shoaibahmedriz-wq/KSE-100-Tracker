@@ -59,6 +59,7 @@ h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em} h2{font-size:18px;margin
 .btn.primary{background:var(--accent,#1a5fd0);border-color:var(--accent,#1a5fd0);color:#fff}
 .sbar{display:inline-block;width:70px;height:6px;border-radius:3px;background:var(--line);vertical-align:middle;overflow:hidden}.sbar i{display:block;height:100%;border-radius:3px}
 table.parts td{padding:6px 8px;border-bottom:1px solid var(--line)} table.parts{width:100%;border-collapse:collapse}
+.rkey summary{cursor:pointer;padding:14px 18px;list-style:none} .rkey summary::-webkit-details-marker{display:none} .rkey summary:before{content:'▸ ';color:var(--ink-2)} .rkey[open] summary:before{content:'▾ '}
 .lockbtn{margin-left:8px;border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
 .unlock-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50}
 .unlock{width:min(380px,92vw);padding:20px}
@@ -187,7 +188,7 @@ function partValue(p){
 function rankCard(d){
   if(d.rank==null) return "";
   const sec = d.sectorOf>1 ? `${ord(d.sectorRank)} of ${d.sectorOf} in ${esc((d.sector||"").toLowerCase())}` : `only ${esc((d.sector||"").toLowerCase())} company in the index`;
-  return `<div class="card" style="margin-top:14px"><div class="hd">Financial performance rank <small>${esc((d.psx||{}).latest||"")} results · <a href="#/help">how it's worked out</a></small></div><div class="bd">
+  return `<div class="card" style="margin-top:14px"><div class="hd">Financial performance rank <small>${esc((d.psx||{}).latest||"")} results · <a href="#" class="keyLink">ranking key</a></small></div><div id="ckey" style="padding:0 18px"></div><div class="bd">
     <div style="display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px"><span style="font-size:28px;font-weight:700">#${d.rank}</span><span class="muted">of ${d.rankOf} KSE-100 companies · ${sec}</span><span>Score <b>${fmt(d.score,0)}</b>/100 ${scoreBar(d.score)}</span></div>
     <table class="parts"><tbody>${(d.scoreParts||[]).map(p=>`<tr><td class="l">${esc(p.label)} <span class="muted small">(${Math.round(p.weight*100)}%)</span></td><td>${partValue(p)}</td><td>${p.pctile==null?'<span class="muted small">not available</span>':`${scoreBar(p.pctile)} <span class="small muted">${p.pctile>=100?(p.key==="margin"?"best in sector":"best in KSE-100"):p.pctile<=0?"lowest":`better than ${p.pctile}%`}</span>`}</td></tr>`).join("")}</tbody></table>
   </div></div>`;
@@ -343,6 +344,28 @@ function sectorSeason(rows, se){            // headline numbers for one sector, 
     patGrowth: patLy ? (pat-patLy)/Math.abs(patLy) : null, salesGrowth: revLy ? (rev-revLy)/revLy : null,
     up:p.filter(([a,b])=>a>b).length, down:p.filter(([a,b])=>a<b).length};
 }
+function rankingKey(open){
+  const swatch = (c,t) => `<span style="display:inline-flex;align-items:center;gap:6px;margin-right:16px"><span class="sbar"><i style="width:100%;background:${c}"></i></span>${t}</span>`;
+  const se=(S.data.index||{}).season||{};
+  return `<details class="card rkey" ${open?"open":""} style="margin-bottom:14px;overflow:hidden"><summary><b>Ranking key</b> <span class="muted small">— what the rank and score mean, and how they are worked out</span></summary><div class="bd">
+  <p style="margin:0 0 10px">Every company that has reported <b>${esc(se.quarter||"the latest quarter")}</b> gets a <b>score out of 100</b> for how well its results did. <b>Index rank</b> orders all KSE-100 companies by that score (#1 = best). <b>Sector rank</b> (shown when you choose a sector) orders the companies within that sector.</p>
+  <div style="margin:0 0 12px">${swatch("var(--up)","67–100 strong")}${swatch("#d29a2a","34–66 middle")}${swatch("var(--down)","0–33 weak")}</div>
+  <div style="overflow-x:auto"><table class="parts" style="width:100%;table-layout:auto"><thead><tr><th class="l">Criterion</th><th>Weight</th><th class="l">What is measured</th><th class="l">Compared with</th></tr></thead><tbody>
+    <tr><td class="l"><b>Profit growth (year on year)</b></td><td>30%</td><td class="l">Profit after tax this quarter vs the same quarter last year</td><td class="l">All KSE-100 companies</td></tr>
+    <tr><td class="l"><b>Sales growth</b></td><td>20%</td><td class="l">Sales (income for banks and insurers) vs the same quarter last year</td><td class="l">All KSE-100 companies</td></tr>
+    <tr><td class="l"><b>Profit margin</b></td><td>20%</td><td class="l">Profit after tax ÷ sales this quarter</td><td class="l">Companies in the same sector (margins differ by industry)</td></tr>
+    <tr><td class="l"><b>Margin change</b></td><td>15%</td><td class="l">This quarter's margin minus the margin a year earlier</td><td class="l">All KSE-100 companies</td></tr>
+    <tr><td class="l"><b>Momentum</b></td><td>15%</td><td class="l">Profit after tax vs the previous quarter</td><td class="l">All KSE-100 companies</td></tr>
+  </tbody></table></div>
+  <ul class="small" style="margin:12px 0 0 18px;line-height:1.7">
+    <li><b>How a score is built:</b> each criterion becomes a percentile — “better than 70% of companies” scores 70 — then the five are combined using the weights above. Percentiles stop one extreme number from dominating.</li>
+    <li><b>Losses:</b> turning from a loss to a profit counts as the best possible growth; turning to a loss, or a wider loss, counts as the worst.</li>
+    <li><b>Missing figures:</b> where PSX gives no sales figure (holding companies, insurers), the score uses the profit measures only, re-weighted. Companies that have not reported the latest quarter are not ranked (shown as –).</li>
+    <li><b>Small sectors:</b> if a sector has fewer than 3 companies, margins are compared with the whole index instead.</li>
+    <li><b>Source:</b> PSX's published quarterly figures (company only), the same as the totals on the Overview. The ranking updates automatically as new results come in.</li>
+    <li>It ranks <b>recent results</b>, not whether a share is cheap or a good buy. Not investment advice.</li>
+  </ul></div></details>`;
+}
 function rankedCard(rows){
   const r = rows.filter(x=>x.rank!=null).sort((a,c)=>a.rank-c.rank);
   if(!r.length) return "";
@@ -350,7 +373,7 @@ function rankedCard(rows){
   const line = x => { const q=x.psx||{}, sg=q.salesLY>0&&q.sales!=null?(q.sales-q.salesLY)/q.salesLY:null;
     return `${esc(profitMove(q.pat, q.patLY))}${sg!=null?` · sales ${pctWord(sg)}`:""}`; };
   const li = x => `<li data-go="${esc(x.sym)}"><div class="nm"><b>#${S.sector?x.sectorRank:x.rank} ${esc(x.sym)} <span style="display:inline;font-weight:400;color:var(--ink-2);font-size:12px">${esc(x.name)}</span></b><span>${line(x)}</span></div><span class="small" style="white-space:nowrap">${fmt(x.score,0)} ${scoreBar(x.score)}</span></li>`;
-  return `<div class="card" style="margin-bottom:14px"><div class="hd">${S.sector?"Ranking in this sector":"Best financial performance"} <small>score out of 100 from profit growth, sales growth, margins and momentum · <a href="#/help">how it works</a> · <a href="#/companies" id="seeRank">full ranking →</a></small></div>
+  return `<div class="card" style="margin-bottom:14px"><div class="hd">${S.sector?"Ranking in this sector":"Best financial performance"} <small>score out of 100 from profit growth, sales growth, margins and momentum · <a href="#" id="openKey">ranking key</a> · <a href="#/companies" id="seeRank">full ranking →</a></small></div>
     <div class="bd" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:0 28px">
       <ul class="list rich">${top.slice(0,Math.ceil(top.length/2)).map(li).join("")}</ul><ul class="list rich">${top.slice(Math.ceil(top.length/2)).map(li).join("")}</ul>
       ${low.length?`<div class="small muted" style="grid-column:1/-1;margin:12px 0 0">Weakest</div><ul class="list rich">${low.slice(0,3).map(li).join("")}</ul><ul class="list rich">${low.slice(3).map(li).join("")}</ul>`:""}</div></div>`;
@@ -396,6 +419,7 @@ function overview(){
       ${["1M","YTD","1Y"].map(k=>`<span class="small muted">${k==="YTD"?"Year to date":k==="1M"?"1 month":"1 year"} ${chg(t.returns?.[k]?.value)}</span>`).join("")}
       ${ix.pe?`<span class="small muted">P/E ${fmt(ix.pe,1)}x</span>`:""}</div></div>`:""}
     ${rankedCard(all)}
+    ${rankingKey(false)}
     <div class="cols2">
       ${listCard("Biggest profit increases", `by rupee amount · ${cmp}`, risers, moverItem, 6, "lr")}
       ${listCard("Biggest profit falls", `by rupee amount · ${cmp}`, fallers, moverItem, 6, "lf")}
@@ -405,6 +429,7 @@ function overview(){
     ${PRIVATE()?"":`<p class="note">${NOTICE_PUBLIC}</p>`}`;
   const all2 = {lr:[risers,moverItem], lf:[fallers,moverItem], lo:[oneoffs,ooItem], ld:[divs,divItem]};
   const bind = () => document.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
+  if($("#openKey")) $("#openKey").onclick=e=>{e.preventDefault(); const k=document.querySelector(".rkey"); k.open=true; k.scrollIntoView({behavior:"smooth",block:"start"});};
   if($("#seeRank")) $("#seeRank").onclick=()=>{S.sort={key:"rank",dir:1};};
   $("#ovSector").onchange=e=>{S.sector=e.target.value; overview();};
   if($("#ovClear")) $("#ovClear").onclick=()=>{S.sector=""; overview();};
@@ -453,10 +478,13 @@ function companies(){
       <select id="sector"><option value="">All sectors</option>${sectors.map(x=>`<option ${x===S.sector?"selected":""}>${esc(x)}</option>`).join("")}</select>
       <div class="seg" id="basis"><button data-b="unc" class="${S.basis==="unc"?"on":""}">Company only</button><button data-b="con" class="${S.basis==="con"?"on":""}">Group</button></div>
       <button class="btn" id="more">${S.more?"Fewer columns":"More columns"}</button>
+      <button class="btn" id="keyBtn">Ranking key</button>
       <span class="muted small" id="count" style="margin-left:auto"></span>
     </div>
+    <div id="keyBox">${S.showKey?rankingKey(true):""}</div>
     <div class="card tablewrap"><table id="tbl"></table></div>
     ${PRIVATE()?"":`<p class="note">${NOTICE_PUBLIC}</p>`}`;
+  $("#keyBtn").onclick=()=>{S.showKey=!S.showKey; $("#keyBox").innerHTML=S.showKey?rankingKey(true):""; };
   $("#q").oninput=e=>{S.q=e.target.value; drawTable();};
   $("#sector").onchange=e=>{S.sector=e.target.value; drawTable();};
   $("#basis").onclick=e=>{const v=e.target.dataset.b; if(v){S.basis=v; companies();}};
@@ -594,6 +622,7 @@ async function company(sym, tab){
     <div class="co-head"><h1>${esc(d.name)} <span class="muted" style="font-weight:500">${esc(d.sym)}</span></h1>
       <div class="sub">${esc(d.sector||"")} · ${yearType(d)?`${esc(yearType(d))}, so ${esc((d.unc||{}).period||"the latest quarter")} is <b>${esc(fqLabel((d.unc||{}).period, d.fyEnd)||"")}</b>`:"financial year-end not stated in its recent PSX filings"}</div></div>
     <div class="tabs">${tabs.map(([k,t])=>`<a href="#/c/${esc(sym)}/${k}" class="${k===tab?"on":""}">${t}</a>`).join("")}</div>${body}`;
+  document.querySelectorAll(".keyLink").forEach(a=>a.onclick=e=>{e.preventDefault(); const b=$("#ckey"); b.innerHTML=b.innerHTML?"":rankingKey(true);});
   document.querySelectorAll(".chart[data-m]").forEach(el=>drawBars(el, d.quarterly, el.dataset.m));
   document.querySelectorAll(".toggle-table").forEach(btn=>btn.onclick=()=>{const t=btn.closest(".card").querySelector(".tview"); t.hidden=!t.hidden; btn.textContent=t.hidden?"Table":"Chart only";});
   if(tab==="tech"&&d.tech&&PRIVATE()) loadChart(d.sym, $("#pxChart"), "Share price");
