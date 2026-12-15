@@ -421,6 +421,8 @@
      "div_events": [
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 4.0,
@@ -430,27 +432,9 @@
        "text": "152,712 8 Final cash dividend for the year ended December 31, 2025: Rs. 4.00 per share (4,580) (4,580) - (2025: Year "
       },
       {
-       "fy": 2026,
-       "kind": "interim",
-       "n": 1,
-       "dps": 4.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "er share) First interim cash dividend for the year ended December 31, 2026: Rs. 4.00 per (4,580) (4,580) - share (2"
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": 2,
-       "dps": 4.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "er share) Second interim cash dividend for the year ended December 31, 2026: Rs. 4.00 per (4,580) (4,580) - share (2"
-      },
-      {
-       "fy": 2026,
+       "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 4.0,
@@ -460,17 +444,9 @@
        "text": "Pakistan\u2019s dividend of Rs. 4.00 per share in addition to first and econo"
       },
       {
-       "fy": 2026,
-       "kind": "interim",
-       "n": 2,
-       "dps": 4.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "ing FY\u201926 second interim cash dividends of Rs. 4.00 per share each, maintaining positive gro"
-      },
-      {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 4.0,
@@ -481,6 +457,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 1,
        "dps": 4.0,
@@ -491,6 +469,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 4.0,
@@ -501,6 +481,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 3,
        "dps": 4.0,
@@ -511,6 +493,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 4.0,
@@ -521,6 +505,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 1,
        "dps": 4.0,
@@ -531,6 +517,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 4.0,
@@ -540,7 +528,9 @@
        "text": ",580,295) Second interim cash dividend for the year ended December 31, 2026 (Rs. 4 per ordinary share) - - - - - - - (4,580,295) (4"
       },
       {
-       "fy": 2026,
+       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 4.0,
@@ -550,17 +540,9 @@
        "text": "oposed an interim cash dividend for the quarter ended September 30, 2026 of Rs. 4.00 per share (September 30, 2025: cash divi"
       },
       {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 4.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": " 30, 2025: cash dividend of Rs. 4.00 per share). The unconsolidated condense"
-      },
-      {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 4.0,
@@ -571,6 +553,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 1,
        "dps": 4.0,
@@ -581,6 +565,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 4.0,
@@ -591,6 +577,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 3,
        "dps": 4.0,
@@ -601,6 +589,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 4.0,
@@ -611,6 +601,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 1,
        "dps": 4.0,
@@ -621,6 +613,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 4.0,
@@ -630,7 +624,9 @@
        "text": ",580,295) Second interim cash dividend for the year ended December 31, 2026 (Rs. 4 per ordinary share) - - - - - - - (4,580,295) (4"
       },
       {
-       "fy": 2026,
+       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 4.0,
@@ -638,24 +634,15 @@
        "new": true,
        "periodEnd": "2026-09",
        "text": "oposed an interim cash dividend for the quarter ended September 30, 2026 of Rs. 4.00 per share (September 30, 2025: cash divi"
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 4.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": " 30, 2025: cash dividend of Rs. 4.00 per share). The consolidated condensed "
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 105,
       "chars": 212758,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288114.pdf",
      "title": "Transmission of Quarterly Report for the period ended September 30, 2026",
      "type": "report",
@@ -674,7 +661,7 @@
    "review_title": "Transmission of Quarterly Report for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288114.pdf",
-   "updated": "2026-12-15T15:54",
+   "updated": "2026-12-15T16:33",
    "error": null,
    "equity": {
     "shares": 1145073830.0,
@@ -1013,6 +1000,8 @@
      "div_events": [
       {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 10.0,
@@ -1023,6 +1012,8 @@
       },
       {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 10.0,
@@ -1032,12 +1023,13 @@
        "text": "1,625,457 Final dividend for the year ended December 31, 2024 @ Rs. 10/- per share - - - - (3,916,012) (3,916,012"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 19,
       "chars": 37355,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287822.pdf",
      "title": "Transmission of Quarterly Reports for the Period Ended September 30, 2026",
      "type": "report",
@@ -1056,7 +1048,7 @@
    "review_title": "Transmission of Quarterly Reports for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287822.pdf",
-   "updated": "2026-12-15T15:54",
+   "updated": "2026-12-15T16:33",
    "error": null,
    "equity": {
     "shares": 97900302.0,
@@ -1454,6 +1446,8 @@
      "div_events": [
       {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 4.0,
@@ -1463,7 +1457,9 @@
        "text": "1,758,921 Final dividend for the year ended 31 December 2024 @ Rs. 4 per share - - (1,120,000) (1,120,000) In"
       },
       {
-       "fy": 2025,
+       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 2.0,
@@ -1474,6 +1470,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 6.0,
@@ -1483,7 +1481,9 @@
        "text": "1,190,450 Final dividend for the year ended 31 December 2025 @ Rs. 6 per share - - (1,680,000) (1,680,000) In"
       },
       {
-       "fy": 2026,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 2.0,
@@ -1493,37 +1493,9 @@
        "text": ",680,000) Interim dividend for the period ended June 30, 2026 - (557,400) (557,400) @ Rs. 2 per share Balance as at 30 September 202"
       },
       {
-       "fy": 2024,
-       "kind": "final",
-       "n": null,
-       "dps": 4.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "2,852,855 Final dividend for the year ended 31 December 2024 @ Rs. 4 per share - - - (1,120,000) (1,120,000) "
-      },
-      {
        "fy": 2025,
-       "kind": "interim",
-       "n": null,
-       "dps": 2.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": "2025-06",
-       "text": ",120,000) Interim dividend for the period ended June 30, 2025 @ Rs. 2 per share - - - (560,000) (560,000) - (5"
-      },
-      {
-       "fy": 2024,
-       "kind": "final",
-       "n": null,
-       "dps": 30.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "(560,000) Final dividend for the year ended 31 December 2024 @ Rs. 30 per share - - - - - (105,000) (105,000) "
-      },
-      {
-       "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 6.0,
@@ -1533,7 +1505,9 @@
        "text": "2,585,962 Final dividend for the year ended 31 December 2025 @ Rs. 6 per share - - - (1,680,000) (1,680,000) "
       },
       {
-       "fy": 2026,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 2.0,
@@ -1543,12 +1517,13 @@
        "text": ",680,000) Interim dividend for the period ended June 30, 2026 @ Rs. 2 per share - - - (557,400) (557,400) - (5"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 45,
       "chars": 80946,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288076.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -1567,7 +1542,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288076.pdf",
-   "updated": "2026-12-15T15:54",
+   "updated": "2026-12-15T16:33",
    "error": null,
    "equity": {
     "shares": 280000000.0,
@@ -1920,34 +1895,14 @@
        "pos": 3
       }
      ],
-     "div_events": [
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 1.25,
-       "pct": null,
-       "new": true,
-       "periodEnd": null,
-       "text": "proposed a cash dividend of Rs. 1.25 (30 June 2025: Re. 1) per shar"
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 1.25,
-       "pct": null,
-       "new": true,
-       "periodEnd": null,
-       "text": "proposed a cash dividend of Rs. 1.25 (30 June 2025: Re. 1) per shar"
-      }
-     ],
+     "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 46,
       "chars": 98425,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288220.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -2262,7 +2217,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288220.pdf",
-   "updated": "2026-12-15T15:54",
+   "updated": "2026-12-15T16:33",
    "error": null,
    "equity": {
     "shares": 4216967470.0,
@@ -2585,132 +2540,61 @@
      ],
      "div_events": [
       {
-       "fy": 2024,
-       "kind": "final",
-       "n": null,
-       "dps": null,
-       "pct": 15.0,
-       "new": false,
-       "periodEnd": null,
-       "text": "e Company Final dividend for the year ended December 31, 2024 @ 15% (Rupee 1.50/- per share) - - "
-      },
-      {
-       "fy": 2025,
-       "kind": "interim",
-       "n": null,
-       "dps": null,
-       "pct": 20.0,
-       "new": false,
-       "periodEnd": "2025-06",
-       "text": "(525,000) Interim dividend for the half year ended June 30, 2025 @ 20% (Rupee 2.00/- per share) - - "
-      },
-      {
-       "fy": 2025,
-       "kind": "final",
-       "n": null,
-       "dps": null,
-       "pct": 20.0,
-       "new": false,
-       "periodEnd": null,
-       "text": "e Company Final dividend for the year ended December 31, 2025 @ 20% (Rupees 2.00/- per share) - -"
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": null,
-       "pct": 30.0,
-       "new": false,
-       "periodEnd": "2026-06",
-       "text": "(700,000) Interim dividend for the half year ended June 30, 2026 @ 30% (Rupees 3.00/- per share) - -"
-      },
-      {
-       "fy": 2026,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 2.0,
        "pct": null,
        "new": false,
-       "periodEnd": null,
-       "text": "7,944,801 Final cash dividend at Rs. 2 per share - 31 December 2025 [31 Decembe"
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 3.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "(525,000) Interim cash dividend at Rs. 3 per share - 30 June 2026 [30 June 2025 ("
-      },
-      {
-       "fy": 2026,
-       "kind": "final",
-       "n": null,
-       "dps": 1.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity Final cash dividend at Rs. 1.5 per share - 31 December 2024 - Parent - "
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 2.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "(525,000) Interim dividend at Rs. 2 per share - 30 June 2025 - Parent - - - "
-      },
-      {
-       "fy": 2026,
-       "kind": "final",
-       "n": null,
-       "dps": 2.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
+       "periodEnd": "2025-12",
        "text": "in equity Final cash dividend at Rs. 2 per share - 31 December 2025 - Parent - "
       },
       {
-       "fy": 2026,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 3.0,
        "pct": null,
        "new": false,
-       "periodEnd": null,
+       "periodEnd": "2026-06",
        "text": "(700,000) Interim cash dividend at Rs. 3 per share - 30 June 2026 - Parent - - - "
       },
       {
-       "fy": 2026,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 1.5,
        "pct": null,
        "new": false,
-       "periodEnd": null,
+       "periodEnd": "2025-12",
        "text": ",050,000) Final cash dividend at Rs. 1.5 per share - 31 December 2025 - Subsidiar"
       },
       {
-       "fy": 2026,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 1.0,
        "pct": null,
        "new": false,
-       "periodEnd": null,
+       "periodEnd": "2026-06",
        "text": " (64,972) Interim cash dividend at Rs. 1 per share - 30 June 2026 - Subsidiary - "
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 90,
       "chars": 196716,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288118.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -2729,7 +2613,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288118.pdf",
-   "updated": "2026-12-15T15:55",
+   "updated": "2026-12-15T16:33",
    "error": null,
    "equity": {
     "shares": 350000000.0,
@@ -3124,7 +3008,9 @@
      ],
      "div_events": [
       {
-       "fy": 2025,
+       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 2.0,
@@ -3135,6 +3021,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 4.5,
@@ -3142,44 +3030,15 @@
        "new": false,
        "periodEnd": "2026-09",
        "text": "p capital Final dividend for the year ended June 30, 2025 at the rate of Rs. 4.5 per share AIR LINK COMMUNICATION LIMITED"
-      },
-      {
-       "fy": 2025,
-       "kind": "final",
-       "n": null,
-       "dps": 4.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "h owners: Final dividend for the year ended June 30, 2025 at the rate of Rs. 4.5 per share Interm dividend for the period"
-      },
-      {
-       "fy": 2025,
-       "kind": "interim",
-       "n": null,
-       "dps": 2.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": "2025-09",
-       "text": "are Interm dividend for the period ended September 30, 2025 at the rate of Rs. 2 per share Final dividend for the year en"
-      },
-      {
-       "fy": 2026,
-       "kind": "final",
-       "n": null,
-       "dps": 2.25,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "per share Final dividend for the year ended June 30, 2026 at the rate of Rs. 2.25 per share Gain on dilution of shareholdi"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 61,
       "chars": 127098,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287305.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -3329,7 +3188,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2025-06-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287305.pdf",
-   "updated": "2026-12-15T15:55",
+   "updated": "2026-12-15T16:34",
    "error": null,
    "equity": {
     "shares": 395269231.0,
@@ -3742,6 +3601,8 @@
      "div_events": [
       {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 3.0,
@@ -3752,6 +3613,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 2.0,
@@ -3762,6 +3625,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 1.25,
@@ -3772,6 +3637,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 1.75,
@@ -3782,6 +3649,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 1,
        "dps": 2.0,
@@ -3792,6 +3661,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 2.0,
@@ -3801,7 +3672,9 @@
        "text": ",898,598) 2nd Interim Dividend 2026: Rs 2 per share - - - - - - (2,898,598) (2,898"
       },
       {
-       "fy": 2026,
+       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 2.0,
@@ -3811,27 +3684,9 @@
        "text": "ounced an interim cash dividend of Rs. 2 per share for the nine month period ende"
       },
       {
-       "fy": 2024,
-       "kind": "final",
-       "n": null,
-       "dps": 3.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity Final dividend 2024: Rs. 3 per share - - - - - - - (4,347,898) (42,"
-      },
-      {
        "fy": 2025,
-       "kind": "interim",
-       "n": null,
-       "dps": 2.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ",390,234) Interim dividend 2025: Rs. 2 per share - - - - - - - (2,898,598) - (2"
-      },
-      {
-       "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 1.25,
@@ -3842,6 +3697,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 1.75,
@@ -3852,6 +3709,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 1,
        "dps": 2.0,
@@ -3862,6 +3721,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 2.0,
@@ -3872,6 +3733,8 @@
       },
       {
        "fy": 2026,
+       "explicit": false,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 1.5,
@@ -3879,24 +3742,15 @@
        "new": false,
        "periodEnd": null,
        "text": ",898,598) Final dividend of subsidiary 2025: Rs 1.5 per share - - - - - - - - (42,336) (42,3"
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 2.0,
-       "pct": null,
-       "new": true,
-       "periodEnd": "2026-09",
-       "text": "ounced an interim cash dividend of Rs. 2 per share for the nine month period ende"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 80,
       "chars": 195366,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287560.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -3930,7 +3784,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287560.pdf",
-   "updated": "2026-12-15T15:55",
+   "updated": "2026-12-15T16:34",
    "error": null,
    "equity": {
     "shares": 1449299207.0,
@@ -4292,34 +4146,14 @@
        "pos": 7
       }
      ],
-     "div_events": [
-      {
-       "fy": 2025,
-       "kind": "final",
-       "n": null,
-       "dps": null,
-       "pct": 130.0,
-       "new": false,
-       "periodEnd": null,
-       "text": "h owners: Final cash dividend @ 130% relating to year ended June 3"
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": null,
-       "pct": 200.0,
-       "new": false,
-       "periodEnd": null,
-       "text": ",617,408) Interim cash dividend @ 200% relating to year ended June 3"
-      }
-     ],
+     "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 39,
       "chars": 53904,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287510.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
      "type": "report",
@@ -4685,7 +4519,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287510.pdf",
-   "updated": "2026-12-15T15:55",
+   "updated": "2026-12-15T16:34",
    "error": null,
    "equity": {
     "shares": 124416000.0,
@@ -5059,6 +4893,8 @@
      "div_events": [
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 42.0,
@@ -5069,6 +4905,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 46.0,
@@ -5079,6 +4917,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 56.0,
@@ -5088,12 +4928,13 @@
        "text": "as owners Final cash dividend for the year ended March 31, 2026 at the rate of Rs.56 per share - - - - (6,948,928) (6,948,928"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 26,
       "chars": 46826,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288171.pdf",
      "title": "Transmission of Half Yearly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -5517,7 +5358,7 @@
    "review_title": "Transmission of Half Yearly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288171.pdf",
-   "updated": "2026-12-15T15:55",
+   "updated": "2026-12-15T16:34",
    "error": null,
    "equity": {
     "shares": 124087935.0,
@@ -5933,54 +5774,14 @@
        "pos": 16
       }
      ],
-     "div_events": [
-      {
-       "fy": 2025,
-       "kind": "final",
-       "n": null,
-       "dps": null,
-       "pct": 50.0,
-       "new": false,
-       "periodEnd": null,
-       "text": "o owners: Final cash dividend @ 50% related to the year ended Jun"
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": null,
-       "pct": 25.0,
-       "new": false,
-       "periodEnd": null,
-       "text": "(533,081) Interim cash dividend @ 25% related to the year ended Jun"
-      },
-      {
-       "fy": 2025,
-       "kind": "final",
-       "n": null,
-       "dps": null,
-       "pct": 50.0,
-       "new": false,
-       "periodEnd": null,
-       "text": "o owners: Final cash dividend @ 50% related to the year ended Jun"
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": null,
-       "pct": 25.0,
-       "new": false,
-       "periodEnd": null,
-       "text": "(533,081) Interim cash dividend @ 25% related to the year ended Jun"
-      }
-     ],
+     "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 62,
       "chars": 100969,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288061.pdf",
      "title": "Transmission of Quarterly Financial Statement for the Period Ended September 30, 2026",
      "type": "report",
@@ -6535,7 +6336,7 @@
    "review_title": "Transmission of Quarterly Financial Statement for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288061.pdf",
-   "updated": "2026-12-15T15:56",
+   "updated": "2026-12-15T16:34",
    "error": null,
    "equity": {
     "shares": 106616250.0,
@@ -6957,6 +6758,8 @@
      "div_events": [
       {
        "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 1.5,
@@ -6967,16 +6770,8 @@
       },
       {
        "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 4.5,
-       "pct": 90.0,
-       "new": true,
-       "periodEnd": null,
-       "text": "the total interim cash dividend for the nine-months period ended to PKR 4.50 per share (90%) (SPLY-25 (restated): PKR 3.75"
-      },
-      {
-       "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 3.0,
@@ -6987,16 +6782,8 @@
       },
       {
        "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 27.15,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "h or stock dividend to shareholders / bonus to employees amounted to Rs. 27.152 million (December 31, 2025: "
-      },
-      {
-       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 1.5,
@@ -7004,54 +6791,15 @@
        "new": true,
        "periodEnd": "2026-09",
        "text": "clared an interim cash dividend of Rs. 1.50 per share i.e. 30% for the quarter ended"
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 4.5,
-       "pct": null,
-       "new": true,
-       "periodEnd": "2026-09",
-       "text": "clared an interim cash dividend bringing the total cash dividend for the nine months period ended September 30, 2026 to Rs. 4.50 per share i.e. 90% [September 30, 2025: "
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 27.15,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "h or stock dividend to shareholders / bonus to employees amounted to Rs. 27.152 million (December 31, 2025: "
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 1.5,
-       "pct": null,
-       "new": true,
-       "periodEnd": "2026-09",
-       "text": "clared an interim cash dividend of Rs. 1.50 per share i.e. 30% for the quarter ended"
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 4.5,
-       "pct": null,
-       "new": true,
-       "periodEnd": "2026-09",
-       "text": "clared an interim cash dividend bringing the total cash dividend for the nine months period ended September 30, 2026 to Rs. 4.50 per share i.e. 90% [September 30, 2025: "
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 105,
       "chars": 278132,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287601.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -7070,7 +6818,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287601.pdf",
-   "updated": "2026-12-15T15:56",
+   "updated": "2026-12-15T16:34",
    "error": null,
    "equity": {
     "shares": 3154330238.0,
@@ -7448,6 +7196,8 @@
      "div_events": [
       {
        "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": 3,
        "dps": 3.5,
@@ -7457,77 +7207,93 @@
        "text": " declared 3rd interim cash dividend of Rs. 3.50 per share i.e. 35%, in addition to 70% a"
       },
       {
-       "fy": 2000,
+       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 6.5,
        "pct": null,
        "new": false,
-       "periodEnd": null,
+       "periodEnd": "2024-12",
        "text": "in equity Final cash dividend (Rs. 6.5 per share) - December 2024 \u201300 \u201300 \u201300 "
       },
       {
-       "fy": 2000,
+       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 3.5,
        "pct": null,
        "new": false,
-       "periodEnd": null,
+       "periodEnd": "2025-03",
        "text": "224,265 ) Interim cash dividend (Rs. 3.5 per share) - March 2025 \u201300 \u201300 \u201300 \u201300"
       },
       {
-       "fy": 2000,
+       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 3.5,
        "pct": null,
        "new": false,
-       "periodEnd": null,
+       "periodEnd": "2025-06",
        "text": "889,989 ) Interim cash dividend (Rs. 3.5 per share) - June 2025 \u201300 \u201300 \u201300 \u201300 "
       },
       {
-       "fy": 2000,
+       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 3.5,
        "pct": null,
        "new": false,
-       "periodEnd": null,
+       "periodEnd": "2025-09",
        "text": "in equity Interim cash dividend (Rs. 3.5 per share) - September 2025 \u201300 \u201300 \u201300"
       },
       {
-       "fy": 2000,
+       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 4.5,
        "pct": null,
        "new": false,
-       "periodEnd": null,
+       "periodEnd": "2025-12",
        "text": "in equity Final cash dividend (Rs. 4.5 per share) - December 2025 \u201300 \u201300 \u201300 "
       },
       {
-       "fy": 2000,
+       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 3.5,
        "pct": null,
        "new": false,
-       "periodEnd": null,
+       "periodEnd": "2026-03",
        "text": "001,414 ) Interim cash dividend (Rs. 3.5 per share) - March 2026 \u201300 \u201300 \u201300 \u201300"
       },
       {
-       "fy": 2000,
+       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 3.5,
        "pct": null,
        "new": false,
-       "periodEnd": null,
+       "periodEnd": "2026-06",
        "text": "889,989 ) Interim cash dividend (Rs. 3.5 per share) - June 2026 \u201300 \u201300 \u201300 \u201300 "
       },
       {
-       "fy": 2001,
+       "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 3.5,
@@ -7537,92 +7303,49 @@
        "text": "ounced an interim cash dividend of Rs. 3.50 per share (30 September 2025: Rs. 3.50 p"
       },
       {
-       "fy": 2000,
-       "kind": "final",
-       "n": null,
-       "dps": 6.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity Final cash dividend (Rs. 6.5 per share) - December 2024 \u201300 \u201300 \u201300 "
-      },
-      {
-       "fy": 2000,
-       "kind": "interim",
-       "n": null,
-       "dps": 3.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "224,265 ) Interim cash dividend (Rs. 3.5 per share) - March 2025 \u201300 \u201300 \u201300 \u201300"
-      },
-      {
-       "fy": 2000,
-       "kind": "interim",
-       "n": null,
-       "dps": 3.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "889,989 ) Interim cash dividend (Rs. 3.5 per share) - June 2025 \u201300 \u201300 \u201300 \u201300 "
-      },
-      {
-       "fy": 2000,
-       "kind": "interim",
-       "n": null,
-       "dps": 3.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity Interim cash dividend (Rs. 3.5 per share) - September 2025 \u201300 \u201300 \u201300"
-      },
-      {
-       "fy": 2000,
+       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 4.5,
        "pct": null,
        "new": false,
-       "periodEnd": null,
+       "periodEnd": "2025-12",
        "text": "in equity Final cash dividend (Rs. 4.5 per share) - December 2025 \u201300 \u201300 \u201300 "
       },
       {
-       "fy": 2000,
+       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 3.5,
        "pct": null,
        "new": false,
-       "periodEnd": null,
+       "periodEnd": "2026-03",
        "text": "001,414 ) Interim cash dividend (Rs. 3.5 per share) - March 2026 \u201300 \u201300 \u201300 \u201300"
       },
       {
-       "fy": 2000,
+       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 3.5,
        "pct": null,
        "new": false,
-       "periodEnd": null,
+       "periodEnd": "2026-06",
        "text": "889,989 ) Interim cash dividend (Rs. 3.5 per share) - June 2026 \u201300 \u201300 \u201300 \u201300 "
-      },
-      {
-       "fy": 2001,
-       "kind": "interim",
-       "n": null,
-       "dps": 3.5,
-       "pct": null,
-       "new": true,
-       "periodEnd": null,
-       "text": "ounced an interim cash dividend of Rs. 3.50 per share (30 September 2025: Rs. 3.50 p"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 109,
       "chars": 213018,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287652.pdf",
      "title": "BAHL-Transmission of Quarterly Report for the period ended September 30, 2026",
      "type": "report",
@@ -7639,7 +7362,7 @@
    "review_title": "BAHL-Transmission of Quarterly Report for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287652.pdf",
-   "updated": "2026-12-15T15:56",
+   "updated": "2026-12-15T16:34",
    "error": null,
    "equity": {
     "shares": 1111425419.0,
@@ -8025,12 +7748,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 107,
       "chars": 208769,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/attachment/288296-1.pdf",
      "title": "BML | Bank Makramah Limited (Formerly: Summit Bank Limited) Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -8049,7 +7773,7 @@
    "review_title": "BML | Bank Makramah Limited (Formerly: Summit Bank Limited) Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/attachment/288296-1.pdf",
-   "updated": "2026-12-15T15:56",
+   "updated": "2026-12-15T16:35",
    "error": null,
    "equity": {
     "shares": 1027888469.0,
@@ -8398,12 +8122,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 13,
       "chars": 22060,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/286995.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -8516,7 +8241,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/286995.pdf",
-   "updated": "2026-12-15T15:56",
+   "updated": "2026-12-15T16:35",
    "error": null,
    "equity": {
     "shares": 9506250.0,
@@ -8790,12 +8515,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 86,
       "chars": 199926,
       "has_director_word": true
      },
-     "attempts": 5,
+     "attempts": 6,
      "url": "https://dps.psx.com.pk/download/document/287419.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -8814,7 +8540,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287419.pdf",
-   "updated": "2026-12-15T15:56",
+   "updated": "2026-12-15T16:35",
    "error": null,
    "equity": {
     "shares": 3271569319.0,
@@ -9156,6 +8882,8 @@
      "div_events": [
       {
        "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": 1,
        "dps": 10.0,
@@ -9166,26 +8894,8 @@
       },
       {
        "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 10.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "tributions Dividend - Final 2026 @ Rs. 10 per share Total transactions with owners"
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 10.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "tributions Dividend - Final 2025 @ Rs. 10 per share Total transactions with owners"
-      },
-      {
-       "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 10.0,
@@ -9195,12 +8905,13 @@
        "text": "clared an interim dividend of Rs. 10 per share. 16. DATE OF AUTHORISATION Th"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 23,
       "chars": 45493,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288359.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
      "type": "report",
@@ -9632,7 +9343,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288359.pdf",
-   "updated": "2026-12-15T15:57",
+   "updated": "2026-12-15T16:35",
    "error": null,
    "equity": {
     "shares": 596252783.0,
@@ -10018,6 +9729,8 @@
      "div_events": [
       {
        "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 4.0,
@@ -10027,12 +9740,13 @@
        "text": " proposed final cash dividend @ Rs. 4.00 per share amounting to Rs. 777.18 millio"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 16,
       "chars": 23652,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287895.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
      "type": "report",
@@ -10355,7 +10069,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287895.pdf",
-   "updated": "2026-12-15T15:57",
+   "updated": "2026-12-15T16:35",
    "error": null,
    "equity": {
     "shares": 194295038.0,
@@ -10623,12 +10337,13 @@
      "one_offs": [],
      "explain": [],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 32,
       "chars": 62844,
       "has_director_word": true
      },
-     "attempts": 5,
+     "attempts": 6,
      "url": "https://dps.psx.com.pk/download/document/287870.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -10798,7 +10513,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/284880.pdf",
-   "updated": "2026-12-15T15:57",
+   "updated": "2026-12-15T16:35",
    "error": null,
    "equity": {
     "shares": 5493447571.0,
@@ -11154,6 +10869,8 @@
      "div_events": [
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 29.5,
@@ -11164,6 +10881,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 35.0,
@@ -11173,12 +10892,13 @@
        "text": "th owners Final dividend for the year ended June 30, 2026 at the rate of Rs 35 per share Total transactions with owners"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 22,
       "chars": 29434,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287978.pdf",
      "title": "TRANSMISSION OF QUARTERLY REPORT FOR THE PERIOD ENDED 30 SEPTEMBER 2026",
      "type": "report",
@@ -11498,7 +11218,7 @@
    "review_title": "TRANSMISSION OF QUARTERLY REPORT FOR THE PERIOD ENDED 30 SEPTEMBER 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287978.pdf",
-   "updated": "2026-12-15T15:57",
+   "updated": "2026-12-15T16:35",
    "error": null,
    "equity": {
     "shares": 242773288.0,
@@ -11834,6 +11554,8 @@
      "div_events": [
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 3.5,
@@ -11843,12 +11565,13 @@
        "text": "1,269,555 Final dividend for the year ended June 30, 2025 @ Rs. 3.50 per share (35%) - - - (799,614,200) (799,614,"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 36,
       "chars": 63067,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288326.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -12061,7 +11784,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288326.pdf",
-   "updated": "2026-12-15T15:57",
+   "updated": "2026-12-15T16:35",
    "error": null,
    "equity": {
     "shares": 228461200.0,
@@ -12322,24 +12045,14 @@
      "reasons": [],
      "one_offs": [],
      "explain": [],
-     "div_events": [
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 0.66,
-       "pct": null,
-       "new": true,
-       "periodEnd": "2026-09",
-       "text": " approved interim cash dividend for the period ended 30 September 2026 of Rs. 0.66 per unit amounting to Rs. 1,46"
-      }
-     ],
+     "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 17,
       "chars": 131931,
       "has_director_word": true
      },
-     "attempts": 5,
+     "attempts": 6,
      "url": "https://dps.psx.com.pk/download/document/288247.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 2026",
      "type": "report",
@@ -12480,7 +12193,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288247.pdf",
-   "updated": "2026-12-15T15:58",
+   "updated": "2026-12-15T16:35",
    "error": null,
    "equity": {
     "shares": 2223700000.0,
@@ -12877,12 +12590,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 53,
       "chars": 80166,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287896.pdf",
      "title": "Transmission of Quarterly Financial Statements for the period ended September 30, 2026",
      "type": "report",
@@ -12901,7 +12615,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287896.pdf",
-   "updated": "2026-12-15T15:58",
+   "updated": "2026-12-15T16:35",
    "error": null,
    "equity": {
     "shares": 438119097.0,
@@ -13300,12 +13014,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 59,
       "chars": 346,
       "has_director_word": false
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288018.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -13339,7 +13054,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288018.pdf",
-   "updated": "2026-12-15T16:00",
+   "updated": "2026-12-15T16:37",
    "error": null,
    "equity": {
     "shares": 1335299375.0,
@@ -13786,12 +13501,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 67,
       "chars": 42471,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288033.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
      "type": "report",
@@ -13825,7 +13541,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288033.pdf",
-   "updated": "2026-12-15T16:01",
+   "updated": "2026-12-15T16:38",
    "error": null,
    "equity": {
     "shares": 1204231994.0,
@@ -14234,8 +13950,10 @@
      "div_events": [
       {
        "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
-       "n": null,
+       "n": 3,
        "dps": 1.5,
        "pct": 15.0,
        "new": true,
@@ -14243,17 +13961,9 @@
        "text": "val of an interim cash dividend of Rs 1.5 per share (15%) for the third quarter. This b"
       },
       {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 4.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": "2026-09",
-       "text": " the total cash dividend payout for the nine months ended September 30, 2026, to Rs 4.50 (September 30, 2025: Rs 4.50) "
-      },
-      {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 2.5,
@@ -14264,6 +13974,8 @@
       },
       {
        "fy": 2025,
+       "explicit": false,
+       "stmt": true,
        "kind": "interim",
        "n": 1,
        "dps": 1.5,
@@ -14274,6 +13986,8 @@
       },
       {
        "fy": 2025,
+       "explicit": false,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 1.5,
@@ -14284,6 +13998,8 @@
       },
       {
        "fy": 2025,
+       "explicit": false,
+       "stmt": true,
        "kind": "interim",
        "n": 3,
        "dps": 1.5,
@@ -14294,6 +14010,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 2.0,
@@ -14304,6 +14022,8 @@
       },
       {
        "fy": 2026,
+       "explicit": false,
+       "stmt": true,
        "kind": "interim",
        "n": 1,
        "dps": 1.5,
@@ -14314,6 +14034,8 @@
       },
       {
        "fy": 2026,
+       "explicit": false,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 1.5,
@@ -14323,27 +14045,9 @@
        "text": ",276,545) Second interim cash dividend declared on August 06, 2026 at Rs 1.5 per share - - - - - - - - - (2,276,545) "
       },
       {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 181.39,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "h or stock dividend to shareholders approximately amounted to Rs 181.390 million (December 31, 2025: "
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 295.06,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "h or stock dividend to shareholders and bonus to employees approximately amounted to Rs 295.063 million (December 31, 2025: "
-      },
-      {
-       "fy": 2026,
+       "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 1.5,
@@ -14353,9 +14057,11 @@
        "text": "ounced an interim cash dividend of Rs 1.5 per share (i.e., 15%). These condensed i"
       },
       {
-       "fy": 2026,
+       "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
-       "n": null,
+       "n": 3,
        "dps": 1.5,
        "pct": 15.0,
        "new": true,
@@ -14364,46 +14070,8 @@
       },
       {
        "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 4.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": "2026-09",
-       "text": " the total cash dividend payout for the nine months ended September 30, 2026, to Rs 4.50 (September 30, 2025: Rs 4.50) "
-      },
-      {
-       "fy": 2024,
-       "kind": "final",
-       "n": null,
-       "dps": 2.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity Final cash dividend for the year 2024 declared on February 20, 2025 at Rs 2.5 per share - - - - - - - - - (3,794,241) "
-      },
-      {
-       "fy": 2025,
-       "kind": "interim",
-       "n": 1,
-       "dps": 1.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ",794,241) First interim cash dividend declared on April 24, 2025 at Rs 1.5 per share (2,276,545) - (2,276,545) Seco"
-      },
-      {
-       "fy": 2025,
-       "kind": "interim",
-       "n": 2,
-       "dps": 1.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ",276,545) Second interim cash dividend declared on August 28, 2025 at Rs 1.5 per share (2,276,545) - (2,276,545) Rest"
-      },
-      {
-       "fy": 2025,
+       "explicit": false,
+       "stmt": true,
        "kind": "interim",
        "n": 3,
        "dps": 1.5,
@@ -14414,6 +14082,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 2.0,
@@ -14424,6 +14094,8 @@
       },
       {
        "fy": 2026,
+       "explicit": false,
+       "stmt": true,
        "kind": "interim",
        "n": 1,
        "dps": 1.5,
@@ -14434,6 +14106,8 @@
       },
       {
        "fy": 2026,
+       "explicit": false,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 1.5,
@@ -14443,27 +14117,9 @@
        "text": ",276,545) Second interim cash dividend declared on August 06, 2026 at Rs 1.5 per share (2,276,545) (2,276,545) Balanc"
       },
       {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 181.39,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "h or stock dividend to shareholders approximately amounted to Rs 181.390 million (December 31, 2025: "
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 295.06,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "h or stock dividend to shareholders and bonus to employees approximately amounted to Rs 295.063 million (December 31, 2025: "
-      },
-      {
-       "fy": 2026,
+       "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 1.5,
@@ -14473,12 +14129,13 @@
        "text": "ounced an interim cash dividend of Rs 1.5 per share (i.e., 15%). These condensed i"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 96,
       "chars": 250241,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287535.pdf",
      "title": "Transmission of Quarterly Report for the Third Quarter ended September 30, 2026",
      "type": "report",
@@ -14512,7 +14169,7 @@
    "review_title": "Transmission of Quarterly Report for the Third Quarter ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287535.pdf",
-   "updated": "2026-12-15T16:01",
+   "updated": "2026-12-15T16:38",
    "error": null,
    "equity": {
     "shares": 1517696526.0,
@@ -14890,6 +14547,8 @@
      "div_events": [
       {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 4.25,
@@ -14900,6 +14559,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 3.5,
@@ -14910,6 +14571,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 2.5,
@@ -14920,6 +14583,8 @@
       },
       {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 4.25,
@@ -14930,6 +14595,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 3.5,
@@ -14940,6 +14607,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 2.5,
@@ -14949,12 +14618,13 @@
        "text": "owners: \u2013 Final dividend for the year ended December 31, 2025 @ Rs 2.50 per share \u2013 \u2013 (5,250,000) \u2013 (5,250,000) "
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 48,
       "chars": 74083,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287909.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -14973,7 +14643,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287909.pdf",
-   "updated": "2026-12-15T16:01",
+   "updated": "2026-12-15T16:38",
    "error": null,
    "equity": {
     "shares": 2100000000.0,
@@ -15320,12 +14990,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 24,
       "chars": 2986,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287906.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended 2026-09-30",
      "type": "report",
@@ -15650,7 +15321,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 2026-09-30",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287906.pdf",
-   "updated": "2026-12-15T16:01",
+   "updated": "2026-12-15T16:39",
    "error": null,
    "equity": {
     "shares": 2452847220.0,
@@ -16060,6 +15731,8 @@
      "div_events": [
       {
        "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": 3,
        "dps": 18.5,
@@ -16070,6 +15743,8 @@
       },
       {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 21.0,
@@ -16080,6 +15755,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 1,
        "dps": 7.0,
@@ -16090,6 +15767,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 12.0,
@@ -16100,6 +15779,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 8.5,
@@ -16110,6 +15791,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 1,
        "dps": 8.5,
@@ -16120,6 +15803,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 14.5,
@@ -16129,17 +15814,9 @@
        "text": ",231,698) Second interim dividend 2026: Rs 14.50 per share - - - - - (20,865,837) - (20,8"
       },
       {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": null,
-       "pct": 0.18,
-       "new": false,
-       "periodEnd": null,
-       "text": "' Funds as dividend on equity holding of 0.18% (2025: 0.23%) 82,435 133,170 "
-      },
-      {
-       "fy": 2026,
+       "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": 3,
        "dps": 18.5,
@@ -16149,47 +15826,21 @@
        "text": " proposed third interim dividend of Rs 18.50 per share. 21. GENERAL 21.1 Figures hav"
       },
       {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 21.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "tions: FFC Dividends: Final dividend 2024: Rs 21 per share - - - - - - - - (29,885,283) -"
-      },
-      {
        "fy": 2025,
-       "kind": "interim",
-       "n": 1,
-       "dps": 7.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ",885,283) First interim dividend 2025: Rs 7 per share - - - - - - - - (9,961,761) - "
-      },
-      {
-       "fy": 2025,
-       "kind": "interim",
-       "n": 2,
-       "dps": 12.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ",961,761) Second interim dividend 2025: Rs 12.00 per share - - - - - - - - (17,077,304) -"
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
+       "explicit": true,
+       "stmt": true,
+       "kind": "final",
        "n": null,
        "dps": 8.5,
        "pct": null,
        "new": false,
        "periodEnd": null,
-       "text": "tions: FFC Dividends: Final dividend 2025: Rs 8.5 per share - - - - - - - - (12,231,698) -"
+       "text": "ividends: Final dividend 2025: Rs 8.5 per share - - - - - - - - (12,231,698) -"
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 1,
        "dps": 8.5,
@@ -16200,6 +15851,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 14.5,
@@ -16209,27 +15862,9 @@
        "text": ",231,698) Second interim dividend 2026: Rs 14.5 per share - - - - - - - - (20,865,837) -"
       },
       {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 297.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "ansactions Dividend 20,090,013 24,769,021 Cost recharge 1,142,452 1,017,683 Sale of fertilizer 10,643 - Others 297,558 347,528 Balances Balance "
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": null,
-       "pct": 0.18,
-       "new": false,
-       "periodEnd": null,
-       "text": "\u2019 Funds as dividend on equity holding of 0.18% (2025: 0.23%) 82,435 133,170 "
-      },
-      {
-       "fy": 2026,
+       "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": 3,
        "dps": 18.5,
@@ -16239,12 +15874,13 @@
        "text": " proposed third interim dividend of Rs 18.50 per share. 19. GENERAL 19.1 Figures hav"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 50,
       "chars": 86638,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287804.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 Sep 2026",
      "type": "report",
@@ -16278,7 +15914,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 Sep 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287804.pdf",
-   "updated": "2026-12-15T16:01",
+   "updated": "2026-12-15T16:39",
    "error": null,
    "equity": {
     "shares": 1439023262.0,
@@ -16618,12 +16254,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 56,
       "chars": 96251,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287958.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -16656,7 +16293,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287958.pdf",
-   "updated": "2026-12-15T16:01",
+   "updated": "2026-12-15T16:39",
    "error": null,
    "equity": {
     "shares": 2519963139.0,
@@ -16966,12 +16603,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 20,
       "chars": 47858,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288162.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
      "type": "report",
@@ -17150,7 +16788,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288162.pdf",
-   "updated": "2026-12-15T16:02",
+   "updated": "2026-12-15T16:39",
    "error": null,
    "equity": {
     "shares": 110830500.0,
@@ -17528,6 +17166,8 @@
      "div_events": [
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 5.0,
@@ -17537,12 +17177,13 @@
        "text": "th owners Final dividend @ Rs. 5/- per share for the year ended June 30, 20"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 32,
       "chars": 46290,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/attachment/288300-1.pdf",
      "title": "GADT | Gadoon Textile Mills Limited Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -17561,7 +17202,7 @@
    "review_title": "GADT | Gadoon Textile Mills Limited Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/attachment/288300-1.pdf",
-   "updated": "2026-12-15T16:02",
+   "updated": "2026-12-15T16:39",
    "error": null,
    "equity": {
     "shares": 28029583.0,
@@ -17976,12 +17617,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 39,
       "chars": 60551,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287818.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -18270,7 +17912,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287818.pdf",
-   "updated": "2026-12-15T16:03",
+   "updated": "2026-12-15T16:39",
    "error": null,
    "equity": {
     "shares": 57002500.0,
@@ -18610,6 +18252,8 @@
      "div_events": [
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 1.5,
@@ -18620,6 +18264,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 0.5,
@@ -18630,6 +18276,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 1.0,
@@ -18640,6 +18288,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 3,
        "dps": 1.0,
@@ -18649,12 +18299,13 @@
        "text": ",714,838) 3rd Interim dividend for the year ended 30 June 2026 @ Rs.1.00 per share - - - - - (999,714,838) (999,7"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 14,
       "chars": 20407,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288231.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
      "type": "report",
@@ -19062,7 +18713,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288231.pdf",
-   "updated": "2026-12-15T16:03",
+   "updated": "2026-12-15T16:39",
    "error": null,
    "equity": {
     "shares": 999714838.0,
@@ -19397,6 +19048,8 @@
      "div_events": [
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 12.0,
@@ -19407,6 +19060,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 12.0,
@@ -19416,12 +19071,13 @@
        "text": "roposed a final cash dividend of Rs.12 per share amounting to Rs. 511.306 Milli"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 18,
       "chars": 23607,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287659.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -19713,7 +19369,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287659.pdf",
-   "updated": "2026-12-15T16:03",
+   "updated": "2026-12-15T16:39",
    "error": null,
    "equity": {
     "shares": 42608844.0,
@@ -20044,6 +19700,8 @@
      "div_events": [
       {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 10.0,
@@ -20053,7 +19711,9 @@
        "text": "tribution Final dividend for the year ended December 31, 2024 @ Rs. 10 per share - - - (3,184,673) (3,184,673) "
       },
       {
-       "fy": 2025,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 5.0,
@@ -20064,6 +19724,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 12.0,
@@ -20073,7 +19735,9 @@
        "text": "tribution Final dividend for the year ended December 31, 2025 @ Rs. 12 per share - - - (3,821,607) (3,821,607) "
       },
       {
-       "fy": 2026,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 7.0,
@@ -20083,12 +19747,13 @@
        "text": ",821,607) Interim dividend for the period ended June 30, 2026 @ Rs. 7 per share - - - (2,229,270) (2,229,270) "
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 16,
       "chars": 38374,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288010.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -20107,7 +19772,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288010.pdf",
-   "updated": "2026-12-15T16:03",
+   "updated": "2026-12-15T16:39",
    "error": null,
    "equity": {
     "shares": 318467278.0,
@@ -20402,6 +20067,8 @@
      "div_events": [
       {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 15.0,
@@ -20411,7 +20078,9 @@
        "text": "th owners Final cash dividend for the year ended December 31, 2024 @ Rs. 15 per share - - - (1,755,818) (1,755,818) "
       },
       {
-       "fy": 2025,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 10.0,
@@ -20422,6 +20091,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 15.0,
@@ -20431,7 +20102,9 @@
        "text": "th owners Final cash dividend for the year ended December 31, 2025 @ Rs. 15 per share - - - (1,755,818) (1,755,818) "
       },
       {
-       "fy": 2026,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 10.0,
@@ -20441,12 +20114,13 @@
        "text": ",755,818) Interim cash dividend for the period ended June 30, 2026 @ Rs. 10 per share - - - (1,170,545) (1,170,545) "
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 11,
       "chars": 34504,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288235.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -20465,7 +20139,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288235.pdf",
-   "updated": "2026-12-15T16:03",
+   "updated": "2026-12-15T16:39",
    "error": null,
    "equity": {
     "shares": 117054508.0,
@@ -20894,6 +20568,8 @@
      "div_events": [
       {
        "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 6.0,
@@ -20903,57 +20579,9 @@
        "text": "clared an interim cash dividend of Rs 6 per share (60%) for the quarter ended Septemb"
       },
       {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 18.0,
-       "pct": null,
-       "new": true,
-       "periodEnd": null,
-       "text": "nine-month dividends to Rs 18 per share. Future Outlook Looking ahead"
-      },
-      {
-       "fy": 2024,
-       "kind": "final",
-       "n": null,
-       "dps": 4.25,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity Final cash dividend - Rs 4.25 per share declared subsequent to the yea"
-      },
-      {
        "fy": 2025,
-       "kind": "interim",
-       "n": 1,
-       "dps": 4.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ",234,123) 1st interim cash dividend - Rs 4.50 per share - - - - - - - - - (6,600,836) "
-      },
-      {
-       "fy": 2025,
-       "kind": "interim",
-       "n": 2,
-       "dps": 4.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ",600,836) 2nd interim cash dividend - Rs 4.50 per share - - - - - - - - - (6,600,836) "
-      },
-      {
-       "fy": 2025,
-       "kind": "interim",
-       "n": 3,
-       "dps": 5.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity 3rd interim cash dividend - Rs 5.00 per share - - - - - - - - - (7,334,263) "
-      },
-      {
-       "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 6.0,
@@ -20964,6 +20592,8 @@
       },
       {
        "fy": 2026,
+       "explicit": false,
+       "stmt": true,
        "kind": "interim",
        "n": 1,
        "dps": 6.0,
@@ -20974,6 +20604,8 @@
       },
       {
        "fy": 2026,
+       "explicit": false,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 6.0,
@@ -20983,17 +20615,9 @@
        "text": ",801,115) 2nd interim cash dividend - Rs 6.00 per share - - - - - - - - - (8,801,115) "
       },
       {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 6.0,
-       "pct": null,
-       "new": true,
-       "periodEnd": "2026-09",
-       "text": "declared a cash dividend of Rs 6.00 per share in respect of the quarter ende"
-      },
-      {
-       "fy": 2026,
+       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 6.0,
@@ -21003,17 +20627,9 @@
        "text": "clared an interim cash dividend of Rs 6 per share (60%) for the quarter ended Septemb"
       },
       {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 18.0,
-       "pct": null,
-       "new": true,
-       "periodEnd": null,
-       "text": "nine-month dividends to Rs 18 per share. Future Outlook Looking ahead"
-      },
-      {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 4.25,
@@ -21024,6 +20640,8 @@
       },
       {
        "fy": 2025,
+       "explicit": false,
+       "stmt": true,
        "kind": "interim",
        "n": 1,
        "dps": 4.5,
@@ -21034,6 +20652,8 @@
       },
       {
        "fy": 2025,
+       "explicit": false,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 4.5,
@@ -21044,6 +20664,8 @@
       },
       {
        "fy": 2025,
+       "explicit": false,
+       "stmt": true,
        "kind": "interim",
        "n": 3,
        "dps": 5.0,
@@ -21054,6 +20676,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 6.0,
@@ -21064,6 +20688,8 @@
       },
       {
        "fy": 2026,
+       "explicit": false,
+       "stmt": true,
        "kind": "interim",
        "n": 1,
        "dps": 6.0,
@@ -21074,6 +20700,8 @@
       },
       {
        "fy": 2026,
+       "explicit": false,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 6.0,
@@ -21083,7 +20711,9 @@
        "text": ",801,115) 2nd interim cash dividend - Rs 6.00 per share - - - - - - - (8,801,115) (8,8"
       },
       {
-       "fy": 2026,
+       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 6.0,
@@ -21093,12 +20723,13 @@
        "text": "declared a cash dividend of Rs 6.00 per share in respect of the quarter ende"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 94,
       "chars": 308263,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287750.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -21132,7 +20763,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287750.pdf",
-   "updated": "2026-12-15T16:03",
+   "updated": "2026-12-15T16:39",
    "error": null,
    "equity": {
     "shares": 1466852508.0,
@@ -21416,6 +21047,8 @@
      "div_events": [
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 8.0,
@@ -21426,6 +21059,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 9.0,
@@ -21435,12 +21070,13 @@
        "text": "in equity Final dividend for the year ended March 31, 2026 @ Rupees 9.00 per share Balance as on September 30, 20"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 29,
       "chars": 44128,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/290310.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
      "type": "report",
@@ -21638,7 +21274,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290310.pdf",
-   "updated": "2026-12-15T16:04",
+   "updated": "2026-12-15T16:40",
    "error": null,
    "equity": {
     "shares": 142800000.0,
@@ -21850,7 +21486,7 @@
    ],
    "history": {},
    "latest_result_url": null,
-   "updated": "2026-12-15T16:04",
+   "updated": "2026-12-15T16:40",
    "error": null,
    "equity": {
     "shares": 283500000.0,
@@ -22184,6 +21820,8 @@
      "div_events": [
       {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 40.0,
@@ -22194,6 +21832,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 50.0,
@@ -22204,6 +21844,8 @@
       },
       {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 40.0,
@@ -22214,6 +21856,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 50.0,
@@ -22223,12 +21867,13 @@
        "text": "in equity Final dividend @ Rs. 50 per share for the year ended December 31"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 62,
       "chars": 105496,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287931.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -22246,7 +21891,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287931.pdf",
-   "updated": "2026-12-15T16:04",
+   "updated": "2026-12-15T16:40",
    "error": null,
    "equity": {
     "shares": 52983368.0,
@@ -22574,8 +22219,10 @@
      "div_events": [
       {
        "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
-       "n": null,
+       "n": 3,
        "dps": 2.5,
        "pct": 25.0,
        "new": true,
@@ -22584,6 +22231,8 @@
       },
       {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 4.5,
@@ -22593,7 +22242,9 @@
        "text": "in equity Final cash dividend (Rs. 4.50 per share) for the year ended 31 Decemb"
       },
       {
-       "fy": 2025,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 2.5,
@@ -22603,7 +22254,9 @@
        "text": ",715,242) Interim cash dividend (Rs. 2.50 per share) for the quarter ended 31 Mar"
       },
       {
-       "fy": 2025,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 2.5,
@@ -22613,7 +22266,9 @@
        "text": ",619,579) Interim cash dividend (Rs. 2.50 per share) for the quarter ended 30 Jun"
       },
       {
-       "fy": 2025,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 2.5,
@@ -22624,6 +22279,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 4.5,
@@ -22633,7 +22290,9 @@
        "text": "in equity Final cash dividend (Rs. 4.50 per share) for the year ended 31 Decemb"
       },
       {
-       "fy": 2026,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 2.5,
@@ -22643,7 +22302,9 @@
        "text": ",715,242) Interim cash dividend (Rs. 2.50 per share) for the quarter ended 31 Mar"
       },
       {
-       "fy": 2026,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 2.5,
@@ -22653,7 +22314,9 @@
        "text": ",619,579) Interim cash dividend (Rs. 2.50 per share) for the quarter ended 30 Jun"
       },
       {
-       "fy": 2026,
+       "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 2.5,
@@ -22663,47 +22326,9 @@
        "text": "proved an interim cash dividend of Rs. 2.50 per share (30 September 2025: interim ca"
       },
       {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 2.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "ber 2025: interim cash dividend of Rs. 2.50 per share). 41.2 These unconsolidated c"
-      },
-      {
-       "fy": 2024,
-       "kind": "final",
-       "n": null,
-       "dps": 4.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity Final cash dividend (Rs. 4.50 per share) for the year ended 31 Decemb"
-      },
-      {
-       "fy": 2025,
-       "kind": "interim",
-       "n": null,
-       "dps": 2.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": "2025-03",
-       "text": ",715,242) Interim cash dividend (Rs. 2.50 per share) for the quarter ended 31 Mar"
-      },
-      {
-       "fy": 2025,
-       "kind": "interim",
-       "n": null,
-       "dps": 2.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": "2025-06",
-       "text": ",619,579) Interim cash dividend (Rs. 2.50 per share) for the quarter ended 30 Jun"
-      },
-      {
-       "fy": 2025,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 2.5,
@@ -22714,6 +22339,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 4.5,
@@ -22723,7 +22350,9 @@
        "text": "in equity Final cash dividend (Rs. 4.50 per share) for the year ended 31 Decemb"
       },
       {
-       "fy": 2026,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 2.5,
@@ -22733,7 +22362,9 @@
        "text": ",715,242) Interim cash dividend (Rs. 2.50 per share) for the quarter ended 31 Mar"
       },
       {
-       "fy": 2026,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 2.5,
@@ -22741,34 +22372,15 @@
        "new": false,
        "periodEnd": "2026-06",
        "text": ",619,579) Interim cash dividend (Rs. 2.50 per share) for the quarter ended 30 Jun"
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 2.5,
-       "pct": null,
-       "new": true,
-       "periodEnd": null,
-       "text": "proved an interim cash dividend of Rs. 2.50 per share (30 September 2025: interim ca"
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 2.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "ber 2025: interim cash dividend of Rs. 2.50 per share). 41.2 These consolidated con"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 108,
       "chars": 182382,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287910.pdf",
      "title": "Transmission of Quarterly and Nine Months Accounts for the period ended September 30, 2026",
      "type": "report",
@@ -22787,7 +22399,7 @@
    "review_title": "Transmission of Quarterly and Nine Months Accounts for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287910.pdf",
-   "updated": "2026-12-15T16:04",
+   "updated": "2026-12-15T16:40",
    "error": null,
    "equity": {
     "shares": 1047831480.0,
@@ -23133,12 +22745,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 43,
       "chars": 42,
       "has_director_word": false
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287398.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -23520,7 +23133,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287398.pdf",
-   "updated": "2026-12-15T16:05",
+   "updated": "2026-12-15T16:41",
    "error": null,
    "equity": {
     "shares": 1297154400.0,
@@ -23766,12 +23379,13 @@
      "one_offs": [],
      "explain": [],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 1,
       "chars": 0,
       "has_director_word": false
      },
-     "attempts": 5,
+     "attempts": 6,
      "url": "https://dps.psx.com.pk/download/document/288246.pdf",
      "title": "Placement of Quarterly Report for the period ended September 30, 2026",
      "type": "report",
@@ -23783,7 +23397,7 @@
    "review_title": "Placement of Quarterly Report for the period ended September 30, 2026",
    "review_date": "2026-10-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288246.pdf",
-   "updated": "2026-12-15T16:05",
+   "updated": "2026-12-15T16:41",
    "error": null,
    "equity": {
     "shares": 310506995.0,
@@ -24170,6 +23784,8 @@
      "div_events": [
       {
        "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 2.0,
@@ -24180,6 +23796,8 @@
       },
       {
        "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 2.0,
@@ -24189,12 +23807,13 @@
        "text": "roposed a final cash dividend of Rs. 2 per share (2025: Re. 1 per share), amoun"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 60,
       "chars": 76193,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287967.pdf",
      "title": "Transmission of 1st Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -24505,7 +24124,7 @@
    "review_title": "Transmission of 1st Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287967.pdf",
-   "updated": "2026-12-15T16:05",
+   "updated": "2026-12-15T16:41",
    "error": null,
    "equity": {
     "shares": 1401709468.0,
@@ -24820,12 +24439,13 @@
      "one_offs": [],
      "explain": [],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 17,
       "chars": 41425,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288414.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended  30/09/2026",
      "type": "report",
@@ -25063,7 +24683,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended  30/09/2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288414.pdf",
-   "updated": "2026-12-15T16:05",
+   "updated": "2026-12-15T16:41",
    "error": null,
    "equity": {
     "shares": 230369650.0,
@@ -25420,6 +25040,8 @@
      "div_events": [
       {
        "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": 1,
        "dps": 56.0,
@@ -25429,17 +25051,9 @@
        "text": "declare a first interim cash dividend of Rs. 56 per share, as against Rs. 51 per share "
       },
       {
-       "fy": 2026,
-       "kind": "final",
-       "n": null,
-       "dps": null,
-       "pct": 470.0,
-       "new": false,
-       "periodEnd": null,
-       "text": "th owners Final dividend @ 470% for the year ended June 30, 2"
-      },
-      {
        "fy": 2027,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 56.0,
@@ -25449,12 +25063,13 @@
        "text": "oposed an interim cash dividend of Rs 56 per share (September 30, 2025: Rs 51 per"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 26,
       "chars": 46304,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288191.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -25473,7 +25088,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288191.pdf",
-   "updated": "2026-12-15T16:05",
+   "updated": "2026-12-15T16:41",
    "error": null,
    "equity": {
     "shares": 78600000.0,
@@ -25817,24 +25432,14 @@
        "pos": 19
       }
      ],
-     "div_events": [
-      {
-       "fy": 2025,
-       "kind": "final",
-       "n": null,
-       "dps": null,
-       "pct": 40.0,
-       "new": false,
-       "periodEnd": null,
-       "text": "Company - Final dividend @ 40% (Rs. 4.00 per share) for the "
-      }
-     ],
+     "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 52,
       "chars": 95849,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288110.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
      "type": "report",
@@ -26366,7 +25971,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288110.pdf",
-   "updated": "2026-12-15T16:06",
+   "updated": "2026-12-15T16:41",
    "error": null,
    "equity": {
     "shares": 131881860.0,
@@ -26732,34 +26337,14 @@
        "pos": 80
       }
      ],
-     "div_events": [
-      {
-       "fy": 2025,
-       "kind": "final",
-       "n": null,
-       "dps": null,
-       "pct": 25.0,
-       "new": false,
-       "periodEnd": null,
-       "text": "butions - Final dividend @ 25% (Rs. 2.50 per share) for the "
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": null,
-       "pct": 20.0,
-       "new": false,
-       "periodEnd": null,
-       "text": "037,332 - Interim Dividend @ 20% (Rs. 2.00 per share) for the "
-      }
-     ],
+     "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 24,
       "chars": 42484,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288195.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -27078,7 +26663,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288195.pdf",
-   "updated": "2026-12-15T16:06",
+   "updated": "2026-12-15T16:41",
    "error": null,
    "equity": {
     "shares": 435000000.0,
@@ -27476,6 +27061,8 @@
      "div_events": [
       {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 30.0,
@@ -27486,6 +27073,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 25.0,
@@ -27496,6 +27085,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 20.0,
@@ -27505,17 +27096,9 @@
        "text": "26) 1st & 2nd Interim cash dividend @ Rs. 20 & Rs. 5 per share for the six "
       },
       {
-       "fy": 2024,
-       "kind": "final",
-       "n": null,
-       "dps": 30.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "g Company Final cash dividend @ Rs. 30 per share for the year ended 30 Septembe"
-      },
-      {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 25.0,
@@ -27526,6 +27109,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 20.0,
@@ -27535,12 +27120,13 @@
        "text": "26) 1st & 2nd Interim cash dividend @ Rs. 20 & Rs. 5 per share for the six "
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 68,
       "chars": 109842,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/280538.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30-Jun-2026",
      "type": "report",
@@ -27559,7 +27145,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-Jun-2026",
    "review_date": "2026-03-31",
    "latest_result_url": "https://dps.psx.com.pk/download/document/280538.pdf",
-   "updated": "2026-12-15T16:06",
+   "updated": "2026-12-15T16:41",
    "error": null,
    "equity": {
     "shares": 57776661.0,
@@ -27846,34 +27432,14 @@
      "reasons": [],
      "one_offs": [],
      "explain": [],
-     "div_events": [
-      {
-       "fy": 2026,
-       "kind": "final",
-       "n": null,
-       "dps": 6.0,
-       "pct": null,
-       "new": true,
-       "periodEnd": null,
-       "text": "roposed a final cash dividend for the year ended June 30, 2026 of Rs. 6 (2025: Rs. 5) per unit amounti"
-      },
-      {
-       "fy": 2026,
-       "kind": "final",
-       "n": null,
-       "dps": 6.0,
-       "pct": null,
-       "new": true,
-       "periodEnd": null,
-       "text": "roposed a final cash dividend for the year ended June 30, 2026 of Rs. 6 (2025: Rs. 5) per unit amounti"
-      }
-     ],
+     "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 46,
       "chars": 74652,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287987.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -28114,7 +27680,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287987.pdf",
-   "updated": "2026-12-15T16:06",
+   "updated": "2026-12-15T16:41",
    "error": null,
    "equity": {
     "shares": 380860447.0,
@@ -28389,12 +27955,13 @@
      "one_offs": [],
      "explain": [],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 27,
       "chars": 26,
       "has_director_word": false
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287525.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -28639,7 +28206,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287525.pdf",
-   "updated": "2026-12-15T16:07",
+   "updated": "2026-12-15T16:42",
    "error": null,
    "equity": {
     "shares": 880253228.0,
@@ -28838,7 +28405,7 @@
    ],
    "history": {},
    "latest_result_url": null,
-   "updated": "2026-12-15T16:07",
+   "updated": "2026-12-15T16:42",
    "error": null,
    "equity": {
     "shares": 27615194245.0,
@@ -29237,12 +28804,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 52,
       "chars": 82782,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288135.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
      "type": "report",
@@ -29475,7 +29043,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288135.pdf",
-   "updated": "2026-12-15T16:07",
+   "updated": "2026-12-15T16:42",
    "error": null,
    "equity": {
     "shares": 919306485.0,
@@ -29826,12 +29394,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 39,
       "chars": 70088,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287846.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended 30.09.2026",
      "type": "report",
@@ -30066,7 +29635,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 30.09.2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287846.pdf",
-   "updated": "2026-12-15T16:07",
+   "updated": "2026-12-15T16:42",
    "error": null,
    "equity": {
     "shares": 1346497280.0,
@@ -30515,6 +30084,8 @@
      "div_events": [
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 6.2,
@@ -30525,6 +30096,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 5.25,
@@ -30535,6 +30108,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 5.25,
@@ -30545,6 +30120,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 6.2,
@@ -30555,6 +30132,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 5.25,
@@ -30565,6 +30144,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 5.25,
@@ -30572,44 +30153,15 @@
        "new": false,
        "periodEnd": null,
        "text": "th owners Final dividend for the year ended June 30, 2026 @ PKR 5.25 per share - - (2,424,425) (2,424,425) (2"
-      },
-      {
-       "fy": 2025,
-       "kind": "final",
-       "n": null,
-       "dps": 6.2,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "th owners Final dividend for the year ended June 30, 2025 @ PKR 6.20 per share - - (2,863,131) (2,863,131) - "
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 5.25,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "4,281,073 Interim dividend for the year ended June 30, 2026 @ PKR 5.25 per share - - (2,424,425) (2,424,425) - "
-      },
-      {
-       "fy": 2026,
-       "kind": "final",
-       "n": null,
-       "dps": 5.25,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "th owners Final dividend for the year ended June 30, 2026 @ PKR 5.25 per share - - (2,424,425) (2,424,425) - "
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 48,
       "chars": 108820,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288102.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -31135,7 +30687,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288102.pdf",
-   "updated": "2026-12-15T16:08",
+   "updated": "2026-12-15T16:42",
    "error": null,
    "equity": {
     "shares": 461795250.0,
@@ -31564,12 +31116,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 42,
       "chars": 3804,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288146.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended - September 30, 2026",
      "type": "report",
@@ -31925,7 +31478,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended - September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288146.pdf",
-   "updated": "2026-12-15T16:09",
+   "updated": "2026-12-15T16:43",
    "error": null,
    "equity": {
     "shares": 1465000000.0,
@@ -32321,16 +31874,20 @@
      "div_events": [
       {
        "fy": 2026,
-       "kind": "interim",
+       "explicit": true,
+       "stmt": false,
+       "kind": "final",
        "n": null,
        "dps": 18.7,
        "pct": 187.0,
        "new": false,
        "periodEnd": null,
-       "text": "ctiveness. DIVIDEND The final cash dividend for FY 2025-26 of Rs. 18.7 per share (187%) was distributed to the shareh"
+       "text": "IDEND The final cash dividend for FY 2025-26 of Rs. 18.7 per share (187%) was distributed to the shareh"
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 21.7,
@@ -32341,6 +31898,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 8.3,
@@ -32351,6 +31910,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 18.7,
@@ -32358,44 +31919,15 @@
        "new": false,
        "periodEnd": null,
        "text": "1,703,170 Final cash dividend for the year ended June 30, 2026 @ Rs 18.7 per share * - - - - (22,451,641) (22,451"
-      },
-      {
-       "fy": 2025,
-       "kind": "final",
-       "n": null,
-       "dps": 21.7,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "2,961,238 Final cash dividend for the year ended June 30, 2025 @ Rs 21.7 per share * - - - - (26,053,508) (26,053"
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 8.3,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "00) - - - Interim cash dividend for the year ended June 30, 2026 @ Rs 8.3 per share * - - - - (9,965,167) (9,965,1"
-      },
-      {
-       "fy": 2026,
-       "kind": "final",
-       "n": null,
-       "dps": 18.7,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "1,200,000 Final cash dividend for the year ended June 30, 2026 @ Rs 18.7 per share * - - - - (22,451,641) (22,451"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 64,
       "chars": 125548,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288151.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -32798,7 +32330,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288151.pdf",
-   "updated": "2026-12-15T16:09",
+   "updated": "2026-12-15T16:43",
    "error": null,
    "equity": {
     "shares": 1200622500.0,
@@ -33155,36 +32687,44 @@
      "div_events": [
       {
        "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 9.0,
        "pct": null,
        "new": false,
-       "periodEnd": null,
+       "periodEnd": "2025-12",
        "text": "y Reserve Final Cash Dividend at Rs. 9.0 per share - December 2025 First Interim "
       },
       {
        "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": 1,
        "dps": 9.0,
        "pct": null,
        "new": false,
-       "periodEnd": null,
+       "periodEnd": "2026-03",
        "text": "mber 2025 First Interim Cash Dividend at Rs. 9.0 per share - March 2026 Second Interim Ca"
       },
       {
        "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": 2,
        "dps": 9.0,
        "pct": null,
        "new": false,
-       "periodEnd": null,
+       "periodEnd": "2026-06",
        "text": "arch 2026 Second Interim Cash Dividend at Rs. 9.0 per share - June 2026 Total Appropriatio"
       },
       {
        "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": 3,
        "dps": 9.0,
@@ -33194,17 +32734,9 @@
        "text": "eclared a third interim cash dividend of Rs. 9.00 per share (90%), in addition to the 180% divi"
       },
       {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 9.0,
-       "pct": null,
-       "new": true,
-       "periodEnd": "2026-09",
-       "text": "ounced an interim cash dividend in respect of nine months period ended September 30, 2026 of Rs. 9.00 per share (September 30, 2025: Rs. 9.00 "
-      },
-      {
-       "fy": 2026,
+       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 9.0,
@@ -33214,12 +32746,13 @@
        "text": "ounced an interim cash dividend in respect of nine months period ended September 30, 2026 of Rs. 9.00 per share (September 30, 2025: Rs. 9.00 "
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 41,
       "chars": 211433,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/attachment/287767-1.pdf",
      "title": "MCB | MCB Bank Limited Transmission of Quarterly Report for the Period Ended 30th September 2026",
      "type": "report",
@@ -33253,7 +32786,7 @@
    "review_title": "MCB | MCB Bank Limited Transmission of Quarterly Report for the Period Ended 30th September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/attachment/287767-1.pdf",
-   "updated": "2026-12-15T16:09",
+   "updated": "2026-12-15T16:43",
    "error": null,
    "equity": {
     "shares": 1185060006.0,
@@ -33617,8 +33150,10 @@
      "div_events": [
       {
        "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
-       "n": null,
+       "n": 3,
        "dps": 8.0,
        "pct": 80.0,
        "new": true,
@@ -33626,17 +33161,9 @@
        "text": "val of an interim cash dividend of Rs 8.00 (80%) for the third quarter, bringi"
       },
       {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 23.5,
-       "pct": 235.0,
-       "new": true,
-       "periodEnd": "2026-09",
-       "text": " the total cash dividend pay-out for the nine months ended September 30, 2026 to Rs 23.50 per share (235%). The Bank takes pride in its "
-      },
-      {
        "fy": 2024,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 7.0,
@@ -33647,6 +33174,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": 1,
        "dps": 7.0,
@@ -33657,6 +33186,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": 2,
        "dps": 7.0,
@@ -33667,6 +33198,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 3,
        "dps": 7.0,
@@ -33677,6 +33210,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 7.0,
@@ -33687,6 +33222,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 1,
        "dps": 7.5,
@@ -33697,6 +33234,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 8.0,
@@ -33706,17 +33245,9 @@
        "text": ",504,160) Second interim cash dividend for the year 2026 @ Rs 8 per share - - - - - - - - (14,456,772) ("
       },
       {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 10.7,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": " and stock dividend to share holders. 10.7.3 Opening balance Fresh disbu"
-      },
-      {
-       "fy": 2026,
+       "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 8.0,
@@ -33726,37 +33257,9 @@
        "text": "announced interim cash dividend of Rs 8 per share (80%). These unconsolidated condens"
       },
       {
-       "fy": 2024,
-       "kind": "final",
-       "n": null,
-       "dps": 7.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity Final cash dividend for the year 2024 @ Rs 7 per share - - - - - - - - (12,563,185) -"
-      },
-      {
        "fy": 2025,
-       "kind": "interim",
-       "n": 1,
-       "dps": 7.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ",563,185) First interim cash dividend for the year 2025 @ Rs 7 per share - - - - - - - - (12,563,185) -"
-      },
-      {
-       "fy": 2025,
-       "kind": "interim",
-       "n": 2,
-       "dps": 7.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ",563,185) Second interim cash dividend for the year 2025 @ Rs 7 per share - - - - - - - - (12,603,883) -"
-      },
-      {
-       "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 3,
        "dps": 7.0,
@@ -33767,6 +33270,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 7.0,
@@ -33777,6 +33282,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 1,
        "dps": 7.5,
@@ -33787,6 +33294,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": 2,
        "dps": 8.0,
@@ -33796,12 +33305,13 @@
        "text": ",504,160) Second interim cash dividend for the year 2026 @ Rs 8 per share - - - - - - - - (14,456,772) -"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 62,
       "chars": 144677,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287198.pdf",
      "title": "TRANSMISSION OF QUARTERLY REPORT OF MEEZAN BANK LIMITED FOR THE PERIOD ENDED SEPTEMBER 30, 2026",
      "type": "report",
@@ -33820,7 +33330,7 @@
    "review_title": "TRANSMISSION OF QUARTERLY REPORT OF MEEZAN BANK LIMITED FOR THE PERIOD ENDED SEPTEMBER 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287198.pdf",
-   "updated": "2026-12-15T16:09",
+   "updated": "2026-12-15T16:44",
    "error": null,
    "equity": {
     "shares": 1807096448.0,
@@ -34206,12 +33716,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 43,
       "chars": 73468,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287851.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended 30.09.2026",
      "type": "report",
@@ -34485,7 +33996,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 30.09.2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287851.pdf",
-   "updated": "2026-12-15T16:09",
+   "updated": "2026-12-15T16:44",
    "error": null,
    "equity": {
     "shares": 1047562608.0,
@@ -34878,12 +34389,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 48,
       "chars": 75507,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288353.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended 2026-09-30",
      "type": "report",
@@ -35248,7 +34760,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 2026-09-30",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288353.pdf",
-   "updated": "2026-12-15T16:10",
+   "updated": "2026-12-15T16:44",
    "error": null,
    "equity": {
     "shares": 399031894.0,
@@ -35590,12 +35102,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 24,
       "chars": 2515,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287585.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -35691,7 +35204,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287585.pdf",
-   "updated": "2026-12-15T16:11",
+   "updated": "2026-12-15T16:44",
    "error": null,
    "equity": {
     "shares": 27663631.0,
@@ -36046,56 +35559,20 @@
      "div_events": [
       {
        "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 3.0,
        "pct": null,
-       "new": false,
+       "new": true,
        "periodEnd": null,
-       "text": "nd Canada. Dividend The Board declared an interim cash dividend of PKR 3 per share (Q1 FY26: PKR 18 per share), a"
+       "text": "clared an interim cash dividend of PKR 3 per share (Q1 FY26: PKR 18 per share), a"
       },
       {
        "fy": null,
-       "kind": "final",
-       "n": null,
-       "dps": 5.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "e Company Final cash dividend for the year ended - (1,165,576) (1,165,576) 30 June 2025 @ Rs. 5 per share Interim cash dividend for the "
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 18.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "per share Interim cash dividend for the period ended - (4,196,078) (4,196,078) 30 September 2025 @ Rs. 18 per share Interim cash dividend for the "
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 3.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "per share Interim cash dividend for the period ended - (699,346) (699,346) 31 December 2025 @ Rs. 3 per share Interim cash dividend for the "
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 4.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "per share Interim cash dividend for the period ended - (932,461) (932,461) 31 March 2026 @ Rs. 4 per share Balance as at 30 June 2026 1,1"
-      },
-      {
-       "fy": 2026,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 3.0,
@@ -36103,64 +35580,15 @@
        "new": true,
        "periodEnd": "2026-09",
        "text": "declared a cash dividend Long-term financing - secured profit accrued on Islamic loan 400 900 of Rs. 3 per share for the period ended 30 Septem"
-      },
-      {
-       "fy": 2025,
-       "kind": "final",
-       "n": null,
-       "dps": 5.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "e Company Final cash dividend for the year ended 30 June 2025 @ Rs. 5 per ordinary share Interim cash dividend for the "
-      },
-      {
-       "fy": 2025,
-       "kind": "interim",
-       "n": null,
-       "dps": 18.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": "2025-09",
-       "text": "ary share Interim cash dividend for the period ended 30 September 2025 @ Rs. 18 per ordinary share Interim cash dividend for the "
-      },
-      {
-       "fy": 2025,
-       "kind": "interim",
-       "n": null,
-       "dps": 3.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": "2025-12",
-       "text": "ary share Interim cash dividend for the period ended 31 December 2025 @ Rs. 3 per ordinary share Interim cash dividend for the "
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 4.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": "2026-03",
-       "text": "ary share Interim cash dividend for the period ended 31 March 2026 @ Rs. 4 per ordinary share Purchase of NCI Disposal of su"
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 3.0,
-       "pct": null,
-       "new": true,
-       "periodEnd": "2026-09",
-       "text": "declared a cash dividend of Rs. 3 per share for the period ended 30 Septem"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 36,
       "chars": 102264,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287882.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -36592,7 +36020,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287882.pdf",
-   "updated": "2026-12-15T16:11",
+   "updated": "2026-12-15T16:44",
    "error": null,
    "equity": {
     "shares": 1165576250.0,
@@ -37004,6 +36432,8 @@
      "div_events": [
       {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 8.0,
@@ -37014,6 +36444,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 35.0,
@@ -37023,17 +36455,9 @@
        "text": "in equity Final cash dividend - Rs. 35 per share declared subsequent to the yea"
       },
       {
-       "fy": 2024,
-       "kind": "final",
-       "n": null,
-       "dps": 8.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity Final Cash dividend - Rs. 8.00 per share declared subsequent to the yea"
-      },
-      {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 35.0,
@@ -37043,12 +36467,13 @@
        "text": "in equity Final cash dividend - Rs. 35.00 per share declared subsequent to the yea"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 97,
       "chars": 269793,
       "has_director_word": true
      },
-     "attempts": 5,
+     "attempts": 6,
      "url": "https://dps.psx.com.pk/download/document/287533.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -37060,7 +36485,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287533.pdf",
-   "updated": "2026-12-15T16:11",
+   "updated": "2026-12-15T16:44",
    "error": null,
    "equity": {
     "shares": 2127512862.0,
@@ -37404,17 +36829,9 @@
      ],
      "div_events": [
       {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 42.4,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "Company. A dividend of Rs. 42.4 million has been received from"
-      },
-      {
        "fy": 2026,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 1.0,
@@ -37424,12 +36841,13 @@
        "text": "pproved a final cash dividend of Rupees 1.0 per share for the year ended June 30, 20"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 27,
       "chars": 33224,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288007.pdf",
      "title": "Transmission of Quarterly Financial Statements for the period ended September 30,2026",
      "type": "report",
@@ -37445,7 +36863,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the period ended September 30,2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288007.pdf",
-   "updated": "2026-12-15T16:11",
+   "updated": "2026-12-15T16:44",
    "error": null,
    "equity": {
     "shares": 367346939.0,
@@ -37762,6 +37180,8 @@
      "div_events": [
       {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 30.0,
@@ -37771,7 +37191,9 @@
        "text": "in equity Final dividend for the year ended December 31, 2024 (Rs. 30 per share) - - - (1,360,488) (1,360,488"
       },
       {
-       "fy": 2025,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 223.0,
@@ -37781,7 +37203,9 @@
        "text": ",360,488) Interim dividend for the six-month period ended June 30, 2025 (Rs. 223 per share) - - - (10,112,961) (10,112,9"
       },
       {
-       "fy": 2025,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 78.0,
@@ -37792,6 +37216,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 256.0,
@@ -37801,7 +37227,9 @@
        "text": "in equity Final dividend for the year ended December 31, 2025 (Rs. 256 per share) - - - (11,609,498) (11,609,4"
       },
       {
-       "fy": 2026,
+       "fy": null,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 213.0,
@@ -37809,24 +37237,15 @@
        "new": false,
        "periodEnd": "2026-06",
        "text": ",609,498) Interim dividend for the six-month period ended June 30, 2026 (Rs. 213 per share) - - - (9,659,465) (9,659,465"
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 97.0,
-       "pct": null,
-       "new": true,
-       "periodEnd": "2026-09",
-       "text": "oposed an interim cash dividend for the nine month period ended September 30, 2026 of Rs. 97 (September 30, 2025: Rs. 78) p"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 16,
       "chars": 32505,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/286984.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -37843,7 +37262,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/286984.pdf",
-   "updated": "2026-12-15T16:11",
+   "updated": "2026-12-15T16:45",
    "error": null,
    "equity": {
     "shares": 45349584.0,
@@ -38260,6 +37679,8 @@
      "div_events": [
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 2.0,
@@ -38267,24 +37688,15 @@
        "new": false,
        "periodEnd": null,
        "text": "h owners- Final dividend for the year ended 30 June 2025 @ Rupees 2.00 per share - - - - - (703,200) (703,200) "
-      },
-      {
-       "fy": 2025,
-       "kind": "final",
-       "n": null,
-       "dps": 2.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "h owners- Final dividend for the year ended 30 June 2025 @ Rupees 2.00 per share - - - - - - - - - (703,200) (7"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 63,
       "chars": 122794,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288136.pdf",
      "title": "Transmission of Quarterly Financial Statements for the period ended September 30,2026",
      "type": "report",
@@ -38662,7 +38074,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the period ended September 30,2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288136.pdf",
-   "updated": "2026-12-15T16:12",
+   "updated": "2026-12-15T16:45",
    "error": null,
    "equity": {
     "shares": 351599848.0,
@@ -38825,7 +38237,7 @@
    "announcements": [],
    "history": {},
    "latest_result_url": null,
-   "updated": "2026-12-15T16:12",
+   "updated": "2026-12-15T16:45",
    "error": null,
    "equity": {
     "shares": 1514207200.0,
@@ -39204,27 +38616,9 @@
      ],
      "div_events": [
       {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 79.59,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "received a dividend of Rs.79.59 million from its investment in"
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 79.59,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "received a dividend of Rs.79.59 million from its investment in"
-      },
-      {
        "fy": 2026,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 1.0,
@@ -39235,6 +38629,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 1.0,
@@ -39244,12 +38640,13 @@
        "text": "pproved a final cash dividend of Rupees 1.0 per share for the year ended 30 June 202"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 25,
       "chars": 41179,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288158.pdf",
      "title": "Transmission of Quarterly Financial Statements for the period  ended September 30,2026",
      "type": "report",
@@ -39542,7 +38939,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the period  ended September 30,2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288158.pdf",
-   "updated": "2026-12-15T16:12",
+   "updated": "2026-12-15T16:45",
    "error": null,
    "equity": {
     "shares": 354088500.0,
@@ -39923,16 +39320,20 @@
      "div_events": [
       {
        "fy": 2027,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
-       "n": null,
+       "n": 1,
        "dps": 5.0,
        "pct": 50.0,
-       "new": false,
+       "new": true,
        "periodEnd": null,
-       "text": " was 100%. DIVIDEND The Board has approved highest-ever first interim cash dividend of Rs 5.00 per share (50%) for the year ending 30 June 2"
+       "text": "hest-ever first interim cash dividend of Rs 5.00 per share (50%) for the year ending 30 June 2"
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": 1,
        "dps": 3.5,
@@ -39943,6 +39344,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 6.0,
@@ -39952,7 +39355,9 @@
        "text": "commended final cash dividend for the year ended 30 June 2026 at the rate of Rs 6.00 per share amounting to Rs 25,806 million"
       },
       {
-       "fy": 2027,
+       "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 5.0,
@@ -39963,6 +39368,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 6.0,
@@ -39972,7 +39379,9 @@
        "text": "commended final cash dividend for the year ended 30 June 2026 at the rate of Rs 6.00 per share amounting to Rs 25,806 million"
       },
       {
-       "fy": 2027,
+       "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 5.0,
@@ -39982,12 +39391,13 @@
        "text": " approved interim cash dividend at the rate of Rs 5.00 per share amounting to 21,505 million in"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 64,
       "chars": 154013,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288050.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -40617,7 +40027,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288050.pdf",
-   "updated": "2026-12-15T16:12",
+   "updated": "2026-12-15T16:45",
    "error": null,
    "equity": {
     "shares": 4300928400.0,
@@ -41008,12 +40418,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 18,
       "chars": 35976,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/289222.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
      "type": "report",
@@ -41032,7 +40443,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/289222.pdf",
-   "updated": "2026-12-15T16:12",
+   "updated": "2026-12-15T16:45",
    "error": null,
    "equity": {
     "shares": 923649501.0,
@@ -41379,6 +40790,8 @@
      "div_events": [
       {
        "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": 3,
        "dps": 50.0,
@@ -41386,64 +40799,15 @@
        "new": true,
        "periodEnd": null,
        "text": "eclared a third interim cash dividend of PKR 50.00 per share, bringing the total dividend "
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 155.0,
-       "pct": null,
-       "new": true,
-       "periodEnd": null,
-       "text": " the total dividend declared for the period to PKR 155 per share and reaffirming the Company's "
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 50.0,
-       "pct": null,
-       "new": true,
-       "periodEnd": null,
-       "text": "clared an interim dividend of Rs. 50.00 (2025: Rs. 20.00) per share. T"
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 12.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "are. This interim dividend of Rs. 12,774,690 thousand (2025: Rs. 5"
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 50.0,
-       "pct": null,
-       "new": true,
-       "periodEnd": null,
-       "text": "clared an interim dividend of Rs. 50.00 (2025: Rs. 20.00) per share. T"
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 12.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "are. This interim dividend of Rs. 12,774,690 thousand (2025: Rs. 5"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 39,
       "chars": 61714,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287820.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended 30-09-2026",
      "type": "report",
@@ -41477,7 +40841,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287820.pdf",
-   "updated": "2026-12-15T16:12",
+   "updated": "2026-12-15T16:45",
    "error": null,
    "equity": {
     "shares": 255493792.0,
@@ -41820,12 +41184,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 20,
       "chars": 32278,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287616.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -41996,7 +41361,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287616.pdf",
-   "updated": "2026-12-15T16:12",
+   "updated": "2026-12-15T16:45",
    "error": null,
    "equity": {
     "shares": 49471110.0,
@@ -42276,12 +41641,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 19,
       "chars": 7041,
       "has_director_word": true
      },
-     "attempts": 5,
+     "attempts": 6,
      "url": "https://dps.psx.com.pk/download/document/287885.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -42391,7 +41757,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287885.pdf",
-   "updated": "2026-12-15T16:13",
+   "updated": "2026-12-15T16:45",
    "error": null,
    "equity": {
     "shares": 1786092772.0,
@@ -42767,12 +42133,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 26,
       "chars": 37393,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288180.pdf",
      "title": "Transmission of Quarterly Report for the period ended 300926",
      "type": "report",
@@ -43031,7 +42398,7 @@
    "review_title": "Transmission of Quarterly Report for the period ended 300926",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288180.pdf",
-   "updated": "2026-12-15T16:13",
+   "updated": "2026-12-15T16:45",
    "error": null,
    "equity": {
     "shares": 227148793.0,
@@ -43449,34 +42816,14 @@
        "pos": 69
       }
      ],
-     "div_events": [
-      {
-       "fy": 2024,
-       "kind": "final",
-       "n": null,
-       "dps": 15.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity Final dividend for the year ended December 31, 2024 Rs. 15 per share - - - - - - - - - - (1,340,693"
-      },
-      {
-       "fy": 2025,
-       "kind": "final",
-       "n": null,
-       "dps": 16.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity Final dividend for the year ended December 31, 2025 Rs. 16 per share - - - - - - - - - - (1,430,072"
-      }
-     ],
+     "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 47,
       "chars": 71107,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/281960.pdf",
      "title": "Transmission of Half Yearly Report for the Period Ended 30 June 2026",
      "type": "report",
@@ -43613,6 +42960,8 @@
      "div_events": [
       {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 15.0,
@@ -43623,6 +42972,8 @@
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 16.0,
@@ -43630,29 +42981,10 @@
        "new": false,
        "periodEnd": "2026-09",
        "text": "in equity Final dividend for the year ended December 31, 2025 of Rs 16 per ordinary share - - - - - - (1,430,072) (1,430"
-      },
-      {
-       "fy": 2024,
-       "kind": "final",
-       "n": null,
-       "dps": 15.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity Final dividend for the year ended December 31, 2024 Rs. 15 per share - - - - - - - - - - (1,340,693"
-      },
-      {
-       "fy": 2025,
-       "kind": "final",
-       "n": null,
-       "dps": 16.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity Final dividend for the year ended December 31, 2025 Rs. 16 per share - - - - - - - - - - (1,430,072"
       }
      ],
-     "attempts": 2,
+     "div_v": 4,
+     "attempts": 3,
      "url": "https://dps.psx.com.pk/download/document/287482.pdf",
      "title": "Financial Results for the Nine-Month Period and Quarter Ended 30 September 2026",
      "type": "result",
@@ -43671,7 +43003,7 @@
    "review_title": "Transmission of Half Yearly Report for the Period Ended 30 June 2026",
    "review_date": "2026-06-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287482.pdf",
-   "updated": "2026-12-15T16:13",
+   "updated": "2026-12-15T16:46",
    "error": null,
    "equity": {
     "shares": 89379504.0,
@@ -44086,6 +43418,8 @@
      "div_events": [
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 50.0,
@@ -44096,6 +43430,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 27.5,
@@ -44106,6 +43442,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 72.5,
@@ -44116,91 +43454,48 @@
       },
       {
        "fy": 2025,
-       "kind": "interim",
+       "explicit": true,
+       "stmt": true,
+       "kind": "final",
        "n": null,
        "dps": 50.0,
        "pct": null,
        "new": false,
        "periodEnd": null,
-       "text": "wners: POL dividends: Proposed final dividend @ Rs 50 per share - Year ended June 30, 2025 - -"
-      },
-      {
-       "fy": 2025,
-       "kind": "interim",
-       "n": null,
-       "dps": 26.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "4,192,755) Dividend to CAPGAS non-controlling interest holders: Final dividend @ Rs 26 per share - Year ended June 30, 2025 - -"
+       "text": " Proposed final dividend @ Rs 50 per share - Year ended June 30, 2025 - -"
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 27.5,
        "pct": null,
        "new": false,
        "periodEnd": null,
-       "text": "06,097 POL dividend: Interim cash dividend @ Rs 27.50 per share - Year ending June 30, 2026 - "
+       "text": "dividend: Interim cash dividend @ Rs 27.50 per share - Year ending June 30, 2026 - "
       },
       {
        "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 20.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "7,806,015) Dividend to CAPGAS non-controlling interest holders: First interim dividend @ Rs 20 per share - Year ending June 30, 2026 - "
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": 2,
-       "dps": 29.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ") (6,615) Second interim dividend @ Rs 29.50 per share - Year ending June 30, 2026 - "
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": 3,
-       "dps": 28.25,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ") (9,757) Third interim dividend @ Rs 28.25 per share - Year ending June 30, 2026 - "
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
+       "explicit": true,
+       "stmt": true,
+       "kind": "final",
        "n": null,
        "dps": 72.5,
        "pct": null,
        "new": false,
        "periodEnd": null,
-       "text": "wners: POL dividend: Proposed final dividend @ Rs 72.50 per share - Year ended June 30, 2026 - -"
-      },
-      {
-       "fy": 2026,
-       "kind": "interim",
-       "n": null,
-       "dps": 44.65,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "0,579,495) Dividend to CAPGAS non-controlling interest holders: Final dividend @ Rs 44.65 per share - Year ended June 30, 2026 - -"
+       "text": " Proposed final dividend @ Rs 72.50 per share - Year ended June 30, 2026 - -"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 48,
       "chars": 70292,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287836.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
      "type": "report",
@@ -44737,7 +44032,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287836.pdf",
-   "updated": "2026-12-15T16:13",
+   "updated": "2026-12-15T16:46",
    "error": null,
    "equity": {
     "shares": 283855104.0,
@@ -45097,12 +44392,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 21,
       "chars": 34305,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288077.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -45306,7 +44602,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288077.pdf",
-   "updated": "2026-12-15T16:14",
+   "updated": "2026-12-15T16:46",
    "error": null,
    "equity": {
     "shares": 1291733004.0,
@@ -45662,6 +44958,8 @@
      "div_events": [
       {
        "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": null,
@@ -45671,12 +44969,13 @@
        "text": " approved interim cash dividend @ 20% amounting to Rs 5,441.946 mil"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 54,
       "chars": 30097,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287983.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -46482,7 +45781,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287983.pdf",
-   "updated": "2026-12-15T16:14",
+   "updated": "2026-12-15T16:46",
    "error": null,
    "equity": {
     "shares": 2720967548.0,
@@ -46808,24 +46107,14 @@
        "pos": 12
       }
      ],
-     "div_events": [
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": null,
-       "pct": 20.0,
-       "new": false,
-       "periodEnd": null,
-       "text": "n expected dividend yield from the subsidiary discounted using a pre-tax risk adjusted discount rate of 20%, whereas, at the end of forth"
-      }
-     ],
+     "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 56,
       "chars": 110464,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/253189.pdf",
      "title": "Transmission of Quarterly Report for the period ended March 31, 2025",
      "type": "report",
@@ -46844,7 +46133,7 @@
    "review_title": "Transmission of Quarterly Report for the period ended March 31, 2025",
    "review_date": "2025-03-31",
    "latest_result_url": "https://dps.psx.com.pk/download/document/253189.pdf",
-   "updated": "2026-12-15T16:14",
+   "updated": "2026-12-15T16:46",
    "error": null,
    "equity": {
     "shares": 32524250.0,
@@ -47253,12 +46542,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 46,
       "chars": 16724,
       "has_director_word": false
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287807.pdf",
      "title": "Transmission of Quarterly Report for the period ended September 30, 2026",
      "type": "report",
@@ -47637,7 +46927,7 @@
    "review_title": "Transmission of Quarterly Report for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287807.pdf",
-   "updated": "2026-12-15T16:15",
+   "updated": "2026-12-15T16:47",
    "error": null,
    "equity": {
     "shares": 469473300.0,
@@ -48013,17 +47303,9 @@
      "explain": [],
      "div_events": [
       {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 9.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "eposit and dividend withheld from defaulter / expelled members. 9 DEPOSITS FROM MEMBERS These in"
-      },
-      {
        "fy": 2026,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 801.47,
@@ -48034,6 +47316,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 801.47,
@@ -48043,17 +47327,9 @@
        "text": "roposed a final cash dividend of Re 1 per share (10%) for the year ended June 30, 2026, amounting to Rs. 801.477 million. The shareholders ap"
       },
       {
-       "fy": 2027,
-       "kind": "interim",
-       "n": null,
-       "dps": 9.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "eposit and dividend withheld from defaulter / expelled members. 9 DEPOSITS FROM MEMBERS These in"
-      },
-      {
        "fy": 2026,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 801.47,
@@ -48063,12 +47339,13 @@
        "text": "roposed a final cash dividend of Re 1 per share (10%) for the year ended June 30, 2026, amounting to Rs. 801.477 million. The shareholders ap"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 41,
       "chars": 63459,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288268.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -48449,7 +47726,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288268.pdf",
-   "updated": "2026-12-15T16:15",
+   "updated": "2026-12-15T16:47",
    "error": null,
    "equity": {
     "shares": 801476600.0,
@@ -48821,12 +48098,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 54,
       "chars": 104412,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288113.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -48845,7 +48123,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288113.pdf",
-   "updated": "2026-12-15T16:15",
+   "updated": "2026-12-15T16:47",
    "error": null,
    "equity": {
     "shares": 3774000000.0,
@@ -49182,17 +48460,21 @@
      ],
      "div_events": [
       {
-       "fy": 2027,
+       "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 5.0,
        "pct": null,
-       "new": false,
+       "new": true,
        "periodEnd": null,
-       "text": " (21.17%) INTERIM CASH DIVIDEND: The Directors of your company are pleased to declare an interim cash dividend of Rs. 5.00/- per ordinary share i.e. 50%. FUTURE OUTLOOK: The "
+       "text": "eclare an interim cash dividend of Rs. 5.00/- per ordinary share i.e. 50%. FUTURE OUTLOOK: The "
       },
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 20.0,
@@ -49203,6 +48485,8 @@
       },
       {
        "fy": 2026,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 20.0,
@@ -49212,7 +48496,9 @@
        "text": "ributions Final cash dividend for the year ended June 30, 2026 atthe rate of Rs. 20 (200%) per ordinary share Total tran"
       },
       {
-       "fy": 2027,
+       "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 5.0,
@@ -49222,12 +48508,13 @@
        "text": "clared an interim cash dividend of Rs. 5.00 per share i.e. 50.00% amounting to Rs. 3"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 26,
       "chars": 39524,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287650.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -49695,7 +48982,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287650.pdf",
-   "updated": "2026-12-15T16:16",
+   "updated": "2026-12-15T16:47",
    "error": null,
    "equity": {
     "shares": 60445961.0,
@@ -50040,12 +49327,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 40,
       "chars": 104586,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287666.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -50064,7 +49352,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287666.pdf",
-   "updated": "2026-12-15T16:16",
+   "updated": "2026-12-15T16:47",
    "error": null,
    "equity": {
     "shares": 3871585021.0,
@@ -50505,12 +49793,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 43,
       "chars": 75041,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287878.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended 30/09/2026",
      "type": "report",
@@ -50848,7 +50137,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 30/09/2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287878.pdf",
-   "updated": "2026-12-15T16:16",
+   "updated": "2026-12-15T16:47",
    "error": null,
    "equity": {
     "shares": 588218590.0,
@@ -51119,12 +50408,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 55,
       "chars": 71424,
       "has_director_word": true
      },
-     "attempts": 5,
+     "attempts": 6,
      "url": "https://dps.psx.com.pk/download/document/287515.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
      "type": "report",
@@ -51394,7 +50684,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/284297.pdf",
-   "updated": "2026-12-15T16:16",
+   "updated": "2026-12-15T16:47",
    "error": null,
    "equity": {
     "shares": 63293243.0,
@@ -51738,12 +51028,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 24,
       "chars": 58886,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/290267.pdf",
      "title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
      "type": "report",
@@ -51999,7 +51290,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290267.pdf",
-   "updated": "2026-12-15T16:16",
+   "updated": "2026-12-15T16:47",
    "error": null,
    "equity": {
     "shares": 634216665.0,
@@ -52320,6 +51611,8 @@
      "div_events": [
       {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 15.0,
@@ -52327,64 +51620,15 @@
        "new": false,
        "periodEnd": "2025-09",
        "text": "h owners: Final dividend for the year ended 31 December 2024 @ Rupees 15 per share - - - - - - - (704,812) (704,8"
-      },
-      {
-       "fy": 2024,
-       "kind": "final",
-       "n": null,
-       "dps": 4.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "h owners: Final dividend for the year ended 31 December 2024 @ Rupees 4 per share - Subsidiary Company - - - - -"
-      },
-      {
-       "fy": 2024,
-       "kind": "final",
-       "n": null,
-       "dps": 15.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "(170,026) Final dividend for the year ended 31 December 2024 @ Rupees 15 per share - Holding Company - - - - - - "
-      },
-      {
-       "fy": 2025,
-       "kind": "final",
-       "n": null,
-       "dps": 2.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "185 3,185 Final dividend for the year ended 31 December 2025 paid to NCI @ Rupees 2 per share - Subsidiary Company - - - - -"
-      },
-      {
-       "fy": 2026,
-       "kind": "final",
-       "n": null,
-       "dps": 0.83,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "(103,203) Final dividend for the year ended 30 June 2026 paid to NCI @ Rupees 0.83 per share - Subsidiary Company - - - - -"
-      },
-      {
-       "fy": 2025,
-       "kind": "final",
-       "n": null,
-       "dps": 17.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ",436,803) Final dividend for the year ended 31 December 2025 @ Rupees 17.5 per share - Holding Company - - - - - - "
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 63,
       "chars": 127323,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287955.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -52418,7 +51662,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287955.pdf",
-   "updated": "2026-12-15T16:16",
+   "updated": "2026-12-15T16:47",
    "error": null,
    "equity": {
     "shares": 469875000.0,
@@ -52833,12 +52077,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 80,
       "chars": 146256,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/290308.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -53036,7 +52281,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290308.pdf",
-   "updated": "2026-12-15T16:17",
+   "updated": "2026-12-15T16:48",
    "error": null,
    "equity": {
     "shares": 880916309.0,
@@ -53367,6 +52612,8 @@
      "div_events": [
       {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "interim",
        "n": null,
        "dps": 5.0,
@@ -53376,12 +52623,13 @@
        "text": "41,060,643 Dividend For the Year June 2025 @ Rs. 5 per Share (28,292,000) (28,292,000) Tran"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 10,
       "chars": 10748,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288117.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
      "type": "report",
@@ -53562,7 +52810,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288117.pdf",
-   "updated": "2026-12-15T16:17",
+   "updated": "2026-12-15T16:48",
    "error": null,
    "equity": {
     "shares": 5658400.0,
@@ -53956,6 +53204,8 @@
      "div_events": [
       {
        "fy": 2024,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 6.0,
@@ -53966,6 +53216,8 @@
       },
       {
        "fy": 2024,
+       "explicit": false,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 2.0,
@@ -53975,17 +53227,9 @@
        "text": "642,719 - Final dividend for the year ended December 31, - 2025 at the rate of Rs 2 per share - - - - (2,946,808,870) (2,946"
       },
       {
-       "fy": 2024,
-       "kind": "final",
-       "n": null,
-       "dps": 6.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ",844,288) Final dividend for the year ended 31 December 2024 at the rate of Rs 6 per share (pre split) - - - - - (1,758,6"
-      },
-      {
        "fy": 2025,
+       "explicit": true,
+       "stmt": true,
        "kind": "final",
        "n": null,
        "dps": 2.0,
@@ -53995,12 +53239,13 @@
        "text": "- - - - - Final Dividend @ Rs. 2 per share for the year ended 31 December"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 53,
       "chars": 136375,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287062.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -54034,7 +53279,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287062.pdf",
-   "updated": "2026-12-15T16:17",
+   "updated": "2026-12-15T16:48",
    "error": null,
    "equity": {
     "shares": 1530982855.0,
@@ -54335,7 +53580,9 @@
      ],
      "div_events": [
       {
-       "fy": 2025,
+       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 5.0,
@@ -54345,12 +53592,13 @@
        "text": "e capital Interim dividend for the period ended December 31, 2025 @ Rs. 5 (50%) per ordinary share Unappropri"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 18,
       "chars": 17649,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287932.pdf",
      "title": "Transmission of 1st Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -54555,7 +53803,7 @@
    "review_title": "Transmission of 1st Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287932.pdf",
-   "updated": "2026-12-15T16:17",
+   "updated": "2026-12-15T16:48",
    "error": null,
    "equity": {
     "shares": 172167188.0,
@@ -54989,27 +54237,9 @@
      ],
      "div_events": [
       {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 46.5,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "declared a dividend, of which Thal Limited\u2019s share amounted to Rs. 46.5 million. Habib METRO Pakistan "
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 206.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "y received dividends amounting to Rs. 206 million for the period under r"
-      },
-      {
        "fy": 2026,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 15.0,
@@ -55020,16 +54250,8 @@
       },
       {
        "fy": 2026,
-       "kind": "final",
-       "n": null,
-       "dps": 1.01,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "y Company Final dividend @ Rs. 1.01/- per share for the year ended June 30, 20"
-      },
-      {
-       "fy": 2026,
+       "explicit": true,
+       "stmt": false,
        "kind": "final",
        "n": null,
        "dps": 15.0,
@@ -55039,12 +54261,13 @@
        "text": "commended final cash dividend of Rs. 15/- per share for the year ended June 30, 20"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 35,
       "chars": 76385,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288069.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -55417,7 +54640,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288069.pdf",
-   "updated": "2026-12-15T16:17",
+   "updated": "2026-12-15T16:48",
    "error": null,
    "equity": {
     "shares": 81029917.0,
@@ -55838,12 +55061,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 37,
       "chars": 67816,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/290348.pdf",
      "title": "Trnasmission of Quarterly accounts for the period Ended Sep 30th, 2026",
      "type": "report",
@@ -55990,7 +55214,7 @@
    "review_title": "Trnasmission of Quarterly accounts for the period Ended Sep 30th, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290348.pdf",
-   "updated": "2026-12-15T16:18",
+   "updated": "2026-12-15T16:48",
    "error": null,
    "equity": {
     "shares": 498590625.0,
@@ -56296,12 +55520,13 @@
      "one_offs": [],
      "explain": [],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 43,
       "chars": 6420,
       "has_director_word": false
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288666.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended",
      "type": "report",
@@ -56315,7 +55540,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288666.pdf",
-   "updated": "2026-12-15T16:19",
+   "updated": "2026-12-15T16:49",
    "error": null,
    "equity": {
     "shares": 1835000000.0,
@@ -56627,12 +55852,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 22,
       "chars": 25458,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/288286.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -56694,7 +55920,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288286.pdf",
-   "updated": "2026-12-15T16:20",
+   "updated": "2026-12-15T16:49",
    "error": null,
    "equity": {
     "shares": 545390665.0,
@@ -57037,6 +56263,8 @@
      "div_events": [
       {
        "fy": null,
+       "explicit": false,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 8.0,
@@ -57047,76 +56275,8 @@
       },
       {
        "fy": null,
-       "kind": "final",
-       "n": null,
-       "dps": 11.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity Final cash dividend - December 31, 2024 declared subsequent to the year end at Rs. 11.0 per share - - - - - - - - (13,465,977) ("
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 11.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ",465,977) Interim cash dividend - March 31, 2025 declared at Rs. 11.0 per share - - - - - - - - (13,773,363) ("
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 8.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ",773,363) Interim cash dividend - June 30, 2025 declared at Rs. 8.0 per share - - - - - - - - (20,033,982) ("
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 8.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity Interim cash dividend - Septemnber 30, 2025 declared at Rs. 8.0 per share - - - - - - - - (20,033,982) ("
-      },
-      {
-       "fy": null,
-       "kind": "final",
-       "n": null,
-       "dps": 8.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity Final cash dividend - December 31, 2025 declared subsequent to the year end at Rs. 8.0 per share - - - - - - - - (20,033,982) ("
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 8.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ",033,982) Interim cash dividend - March 31, 2026 declared at Rs. 8.0 per share - - - - - - - - (20,033,982) ("
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 8.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ",033,982) Interim cash dividend - June 30, 2026 declared at Rs. 8.0 per share - - - - - - - - (20,033,982) ("
-      },
-      {
-       "fy": null,
+       "explicit": true,
+       "stmt": false,
        "kind": "interim",
        "n": null,
        "dps": 8.0,
@@ -57124,114 +56284,15 @@
        "new": true,
        "periodEnd": "2026-09",
        "text": "clared an interim cash dividend in respect of quarter ended September 30, 2026 of Rs. 8.0 per share (September 30, 2025: Rs. 8.0 p"
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 24.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": " the total dividend for the nine months to Rs. 24 per share (September 30, 2025: Rs. 27.0)"
-      },
-      {
-       "fy": null,
-       "kind": "final",
-       "n": null,
-       "dps": 11.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity Final cash dividend - December 31, 2024 declared subsequent to the year end at Rs. 11.0 per share - - - - - - - - (13,465,977) ("
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 11.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ",465,977) Interim cash dividend - March 31, 2025 declared at Rs. 11.0 per share - - - - - - - - (13,773,363) ("
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 8.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ",773,363) Interim cash dividend - June 30, 2025 declared at Rs. 8.0 per share - - - - - - - - (20,033,982) ("
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 8.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity Interim cash dividend - September 30, 2025 declared at Rs. 8.0 per share - - - - - - - - (20,033,982) ("
-      },
-      {
-       "fy": null,
-       "kind": "final",
-       "n": null,
-       "dps": 8.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": "in equity Final cash dividend - December 31, 2025 declared subsequent to the year end at Rs. 8.0 per share - - - - - - - - (20,033,982) ("
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 8.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ",033,982) Interim cash dividend - March 31, 2026 declared at Rs. 8.0 per share - - - - - - - - (20,033,982) ("
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 8.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": ",033,982) Interim cash dividend - June 30, 2026 declared at Rs. 8.0 per share - - - - - - - - (20,033,982) ("
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 8.0,
-       "pct": null,
-       "new": true,
-       "periodEnd": "2026-09",
-       "text": "clared an interim cash dividend in respect of quarter ended September 30, 2026 of Rs. 8.0 per share (September 30, 2025: Rs. 8.0 p"
-      },
-      {
-       "fy": null,
-       "kind": "interim",
-       "n": null,
-       "dps": 24.0,
-       "pct": null,
-       "new": false,
-       "periodEnd": null,
-       "text": " the total dividend for the nine months to Rs.24.0 per share (September 30, 2025: Rs. 27.0)"
       }
      ],
+     "div_v": 4,
      "diag": {
       "pages": 87,
       "chars": 343480,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287948.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -57262,7 +56323,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287948.pdf",
-   "updated": "2026-12-15T16:20",
+   "updated": "2026-12-15T16:49",
    "error": null,
    "equity": {
     "shares": 2504247750.0,
@@ -57569,12 +56630,13 @@
       }
      ],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 17,
       "chars": 6837,
       "has_director_word": true
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287371.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
@@ -57588,7 +56650,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287371.pdf",
-   "updated": "2026-12-15T16:20",
+   "updated": "2026-12-15T16:50",
    "error": null,
    "equity": {
     "shares": 6369932.0,
@@ -57913,12 +56975,13 @@
      "one_offs": [],
      "explain": [],
      "div_events": [],
+     "div_v": 4,
      "diag": {
       "pages": 11,
       "chars": 104,
       "has_director_word": false
      },
-     "attempts": 4,
+     "attempts": 5,
      "url": "https://dps.psx.com.pk/download/document/287939.pdf",
      "title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
      "type": "report",
@@ -58039,7 +57102,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287939.pdf",
-   "updated": "2026-12-15T16:22",
+   "updated": "2026-12-15T16:50",
    "error": null,
    "equity": {
     "shares": 172352500.0,
@@ -58976,6 +58039,13 @@
    "failed": [],
    "note": "",
    "end": "2026-12-15T16:32:30"
+  },
+  {
+   "start": "2026-12-15T16:33:24",
+   "ok": 100,
+   "failed": [],
+   "note": "",
+   "end": "2026-12-15T16:50:29"
   }
  ]
 }
