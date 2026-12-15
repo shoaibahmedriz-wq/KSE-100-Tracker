@@ -1076,12 +1076,14 @@ def dividend_summary(st, fy_end, fv, eps_ttm, price=None):
     cycle and payout ratio. Returns None when no document with dividend information has been read yet."""
     hist = st.get("history") or {}
     rep = hist.get(st.get("review_url") or "") or {}
-    if "div_events" not in rep:
-        return None                                # latest report not yet read for dividends
+    import dividends as _dv
+    ok = lambda h: "div_events" in h and h.get("div_v", 0) >= _dv.VERSION
+    if not ok(rep):
+        return None                                # latest report not yet read with the current dividend rules
     rep_date = rep.get("date") or ""
     cutoff = (_dt.date.fromisoformat(rep_date) - _dt.timedelta(days=430)).isoformat() if rep_date else ""
     # latest report, the annual report and any newer results announcement (all from the last ~14 months)
-    docs = [rep] + [h for h in hist.values() if h is not rep and "div_events" in h and (h.get("date") or "") >= cutoff
+    docs = [rep] + [h for h in hist.values() if h is not rep and ok(h) and (h.get("date") or "") >= cutoff
                     and (h.get("type") == "report" or (h.get("date") or "") > rep_date)]
     series = st.get("series") or []
     key = (series[-1].get("key") if series else None) or [None, None]

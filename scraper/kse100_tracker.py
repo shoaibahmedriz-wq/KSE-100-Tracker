@@ -638,7 +638,7 @@ def parse_results_pdf(data: bytes, allow_ocr=True):
     p["current_dividend"] = (divs[0][:1].upper() + divs[0][1:]) if divs else None
     p["reasons"], p["one_offs"] = explain_changes(text)
     import dividends
-    p["div_events"] = dividends.dividend_events(text, None)
+    p["div_events"], p["div_v"] = dividends.dividend_events(text, None), dividends.VERSION
     if source == "OCR" and p.get("statements"):
         p["status"] = p["status"] + " (read by OCR - verify)"
     return p
@@ -935,7 +935,7 @@ def parse_report_pdf(data: bytes):
     p["reasons"], p["one_offs"] = explain_changes(text)
     p["explain"] = profit_explanations(text)
     import dividends
-    p["div_events"] = dividends.dividend_events(text, None)
+    p["div_events"], p["div_v"] = dividends.dividend_events(text, None), dividends.VERSION
     if not p["explain"] and 'otext' in locals():
         p["explain"] = profit_explanations(otext)
     p["diag"] = {"pages": len(pages), "chars": len(text), "has_director_word": bool(re.search(r"director", text, re.I))}
@@ -1293,7 +1293,8 @@ def process_company(http, c, st, full=False, index_eod=None):
             return True
         if h.get("type") == "report" and "explain" not in h and h.get("attempts", 1) < 5:
             return True
-        if "div_events" not in h and h.get("attempts", 1) < 6:      # read dividends from documents parsed before
+        import dividends
+        if h.get("div_v", 0) < dividends.VERSION and h.get("attempts", 1) < 9:   # dividend reader improved: read again
             return True
         if h.get("attempts", 1) >= 3:
             return False

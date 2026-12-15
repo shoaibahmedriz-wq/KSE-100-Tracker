@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import re
 
+VERSION = 2          # bump when the reading rules change, so documents are read again
+
 ORD = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "fourth": 4, "4th": 4}
 MON = {m: i for i, m in enumerate("january february march april may june july august september october november december".split(), 1)}
 
@@ -19,7 +21,7 @@ _AMT = r"(?:@|at\s+the\s+rate\s+of|of|:|-|–|amounting\s+to|being)?\s*(?:rs\.?|
 _PCT_ONLY = r"(?:@|at\s+the\s+rate\s+of|of)\s*(\d{1,4}(?:\.\d{1,2})?)\s*%"
 DIV_RE = re.compile(
     r"(?P<head>(?:(?P<ord>first|second|third|fourth|1st|2nd|3rd|4th)\s+)?(?P<kind>final|interim)?\s*(?:cash\s+)?dividend)"
-    r"(?P<mid>[^.;]{0,90}?)" + r"(?:" + _AMT + r"|" + _PCT_ONLY + r")", re.I)
+    r"(?P<mid>(?:(?!dividend)[^.;]){0,90}?)" + r"(?:" + _AMT + r"|" + _PCT_ONLY + r")", re.I)
 YEAR_IN = re.compile(
     r"^\s*[:\-–]?\s*(?P<lead>20\d\d)\b(?!\s*[-–/]\s*\d)"                                   # "Final dividend 2025: Rs 8.50"
     r"|(?:year|fy|period)\s*(?:ended|ending)?\s*(?:on\s+)?(?:(?:\d{1,2}(?:st|nd|rd|th)?\s+)?[a-z]+\s*(?:\d{1,2})?,?\s*)?"
@@ -27,7 +29,13 @@ YEAR_IN = re.compile(
     r"|\b(?P<ra>20\d\d)\s*[-–/]\s*(?P<rb>\d{2})\b"                                              # "2025-26"
     r"|\bq[1-4]\s*(?P<q>20\d\d)", re.I)
 NOT_DECLARED = re.compile(r"\b(dividend\s+income|dividend\s+received|dividend\s+paid|dividends?\s+payable|unclaimed|unpaid|receivable|"
-                          r"to\s+non[-\s]?controlling|by\s+subsidiar|from\s+(?:subsidiar|associat)|discount\s+model|policy|preference)\b", re.I)
+                          r"non[-\s]?controlling|\bnci\b|by\s+subsidiar|from\s+(?:subsidiar|associat)|discount\s+model|policy|preference|"
+                          r"dividend\s+per\s+share|dividends?\s+to\s+shareholders|dividend\s+distribution|distributed|total\s+(?:cash\s+)?dividend|"
+                          r"aggregat|bringing|cumulative|payout\s+ratio|withholding|instead\s+of|filer|tax\s+rate|record\s+annual|"
+                          r"last\s+\w+\s+(?:fiscal\s+)?years|highest[-\s]ever\s+annual)\b", re.I)
+PER_SHARE = re.compile(r"^\s*(?:\(\s*20\d\d[^)]{0,30}\)\s*)?(?:/-|/–)?\s*(?:\(?\d{1,4}(?:\.\d+)?\s*%\)?\s*)?(?:per\s+(?:ordinary\s+)?share|/share|/-|\(\s*\d)", re.I)
+BIG_AMOUNT = re.compile(r"^\s*(?:,\d{3}|\s*(?:million|billion|bn|mn|crore)\b)", re.I)
+STATEMENT_ROW = re.compile(r"\(\d{1,3}(?:,\d{3})+\)|(?:-\s+){2,}-|(?:–\s+){2,}–")
 
 
 def _fy_of(mid, fy_end_month=None):
@@ -50,15 +58,33 @@ def _fy_of(mid, fy_end_month=None):
 def dividend_events(text, fv=10.0, fy_end_month=None):
     """All cash dividends mentioned as declared/paid for the company itself."""
     body = re.sub(r"\s+", " ", text or "")
-    out, last_final_fy, last_fy = [], None, None
+    out, last_final_fy, last_fy, prev_end = [], None, None, 0
     for m in DIV_RE.finditer(body):
         ctx = body[max(0, m.start() - 60): m.end() + 40]
-        if NOT_DECLARED.search(body[max(0, m.start() - 40): m.start() + len(m.group("head")) + 25]):
+        # look back only within this line/sentence: not past the previous dividend or a full stop
+        lo = max(prev_end, m.start() - 110)
+        dot = body.rfind(". ", lo, m.start())
+        lo = dot + 2 if dot >= 0 else lo
+        prev_end = m.end()
+        if NOT_DECLARED.search(body[lo: m.start() + len(m.group("head")) + len(m.group("mid")) + 12]):
             continue
+        tail = body[m.end(): m.end() + 40]
+        if m.group(5) and BIG_AMOUNT.search(tail):
+            continue                                        # "Rs 21,505 million" is a total, not per share
+        # the amount must be stated per share: "@ Rs 7", "Rs 6 per share", "Rs 18.7/-", "Rs 8 (80%)"
+        if m.group(5) and not (m.group(6) or re.search(r"@|at\s+the\s+rate|per\s+(?:ordinary\s+)?share|/share|/-|/–", m.group(0) + tail[:25], re.I)):
+            continue
+        if not m.group(5) and not re.search(r"\b(declar|recommend|approv|propos|announc)\w*", body[max(0, m.start() - 160): m.end()], re.I):
+            continue                                        # bare percentage without a declaration
+        stmt = bool(STATEMENT_ROW.search(body[m.end(): m.end() + 90]))
         if re.search(r"\b(?:no|nil|not)\b[^.]{0,30}dividend|dividend[^.]{0,20}\b(?:nil|not\s+declared)", ctx, re.I):
             continue
         dps = float(m.group(5)) if m.group(5) else None
         pct = float(m.group(6)) if m.group(6) else (float(m.group(7)) if m.group(7) else None)
+        if dps is None:                                    # "@ 725% (Rs 72.50 per share)" / "@ 75% i.e. Rs 7.50"
+            r2 = re.match(r"\s*\(?\s*(?:i\.?\s*e\.?,?\s*)?(?:rs\.?|pkr)\s*(\d{1,4}(?:\.\d{1,2})?)", body[m.end(): m.end() + 30], re.I)
+            if r2:
+                dps = float(r2.group(1))
         if dps is None and pct is not None and fv:
             dps = round(pct * fv / 100, 4)
         if (dps is None and not pct) or (dps is not None and (dps <= 0 or dps > 2000)):
@@ -82,7 +108,8 @@ def dividend_events(text, fv=10.0, fy_end_month=None):
             kind = "final"
         if kind == "final" and fy:
             last_final_fy = fy
-        if fy is None:                               # undated line inside a statement block: follows the last dated one
+        explicit = fy is not None
+        if fy is None and stmt:                      # undated line inside a statement table: follows the last dated one
             fy = (last_final_fy + 1) if (kind != "final" and last_final_fy and (last_fy is None or last_fy <= last_final_fy)) else last_fy
         if fy:
             last_fy = fy
@@ -90,6 +117,8 @@ def dividend_events(text, fv=10.0, fy_end_month=None):
         sent = sent[max(sent.rfind(". "), 0):]                  # same sentence only
         declared = bool(re.search(r"\b(board|directors)\b", sent, re.I) and re.search(r"declar|approv|announc|recommend|propos|pleased", sent, re.I)
                         and not re.search(r"subsequent\s+to", mid, re.I))
-        out.append({"fy": fy, "kind": kind or "interim", "n": n, "dps": round(dps, 4) if dps else None, "pct": pct,
+        if fy is None and not declared and not pe:
+            continue                                 # no year, not a new declaration: can't place it
+        out.append({"fy": fy, "explicit": explicit, "stmt": stmt, "kind": kind or "interim", "n": n, "dps": round(dps, 4) if dps else None, "pct": pct,
                     "new": declared, "periodEnd": f"{pe.group(4)}-{MON.get(pe.group(2).lower(), 0):02d}" if pe and pe.group(2).lower() in MON else None, "text": body[max(0, m.start() - 10): m.end() + 30][:220]})
     return out
