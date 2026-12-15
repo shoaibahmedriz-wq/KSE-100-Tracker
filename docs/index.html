@@ -139,7 +139,7 @@ const PRIVATE = () => S.data && S.data.mode === "private";
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = (v, d=1) => v==null||isNaN(v) ? "–" : Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
 const fmtBig = v => v==null ? "–" : Math.abs(v)>=1e5 ? fmt(v,0) : fmt(v,1);
-const money = v => v==null ? "–" : Math.abs(v)>=1000 ? "Rs "+fmt(v/1000,1)+"bn" : "Rs "+fmt(v,0)+"m";
+const money = v => v==null ? "–" : v<0 ? "−"+money(-v) : v>=1000 ? "Rs "+fmt(v/1000,1)+"bn" : "Rs "+fmt(v,0)+"m";
 const chg = (v, title) => {
   if (v==null||isNaN(v)) return '<span class="chg na">–</span>';
   const up = v>=0, a = Math.abs(v)*100;
@@ -154,6 +154,20 @@ const patChg = (x, title) => {            // profit change that stays meaningful
   }
   return chg(x.patYoY, title);
 };
+const MON3=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const yearType = r => { const m=MON3.indexOf(r.fyEnd); if(m<0) return null;
+  return m===11 ? "Calendar year (Jan–Dec)" : `Fiscal year (${MON3[(m+1)%12]}–${MON3[m]})`; };
+const yearShort = r => { const m=MON3.indexOf(r.fyEnd); return m<0 ? "Not known" : m===11 ? "Calendar" : `${MON3[(m+1)%12]}–${MON3[m]}`; };
+// "Jul–Sep 2026" + year-end → "Q1 FY27" (fiscal) or "Q3 2026" (calendar); longer spans → "Q1–Q3 2026"
+function fqLabel(period, fyEnd){
+  const m=MON3.indexOf(fyEnd), x=/^([A-Z][a-z]{2})–([A-Z][a-z]{2}) (\d{4})$/.exec(period||"");
+  if(m<0||!x) return null;
+  const s=MON3.indexOf(x[1]), e=MON3.indexOf(x[2]), y=+x[3]; if(s<0||e<0) return null;
+  const n=((e-s+12)%12)+1, qe=((e-m+12)%12)/3||4, qs=qe-n/3+1;
+  if(n%3||qs<1) return null;
+  const fy = m===11 ? String(y) : `FY${String(e<=m?y:y+1).slice(2)}`;
+  return (n===3 ? `Q${qe}` : `Q${qs}–Q${qe}`) + " " + fy;
+}
 const pctWord = v => v==null ? "" : `${v>=0?"up":"down"} ${fmt(Math.abs(v)*100, Math.abs(v)<0.1?1:0)}%`;
 const dateTxt = s => { if(!s) return "–"; const d=new Date(s); return isNaN(d)? esc(s) : d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}); };
 const dtTime = s => { const d=new Date(s); return isNaN(d)? s : d.toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Karachi"}); };
@@ -311,7 +325,9 @@ function overview(){
 /* ---------------- companies ---------------- */
 const BASE_COLS = [
   {k:"sym", t:"Company", l:1, f:r=>`<span class="sym">${esc(r.sym)}</span><span class="sub2">${esc(r.name)}</span>`},
-  {k:"b.period", t:"Quarter", l:1, f:r=>b(r)?`${esc(b(r).period||"–")}<span class="sub2">vs ${esc(b(r).cmpPeriod||"–")}</span>`:"–"},
+  {k:"b.period", t:"Quarter", l:1, f:r=>{ const x=b(r); if(!x) return "–"; const q=fqLabel(x.period, r.fyEnd);
+     return `${q?`<b>${esc(q)}</b> · `:""}${esc(x.period||"–")}<span class="sub2">vs ${esc(x.cmpPeriod||"–")}</span>`; }},
+  {k:"fyEnd", t:"Financial year", l:1, f:r=>`<span title="${esc(yearType(r)||"Year-end not known yet")}">${esc(yearShort(r))}</span>`},
   {k:"b.revYoY", t:"Revenue change", f:r=>chg(b(r)?.revYoY, cmpTitle(b(r)?.period,b(r)?.cmpPeriod))},
   {k:"b.pat", t:"Profit after tax", f:r=>money(b(r)?.pat)},
   {k:"b.patYoY", t:"Profit change", f:r=>patChg(b(r), cmpTitle(b(r)?.period,b(r)?.cmpPeriod))},
@@ -361,7 +377,7 @@ function drawTable(){
   $("#tbl").innerHTML=`<thead><tr>${cols.map(c=>`<th data-k="${c.k}" class="${c.l?"l":""}">${esc(c.t)}${arrow(c.k)}</th>`).join("")}</tr></thead>
     <tbody>${rows.map(r=>`<tr data-s="${esc(r.sym)}">${cols.map(c=>`<td class="${c.l?"l":""}">${c.f?c.f(r):esc(r[c.k]??"–")}</td>`).join("")}</tr>`).join("")}</tbody>`;
   $("#count").textContent=`${rows.length} of ${S.data.companies.length}`;
-  $("#tbl thead").onclick=e=>{const th=e.target.closest("th[data-k]"); if(!th||th.dataset.k==="flags")return; const k=th.dataset.k; S.sort={key:k,dir:S.sort.key===k?-S.sort.dir:(["sym","sector","b.period","why","check"].includes(k)?1:-1)}; drawTable();};
+  $("#tbl thead").onclick=e=>{const th=e.target.closest("th[data-k]"); if(!th||th.dataset.k==="flags")return; const k=th.dataset.k; S.sort={key:k,dir:S.sort.key===k?-S.sort.dir:(["sym","sector","b.period","why","check","fyEnd"].includes(k)?1:-1)}; drawTable();};
   $("#tbl tbody").onclick=e=>{const tr=e.target.closest("tr[data-s]"); if(tr) location.hash="#/c/"+tr.dataset.s;};
 }
 
@@ -476,7 +492,7 @@ async function company(sym, tab){
   else if(tab==="news") body=`<div class="card"><div class="body">${(d.announcements||[]).length?`<table><tbody>${d.announcements.map(a=>`<tr><td class="l muted small" style="width:110px">${dateTxt(a.date)}</td><td class="l" style="white-space:normal">${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title||"Document")}</a>`:esc(a.title)}</td></tr>`).join("")}</tbody></table>`:'<div class="muted">None found.</div>'}</div></div>`;
   $("#app").innerHTML=`<a class="back" href="#/companies">← Companies</a>
     <div class="co-head"><h1>${esc(d.name)} <span class="muted" style="font-weight:500">${esc(d.sym)}</span></h1>
-      <div class="sub">${esc(d.sector||"")}${fy?` · financial year ends in ${esc(fy)}`:""}</div></div>
+      <div class="sub">${esc(d.sector||"")} · ${yearType(d)?`${esc(yearType(d))}, so ${esc((d.unc||{}).period||"the latest quarter")} is <b>${esc(fqLabel((d.unc||{}).period, d.fyEnd)||"")}</b>`:"financial year-end not known yet"}</div></div>
     <div class="tabs">${tabs.map(([k,t])=>`<a href="#/c/${esc(sym)}/${k}" class="${k===tab?"on":""}">${t}</a>`).join("")}</div>${body}`;
   document.querySelectorAll(".chart[data-m]").forEach(el=>drawBars(el, d.quarterly, el.dataset.m));
   document.querySelectorAll(".toggle-table").forEach(btn=>btn.onclick=()=>{const t=btn.closest(".card").querySelector(".tview"); t.hidden=!t.hidden; btn.textContent=t.hidden?"Table":"Chart only";});
