@@ -369,7 +369,15 @@ const LIVE_URL = (()=>{ const owner=location.hostname.split(".")[0], repo=locati
 async function pollLive(force){
   if(!S.vault||!S.pw||!LIVE_URL||(!force&&(!marketOpen()||document.hidden))) return;
   try{
-    const r=await fetch(LIVE_URL,{headers:{Accept:"application/vnd.github.raw"},cache:"no-store"}); if(!r.ok) return;
+    let r=null;
+    if(!S.apiLimitedUntil || Date.now()>S.apiLimitedUntil){
+      r=await fetch(LIVE_URL,{headers:{Accept:"application/vnd.github.raw"},cache:"no-store"}).catch(()=>null);
+      if(r && (r.status===403||r.status===429)){ S.apiLimitedUntil=Date.now()+15*60000; r=null; }   // hourly API allowance used up
+    }
+    if(!r||!r.ok){                                   // fallback: raw file (may lag a few minutes)
+      const raw=LIVE_URL.replace("https://api.github.com/repos/","https://raw.githubusercontent.com/").replace("/contents/live.enc?ref=live","/live/live.enc");
+      r=await fetch(raw+"?t="+Date.now(),{cache:"no-store"}).catch(()=>null); if(!r||!r.ok) return;
+    }
     const txt=await r.text(); if(txt===S.liveRaw) return; S.liveRaw=txt;
     S.live=await openVaultBox(JSON.parse(txt), S.pw); applyLive();
     const busy=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
@@ -385,7 +393,7 @@ function applyLive(){
   S.data.priceAsOf=(L.at||"").slice(0,16); S.data.index=S.data.index||{}; S.data.index.live={...L.index, at:L.at};
   if(L.intraday) S.liveIntra=L.intraday;
 }
-setInterval(()=>pollLive(false), 75000);
+setInterval(()=>pollLive(false), 80000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) pollLive(false); });
 
 // candlestick chart with volume bars; ranges 1M..2Y; hover shows the day's bar
