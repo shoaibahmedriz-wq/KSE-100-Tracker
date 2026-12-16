@@ -234,7 +234,9 @@ table.fin th{font-weight:600;color:var(--ink-2);font-size:12px;vertical-align:bo
 table.fin td:first-child,table.fin th:first-child{text-align:left;color:var(--ink);font-weight:600}
 table.fin tr.g td{color:var(--ink-2);font-size:11.5px;padding-top:0;border-bottom-style:dashed}
 table.fin .hl{background:color-mix(in srgb,var(--accent) 7%,transparent)}
-.fin-h{display:flex;align-items:baseline;gap:10px;margin:14px 0 6px} .fin-h b{font-size:14px} .fin-h small{color:var(--ink-2)}
+.fin.both td:nth-child(4),.fin.both th:nth-child(4){border-right:2px solid var(--line)}
+table.fin.narrow{width:auto;min-width:min(560px,100%)} table.fin.narrow td:first-child{padding-right:40px}
+.fin-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin:14px 0 6px} .fin-h b{font-size:14px} .fin-h small{color:var(--ink-2)}
 .snap .acts,.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .acts .btn{font-size:13px;padding:6px 12px;line-height:1.4;display:inline-block}
 .pal table.fin th small{white-space:normal;max-width:90px;margin-left:auto}
@@ -591,7 +593,7 @@ function finQuarterly(d, n=5){
   const row=(lab,k,f)=>`<tr><td>${lab}</td>${idx.map(i=>`<td class="${i===last?"hl":""}">${q.missing?.[i]?"–":f(q[k][i])}${q.derived?.[i]?"*":""}</td>`).join("")}
       <td${gcol(q[k][last],q[k][last-1])}>${gtxt(q[k][last],q[k][last-1])}</td><td${L>4?gcol(q[k][last],q[k][last-4]):""}>${L>4?gtxt(q[k][last],q[k][last-4]):""}</td></tr>`;
   const nm=i=>q.sales[i]&&q.pat[i]!=null?q.pat[i]/q.sales[i]:null;
-  return `<div class="fin-h"><b>Quarterly</b><small>company only · Rs · latest quarter highlighted</small></div>
+  return `<div class="fin-h"><b>Quarterly — company only</b><small>as published on PSX · Rs · latest quarter highlighted</small></div>
    <div style="overflow-x:auto"><table class="fin"><thead><tr><th></th>${idx.map(i=>`<th class="${i===last?"hl":""}">${esc(shortFq(q.fq?.[i])||q.periods[i])}<small>${esc(q.months?.[i]||q.periods[i])}</small></th>`).join("")}<th>QoQ<small>vs previous quarter</small></th><th>YoY<small>vs same quarter last year</small></th></tr></thead><tbody>
     ${row("Sales / income","sales",money)}${row("Profit after tax","pat",money)}${row("EPS (Rs)","eps",v=>v==null?"–":fmt(v,2))}
     <tr><td>Net margin</td>${idx.map(i=>`<td class="${i===last?"hl":""}">${nm(i)==null?"–":fmt(nm(i)*100,1)+"%"}</td>`).join("")}<td></td><td></td></tr>
@@ -604,7 +606,7 @@ function finAnnual(d){
   const split=(c,p)=>{ const e=gpct(c.eps,p.eps), q=gpct(c.pat,p.pat); return e!=null&&q!=null&&Math.abs(e-q)>0.4; };
   const row=(lab,k,fm)=>`<tr><td>${lab}</td>${cols.map(c=>`<td class="${c.ttm?"hl":""}">${fm(c[k])}</td>`).join("")}</tr>
      <tr class="g"><td>growth</td>${cols.map((c,i)=>{const p=c.ttm?null:cols[i-1]; if(p&&k==="eps"&&split(c,p)) return `<td title="EPS moved very differently from profit, so the number of shares changed (bonus issue or share split). Compare profit instead.">share count changed</td>`; return `<td${p?gcol(c[k],p[k]):""}>${p?gtxt(c[k],p[k]):""}</td>`;}).join("")}</tr>`;
-  return `<div class="fin-h"><b>Yearly</b><small>full financial years, company only · Rs</small></div>
+  return `<div class="fin-h"><b>Yearly — company only</b><small>full financial years, as published on PSX · Rs</small></div>
    <div style="overflow-x:auto"><table class="fin"><thead><tr><th></th>${cols.map(c=>`<th class="${c.ttm?"hl":""}">${esc(c.h)}<small>${esc(c.sub)}</small></th>`).join("")}</tr></thead><tbody>
     ${row("Sales / income","sales",money)}${row("Profit after tax","pat",money)}${row("EPS (Rs)","eps",v=>v==null?"–":fmt(v,2))}
     <tr><td>Net margin</td>${cols.map(c=>`<td class="${c.ttm?"hl":""}">${c.sales&&c.pat!=null?fmt(c.pat/c.sales*100,1)+"%":"–"}</td>`).join("")}</tr>
@@ -615,6 +617,8 @@ function finCsv(d){
   (q.periods||[]).forEach((p,i)=>L.push([shortFq(q.fq?.[i])+" "+(q.months?.[i]||p), q.sales[i], q.pat[i], q.eps[i]]));
   A.forEach(a=>L.push([a.year,a.sales,a.pat,a.eps]));
   if(d.fund?.ttmPat!=null) L.push(["Last 12 months "+(d.fund.ttmPeriod||""), d.fund.ttmSales, d.fund.ttmPat, d.fund.ttmEps]);
+  const g=groupData(d); if(g){ L.push([]); L.push(["GROUP (CONSOLIDATED)","Sales (Rs m)","Profit after tax (Rs m)","EPS (Rs)"]);
+    g.qs.forEach(x=>L.push([x.lab,x.sales,x.pat,x.eps])); g.ys.forEach(x=>L.push([x.head+" "+x.sub,x.sales,x.pat,x.eps])); }
   return L.map(r=>r.map(x=>x==null?"":typeof x==="number"?+x.toFixed(2):`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
 }
 function copyFin(d, btn){
@@ -624,15 +628,93 @@ function copyFin(d, btn){
 function dlFin(d){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([finCsv(d)],{type:"text/csv"})); a.download=`${d.sym}-financials.csv`; a.click(); }
 function finKpis(d){
   const p=d.psx; if(!p||p.pat==null) return "";
-  const k=(lab,v,a,ly,pq,fm)=>`<div><div class="k">${lab}</div><div class="v">${fm(v)}</div><div class="c"><span>YoY</span>${ly!=null?`<b${gcol(v,ly)}>${gtxt(v,ly)}</b>`:"–"}<span>· QoQ</span>${pq!=null?`<b${gcol(v,pq)}>${gtxt(v,pq)}</b>`:"–"}</div></div>`;
-  return `<div class="kpi3">${k("Sales / income",p.sales,0,p.salesLY,p.salesPQ,money)}${k("Profit after tax",p.pat,0,p.patLY,p.patPQ,money)}${k("EPS",p.eps,0,p.epsLY,p.epsPQ,v=>v==null?"–":"Rs "+fmt(v,2))}</div>`;
+  const g=groupData(d), gl=g&&g.qs.length?g.qs[g.qs.length-1]:null, gq=gl&&gl.lab===p.latest?gl:null, gly=gq&&g.qs.find(x=>x.k===gq.k-12);
+  const u=d.unc||{};
+  const k=(lab,v,a,ly,pq,fm,gk)=>`<div><div class="k">${lab} <span style="color:var(--unc)">· company only</span></div><div class="v">${fm(v)}</div><div class="c"><span>YoY</span>${ly!=null?`<b${gcol(v,ly)}>${gtxt(v,ly)}</b>`:"–"}<span>· QoQ</span>${pq!=null?`<b${gcol(v,pq)}>${gtxt(v,pq)}</b>`:"–"}</div>
+    ${gq&&gq[gk]!=null?`<div class="c" style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)"><span style="color:var(--con);font-weight:600">Group</span><b style="color:var(--ink)">${fm(gq[gk])}</b>${gly&&gly[gk]!=null?`<span>YoY</span><b${gcol(gq[gk],gly[gk])}>${gtxt(gq[gk],gly[gk])}</b>`:""}</div>`:""}</div>`;
+  return `<div class="kpi3">${k("Sales / income",p.sales??u.rev,0,p.salesLY??u.revLY,p.salesPQ,money,"sales")}${k("Profit after tax",p.pat,0,p.patLY,p.patPQ,money,"pat")}${k("EPS",p.eps,0,p.epsLY,p.epsPQ,v=>v==null?"–":"Rs "+fmt(v,2),"eps")}</div>`;
 }
 function finPanel(d){
-  return `<div class="card"><div class="bd">${finKpis(d)}${finQuarterly(d)}${finAnnual(d)}
+  const g=groupData(d);
+  return `<div class="card"><div class="bd">${finKpis(d)}${finBoth(d)}${finQuarterly(d)}${finGroupQuarterly(g)}${finAnnual(d)}${finGroupAnnual(g)}
     <div class="acts"><button class="btn" data-copyfin>Copy figures</button><button class="btn" data-dlfin>Download CSV</button>${d.pdf?`<a class="btn" href="${esc(d.pdf)}" target="_blank" rel="noopener">Latest report (PDF)</a>`:""}</div></div></div>
-    <p class="note">From PSX's published quarterly and annual figures (company only). Use the Results tab for the group (consolidated) statement.</p>`;
+    <p class="note">Company-only figures are PSX's published quarterly and annual numbers. Group (consolidated) figures are read from the company's own reports and shown only where they check out against PSX.</p>`;
 }
 
+
+/* ---------------- group (consolidated) figures from the company's own reports ---------------- */
+const MIDX={Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
+const qKey = lab => { const m=(lab||"").match(/[A-Z][a-z]{2}–([A-Z][a-z]{2}) (\d{4})/); return m? +m[2]*12+MIDX[m[1]] : null; };
+const yrOf = (end, fyEnd) => { const m=(end||"").match(/(\d+)\s+([A-Z][a-z]{2})[a-z]*\s+(\d{4})/); if(!m) return null; const y=+m[3], mon=m[2];
+  return {y, mon, head: mon==="Dec"?String(y):"FY"+String(y).slice(2), sub:`year to ${mon} ${y}`}; };
+const shiftYr = (Y, k) => Y && {y:Y.y+k, mon:Y.mon, head: Y.mon==="Dec"?String(Y.y+k):"FY"+String(Y.y+k).slice(2), sub:`year to ${Y.mon} ${Y.y+k}`};
+function groupData(d){
+  if(d._grp!==undefined) return d._grp;
+  const q={}, y={}, Q=d.quarterly||{}, A=(d.fund||{}).annual||[];
+  const psxQ = lab => { const i=(Q.months||[]).indexOf(lab); return i<0?null:Q.pat[i]; };
+  const psxY = sub => { const a=A.find(a=>(a.year||"").includes(sub)); return a?a.pat:null; };
+  const ok = (gp, cp, chk) => { if(gp==null) return false; if(cp!=null&&cp>0&&gp!==0) return Math.abs(gp/cp)>0.1&&Math.abs(gp/cp)<30; return chk==="verified"||chk==="relabelled"; };
+  let latest=null;
+  for(const r of d.results||[]){
+    const rows=(r.rows||{}).Consolidated; if(!rows||!rows.length) continue;
+    const it=Object.fromEntries(rows.map(x=>[x.item,x])), P=it.PAT; if(!P) continue;
+    const pr=r.periods||{}, pick=(k)=>({sales:it.Revenue?.[k]??null, gp:it["Gross profit"]?.[k]??null, op:it["Operating profit"]?.[k]??null, pbt:it.PBT?.[k]??null, pat:it.PAT?.[k]??null, eps:it.EPS?.[k]??null});
+    let used=false;
+    if(P.curQ!=null && pr.curQ && ok(P.curQ, psxQ(pr.curQ), r.check)){
+      if(!q[pr.curQ]) q[pr.curQ]=pick("curQ"); if(P.prevQ!=null&&pr.prevQ&&!q[pr.prevQ]) q[pr.prevQ]=pick("prevQ"); used=true; }
+    if(/^Year ended/.test(r.period||"") && P.curCum!=null){
+      const Y=yrOf(pr.end||r.period, d.fyEnd);
+      if(Y && ok(P.curCum, psxY(Y.sub), r.check)){ if(!y[Y.sub]) y[Y.sub]={...Y,...pick("curCum")}; const Y0=shiftYr(Y,-1); if(P.prevCum!=null&&!y[Y0.sub]) y[Y0.sub]={...Y0,...pick("prevCum")}; used=true; }
+    }
+    if(used && !latest) latest=r;
+  }
+  const qs=Object.entries(q).map(([lab,v])=>({lab,k:qKey(lab),...v})).filter(x=>x.k).sort((a,b)=>a.k-b.k);
+  const ys=Object.values(y).sort((a,b)=>a.y-b.y);
+  return d._grp = (qs.length||ys.length) ? {qs, ys, latest} : null;
+}
+const hasGroupEver = d => (d.results||[]).some(r=>(r.rows||{}).Consolidated?.some(x=>x.item==="PAT"));
+function groupNone(d){ return hasGroupEver(d)
+  ? `<div class="small muted" style="margin:6px 0 2px">Group (consolidated) figures appear in this company's reports but could not be read reliably for the recent periods — open the report PDF for them.</div>`
+  : `<div class="small muted" style="margin:6px 0 2px">No group (consolidated) accounts in this company's recent reports — it reports as a single company, so the company-only figures are the whole picture.</div>`; }
+function finGroupQuarterly(g){
+  if(!g||!g.qs.length) return "";
+  const cols=g.qs.slice(-5), byK=Object.fromEntries(g.qs.map(x=>[x.k,x])), last=cols[cols.length-1];
+  const row=(lab,k,fm)=>`<tr><td>${lab}</td>${cols.map(c=>`<td class="${c===last?"hl":""}">${fm(c[k])}</td>`).join("")}</tr>
+    <tr class="g"><td>vs same quarter last year</td>${cols.map(c=>{const p=byK[c.k-12]; return `<td${p?gcol(c[k],p[k]):""}>${p?gtxt(c[k],p[k]):""}</td>`;}).join("")}</tr>`;
+  return `<div class="fin-h"><b>Quarterly — group (consolidated)</b><small>company plus its subsidiaries · from the company's own reports · Rs</small></div>
+   <div style="overflow-x:auto"><table class="fin ${cols.length<4?"narrow":""}"><thead><tr><th></th>${cols.map(c=>`<th class="${c===last?"hl":""}">${esc(c.lab)}</th>`).join("")}</tr></thead><tbody>
+   ${row("Sales / income","sales",money)}${row("Profit after tax","pat",money)}${row("EPS (Rs)","eps",v=>v==null?"–":fmt(v,2))}</tbody></table></div>`;
+}
+function finGroupAnnual(g){
+  if(!g||!g.ys.length) return "";
+  const cols=g.ys;
+  const row=(lab,k,fm)=>`<tr><td>${lab}</td>${cols.map(c=>`<td>${fm(c[k])}</td>`).join("")}</tr>
+    <tr class="g"><td>growth</td>${cols.map((c,i)=>{const p=cols[i-1]&&cols[i-1].y===c.y-1?cols[i-1]:null; return `<td${p?gcol(c[k],p[k]):""}>${p?gtxt(c[k],p[k]):""}</td>`;}).join("")}</tr>`;
+  return `<div class="fin-h"><b>Yearly — group (consolidated)</b><small>full financial years · from the annual reports · Rs</small></div>
+   <div style="overflow-x:auto"><table class="fin ${cols.length<4?"narrow":""}"><thead><tr><th></th>${cols.map(c=>`<th>${esc(c.head)}<small>${esc(c.sub)}</small></th>`).join("")}</tr></thead><tbody>
+   ${row("Sales / income","sales",money)}${row("Profit after tax","pat",money)}${row("EPS (Rs)","eps",v=>v==null?"–":fmt(v,2))}</tbody></table></div>`;
+}
+// latest period: company only and group side by side
+function finBoth(d){
+  const g=groupData(d), L=d.results?.[0];
+  const pr=(L&&L.periods)||{}, rowsOf=b=>Object.fromEntries(((L&&L.rows||{})[b]||[]).map(x=>[x.item,x]));
+  const uRows=L&&(L.check==="verified")?rowsOf("Unconsolidated"):{}, cRows=g&&g.latest===L?rowsOf("Consolidated"):{};
+  const qk=r=>r&&r.curQ!=null?["curQ","prevQ"]:["curCum","prevCum"];
+  const u=d.unc||{}, p=d.psx||{};
+  const items=[["Revenue","Sales / income",money,u.rev??p.sales,u.revLY??p.salesLY],["Gross profit","Gross profit",money],["Operating profit","Operating profit",money],["PBT","Profit before tax",money],["PAT","Profit after tax",money,u.pat??p.pat,u.patLY??p.patLY],["EPS","EPS (Rs)",v=>v==null?"–":fmt(v,2),u.eps??p.eps,u.epsLY??p.epsLY]];
+  const cell=(a,b,fm)=>`<td>${fm(a)}</td><td class="muted">${fm(b)}</td><td${gcol(a,b)}>${gtxt(a,b)}</td>`;
+  const body=items.map(([k,lab,fm,fa,fb])=>{
+    const ur=uRows[k], [a1,b1]=qk(ur), ua=ur?ur[a1]:fa, ub=ur?ur[b1]:fb;
+    const cr=cRows[k], [a2,b2]=qk(cr), ca=cr?cr[a2]:null, cb=cr?cr[b2]:null;
+    if(ua==null&&ca==null) return "";
+    return `<tr><td>${lab}</td>${cell(ua,ub,fm)}${cr?cell(ca,cb,fm):'<td colspan="3" class="muted small" style="text-align:center">–</td>'}</tr>`;}).join("");
+  const per=pr.curQ?`${pr.curQ} vs ${pr.prevQ||"a year earlier"}`:(u.period?`${u.period} vs ${u.cmpPeriod||"a year earlier"}`:"");
+  const share=(()=>{ const up=uRows.PAT?.[qk(uRows.PAT)[0]]??u.pat, gp=cRows.PAT?.[qk(cRows.PAT)[0]]; return up!=null&&gp!=null&&gp>0&&up>0?`<div class="small muted" style="margin-top:6px">The parent company earned <b>${fmt(up/gp*100,0)}%</b> of group profit this period; subsidiaries and associates made up the rest${up>gp?" (they lost money overall)":""}.</div>`:""; })();
+  return `<div class="fin-h"><b>Company only vs group</b><small>${esc(per)} · company only = the listed company by itself · group = with its subsidiaries${g&&g.latest===L&&L.check==="relabelled"?" · group statement read by OCR, check the PDF":""}</small></div>
+   <div style="overflow-x:auto"><table class="fin both"><thead><tr><th></th><th colspan="3" style="text-align:center;border-bottom:2px solid var(--unc)">Company only</th><th colspan="3" style="text-align:center;border-bottom:2px solid var(--con)">Group (consolidated)</th></tr>
+   <tr><th></th><th>This period</th><th>Year before</th><th>Change</th><th>This period</th><th>Year before</th><th>Change</th></tr></thead><tbody>${body}</tbody></table></div>
+   ${Object.keys(cRows).length?share:groupNone(d)}`;
+}
 /* ---------------- quick find (Ctrl+K or /) ---------------- */
 const RECENT_KEY="kse100.recent";
 const recent = () => { try{ return JSON.parse(localStorage.getItem(RECENT_KEY)||"[]"); }catch(e){ return []; } };
@@ -677,7 +759,7 @@ function openPalette(){
     const px=PRIVATE()&&r.price!=null?` · <b>Rs ${fmt(r.price,2)}</b> ${chg(r.dayChg)}`:"";
     el.innerHTML=`<h2>${esc(d.name)} <span class="muted" style="font-weight:500">${esc(d.sym)}</span></h2>
       <div class="sub">${esc(d.sector||"")}${yearType(d)?` · ${esc(yearType(d))}`:""}${d.rank?` · rank ${d.rank} of ${d.rankOf}`:""}${px}<br>Latest: <b>${esc(fqLabel((d.unc||{}).period||d.psx?.latest, d.fyEnd)||"")}</b> ${esc(d.psx?.latest||"")}${d.announced?` · filed ${dateTxt(d.announced)}`:""}</div>
-      ${finKpis(d)}${finQuarterly(d,4)}${finAnnual(d)}
+      ${finKpis(d)}${finBoth(d)}${finQuarterly(d,4)}${finGroupQuarterly(groupData(d))}${finAnnual(d)}${finGroupAnnual(groupData(d))}
       <div class="acts"><button class="btn primary" data-open="fin">Open financials</button><button class="btn" data-open="summary">Summary</button><button class="btn" data-open="results">Full statements</button><button class="btn" data-open="why">Why it changed</button><button class="btn" id="palCopy">Copy figures</button>${d.pdf?`<a class="btn" href="${esc(d.pdf)}" target="_blank" rel="noopener">Report PDF</a>`:""}</div>`;
     el.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>go(d.sym,b.dataset.open));
     $("#palCopy").onclick=()=>copyFin(d,$("#palCopy"));

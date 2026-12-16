@@ -589,9 +589,25 @@ def _company_reason(st, src, reasons, d_pat, n=2):
     return [t if len(t) <= 300 else t[:297].rsplit(" ", 1)[0] + "…" for t in out] or None
 
 
+def relabel_group(stm, check, st):
+    """A group's report where only one profit-or-loss statement was read and it does not match PSX's
+    company-only figures: that statement is the group (consolidated) one under the wrong heading."""
+    stm = stm or {}
+    if check != "mismatch" or not stm.get("Unconsolidated") or stm.get("Consolidated"):
+        return stm, False
+    if not any(((h or {}).get("statements") or {}).get("Consolidated") for h in (st.get("history") or {}).values()):
+        return stm, False
+    u = _basis_summary(stm, "Unconsolidated") or {}
+    gp = (((st.get("grid") or {}).get("pat")) or {}).get("cur")
+    if not (gp and u.get("pat") and 0.2 < abs(u["pat"] / gp) < 20):
+        return stm, False
+    return {"Consolidated": stm["Unconsolidated"]}, True
+
+
 def calib_doc(p, st):
-    stm, _ = calibrate(p.get("statements") or {}, st.get("series") or [])
-    return dict(p, statements=stm)
+    stm, check = calibrate(p.get("statements") or {}, st.get("series") or [])
+    stm, moved = relabel_group(stm, check, st)
+    return dict(p, statements=stm, _check="relabelled" if moved else check)
 
 
 # ---------------------------------------------------------------- periods in plain words
@@ -872,7 +888,12 @@ def write_site_data(state, out_dir: Path):
         stm, check = calibrate(res.get("statements", {}), st.get("series") or [])
         res = dict(res, statements=stm)
         unc, con = _basis_summary(stm, "Unconsolidated"), _basis_summary(stm, "Consolidated")
-        if check == "mismatch" and g.get("pat"):
+        stm, moved = relabel_group(stm, check, st)
+        if moved:
+            res = dict(res, statements=stm)
+            con, unc = _basis_summary(stm, "Consolidated"), None
+            con["relabelled"] = True
+        if check == "mismatch" and g.get("pat") and not (con or {}).get("relabelled"):
             unc, con = None, None          # PDF layout not read reliably: never show doubtful figures
         if con and unc and con.get("pat") and unc.get("pat") and not (0.02 < abs(con["pat"] / unc["pat"]) < 50):
             con = None                     # consolidated figures implausible against standalone
@@ -961,11 +982,11 @@ def write_site_data(state, out_dir: Path):
         detail = {
             **row,
             "pdfCheck": check,
-            "results": [{"date": p.get("date"), "period": _period_label(p), "periods": doc_periods(p), "title": p.get("title"),
+            "results": [(lambda cp: {"date": p.get("date"), "period": _period_label(p), "periods": doc_periods(p), "title": p.get("title"),
                          "status": p.get("status"), "url": p.get("url"),
                          "type": p.get("type"), "source": p.get("source"),
-                         "payout": p.get("current_dividend"),
-                         "rows": _statement_rows(calib_doc(p, st))} for p in hist_list],
+                         "payout": p.get("current_dividend"), "check": cp.get("_check"),
+                         "rows": _statement_rows(cp)})(calib_doc(p, st)) for p in hist_list],
             "quarterly": ({"periods": [l["short"] for l in labels],
                            "months": [l["months"] for l in labels],
                            "fq": [l["fq"] for l in labels],
