@@ -1311,7 +1311,8 @@ def live_update():
     state["priceAsOf"] = _pkt_now().isoformat(timespec="minutes")
     save_state(state)
     build_site(state)
-    log.info("Live prices updated at %s", state["priceAsOf"])
+    log.info("Live prices updated at %s; KSE-100 %s; index history %d days", state["priceAsOf"],
+             (state.get("index") or {}).get("live"), len(index_history(state.get("constituents"))))
     return 0
 
 
