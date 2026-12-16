@@ -328,6 +328,37 @@ body{overflow-x:hidden}
 @media (max-width:900px){ .co-summary{grid-template-columns:1fr} }
 .finsw{display:flex;align-items:center;gap:12px;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
 .finsw b{font-size:14px}
+
+/* ---------- news sidebar ---------- */
+.newsbtn{position:relative;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;flex:none}
+.newsbtn:hover,.newsbtn.on{border-color:var(--accent);color:var(--accent)}
+.newsbtn .nb{position:absolute;top:-6px;right:-6px;background:var(--down);color:#fff;border-radius:10px;font-size:10.5px;font-weight:700;padding:1px 5px;line-height:1.4}
+#newsPane{position:fixed;right:0;top:var(--hh,93px);bottom:0;width:380px;max-width:100vw;background:var(--surface);border-left:1px solid var(--line);z-index:30;display:flex;flex-direction:column;
+  transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:-12px 0 30px -18px rgba(0,0,0,.35)}
+body.news-open #newsPane{transform:none}
+@media (min-width:1560px){ body.news-open main.wrap{margin-right:400px;margin-left:max(20px,calc((100vw - 400px - 1320px)/2))} body.news-open #newsPane{box-shadow:none} }
+#newsPane .nh{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+#newsPane .nh .tt{display:flex;align-items:center;gap:8px} #newsPane .nh h3{margin:0;font-size:16px} #newsPane .nh .x{margin-left:auto;border:0;background:none;font-size:18px;cursor:pointer;color:var(--ink-2)}
+#newsPane .nh .up{font-size:11.5px;color:var(--ink-2)}
+#newsPane .nf{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#newsPane .nf button{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:3px 10px;font-size:12px;cursor:pointer;color:var(--ink-2)}
+#newsPane .nf button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#newsPane .nl{overflow:auto;flex:1;padding:4px 0}
+#newsPane .ng{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);padding:10px 16px 4px;position:sticky;top:0;background:var(--surface);z-index:1}
+#newsPane .ni{display:block;padding:9px 16px 10px 13px;border-left:3px solid transparent;color:var(--ink);transition:background .15s}
+#newsPane .ni:hover{background:var(--surface-2);text-decoration:none}
+#newsPane .ni.pk{border-left-color:color-mix(in srgb,var(--up) 70%,transparent)}
+#newsPane .ni .m{display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--ink-2);margin-bottom:3px}
+#newsPane .ni .src{font-weight:700;padding:0 6px;border-radius:4px;background:var(--surface-2);color:var(--ink)}
+#newsPane .ni.pk .src{background:color-mix(in srgb,var(--up) 14%,var(--surface));color:color-mix(in srgb,var(--up) 70%,var(--ink))}
+#newsPane .ni.intl .src{background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:color-mix(in srgb,var(--accent) 80%,var(--ink))}
+#newsPane .ni .h{font-size:13.5px;line-height:1.4;font-weight:500}
+#newsPane .ni.new .h::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:6px;vertical-align:2px}
+#newsPane .ni .tg2{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+#newsPane .ni .tg2 span{font-size:10.5px;padding:1px 6px;border-radius:10px;border:1px solid var(--line);color:var(--ink-2)}
+#newsPane .ni .tg2 .co{border-color:transparent;background:color-mix(in srgb,var(--con) 16%,var(--surface));color:color-mix(in srgb,var(--con) 70%,var(--ink));font-weight:700;cursor:pointer}
+#newsPane .nfoot{border-top:1px solid var(--line);padding:8px 16px;font-size:11px;color:var(--ink-2);line-height:1.45}
+@media (max-width:900px){ #newsPane{width:100vw} .newsbtn span{display:none} }
 </style>
 </head>
 <body>
@@ -335,8 +366,10 @@ body{overflow-x:hidden}
   <a class="brand" href="#/">KSE-100 <span>Results</span></a>
   <nav id="nav"></nav>
   <button class="qs" id="qsBtn" title="Find any company and see its financials (Ctrl+K or /)">🔍 <span>Find a company…</span><kbd>Ctrl K</kbd></button>
+  <button class="newsbtn" id="newsBtn" title="Market news from Pakistan and around the world">📰 <span>News</span></button>
   <div class="meta" id="meta"></div>
 </div><div class="tape" id="tape" hidden></div></header>
+<aside id="newsPane" aria-label="Market news"></aside>
 <main class="wrap" id="app"><div class="empty">Loading…</div></main>
 <script>
 /* private prices: see scraper/vault.py */
@@ -472,6 +505,7 @@ async function load(){
   catch(e){ $("#app").innerHTML = '<div class="empty">No data yet. The first update is running; check back soon.</div>'; return; }
   lockUI();
   route();
+  newsInit();
   let pw=null; try{ pw=localStorage.getItem(VAULT_KEY); }catch(e){}
   if(pw && !(await unlock(pw, true))) { try{localStorage.removeItem(VAULT_KEY);}catch(e){} }
 }
@@ -844,6 +878,73 @@ document.addEventListener("click", e=>{
   const sw=e.target.closest("[data-sw]");
   if(sw){ e.stopPropagation(); const c=sw.closest(".card"); c.querySelectorAll("[data-sw]").forEach(b=>b.classList.toggle("on",b===sw)); c.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==sw.dataset.sw); }
 }, true);
+
+/* ---------------- news sidebar ---------------- */
+const NEWS = {data:null, f:"top", seen:+(localStorage.getItem("kse100.newsSeen")||0), t:null};
+const NEWS_URLS = (()=>{ const owner=location.hostname.split(".")[0], repo=location.pathname.split("/").filter(Boolean)[0]||"";
+  const u=[]; if(owner&&repo&&/github\.io$/.test(location.hostname)){ u.push(`https://raw.githubusercontent.com/${owner}/${repo}/news/news.json`); u.push(`https://api.github.com/repos/${owner}/${repo}/contents/news.json?ref=news`); }
+  u.push("data/news.json"); return u; })();
+async function loadNews(){
+  for(const u of NEWS_URLS){
+    try{ const r=await fetch(u+(u.includes("?")?"&":"?")+"t="+Math.floor(Date.now()/60000), u.includes("api.github")?{headers:{Accept:"application/vnd.github.raw"}}:{}); if(!r.ok) continue;
+      NEWS.data=await r.json(); drawNews(); return; }catch(e){}
+  }
+  if(!NEWS.data){ $("#newsPane").innerHTML=newsHead()+`<div class="nl"><div class="ng">No headlines yet</div></div>`; }
+}
+const ago = iso => { const m=Math.max(0,Math.round((Date.now()-new Date(iso))/60000)); return m<1?"just now":m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} d ago`; };
+const newsSym = () => (location.hash.match(/^#\/c\/([A-Z0-9-]+)/)||[])[1];
+function newsHead(){
+  const sym=newsSym(), D=NEWS.data, items=D?D.items:[];
+  const fs=[["top","Top"],["pk","Pakistan"],["intl","World"],["Markets","Markets"],["Economy","Economy"],["Energy","Energy & oil"],["Rupee","Rupee"],["co","KSE-100 companies"],["all","All"]];
+  if(sym && items.some(x=>x.syms.includes(sym))) fs.splice(1,0,["sym",sym]);
+  return `<div class="nh"><div class="tt"><h3>📰 Market news</h3><button class="x" id="newsX" title="Close">✕</button></div>
+    <div class="up">${D?`Updated ${ago(D.generated)} · ${items.length} headlines from ${new Set(D.sources.filter(x=>x.ok&&x.items).map(x=>x.name)).size} sources`:"Loading…"}</div>
+    <div class="nf">${fs.map(([k,t])=>`<button data-nf="${k}" class="${NEWS.f===k?"on":""}">${esc(t)}</button>`).join("")}</div></div>`;
+}
+function drawNews(){
+  const P=$("#newsPane"); if(!P) return; const D=NEWS.data; if(!D){ P.innerHTML=newsHead(); return; }
+  const sym=newsSym(); if(NEWS.f==="sym"&&!sym) NEWS.f="top";
+  const f=NEWS.f, keep=x=> f==="all"||(f==="top"&&(x.pk||x.tags.length))||(f==="pk"&&x.pk)||(f==="intl"&&!x.pk)||(f==="co"&&x.syms.length)||(f==="sym"&&x.syms.includes(sym))||x.tags.includes(f);
+  const rows=D.items.filter(keep).slice(0,150);
+  const day=iso=>{ const d=new Date(iso), t=new Date(); const k=Math.floor((new Date(t.toDateString())-new Date(d.toDateString()))/864e5); return k<=0?"Today":k===1?"Yesterday":d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"}); };
+  let last="", html="";
+  for(const x of rows){ const g=day(x.at); if(g!==last){ html+=`<div class="ng">${g}</div>`; last=g; }
+    html+=`<a class="ni ${x.pk?"pk":"intl"} ${new Date(x.at)>NEWS.seen?"new":""}" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">
+      <div class="m"><span class="src">${esc(x.s)}</span><span>${ago(x.at)}</span>${x.pk&&x.r!=="pk"?'<span title="Mentions Pakistan">· 🇵🇰</span>':""}</div>
+      <div class="h">${esc(x.t)}</div>
+      ${x.tags.length||x.syms.length?`<div class="tg2">${x.syms.map(s=>`<span class="co" data-cosym="${esc(s)}" title="Open ${esc(s)}">${esc(s)}</span>`).join("")}${x.tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}</a>`; }
+  const sl=$("#newsPane .nl"), y=sl?sl.scrollTop:0;
+  P.innerHTML=newsHead()+`<div class="nl">${html||'<div class="ng">Nothing under this filter right now</div>'}</div>
+    <div class="nfoot" title="Sources: ${esc([...new Set(D.sources.filter(x=>x.ok&&x.items).map(x=>x.name))].join(", "))}">Click a headline to read it on the publisher's site · green edge = Pakistan · refreshed every 15 min</div>`;
+  if(sl) $("#newsPane .nl").scrollTop=y;
+  newsBadge();
+}
+function newsBadge(){
+  const b=$("#newsBtn"); if(!b||!NEWS.data) return; const open=document.body.classList.contains("news-open");
+  const n=open?0:NEWS.data.items.filter(x=>new Date(x.at)>NEWS.seen&&x.pk).length;
+  b.classList.toggle("on",open); b.innerHTML=`📰 <span>News</span>${n?`<i class="nb">${n>99?"99+":n}</i>`:""}`;
+}
+function setNews(open){
+  document.body.classList.toggle("news-open",open);
+  try{ localStorage.setItem("kse100.newsOpen", open?"1":"0"); }catch(e){}
+  if(open){ drawNews(); setTimeout(()=>{ NEWS.seen=Date.now(); try{localStorage.setItem("kse100.newsSeen",NEWS.seen);}catch(e){} },4000); }
+  newsBadge();
+}
+function newsInit(){
+  const hh=()=>document.documentElement.style.setProperty("--hh", document.querySelector("header").getBoundingClientRect().height+"px");
+  hh(); addEventListener("resize",hh); new ResizeObserver(hh).observe(document.querySelector("header"));
+  let pref=null; try{ pref=localStorage.getItem("kse100.newsOpen"); }catch(e){}
+  setNews(pref===null ? innerWidth>=1560 : pref==="1");
+  loadNews(); setInterval(loadNews, 5*60*1000);
+  addEventListener("hashchange", ()=>{ if(NEWS.data){ const s=newsSym(); if(s&&NEWS.data.items.some(x=>x.syms.includes(s))) NEWS.f="sym"; else if(NEWS.f==="sym") NEWS.f="top"; drawNews(); } });
+}
+document.addEventListener("click", e=>{
+  if(e.target.closest("#newsBtn")){ setNews(!document.body.classList.contains("news-open")); return; }
+  if(e.target.closest("#newsX")){ setNews(false); return; }
+  const f=e.target.closest("[data-nf]"); if(f){ NEWS.f=f.dataset.nf; drawNews(); $("#newsPane .nl").scrollTop=0; return; }
+  const c=e.target.closest("[data-cosym]"); if(c){ e.preventDefault(); location.hash="#/c/"+c.dataset.cosym; if(innerWidth<900) setNews(false); }
+});
+setInterval(()=>{ if(NEWS.data&&document.body.classList.contains("news-open")) drawNews(); }, 60000);   // keep "x min ago" fresh
 /* ---------------- dividends ---------------- */
 const divName = e => e ? (e.kind==="final" ? `Final ${e.word||""}` : `${["","1st","2nd","3rd","4th"][Math.min(e.n||0,4)]||""} interim ${e.word||""}`).replace(/\s+/g," ").trim() : "";
 const rs = v => v==null ? "–" : "Rs "+fmt(v, v%1?2:0);

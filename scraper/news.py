@@ -192,7 +192,7 @@ def collect(summary_path=None, hours=72, limit=300):
             tags = [n for n, rx in TAG_RE if rx.search(t)]
             if "Rupee" in tags and re.search(r"\b(Indian|Sri Lankan|Nepal\w*) rupee", t, re.I):
                 tags.remove("Rupee")
-            if keep in ("filter", "page") and not tags:
+            if keep == "filter" and not tags:
                 continue
             key = re.sub(r"\W+", "", t.lower())[:80]
             if key in seen:
