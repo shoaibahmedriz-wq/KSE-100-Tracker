@@ -26,18 +26,23 @@ FEEDS = [
     ("Business Recorder", "pk", "https://www.brecorder.com/feeds/markets", "all"),
     ("Dawn", "pk", "https://www.dawn.com/feeds/business", "all"),
     ("Express Tribune", "pk", "https://tribune.com.pk/feed/business", "all"),
-    ("The News", "pk", "https://www.thenews.com.pk/rss/1/8", "all"),
-    ("Profit", "pk", "https://profit.pakistantoday.com.pk/feed/", "all"),
     ("ProPakistani", "pk", "https://propakistani.pk/category/business/feed/", "all"),
-    ("Mettis Global", "pk", "https://mettisglobal.news/feed/", "all"),
+    ("Profit", "pk", "https://profit.pakistantoday.com.pk/category/headlines/feed/", "all"),
+    ("Pakistan Today", "pk", "https://www.pakistantoday.com.pk/category/business/feed/", "all"),
+    ("Mettis Global", "pk", "https://mettisglobal.news/feed", "all"),
     ("BBC", "intl", "https://feeds.bbci.co.uk/news/business/rss.xml", "all"),
-    ("CNN", "intl", "http://rss.cnn.com/rss/money_news_international.rss", "all"),
+    ("CNN", "intl", "http://rss.cnn.com/rss/edition_business.rss", "all"),
+    ("CNN", "intl", "http://rss.cnn.com/rss/money_latest.rss", "all"),
     ("CNBC", "intl", "https://www.cnbc.com/id/100727362/device/rss/rss.html", "all"),
     ("CNBC", "intl", "https://www.cnbc.com/id/10000664/device/rss/rss.html", "all"),
+    ("Bloomberg", "intl", "https://feeds.bloomberg.com/markets/news.rss", "all"),
+    ("Wall Street Journal", "intl", "https://feeds.a.dj.com/rss/RSSMarketsMain.xml", "all"),
+    ("Financial Times", "intl", "https://www.ft.com/markets?format=rss", "all"),
     ("The Guardian", "intl", "https://www.theguardian.com/business/rss", "filter"),
     ("Al Jazeera", "intl", "https://www.aljazeera.com/xml/rss/all.xml", "filter"),
     ("MarketWatch", "intl", "https://feeds.marketwatch.com/marketwatch/topstories/", "all"),
-    ("Yahoo Finance", "intl", "https://finance.yahoo.com/news/rssindex", "all"),
+    ("Yahoo Finance", "intl", "https://finance.yahoo.com/rss/topstories", "all"),
+    ("Investing.com", "intl", "https://www.investing.com/rss/news_14.rss", "all"),
     ("OilPrice", "intl", "https://oilprice.com/rss/main", "all"),
 ]
 
@@ -172,8 +177,9 @@ def collect(summary_path=None, hours=72, limit=300):
             t = x["title"]
             if NOISE_RE.search(t):
                 continue
-            hay = t + " " + x["desc"]
-            tags = [n for n, rx in TAG_RE if rx.search(t)] or [n for n, rx in TAG_RE if rx.search(hay)][:1]
+            tags = [n for n, rx in TAG_RE if rx.search(t)]
+            if "Rupee" in tags and re.search(r"\b(Indian|Sri Lankan|Nepal\w*) rupee", t, re.I):
+                tags.remove("Rupee")
             if keep == "filter" and not tags:
                 continue
             key = re.sub(r"\W+", "", t.lower())[:80]
