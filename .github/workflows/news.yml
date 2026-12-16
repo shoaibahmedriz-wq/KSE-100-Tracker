@@ -1,0 +1,39 @@
+name: News headlines (every 15 minutes)
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write         # publishes news.json to the 'news' branch (replaced each time, no history kept)
+
+concurrency:
+  group: kse100-news
+  cancel-in-progress: true
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            scraper/news.py
+            docs/data/summary.json
+          sparse-checkout-cone-mode: false
+      - name: Collect headlines
+        run: |
+          pip install -q requests
+          python scraper/news.py pub/news.json --summary docs/data/summary.json
+      - name: Publish to the 'news' branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd pub
+          git init -q -b news
+          git add news.json
+          git -c user.name=kse100-bot -c user.email=kse100-bot@users.noreply.github.com commit -qm "news"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/news
