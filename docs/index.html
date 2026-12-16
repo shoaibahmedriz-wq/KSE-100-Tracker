@@ -192,6 +192,14 @@ nav a.on::after,nav a:hover::after{transform:scaleX(1)}
 .heat .tile{flex:1 1 var(--b,70px);max-width:420px;min-width:58px;height:var(--h,58px);border-radius:7px;padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;color:#fff;overflow:hidden;transition:transform .15s,filter .15s,background .6s;text-shadow:0 1px 2px rgba(0,0,0,.25)}
 .heat .tile:hover{transform:scale(1.06);filter:brightness(1.12);z-index:2;position:relative;box-shadow:0 6px 18px -6px rgba(0,0,0,.45)}
 .heat .tile b{font-size:12.5px;letter-spacing:.02em} .heat .tile span{font-size:11.5px;opacity:.95}
+.heatg{display:flex;flex-wrap:wrap;gap:10px}
+.grp{background:var(--surface-2);border-radius:10px;padding:6px;min-width:0}
+.grp .gh{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:0 3px 5px;color:var(--ink-2)} .grp .gh span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.heat .tile span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heatsum{font-size:13px;color:var(--ink-2);margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-weight:400}
+.seg button{border:0;background:var(--surface);color:var(--ink-2);padding:4px 10px;font-size:12px;cursor:pointer} .seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:#fff}
 .heatkey{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2);margin-top:10px}
 .heatkey i{display:inline-block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,#b4252a,#8a8f98,#14883a)}
 @media (prefers-reduced-motion: reduce){
@@ -394,21 +402,60 @@ function heatTiles(rows, val, size, label, cap){
   return `<div class="heat">${rows.map(r=>{const z=flat?0.25:Math.sqrt(Math.max(size(r),0)/mx); const v=val(r);
     return `<div class="tile" data-go="${esc(r.sym)}" style="--b:${Math.round(52+z*180)}px;--h:${Math.round(46+z*34)}px;flex-grow:${(0.6+z*3).toFixed(2)};background:${heatColor(v,cap)}" title="${esc(r.sym)} · ${esc(r.name||"")}${r.sector?" · "+esc(r.sector):""}"><b>${esc(r.sym)}</b><span>${label(r)}</span></div>`;}).join("")}</div>`;
 }
+// grouped heatmap: major stocks only, boxed by sector, each sector shows its own combined move
+function heatGroups(rows, o){
+  const by={}; rows.forEach(r=>(by[r.sector||"Other"]=by[r.sector||"Other"]||[]).push(r));
+  const groups=Object.entries(by).map(([sec,rs])=>({sec, rs:rs.sort((a,c)=>o.size(c)-o.size(a)), tot:rs.reduce((t,r)=>t+o.size(r),0)})).sort((a,c)=>c.tot-a.tot);
+  const mx=Math.max(...rows.map(o.size),1e-9), gmx=groups[0]?.tot||1;
+  const tile=r=>{const z=Math.sqrt(Math.max(o.size(r),0)/mx);
+    return `<div class="tile" data-go="${esc(r.sym)}" style="--b:${Math.round(64+z*150)}px;--h:${Math.round(54+z*40)}px;flex-grow:${(0.6+z*3).toFixed(2)};background:${heatColor(o.val(r),o.cap)}" title="${esc(o.tip(r))}"><b>${esc(r.sym)}</b><span>${o.label(r)}</span></div>`;};
+  return `<div class="heatg">${groups.map(g=>{const gz=Math.sqrt(g.tot/gmx), gv=o.groupVal(g.rs);
+    return `<div class="grp" style="flex:${(0.5+gz*3).toFixed(2)} 1 ${Math.round(150+gz*330)}px"><div class="gh"><span>${esc(g.sec)}</span><b style="color:${gv==null?"var(--ink-2)":gv>=0?"var(--up)":"var(--down)"}">${o.groupLabel(g.rs,gv)}</b></div><div class="heat">${g.rs.map(tile).join("")}</div></div>`;}).join("")}</div>`;
+}
+const heatSwitch = (n, total) => `<span class="seg">${[15,30,0].map(k=>`<button data-heatn="${k}" class="${(n||0)===k?"on":""}">${k?`Top ${k}`:`All ${total}`}</button>`).join("")}</span>`;
+function profitChgText(now, ly){
+  if(now==null||ly==null) return "";
+  if(ly<0&&now>0) return "back to profit"; if(now<0&&ly>0) return "into loss";
+  if(now<0&&ly<0) return now>ly?"loss narrowed":"loss widened";
+  const v=now/ly-1; return v>=2 ? `${fmt(1+v,1)}× last year` : `${v>=0?"+":""}${fmt(v*100,0)}%`;
+}
 function marketHeat(){
-  const rows=(S.data.companies||[]).filter(r=>r.price!=null&&r.dayChg!=null).sort((a,c)=>(c.weight||0)-(a.weight||0));
-  if(!rows.length) return "";
-  return `<div class="card" style="margin-bottom:14px"><div class="hd">Market heatmap <small>box size = weight in the index · colour = today's move · click a box</small></div><div class="bd" id="lmHeat">
-    ${heatTiles(rows, r=>r.dayChg, r=>r.weight||0.05, r=>`${r.dayChg>=0?"+":""}${fmt(r.dayChg*100,2)}%`, 0.04)}
-    <div class="heatkey">−4% <i></i> +4%</div></div></div>`;
+  const all=(S.data.companies||[]).filter(r=>r.price!=null&&r.dayChg!=null).sort((a,c)=>(c.weight||0)-(a.weight||0));
+  if(!all.length) return "";
+  const n=S.heatN??30, rows=n?all.slice(0,n):all, wt=r=>r.weight||0.05;
+  const share=rows.reduce((t,r)=>t+(r.weight||0),0), up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length;
+  const pts=rows.reduce((t,r)=>t+(r.idxPts||0),0);
+  const gval=rs=>{const w=rs.reduce((t,r)=>t+wt(r),0); return rs.reduce((t,r)=>t+wt(r)*r.dayChg,0)/w;};
+  return `<div class="card" style="margin-bottom:14px" id="mHeatCard"><div class="hd">Market heatmap <small>${n?`the ${rows.length} heaviest stocks`:"all stocks"}, grouped by sector · box size = weight in the index · colour = today's move</small><span style="margin-left:auto">${heatSwitch(n, all.length)}</span></div><div class="bd" id="lmHeat">
+    <div class="heatsum">${share?`These stocks are <b>${fmt(share,0)}%</b> of the index · `:""}<b style="color:var(--up)">${up} up</b>, <b style="color:var(--down)">${dn} down</b>${share?` · together they moved the index <b style="color:var(--${pts>=0?"up":"down"})">${pts>=0?"+":""}${fmt(pts,0)} pts</b>`:""}</div>
+    ${heatGroups(rows,{size:wt, val:r=>r.dayChg, cap:0.04, label:r=>`${fmt(r.price,r.price<100?2:1)} · ${r.dayChg>=0?"+":""}${fmt(r.dayChg*100,1)}%`,
+      tip:r=>`${r.sym} · ${r.name||""}\n${r.dayChg>=0?"+":""}${fmt(r.dayChg*100,2)}% today${r.idxPts!=null?` · ${r.idxPts>=0?"+":""}${fmt(r.idxPts,1)} index pts`:""}${r.weight?` · ${fmt(r.weight,1)}% of index`:""}`,
+      groupVal:gval, groupLabel:(rs,v)=>`${v>=0?"+":""}${fmt(v*100,1)}%`})}
+    <div class="heatkey">−4% <i></i> +4% <span style="margin-left:auto">Click a box to open the company</span></div></div></div>`;
 }
 function resultsHeat(all, q){
-  const rows=all.filter(r=>r.psx&&r.psx.pat!=null&&r.psx.patYoY!=null&&r.psx.latest===q).sort((a,c)=>Math.abs(c.psx.pat)-Math.abs(a.psx.pat));
-  if(rows.length<4) return "";
-  const lab=r=>{const v=r.psx.patYoY; return r.psx.patLY<0&&r.psx.pat>0?"back to profit":r.psx.pat<0&&r.psx.patLY>0?"into loss":Math.abs(v)>=9.99?(v>0?"+999%+":"−999%"):`${v>=0?"+":""}${fmt(v*100,0)}%`;};
-  const val=r=>r.psx.patLY<0&&r.psx.pat>0?1:r.psx.pat<0&&r.psx.patLY>0?-1:r.psx.patYoY;
-  return `<div class="card" style="margin-bottom:22px"><div class="hd">Results heatmap <small>box size = size of profit · colour = profit change vs ${esc(q)} a year earlier · click a box</small></div><div class="bd">
-    ${heatTiles(rows, val, r=>Math.abs(r.psx.pat), lab, 0.5)}<div class="heatkey">−50% <i></i> +50%</div></div></div>`;
+  S._rh=[all,q];
+  const every=all.filter(r=>r.psx&&r.psx.pat!=null&&r.psx.patLY!=null&&r.psx.latest===q).sort((a,c)=>Math.abs(c.psx.pat)-Math.abs(a.psx.pat));
+  if(every.length<4) return "";
+  const n=S.heatN??30, rows=n?every.slice(0,n):every;
+  const sum=(rs,k)=>rs.reduce((t,r)=>t+r.psx[k],0), totAll=sum(every,"pat"), tot=sum(rows,"pat"), totLy=sum(rows,"patLY");
+  const up=rows.filter(r=>r.psx.pat>r.psx.patLY).length;
+  const val=r=>{const {pat:a,patLY:b}=r.psx; return b<0&&a>0?1:a<0&&b>0?-1:(a-b)/Math.abs(b||1);};
+  return `<div class="card" style="margin-bottom:22px" id="rHeatCard"><div class="hd">Results heatmap <small>${n?`the ${rows.length} biggest earners`:"all companies"}, grouped by sector · box size = quarterly profit · colour = change vs ${esc(q)} a year earlier</small><span style="margin-left:auto">${heatSwitch(n, every.length)}</span></div><div class="bd">
+    <div class="heatsum">${n?`These ${rows.length} companies earned <b>${money(tot)}</b>, <b>${fmt(tot/totAll*100,0)}%</b> of all KSE-100 profit · `:""}combined profit <b style="color:var(--${tot>=totLy?"up":"down"})">${profitChgText(tot,totLy)}</b> (${money(totLy)} → ${money(tot)}) · <b style="color:var(--up)">${up} up</b>, <b style="color:var(--down)">${rows.length-up} down</b></div>
+    ${heatGroups(rows,{size:r=>Math.abs(r.psx.pat), val, cap:0.5, label:r=>`${money(r.psx.pat)} · ${profitChgText(r.psx.pat,r.psx.patLY)}`,
+      tip:r=>`${r.sym} · ${r.name||""}\nProfit ${money(r.psx.pat)} vs ${money(r.psx.patLY)} a year earlier (${profitChgText(r.psx.pat,r.psx.patLY)})`,
+      groupVal:rs=>{const a=sum(rs,"pat"),b=sum(rs,"patLY"); return b?(a-b)/Math.abs(b):null;}, groupLabel:rs=>profitChgText(sum(rs,"pat"),sum(rs,"patLY"))})}
+    <div class="heatkey">−50% <i></i> +50% <span style="margin-left:auto">Click a box to open the company</span></div></div></div>`;
 }
+document.addEventListener("click", e=>{
+  const b=e.target.closest("[data-heatn]"); if(!b) return;
+  S.heatN=+b.dataset.heatn;
+  const r=$("#rHeatCard"), m=$("#mHeatCard");
+  const swap=(el,html)=>{ if(!el||!html) return; const t=document.createElement("div"); t.innerHTML=html; el.replaceWith(t.firstElementChild); };
+  if(r&&S._rh) swap(r, resultsHeat(...S._rh)); if(m) swap(m, marketHeat());
+  document.querySelectorAll("#app .tile[data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
+});
 function countUp(root){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   root.querySelectorAll(".big .v, .idx-level").forEach(el=>{
