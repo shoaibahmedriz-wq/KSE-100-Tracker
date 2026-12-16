@@ -27,21 +27,15 @@ FEEDS = [
     ("Dawn", "pk", "https://www.dawn.com/feeds/business", "all"),
     ("Express Tribune", "pk", "https://tribune.com.pk/feed/business", "all"),
     ("ProPakistani", "pk", "https://propakistani.pk/category/business/feed/", "all"),
-    ("Profit", "pk", "https://profit.pakistantoday.com.pk/category/headlines/feed/", "all"),
-    ("Pakistan Today", "pk", "https://www.pakistantoday.com.pk/category/business/feed/", "all"),
-    ("Mettis Global", "pk", "https://mettisglobal.news/feed", "all"),
     ("BBC", "intl", "https://feeds.bbci.co.uk/news/business/rss.xml", "all"),
-    ("CNN", "intl", "http://rss.cnn.com/rss/edition_business.rss", "all"),
-    ("CNN", "intl", "http://rss.cnn.com/rss/money_latest.rss", "all"),
+    ("CNN", "intl", "https://edition.cnn.com/business", "page"),          # CNN's RSS feeds no longer update: read the section page
     ("CNBC", "intl", "https://www.cnbc.com/id/100727362/device/rss/rss.html", "all"),
     ("CNBC", "intl", "https://www.cnbc.com/id/10000664/device/rss/rss.html", "all"),
     ("Bloomberg", "intl", "https://feeds.bloomberg.com/markets/news.rss", "all"),
-    ("Wall Street Journal", "intl", "https://feeds.a.dj.com/rss/RSSMarketsMain.xml", "all"),
     ("Financial Times", "intl", "https://www.ft.com/markets?format=rss", "all"),
     ("The Guardian", "intl", "https://www.theguardian.com/business/rss", "filter"),
     ("Al Jazeera", "intl", "https://www.aljazeera.com/xml/rss/all.xml", "filter"),
     ("MarketWatch", "intl", "https://feeds.marketwatch.com/marketwatch/topstories/", "all"),
-    ("Yahoo Finance", "intl", "https://finance.yahoo.com/rss/topstories", "all"),
     ("Investing.com", "intl", "https://www.investing.com/rss/news_14.rss", "all"),
     ("OilPrice", "intl", "https://oilprice.com/rss/main", "all"),
 ]
@@ -148,12 +142,30 @@ def parse_feed(xml_text):
     return items
 
 
+def parse_cnn(page, base="https://edition.cnn.com"):
+    """Headlines from a CNN section page: links whose address carries the date (/2026/12/16/business/...)."""
+    out, seen = [], set()
+    for m in re.finditer(r'<a[^>]+href="(/(\d{4})/(\d{2})/(\d{2})/[^"#?]+)"[^>]*>(.*?)</a>', page, re.S):
+        path, y, mo, d, inner = m.groups()
+        hl = re.search(r'class="container__headline-text"[^>]*>(.*?)<', inner, re.S)
+        title = html.unescape(re.sub(r"<[^>]+>", "", hl.group(1) if hl else inner)).strip()
+        title = re.sub(r"\s+", " ", title)
+        if len(title) < 25 or path in seen:
+            continue
+        seen.add(path)
+        when = dt.datetime(int(y), int(mo), int(d), 12, tzinfo=dt.timezone.utc)
+        out.append({"title": title, "link": base + path, "desc": "", "when": when})
+    return out
+
+
 def fetch(feed, session):
     name, region, url, keep = feed
     try:
         r = session.get(url, timeout=20)
         if r.status_code != 200:
             return feed, [], f"HTTP {r.status_code}"
+        if keep == "page":
+            return feed, parse_cnn(r.text), None
         return feed, parse_feed(r.text), None
     except Exception as e:
         return feed, [], str(e)[:120]
@@ -180,7 +192,7 @@ def collect(summary_path=None, hours=72, limit=300):
             tags = [n for n, rx in TAG_RE if rx.search(t)]
             if "Rupee" in tags and re.search(r"\b(Indian|Sri Lankan|Nepal\w*) rupee", t, re.I):
                 tags.remove("Rupee")
-            if keep == "filter" and not tags:
+            if keep in ("filter", "page") and not tags:
                 continue
             key = re.sub(r"\W+", "", t.lower())[:80]
             if key in seen:
