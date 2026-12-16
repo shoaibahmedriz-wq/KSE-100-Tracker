@@ -284,6 +284,50 @@ main.wrap{padding-top:26px;padding-bottom:60px}
 .sectbl tr[data-sector] td:first-child{box-shadow:inset 4px 0 0 var(--sc,transparent);font-weight:600}
 .co-head.sentb{border-radius:14px;padding:16px 20px;margin:6px 0 16px;background:linear-gradient(110deg,color-mix(in srgb,var(--mc) 14%,var(--surface)),var(--surface) 70%);border:1px solid color-mix(in srgb,var(--mc) 30%,var(--line))}
 .qpill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:20px;background:color-mix(in srgb,var(--mc) 18%,var(--surface));color:color-mix(in srgb,var(--mc) 75%,var(--ink));margin-left:8px;vertical-align:4px}
+
+/* ---------- clean layout ---------- */
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.pagehead h1{margin:0} .pagehead .lead{margin:4px 0 0;font-size:14px}
+.phr{display:flex;gap:8px;align-items:center} .phr select{min-width:260px}
+.sumcard{padding:0;margin-bottom:22px;overflow:hidden}
+.sumcard .mood{margin:0;border:0;border-radius:0;border-bottom:1px solid var(--line)}
+.stats{display:grid!important;grid-template-columns:repeat(4,1fr);gap:0!important;margin:0!important}
+.stats .st{padding:16px 20px;border-right:1px solid var(--line);cursor:pointer;transition:background .15s;position:relative}
+.stats .st:last-child{border-right:0} .stats .st:hover{background:var(--surface-2)}
+.stats .st .k{color:var(--ink-2);font-size:12.5px} .stats .st .v{font-size:26px;font-weight:700;margin:4px 0 2px;line-height:1.2} .stats .st .v small{font-size:15px;color:var(--ink-2);font-weight:500}
+.stats .st .s{color:var(--ink-2);font-size:12px}
+.stats .st.pos::after,.stats .st.neg::after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--up)} .stats .st.neg::after{background:var(--down)}
+.idxstrip{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:12px 20px;border-top:1px solid var(--line);background:var(--surface-2);font-size:13px;color:var(--ink-2)}
+.idxstrip b{color:var(--ink)} .idxstrip .lvl{font-size:18px;font-weight:700;color:var(--ink)}
+@media (max-width:820px){ .stats{grid-template-columns:1fr 1fr} .stats .st:nth-child(2){border-right:0} .stats .st:nth-child(-n+2){border-bottom:1px solid var(--line)} .phr select{min-width:0;width:100%} .phr{width:100%} }
+.cols2{gap:18px;margin-bottom:22px}
+.tcard>.hd{padding:10px 14px 10px 18px;min-height:52px}
+.psub{font-size:12px;color:var(--ink-2);margin:-4px 0 6px}
+.list.compact li{padding:9px 6px;gap:10px;align-items:center;flex-wrap:wrap}
+.list.compact .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list.compact .nm b em{font-style:normal;font-weight:400;color:var(--ink-2);font-size:12px;margin-left:4px}
+.list.compact .nm .one{display:block;color:var(--ink-2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list.compact .one span{display:inline!important}
+.list.compact .det span{white-space:normal!important;overflow:visible!important}
+.cols2{grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr))!important}
+body{overflow-x:hidden}
+.list.compact .rt{display:flex;align-items:center;gap:8px;flex:none}
+.list.compact .det{display:none;margin-top:6px;padding:8px 10px;border-left:3px solid var(--line);background:var(--surface-2);border-radius:0 6px 6px 0}
+.list.compact li.open .det{display:block} .list.compact li.open .nm .one{white-space:normal}
+.list.compact .det .rsn,.list.compact .det .why{display:block;font-size:12.5px;line-height:1.5;color:var(--ink);margin:2px 0}
+.list.compact .det .rsn i{font-style:normal;color:var(--ink-2)} .list.compact .det .why{color:var(--ink-2)}
+.list.compact .rk{flex:none;width:34px;font-weight:700;color:var(--ink-2);font-size:13px}
+.tg{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:6px;font-size:11.5px;padding:2px 7px;cursor:pointer}
+.tg:hover{color:var(--accent);border-color:var(--accent)} li.open .tg{background:var(--surface-2)}
+.card>.hd small{font-size:12.5px}
+.showall{margin-top:6px}
+.rkey{margin-top:4px}
+/* company page */
+.co-summary{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;align-items:start}
+.co-summary>.card{margin:0!important}
+@media (max-width:900px){ .co-summary{grid-template-columns:1fr} }
+.finsw{display:flex;align-items:center;gap:12px;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.finsw b{font-size:14px}
 </style>
 </head>
 <body>
@@ -542,12 +586,12 @@ function resultsHeat(all, q){
   S._rh=[all,q];
   const every=all.filter(r=>r.psx&&r.psx.pat!=null&&r.psx.patLY!=null&&r.psx.latest===q).sort((a,c)=>Math.abs(c.psx.pat)-Math.abs(a.psx.pat));
   if(every.length<4) return "";
-  const n=S.heatN??30, rows=n?every.slice(0,n):every;
+  const n=S.heatN??15, rows=n?every.slice(0,n):every;
   const sum=(rs,k)=>rs.reduce((t,r)=>t+r.psx[k],0), totAll=sum(every,"pat"), tot=sum(rows,"pat"), totLy=sum(rows,"patLY");
   const up=rows.filter(r=>r.psx.pat>r.psx.patLY).length;
   const val=r=>{const {pat:a,patLY:b}=r.psx; return b<0&&a>0?1:a<0&&b>0?-1:(a-b)/Math.abs(b||1);};
-  return `<div class="card" style="margin-bottom:22px" id="rHeatCard"><div class="hd">Results heatmap <small>${n?`the ${rows.length} biggest earners`:"all companies"}, grouped by sector · box size = quarterly profit · colour = change vs ${esc(q)} a year earlier</small><span style="margin-left:auto">${heatSwitch(n, every.length)}</span></div><div class="bd">
-    <div class="heatsum">${n?`These ${rows.length} companies earned <b>${money(tot)}</b>, <b>${fmt(tot/totAll*100,0)}%</b> of all KSE-100 profit · `:""}combined profit <b style="color:var(--${tot>=totLy?"up":"down"})">${profitChgText(tot,totLy)}</b> (${money(totLy)} → ${money(tot)}) · <b style="color:var(--up)">${up} up</b>, <b style="color:var(--down)">${rows.length-up} down</b></div>
+  return `<div class="card" style="margin-bottom:22px" id="rHeatCard"><div class="hd">Results heatmap <small>${n?`${rows.length} biggest earners`:"all companies"} · size = profit · colour = change vs a year earlier</small><span style="margin-left:auto">${heatSwitch(n, every.length)}</span></div><div class="bd">
+    <div class="heatsum">${n?`They earned <b>${money(tot)}</b>, <b>${fmt(tot/totAll*100,0)}%</b> of all KSE-100 profit · `:""}combined profit <b style="color:var(--${tot>=totLy?"up":"down"})">${profitChgText(tot,totLy)}</b> (${money(totLy)} → ${money(tot)}) · <b style="color:var(--up)">${up} up</b>, <b style="color:var(--down)">${rows.length-up} down</b></div>
     ${heatGroups(rows,{size:r=>Math.abs(r.psx.pat), val, cap:0.5, label:r=>`${money(r.psx.pat)} · ${profitChgText(r.psx.pat,r.psx.patLY)}`,
       tip:r=>`${r.sym} · ${r.name||""}\nProfit ${money(r.psx.pat)} vs ${money(r.psx.patLY)} a year earlier (${profitChgText(r.psx.pat,r.psx.patLY)})`,
       groupVal:rs=>{const a=sum(rs,"pat"),b=sum(rs,"patLY"); return b?(a-b)/Math.abs(b):null;}, groupLabel:rs=>profitChgText(sum(rs,"pat"),sum(rs,"patLY"))})}
@@ -636,7 +680,10 @@ function finKpis(d){
 }
 function finPanel(d){
   const g=groupData(d);
-  return `<div class="card"><div class="bd">${finKpis(d)}${finBoth(d)}${finQuarterly(d)}${finGroupQuarterly(g)}${finAnnual(d)}${finGroupAnnual(g)}
+  const gb=S.finBasis==="group"&&g;
+  return `<div class="card"><div class="bd">${finKpis(d)}${finBoth(d)}
+    <div class="finsw"><b>History</b>${g?`<span class="seg"><button data-finb="unc" class="${gb?"":"on"}">Company only</button><button data-finb="group" class="${gb?"on":""}">Group (consolidated)</button></span>`:`<span class="small muted">company only</span>`}</div>
+    ${gb?finGroupQuarterly(g)+finGroupAnnual(g):finQuarterly(d)+finAnnual(d)}
     <div class="acts"><button class="btn" data-copyfin>Copy figures</button><button class="btn" data-dlfin>Download CSV</button>${d.pdf?`<a class="btn" href="${esc(d.pdf)}" target="_blank" rel="noopener">Latest report (PDF)</a>`:""}</div></div></div>
     <p class="note">Company-only figures are PSX's published quarterly and annual numbers. Group (consolidated) figures are read from the company's own reports and shown only where they check out against PSX.</p>`;
 }
@@ -787,9 +834,16 @@ document.addEventListener("keydown", e=>{
 });
 document.addEventListener("click", e=>{
   if(e.target.closest("#qsBtn")) openPalette();
+  const fb=e.target.closest("[data-finb]"); if(fb){ S.finBasis=fb.dataset.finb; const y=scrollY; route(); scrollTo(0,y); }
   const c=e.target.closest("[data-copyfin]"), dl=e.target.closest("[data-dlfin]"), d=S.cache[(location.hash.match(/^#\/c\/([^/]+)/)||[])[1]];
   if(c&&d) copyFin(d,c); if(dl&&d) dlFin(d);
 });
+document.addEventListener("click", e=>{
+  const tg=e.target.closest("[data-tg]");
+  if(tg){ e.stopPropagation(); e.preventDefault(); const li=tg.closest("li"); li.classList.toggle("open"); tg.textContent=li.classList.contains("open")?"Hide ▴":"Why ▾"; return; }
+  const sw=e.target.closest("[data-sw]");
+  if(sw){ e.stopPropagation(); const c=sw.closest(".card"); c.querySelectorAll("[data-sw]").forEach(b=>b.classList.toggle("on",b===sw)); c.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==sw.dataset.sw); }
+}, true);
 /* ---------------- dividends ---------------- */
 const divName = e => e ? (e.kind==="final" ? `Final ${e.word||""}` : `${["","1st","2nd","3rd","4th"][Math.min(e.n||0,4)]||""} interim ${e.word||""}`).replace(/\s+/g," ").trim() : "";
 const rs = v => v==null ? "–" : "Rs "+fmt(v, v%1?2:0);
@@ -1034,10 +1088,11 @@ function profitMove(now, ly){
   return `Profit ${money(now)}, ${pctWord((now-ly)/ly)} from ${money(ly)}`;
 }
 const amtBadge = d => `<span class="amt ${d>=0?"up":"down"}">${d>=0?"+":"−"}${money(Math.abs(d))}</span>`;
+const cleanQuote = t => (t||"").replace(/^(?:[A-Z][A-Z'’&\-]+\s+){2,}(?=[A-Z][a-z])/,"");
 const reasonLines = r => {
   const out=[];
   if(r.driverText) out.push(`<span class="rsn"><i>Why:</i> ${esc(r.driverText)}</span>`);
-  if(r.reasonText&&r.reasonText.length) out.push(`<span class="rsn"><i>Company says:</i> “${esc(r.reasonText[0])}”</span>`);
+  if(r.reasonText&&r.reasonText.length) out.push(`<span class="rsn"><i>Company says:</i> “${esc(cleanQuote(r.reasonText[0]))}”</span>`);
   return out.join("") || whyLine(r);
 };
 const whyLine = r => r.why && /Rs/.test(r.why) && (!r.unc || r.unc.figures!=="Cumulative") ? `<span class="why">Main effects on profit: ${esc(r.why)}</span>` : "";
@@ -1103,14 +1158,15 @@ function rankingKey(open){
 function rankedCard(rows){
   const r = rows.filter(x=>x.rank!=null).sort((a,c)=>a.rank-c.rank);
   if(!r.length) return "";
-  const n = S.sector ? r.length : 10, top = r.slice(0,n), low = S.sector ? [] : r.slice(-5).reverse();
+  const top = r.slice(0, S.sector ? r.length : 10), low = S.sector ? [] : r.slice(-10).reverse();
   const line = x => { const q=x.psx||{}, sg=q.salesLY>0&&q.sales!=null?(q.sales-q.salesLY)/q.salesLY:null;
     return `${esc(profitMove(q.pat, q.patLY))}${sg!=null?` · sales ${pctWord(sg)}`:""}`; };
-  const li = x => `<li data-go="${esc(x.sym)}"><div class="nm"><b>#${S.sector?x.sectorRank:x.rank} ${esc(x.sym)} <span style="display:inline;font-weight:400;color:var(--ink-2);font-size:12px">${esc(x.name)}</span></b><span>${line(x)}</span></div><span class="small" style="white-space:nowrap">${fmt(x.score,0)} ${scoreBar(x.score)}</span></li>`;
-  return `<div class="card" style="margin-bottom:14px"><div class="hd">${S.sector?"Ranking in this sector":"Best financial performance"} <small>score out of 100 from profit growth, sales growth, margins and momentum · <a href="#" id="openKey">ranking key</a> · <a href="#/companies" id="seeRank">full ranking →</a></small></div>
-    <div class="bd" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:0 28px">
-      <ul class="list rich">${top.slice(0,Math.ceil(top.length/2)).map(li).join("")}</ul><ul class="list rich">${top.slice(Math.ceil(top.length/2)).map(li).join("")}</ul>
-      ${low.length?`<div class="small muted" style="grid-column:1/-1;margin:12px 0 0">Weakest</div><ul class="list rich">${low.slice(0,3).map(li).join("")}</ul><ul class="list rich">${low.slice(3).map(li).join("")}</ul>`:""}</div></div>`;
+  const li = x => `<li data-go="${esc(x.sym)}"><span class="rk">#${S.sector?x.sectorRank:x.rank}</span><div class="nm"><b>${esc(x.sym)} <em>${esc(x.name)}</em></b><span class="one">${line(x)}</span></div><div class="rt"><span class="small" style="white-space:nowrap">${fmt(x.score,0)} ${scoreBar(x.score)}</span></div></li>`;
+  S._rankTop=top; S._rankLow=low; S._rankLi=li;
+  const pane=(id,rows,on)=>`<div data-pane="${id}" ${on?"":"hidden"}><ul class="list compact" id="${id}">${rows.slice(0,5).map(li).join("")}</ul>${rows.length>5?`<button class="showall" data-more="${id}">Show all ${rows.length}</button>`:""}</div>`;
+  return `<div class="card tcard"><div class="hd"><span>${S.sector?"Ranking in this sector":"Financial performance rank"}</span>
+      <span class="seg" style="margin-left:auto">${low.length?`<button data-sw="rb" class="on">Best</button><button data-sw="rw">Weakest</button>`:""}</span></div>
+    <div class="bd"><div class="psub">score out of 100 · <a href="#" id="openKey">how it's scored</a> · <a href="#/companies" id="seeRank">full ranking →</a></div>${pane("rb",top,1)}${low.length?pane("rw",low,0):""}</div></div>`;
 }
 function overview(){
   const all0=S.data.companies, ix=S.data.index||{}, se0=ix.season||{};
@@ -1125,11 +1181,11 @@ function overview(){
     .sort((a,c)=>(/Check whether/.test(a.oneOffNote)?1:0)-(/Check whether/.test(c.oneOffNote)?1:0));
   const yields = all.filter(r=>r.div&&r.div.yield).sort((a,c)=>c.div.yield-a.div.yield);
   const divs = all.filter(r=>r.payout||(r.div&&r.div.latest&&r.div.latest.new)).sort((a,c)=>(c.announced||"").localeCompare(a.announced||"")||a.sym.localeCompare(c.sym));
-  const item = (r, right, sub, extra="") => `<li data-go="${esc(r.sym)}"><div class="nm"><b>${esc(r.sym)} <span style="display:inline;font-weight:400;color:var(--ink-2);font-size:12px">${esc(r.name)}</span></b><span>${sub}</span>${extra}</div>${right}</li>`;
+  const item = (r, right, sub, extra="") => `<li data-go="${esc(r.sym)}"><div class="nm"><b>${esc(r.sym)} <em>${esc(r.name)}</em></b><span class="one">${sub}</span>${extra?`<div class="det">${extra}</div>`:""}</div><div class="rt">${right}${extra?`<button class="tg" data-tg title="Show why">Why ▾</button>`:""}</div></li>`;
   const moverItem = m => item(m.r, amtBadge(m.d), esc(profitMove(m.now, m.ly)), reasonLines(m.r));
   const ooItem = r => { const t=oneOffText(r.oneOffNote); const k=(ONE_OFF_KIND.find(([re])=>re.test(r.oneOffNote))||[0,"One-off"])[1];
     const spotted=/Check whether|Tax rate moved/.test(r.oneOffNote);
-    const said = spotted && r.reasonText && r.reasonText.length ? `<span class="rsn"><i>Company says:</i> “${esc(r.reasonText[0])}”</span>` : "";
+    const said = spotted && r.reasonText && r.reasonText.length ? `<span class="rsn"><i>Company says:</i> “${esc(cleanQuote(r.reasonText[0]))}”</span>` : "";
     return item(r, "", `<span class="lbl">${esc(k)}:</span> ${esc(t)}`, (spotted?`<span class="why">Spotted from the figures, not stated as a one-off by the company</span>`:"")+said); };
   const divItem = r => { const v=r.div||{}, L=v.latest;
     const main = L ? `${esc(divName(L))}: <b>${rs(L.dps)}</b> per share${L.new?" (just declared)":""}` : esc(divText(r.payout, r.fv));
@@ -1138,39 +1194,37 @@ function overview(){
   const listCard = (title, sub, rows, fn, n, id) => `<div class="card ${{lr:"sent-up",lf:"sent-dn",lo:"sent-nt",ld:"sent-up"}[id]||""}"><div class="hd">${title} <small>${sub}</small></div><div class="bd"><ul class="list rich" id="${id}">${rows.slice(0,n).map(fn).join("")||'<li class="muted">None</li>'}</ul>${rows.length>n?`<button class="showall" data-more="${id}">Show all ${rows.length}</button>`:""}</div></div>`;
   const t = PRIVATE()? ix.tech : null;
   const cmp = se.quarter ? `${esc(se.quarter)} vs ${esc(se.compare)}` : "";
+  const stat=(k,v,sub,nav,cls="")=>`<div class="st ${cls}" data-nav="${nav}" title="Click to see these companies"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
+  const tabsCard=(id, title, panes)=>`<div class="card tcard" id="${id}"><div class="hd"><span>${title}</span>${panes.length>1?`<span class="seg" style="margin-left:auto">${panes.map((p,i)=>`<button data-sw="${p.id}" class="${i?"":"on"}">${p.t}</button>`).join("")}</span>`:`<small style="margin-left:auto">${panes[0].rows.length} found</small>`}</div>
+     <div class="bd">${panes.map((p,i)=>`<div data-pane="${p.id}" ${i?"hidden":""}>${p.sub?`<div class="psub">${p.sub}</div>`:""}<ul class="list compact" id="${p.id}">${p.rows.slice(0,5).map(p.fn).join("")||'<li class="muted">None</li>'}</ul>${p.rows.length>5?`<button class="showall" data-more="${p.id}">Show all ${p.rows.length}</button>`:""}</div>`).join("")}</div></div>`;
   $("#app").innerHTML = `
-    <h1>${se.quarter?`Results for ${esc(se.quarter)}`:"KSE-100 results"}</h1>
-    <p class="lead">${se.quarter?`How ${S.sector?`the ${esc(S.sector.toLowerCase())} companies in the KSE-100`:"the KSE-100 companies"} did in ${esc(se.quarter)} compared with ${esc(se.compare)} (company-only figures).`:""}</p>
-    <div class="filters" style="display:flex;gap:10px;align-items:center;margin:0 0 16px">
-      <label for="ovSector" class="small muted">Sector</label>
-      <select id="ovSector"><option value="">All sectors (${all0.length} companies)</option>${sectors.map(x=>`<option value="${esc(x)}" ${x===S.sector?"selected":""}>${esc(x)} (${all0.filter(r=>r.sector===x).length})</option>`).join("")}</select>
-      ${S.sector?`<button class="showall" id="ovClear" style="padding:0">Show all sectors</button>`:""}
+    <div class="pagehead"><div><h1>${se.quarter?`Results for ${esc(se.quarter)}`:"KSE-100 results"}</h1>
+      <p class="lead">${S.sector?esc(S.sector)+" companies · ":""}${cmp?`${cmp} · company-only figures`:""}</p></div>
+      <div class="phr"><select id="ovSector" aria-label="Sector"><option value="">All sectors (${all0.length})</option>${sectors.map(x=>`<option value="${esc(x)}" ${x===S.sector?"selected":""}>${esc(x)} (${all0.filter(r=>r.sector===x).length})</option>`).join("")}</select>
+      ${S.sector?`<button class="showall" id="ovClear">✕ Clear</button>`:""}</div></div>
+    <div class="card sumcard">
+      ${seasonMood(se)}
+      <div class="stats big">
+        ${stat("Companies reported", `${se.reported??"–"}<small> / ${all.length}</small>`, `for ${esc(se.quarter||"the latest quarter")}`, "all")}
+        ${stat("Combined profit", patChg({pat:se.pat, patLY:se.patLy, patYoY:se.patGrowth}), `${money(se.pat)} vs ${money(se.patLy)}`, "sectors", se.patGrowth>=0?"pos":"neg")}
+        ${stat("Combined sales", chg(se.salesGrowth), "same companies", "sectors", se.salesGrowth>=0?"pos":"neg")}
+        <div class="st" title="Click a number"><div class="k">Profit up / down</div><div class="v"><span style="color:var(--up);cursor:pointer" data-nav="up">${se.up??"–"}</span><small> / </small><span style="color:var(--down);cursor:pointer" data-nav="down">${se.down??"–"}</span></div><div class="s">companies · click a number</div></div>
+      </div>
+      ${t?`<div class="idxstrip"><b>KSE-100</b><span class="lvl">${fmt(ix.liveLevel??t.close,0)}</span><span class="badge ${t.trend==="Uptrend"?"ok":t.trend==="Downtrend"?"warn":""}">${esc(t.trend||"")}</span>
+        ${["1M","YTD","1Y"].map(k=>`<span>${k==="YTD"?"YTD":k==="1M"?"1M":"1Y"} ${chg(t.returns?.[k]?.value)}</span>`).join("")}${ix.pe?`<span>P/E ${fmt(ix.pe,1)}x</span>`:""}<a href="#/market" style="margin-left:auto">Market view →</a></div>`:""}
     </div>
-    ${seasonMood(se)}
-    <div class="big">
-      <div class="card" data-nav="all" title="See these companies"><div class="k">Companies reported <span class="go">→</span></div><div class="v">${se.reported??"–"}<span class="muted" style="font-size:16px"> / ${all.length}</span></div><div class="s">for ${esc(se.quarter||"the latest quarter")}</div></div>
-      <div class="card ${se.patGrowth>=0?"pos":"neg"}" data-nav="sectors" title="See each sector"><div class="k">Combined profit <span class="go">by sector →</span></div><div class="v">${patChg({pat:se.pat, patLY:se.patLy, patYoY:se.patGrowth})}</div><div class="s">${se.pat<0?"Loss of "+money(-se.pat):money(se.pat)} vs ${se.patLy<0?"loss of "+money(-se.patLy):money(se.patLy)}${S.sector?` · ${se.withLy} ${se.withLy===1?"company":"companies"}`:""}</div></div>
-      <div class="card ${se.salesGrowth>=0?"pos":"neg"}" data-nav="sectors" title="See each sector"><div class="k">Combined sales <span class="go">by sector →</span></div><div class="v">${chg(se.salesGrowth)}</div><div class="s">same companies</div></div>
-      <div class="card ${(se.up||0)>=(se.down||0)?"pos":"neg"}" data-nav="up" title="Click the green number for companies whose profit rose, the red one for those whose profit fell"><div class="k">Profit up / down <span class="go">→</span></div><div class="v"><span style="color:var(--up)" data-nav="up">${se.up??"–"}</span> <span class="muted" style="font-size:18px">/</span> <span style="color:var(--down)" data-nav="down">${se.down??"–"}</span></div><div class="s">companies · click a number</div></div>
-    </div>
-    ${t?`<div class="card" style="margin-bottom:22px"><div class="hd">KSE-100 index <small>${PRIVATE()?"close on "+dateTxt(t.asOf):""}</small> <a href="#/market" style="margin-left:auto;font-weight:400" class="small">Full market view →</a></div><div class="bd" style="display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center">
-      <span class="idx-level">${fmt(ix.liveLevel??t.close,0)}</span><span class="badge ${t.trend==="Uptrend"?"ok":t.trend==="Downtrend"?"warn":""}">${esc(t.trend||"")}</span>
-      ${["1M","YTD","1Y"].map(k=>`<span class="small muted">${k==="YTD"?"Year to date":k==="1M"?"1 month":"1 year"} ${chg(t.returns?.[k]?.value)}</span>`).join("")}
-      ${ix.pe?`<span class="small muted">P/E ${fmt(ix.pe,1)}x</span>`:""}</div></div>`:""}
     ${se.quarter?resultsHeat(all, se.quarter):""}
-    ${rankedCard(all)}
-    ${rankingKey(false)}
     <div class="cols2">
-      ${listCard("Biggest profit increases", `by rupee amount · ${cmp}`, risers, moverItem, 6, "lr")}
-      ${listCard("Biggest profit falls", `by rupee amount · ${cmp}`, fallers, moverItem, 6, "lf")}
-      ${listCard("One-off items", "what happened and its effect on profit", oneoffs, ooItem, 6, "lo")}
-      ${PRIVATE() ? listCard("Highest dividend yield", "last 12 months' dividends ÷ current price", yields, divItem, 6, "ld")
-                  : listCard("Dividends declared", "with the latest results, newest first · yields show when prices are on", divs, divItem, 6, "ld")}
+      ${rankedCard(all)}
+      ${tabsCard("tcMove","Profit movers",[{id:"lr",t:"Biggest increases",rows:risers,fn:moverItem,sub:`by rupee amount · ${cmp}`},{id:"lf",t:"Biggest falls",rows:fallers,fn:moverItem,sub:`by rupee amount · ${cmp}`}])}
+      ${tabsCard("tcOne","One-off items",[{id:"lo",t:"All",rows:oneoffs,fn:ooItem,sub:"what happened and its effect on profit"}])}
+      ${tabsCard("tcDiv","Dividends",PRIVATE()&&yields.length?[{id:"ld",t:"Highest yield",rows:yields,fn:divItem,sub:"last 12 months' dividends ÷ current price"},{id:"ldn",t:"Just declared",rows:divs,fn:divItem,sub:"with the latest results"}]:[{id:"ld",t:"Just declared",rows:divs,fn:divItem,sub:"with the latest results, newest first"}])}
     </div>
+    ${rankingKey(false)}
     ${PRIVATE()?"":`<p class="note">${NOTICE_PUBLIC}</p>`}`;
-  const all2 = {lr:[risers,moverItem], lf:[fallers,moverItem], lo:[oneoffs,ooItem], ld:[PRIVATE()?yields:divs,divItem]};
+  const all2 = {lr:[risers,moverItem], lf:[fallers,moverItem], lo:[oneoffs,ooItem], ld:[PRIVATE()?yields:divs,divItem], ldn:[divs,divItem], rb:[S._rankTop||[],S._rankLi], rw:[S._rankLow||[],S._rankLi]};
   const bind = () => document.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
-  document.querySelectorAll(".big [data-nav]").forEach(el=>el.onclick=e=>{ e.stopPropagation(); const n=el.dataset.nav;
+  document.querySelectorAll(".stats [data-nav]").forEach(el=>el.onclick=e=>{ e.stopPropagation(); const n=el.dataset.nav;
     if(n==="sectors"){ location.hash="#/sectors"; return; } S.chip=n; S.sort={key:S.sector?"sectorRank":"rank",dir:1}; location.hash="#/companies"; });
   if($("#openKey")) $("#openKey").onclick=e=>{e.preventDefault(); const k=document.querySelector(".rkey"); k.open=true; k.scrollIntoView({behavior:"smooth",block:"start"});};
   if($("#seeRank")) $("#seeRank").onclick=()=>{S.sort={key:"rank",dir:1};};
@@ -1476,7 +1530,7 @@ async function company(sym, tab){
   if(PRIVATE()&&d.tech) sumBullets.push(`Share price Rs ${fmt(d.tech.close,2)} (close ${dateTxt(d.tech.asOf)}), trend: ${esc((d.tech.trend||"").toLowerCase())}${d.fund?.pe?`, P/E ${fmt(d.fund.pe,1)}x`:""}.`);
   if(d.stale) sumBullets.push(`<span class="badge warn">Old data</span> PSX has no recent results for this company.`);
   let body="";
-  if(tab==="summary") body=rankCard(d)+divCard(d)+`<div class="card glance" style="margin-top:14px">
+  if(tab==="summary") body=`<div class="card glance">
       <div class="nums">${u?`<div class="small muted">${esc(u.period||"")} vs ${esc(u.cmpPeriod||"")} · company only</div>
         <div class="num"><b>Revenue</b><span>${money(u.rev)}</span>${chg(u.revYoY)}</div>
         <div class="num"><b>Profit after tax</b><span>${money(u.pat)}</span>${patChg(u)}</div>
@@ -1485,7 +1539,8 @@ async function company(sym, tab){
       <div class="txt"><b>In short</b><ul>${sumBullets.map(x=>`<li>${x}</li>`).join("")}</ul>
         <div class="small muted" style="margin-top:12px">${esc(d.period||"")}${d.announced?` · filed ${dateTxt(d.announced)}`:""}${latest?.url?` · <a href="${esc(latest.url)}" target="_blank" rel="noopener">Open report (PDF)</a>`:""}</div></div></div>
     <div class="grid3" style="margin-top:14px;margin-bottom:4px">${chartCard("Sales","sales",d.quarterly,"Rs million")}${chartCard("Profit after tax","pat",d.quarterly,"Rs million")}${chartCard("Earnings per share","eps",d.quarterly,"Rs")}</div>
-    ${d.quarterly&&(d.quarterly.derived.some(Boolean)||(d.quarterly.missing||[]).some(Boolean))?`<p class="note" style="margin-top:0">Quarterly figures as published by PSX (company only). * = worked out as full year minus the first three quarters. Empty slots = not published by PSX.</p>`:""}`;
+    ${d.quarterly&&(d.quarterly.derived.some(Boolean)||(d.quarterly.missing||[]).some(Boolean))?`<p class="note" style="margin-top:0">Quarterly figures as published by PSX (company only). * = worked out as full year minus the first three quarters. Empty slots = not published by PSX.</p>`:""}
+    <div class="co-summary">${rankCard(d)}${divCard(d)}</div>`;
   else if(tab==="fin") body=finPanel(d);
   else if(tab==="results" && !(latest?.rows?.Unconsolidated?.length || latest?.rows?.Consolidated?.length)) body=psxOnlyCard(d);
   else if(tab==="results") body=`${d.check==="psx-corrected"?`<div class="alert" style="margin-bottom:14px">These figures were read from the PDF but differ from PSX, so treat them as reference only.</div>`:""}<div class="grid2">${stmtCard(latest,"Unconsolidated","unc","company only")}${stmtCard(latest,"Consolidated","con","group")}</div>`;
