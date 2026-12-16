@@ -78,6 +78,12 @@ table.parts td{padding:6px 8px;border-bottom:1px solid var(--line)} table.parts{
 .rng{display:flex;gap:6px} .rng .chip2{padding:3px 10px;font-size:12px}
 .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:var(--surface-2);color:var(--ink-2);margin-left:4px;font-weight:600}
 .tag.up{background:var(--up-bg,#e8f5ec);color:var(--up)} .tag.down{background:var(--down-bg,#fdecec);color:var(--down)} .tag.warn{background:#fff4d6;color:#8a6100}
+.fl-up{animation:flup 1.6s ease-out} .fl-dn{animation:fldn 1.6s ease-out} .fl{animation:flnt 1.2s ease-out}
+@keyframes flup{0%{background:rgba(22,163,74,.22)}100%{background:transparent}}
+@keyframes fldn{0%{background:rgba(220,38,38,.20)}100%{background:transparent}}
+@keyframes flnt{0%{opacity:.55}100%{opacity:1}}
+[data-lv]{border-radius:4px;transition:color .3s}
+#idxIntra,#intra{min-height:200px} #candle{min-height:360px}
 .lockbtn{margin-left:8px;border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
 .unlock-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50}
 .unlock{width:min(380px,92vw);padding:20px}
@@ -380,11 +386,53 @@ async function pollLive(force){
       r=await fetch(raw+"?t="+Date.now(),{cache:"no-store"}).catch(()=>null); if(!r||!r.ok) return;
     }
     const txt=await r.text(); if(txt===S.liveRaw) return; S.liveRaw=txt;
+    const first=!S.live;
     S.live=await openVaultBox(JSON.parse(txt), S.pw); applyLive();
-    const busy=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
-    if(!busy){ const y=scrollY; lockUI(); route(); setTimeout(()=>scrollTo(0,y),40); } else lockUI();
+    if(first){ const y=scrollY; lockUI(); route(); setTimeout(()=>scrollTo(0,y),40); }   // first live data: draw once
+    else liveRefresh();                                                                   // afterwards: patch in place
   }catch(e){}
 }
+// ---- smooth live updates: change only what moved, with a soft highlight ----
+function setLive(el, html, dir){
+  if(!el || el.innerHTML===html) return;
+  el.innerHTML=html; el.classList.remove("fl-up","fl-dn","fl"); void el.offsetWidth;
+  el.classList.add(dir>0?"fl-up":dir<0?"fl-dn":"fl");
+}
+const lvHtml = (kind, r) => kind==="price" ? (r.price!=null?fmt(r.price, r.price<100?2:1):"–")
+  : kind==="chg" ? (r.dayChg!=null?`${r.dayChg>=0?"+":""}${fmt(r.dayChg*100,2)}% today`:"")
+  : kind==="vol" ? (r.volume!=null?fmtVol(r.volume):"–")
+  : kind==="pace" ? (paceX(r)!=null?(sessionFrac()<0.99?`pace ${fmt(paceX(r),1)}× normal`:`${fmt(paceX(r),1)}× normal`):"")
+  : kind==="chgchip" ? chg(r.dayChg) : "";
+function patchLiveCells(){
+  const by=Object.fromEntries((S.data.companies||[]).map(r=>[r.sym,r]));
+  document.querySelectorAll("[data-lv]").forEach(el=>{
+    const r=by[el.dataset.sym]; if(!r) return;
+    const k=el.dataset.lv, val=k==="price"?r.price:k==="vol"?r.volume:null, old=el.dataset.v!=null?+el.dataset.v:null;
+    setLive(el, lvHtml(k,r), val!=null&&old!=null ? Math.sign(val-old) : 0);
+    if(val!=null) el.dataset.v=val;
+  });
+}
+function patchBlocks(fresh, ids){
+  const tmp=document.createElement("div"); tmp.innerHTML=fresh;
+  for(const id of ids){ const now=document.getElementById(id), nxt=tmp.querySelector("#"+id); if(now&&nxt&&now.innerHTML!==nxt.innerHTML) setLive(now, nxt.innerHTML, 0); }
+  document.querySelectorAll("#app [data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
+}
+function liveRefresh(){
+  const b=document.querySelector(".livebadge"); if(b) b.outerHTML=liveBadge(); else lockUI();
+  patchLiveCells();
+  const h=location.hash||"#/";
+  if(h.startsWith("#/market")){
+    patchBlocks(todayMarket(), ["lmHead","lmBreadth","lmLists"]);
+    const I=intraday(), lv=(S.data.index||{}).live;
+    if($("#idxIntra")&&I&&I.idx&&I.idx.some(v=>v!=null)) intradayChart($("#idxIntra"), I.t, I.idx, null, lv&&lv.level!=null&&lv.change!=null?lv.level-lv.change:null, "KSE-100 index today");
+  } else if(/^#\/c\/[^/]+\/tech/.test(h) && S.curChart){
+    const d=S.curChart.d, row=(S.data.companies||[]).find(r=>r.sym===d.sym)||{}, live=liveBar(d.sym,row);
+    if($("#todayHdr")&&live) setLive($("#todayHdr"), todayText(live), 0);
+    if($("#candle")) candleChart($("#candle"), S.curChart.c, S.rng||130, live);
+    const I=intraday(); if(I&&I.px&&I.px[d.sym]&&$("#intra")) intradayChart($("#intra"), I.t, I.px[d.sym], I.vol[d.sym], S.curChart.prev, `${d.sym} share price today (Rs)`);
+  }
+}
+const todayText = live => `${esc(dateTxt(live.d))} · open ${fmt(live.o,2)} · high ${fmt(live.h,2)} · low ${fmt(live.l,2)} · last <b>${fmt(live.c,2)}</b>`;
 function applyLive(){
   const L=S.live; if(!L||!S.data) return;
   const today=pktNow().toISOString().slice(0,10);
@@ -487,7 +535,7 @@ function priceActionCard(d){
       <span class="rng" style="margin-left:auto">${ranges.map(([k,n])=>`<button class="chip2 ${(S.rng||130)===n?"on":""}" data-rng="${n}">${k}</button>`).join("")}</span></div>
     <div class="bd"><div class="legend"><span style="--c:var(--up)">Up day</span><span style="--c:var(--down)">Down day</span><span style="--c:var(--unc)">50-day average</span><span style="--c:var(--con)">200-day average</span><span style="--c:var(--ink-2)">Volume</span></div>
       <div class="chart" id="candle" style="position:relative"></div></div></div>
-    <div class="card" style="margin-bottom:14px"><div class="hd">Today <small>${live?`${esc(dateTxt(live.d))} · open ${fmt(live.o,2)} · high ${fmt(live.h,2)} · low ${fmt(live.l,2)} · last ${fmt(live.c,2)}`:"updates every ~5 minutes while the market is open"}</small></div><div class="bd"><div id="intra"></div></div></div>
+    <div class="card" style="margin-bottom:14px"><div class="hd">Today <small id="todayHdr">${live?todayText(live):"updates every minute or two while the market is open"}</small></div><div class="bd"><div id="intra"></div></div></div>
     <div class="card" style="margin-bottom:14px"><div class="hd">Volume and price action <small>from daily closing data</small></div><div class="bd"><div class="kpis">${kpis}</div>
       ${spikes?`<div class="sec" style="margin-top:14px">Unusual volume in the last 3 months <span class="muted small">(at least 2× the previous 20-day average)</span></div><ul class="list">${spikes}</ul>`:""}</div></div>`;
 }
@@ -500,6 +548,7 @@ async function mountPriceAction(d){
   document.querySelectorAll("[data-rng]").forEach(b=>b.onclick=()=>{S.rng=+b.dataset.rng; document.querySelectorAll("[data-rng]").forEach(x=>x.classList.toggle("on",x===b)); draw();});
   const I=intraday();
   const prevClose = (()=>{ for(let i=c.d.length-1;i>=0;i--) if(!I||c.d[i]<I.date) return c.c[i]; return null; })();
+  S.curChart = {d, c, prev: prevClose};
   if(I&&I.px&&I.px[d.sym]) intradayChart($("#intra"), I.t, I.px[d.sym], I.vol[d.sym], prevClose, `${d.sym} share price today (Rs)`);
   else $("#intra").innerHTML='<div class="muted small">No price updates yet today. During market hours this fills in every ~5 minutes.</div>';
 }
@@ -676,8 +725,8 @@ const BASE_COLS = [
   {k:"flags", t:"Notes", l:1, f:r=>[r.oneOff?`<span class="flag" title="${esc(r.oneOffNote||"")}">⚑ One-off</span>`:"", r.payout?`<span class="badge ok" title="${esc(r.payout)}">Dividend</span>`:"", r.stale?'<span class="badge warn">Old data</span>':""].join(" ")},
 ];
 const PRIV_COLS = [
-  {k:"price", t:"Price (Rs)", f:r=>r.price!=null?`${fmt(r.price, r.price<100?2:1)}<span class="sub2">${r.dayChg!=null?`${r.dayChg>=0?"+":""}${fmt(r.dayChg*100,2)}% today`:""}</span>`:"–"},
-  {k:"volume", t:"Volume today", f:r=>r.volume!=null?`${fmtVol(r.volume)}<span class="sub2">${paceX(r)!=null?(sessionFrac()<0.99?`pace ${fmt(paceX(r),1)}× normal`:`${fmt(paceX(r),1)}× normal`):""}</span>`:'<span class="muted small">–</span>'},
+  {k:"price", t:"Price (Rs)", f:r=>r.price!=null?`<span data-lv="price" data-sym="${esc(r.sym)}" data-v="${r.price}">${lvHtml("price",r)}</span><span class="sub2" data-lv="chg" data-sym="${esc(r.sym)}">${lvHtml("chg",r)}</span>`:"–"},
+  {k:"volume", t:"Volume today", f:r=>r.volume!=null?`<span data-lv="vol" data-sym="${esc(r.sym)}" data-v="${r.volume}">${lvHtml("vol",r)}</span><span class="sub2" data-lv="pace" data-sym="${esc(r.sym)}">${lvHtml("pace",r)}</span>`:'<span class="muted small">–</span>'},
   {k:"div.yield", t:"Dividend yield", f:r=>r.div&&r.div.yield!=null?`<b>${fmt(r.div.yield*100,1)}%</b>`:'<span class="muted small">–</span>'},
   {k:"fromHigh", t:"From 52-week high", f:r=>r.fromHigh!=null?pct1(r.fromHigh):"–"},
   {k:"pe", t:"P/E", f:r=>r.pe?fmt(r.pe,1)+"x":"–"},
@@ -841,15 +890,15 @@ function todayMarket(){
   const ptsLi=r=>`<li data-go="${esc(r.sym)}"><div class="nm">${nm(r)}<span>${chg(r.dayChg)} · ${money(val(r)/1e6)} traded</span></div><b style="color:var(--${r.idxPts>0?"up":"down"});white-space:nowrap">${r.idxPts>0?"+":""}${fmt(r.idxPts,1)} pts</b></li>`;
   const card=(title,sub,body)=>`<div class="card"><div class="hd">${title} <small>${sub}</small></div><div class="bd">${body}</div></div>`;
   const pct=lv.level&&lv.change!=null?lv.change/(lv.level-lv.change):null;
-  return `<div class="card" style="margin-bottom:14px"><div class="hd">KSE-100 today <small>${esc((S.data.priceAsOf||"").slice(11,16))} · PSX data ~5 min delayed · this page refreshes itself</small></div><div class="bd">
-      <div style="display:flex;flex-wrap:wrap;gap:10px 26px;align-items:baseline;margin-bottom:10px">
+  return `<div class="card" style="margin-bottom:14px"><div class="hd">KSE-100 today <small>PSX data ~5 min delayed · updates by itself every minute or two</small></div><div class="bd">
+      <div id="lmHead" style="display:flex;flex-wrap:wrap;gap:10px 26px;align-items:baseline;margin-bottom:10px">
         ${lv.level?`<span class="idx-level">${fmt(lv.level,2)}</span><span style="font-size:18px;color:var(--${lv.change>=0?"up":"down"})"><b>${lv.change>=0?"+":""}${fmt(lv.change,2)}</b> pts ${chg(pct)}</span>`:""}
         ${lv.high?`<span class="muted">Day range <b>${fmt(lv.low,0)} – ${fmt(lv.high,0)}</b></span>`:""}
         <span class="muted">Value traded <b>${money(turnover/1e6)}</b> <span class="small">(KSE-100 stocks)</span></span></div>
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="bar" style="flex:1;max-width:420px"><i style="width:${up/rows.length*100}%;background:var(--up)"></i><i style="width:${flat/rows.length*100}%;background:var(--line)"></i><i style="width:${dn/rows.length*100}%;background:var(--down)"></i></div>
+      <div id="lmBreadth" style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="bar" style="flex:1;max-width:420px"><i style="width:${up/rows.length*100}%;background:var(--up)"></i><i style="width:${flat/rows.length*100}%;background:var(--line)"></i><i style="width:${dn/rows.length*100}%;background:var(--down)"></i></div>
         <span class="small"><b style="color:var(--up)">${up} up</b> · ${flat} unchanged · <b style="color:var(--down)">${dn} down</b></span></div>
       <div id="idxIntra"></div></div></div>
-    <div class="cols2" style="margin-bottom:14px">
+    <div class="cols2" id="lmLists" style="margin-bottom:14px">
       ${card("Moving the index","points each stock added or took away today",`<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 18px"><ul class="list">${pushUp.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul><ul class="list">${pushDn.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul></div>`)}
       ${card("Unusual volume","trading at 2× or more its normal pace, at least Rs 20m traded",`<ul class="list rich">${spikes.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||`<li class="muted">${sessionFrac()<0.15?"Shown after the first hour of trading":"Nothing unusual so far today"}</li>`}</ul>`)}
       ${card("Biggest gainers","stocks with at least Rs 10m traded",`<ul class="list rich">${gain.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||'<li class="muted">None</li>'}</ul>`)}
