@@ -29,6 +29,7 @@ jobs:
       TZ: Asia/Karachi
       PORTAL_MODE: vault                                  # results public; prices only in encrypted files
       PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD || secrets.SHOAIB }}   # your password (Settings > Secrets > Actions)
+      INTRADAY_FILE: ${{ github.workspace }}/.intraday/kse_intraday.enc
     steps:
       - uses: actions/checkout@v5
         with:
@@ -56,6 +57,14 @@ jobs:
           if [ "${{ steps.mode.outputs.mode }}" = "full" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr; fi
           pip install -q -r requirements.txt
 
+      - name: Today's price snapshots so far
+        if: steps.mode.outputs.mode != 'page'
+        uses: actions/cache/restore@v4
+        with:
+          path: .intraday
+          key: intraday-${{ github.run_id }}
+          restore-keys: intraday-
+
       - name: Fetch results from PSX
         id: scrape
         if: steps.mode.outputs.mode == 'full'
@@ -67,6 +76,14 @@ jobs:
         if: steps.mode.outputs.mode == 'quick'
         run: python scraper/kse100_tracker.py --site-only
         continue-on-error: true
+
+      - name: Keep the snapshots for the next run
+        if: steps.scrape.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .intraday
+          key: intraday-${{ github.run_id }}
 
       - name: Save data to the repository
         if: (steps.scrape.outcome == 'success' || steps.rebuild.outcome == 'success')

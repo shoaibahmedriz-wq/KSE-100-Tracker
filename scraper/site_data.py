@@ -1030,6 +1030,13 @@ def write_site_data(state, out_dir: Path):
             r["retYtd"] = ((t.get("returns") or {}).get("YTD") or {}).get("value")
             r["fromHigh"] = (t.get("high52") or {}).get("fromHigh")
             r["priceAsOf"] = t.get("asOf")
+            r["avgVol20"] = t.get("avgVol20")
+            r["upDown20"] = t.get("upDownVol20")
+            r["break20"] = t.get("break20")
+            r["streak"] = t.get("streak")
+        live_vol = cinfo.get(r["sym"], {}).get("volume")
+        r["volume"] = live_vol
+        r["volX"] = (live_vol / t["avgVol20"]) if (t and live_vol and t.get("avgVol20")) else None
         if _portal_mode() != "private":
             for k in ("price", "mcap", "weight", "tech"):
                 d.pop(k, None)
@@ -1047,7 +1054,8 @@ def write_site_data(state, out_dir: Path):
     if mode != "private":
         # public website: no PSX market data (prices, index levels, volumes, market values, P/E)
         for r in rows:
-            for k in ("price", "dayChg", "mcap", "weight", "pe", "sectorPe", "trend", "rsi", "ret1m", "retYtd", "fromHigh", "priceAsOf"):
+            for k in ("price", "dayChg", "mcap", "weight", "pe", "sectorPe", "trend", "rsi", "ret1m", "retYtd", "fromHigh", "priceAsOf",
+                      "volume", "volX", "avgVol20", "upDown20", "break20", "streak"):
                 r.pop(k, None)
         for k in ("tech", "liveChangePts", "liveLevel", "prevClose", "prevCloseDate", "breadth", "aboveSma50", "aboveSma200",
                   "withSma200", "withTech", "trendCounts", "rsiHigh", "rsiLow", "topUp", "topDown", "pe", "peMedian",

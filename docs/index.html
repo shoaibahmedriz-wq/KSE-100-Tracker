@@ -73,6 +73,9 @@ table.parts td{padding:6px 8px;border-bottom:1px solid var(--line)} table.parts{
 .big .card .go{font-size:12px;color:var(--accent,#1a5fd0);opacity:0;transition:opacity .12s} .big .card:hover .go{opacity:1}
 .divbar{display:inline-block;position:relative;width:160px;height:10px;background:var(--surface-2);border-radius:5px;vertical-align:middle}
 .divbar i{position:absolute;top:0;height:100%;border-radius:5px} .divbar:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--ink-2);opacity:.4}
+.livebadge{font-size:12.5px;color:var(--ink-2)} .livebadge.on{color:var(--up);font-weight:600}
+.ctip{position:absolute;display:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 6px 16px rgba(0,0,0,.12);pointer-events:none;min-width:200px}
+.rng{display:flex;gap:6px} .rng .chip2{padding:3px 10px;font-size:12px}
 .lockbtn{margin-left:8px;border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
 .unlock-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50}
 .unlock{width:min(380px,92vw);padding:20px}
@@ -229,6 +232,10 @@ const VAULT_KEY = "kse100.pw";
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function openVault(pw){
   const box = await fetch("data/vault.enc?v="+Date.now()).then(r=>{ if(!r.ok) throw new Error("none"); return r.json(); });
+  S.vaultSig = box.iv+box.data.length;
+  return openVaultBox(box, pw);
+}
+async function openVaultBox(box, pw){
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
   const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(box.salt), iterations:box.iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
   const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(box.iv)}, key, b64(box.data));   // throws on a wrong password
@@ -242,9 +249,9 @@ async function getJSON(path){                       // private bundle first, the
 function lockUI(){
   const btn = S.vault ? `<button class="lockbtn" id="lockBtn" title="Hide prices and forget the password on this device">🔓 Prices on</button>`
                       : `<button class="lockbtn" id="unlockBtn" title="Show prices and technical analysis (owner only)">🔒 Show prices</button>`;
-  $("#meta").innerHTML = `${PRIVATE()?"<b>Private view</b> · ":""}Updated ${esc(dtTime(S.data.generated))} ${btn}`;
+  $("#meta").innerHTML = `${PRIVATE()?"<b>Private view</b> · ":""}${liveBadge()||`Updated ${esc(dtTime(S.data.generated))}`} ${btn}`;
   if($("#unlockBtn")) $("#unlockBtn").onclick = showUnlock;
-  if($("#lockBtn")) $("#lockBtn").onclick = () => { try{localStorage.removeItem(VAULT_KEY);}catch(e){} S.vault=null; S.data=S.pub; S.cache={}; lockUI(); route(); };
+  if($("#lockBtn")) $("#lockBtn").onclick = () => { try{localStorage.removeItem(VAULT_KEY);}catch(e){} S.vault=null; S.pw=null; S.data=S.pub; S.cache={}; lockUI(); route(); };
 }
 function showUnlock(msg){
   const d = document.createElement("div"); d.className="unlock-bg";
@@ -265,7 +272,7 @@ function showUnlock(msg){
 async function unlock(pw, remember){
   try{
     const files = await openVault(pw);
-    S.vault = files; S.data = files["summary.json"] || S.pub; S.cache = {};
+    S.vault = files; S.data = files["summary.json"] || S.pub; S.cache = {}; S.pw = pw;
     if(remember){ try{localStorage.setItem(VAULT_KEY, pw);}catch(e){} }
     lockUI(); route(); return true;
   }catch(e){
@@ -329,6 +336,133 @@ function divCard(d){
   return `<div class="card" style="margin-top:14px"><div class="hd">Dividends <small>cash dividends per share · read from the company's latest quarterly and annual reports · check the report before relying on it</small></div><div class="bd">
     <table class="parts"><tbody>${facts.map(([k,x])=>`<tr><td class="l" style="width:190px"><b>${k}</b></td><td class="l">${x}</td></tr>`).join("")}</tbody></table>
     ${v.events?.length?`<div class="small muted" style="margin:12px 0 6px">Dividends found</div><div class="chips">${v.events.slice().reverse().map(e=>`<span class="chip">${esc(divName(e))}: <b>${rs(e.dps)}</b></span>`).join("")}</div>`:""}</div></div>`;
+}
+/* ---------------- live prices, volume and price action (private view) ---------------- */
+const fmtVol = v => v==null ? "–" : v>=1e7 ? fmt(v/1e6,0)+"M" : v>=1e6 ? fmt(v/1e6,1)+"M" : v>=1e3 ? fmt(v/1e3,0)+"K" : fmt(v,0);
+const pktNow = () => new Date(Date.now() + (new Date().getTimezoneOffset()+300)*60000);
+const marketOpen = () => { const d=pktNow(), h=d.getHours()*60+d.getMinutes(); return d.getDay()>=1&&d.getDay()<=5&&h>=9*60&&h<=17*60+30; };
+function intraday(){ const I=S.vault&&S.vault["intraday.json"]; if(!I) return null; const k=Object.keys(I).sort().pop(); return k?{date:k,...I[k]}:null; }
+function liveBadge(){
+  const at=S.data.priceAsOf; if(!PRIVATE()||!at) return "";
+  const t=at.slice(11,16), d=at.slice(0,10), today=pktNow().toISOString().slice(0,10);
+  return `<span class="livebadge ${marketOpen()&&d===today?"on":""}" title="Prices refresh about every 5 minutes while the market is open; this page updates itself">${marketOpen()&&d===today?"● Live":"Prices"} ${d===today?t:dateTxt(d)+" "+t}</span>`;
+}
+// keep the private view fresh: re-read the sealed bundle every 2 minutes during market hours
+setInterval(async ()=>{
+  if(!S.vault || !S.pw || !marketOpen() || document.hidden) return;
+  try{
+    const box = await fetch("data/vault.enc",{cache:"no-cache"}).then(r=>r.json());
+    const sig = box.iv+box.data.length; if(sig===S.vaultSig) return;
+    const files = await openVaultBox(box, S.pw); S.vaultSig=sig;
+    const y=scrollY; S.vault=files; S.data=files["summary.json"]||S.data; S.cache={}; lockUI(); route(); setTimeout(()=>scrollTo(0,y),60);
+  }catch(e){}
+}, 120000);
+
+// candlestick chart with volume bars; ranges 1M..2Y; hover shows the day's bar
+function candleChart(el, c, days, live){
+  if(!el) return;
+  let n=c.d.length, k=Math.max(0,n-days);
+  const D=c.d.slice(k), O=(c.o||[]).slice(k), Hh=(c.h||[]).slice(k), Lw=(c.l||[]).slice(k), C=c.c.slice(k), V=(c.v||[]).slice(k), M50=(c.s50||[]).slice(k), M200=(c.s200||[]).slice(k);
+  if(live && live.d>D[D.length-1]){ D.push(live.d); O.push(live.o); Hh.push(live.h); Lw.push(live.l); C.push(live.c); V.push(live.v); M50.push(null); M200.push(null); }
+  n=D.length; if(!n){el.innerHTML="";return;}
+  const W=Math.max(360,Math.min(1400,el.clientWidth||700)), H=360, L=58, R=12, T=10, PH=250, VH=70, gap=12;
+  const hasOHLC = O.some(v=>v!=null);
+  const vals=[...C, ...(hasOHLC?[...Hh,...Lw].filter(v=>v!=null):[]), ...M50.filter(v=>v!=null), ...M200.filter(v=>v!=null)];
+  let mn=Math.min(...vals), mx=Math.max(...vals); const pad=(mx-mn)*0.05||1; mn-=pad; mx+=pad;
+  const vmax=Math.max(1,...V.map(v=>v||0));
+  const bw=(W-L-R)/n, X=i=>L+bw*(i+.5), Y=v=>T+(mx-v)/(mx-mn)*PH, VY=v=>T+PH+gap+VH-(v||0)/vmax*VH;
+  const up=i=> (hasOHLC&&O[i]!=null ? C[i]>=O[i] : i===0||C[i]>=C[i-1]);
+  const ticks=5, yt=[...Array(ticks+1)].map((_,i)=>mn+(mx-mn)*i/ticks);
+  const months=[]; for(let i=1;i<n;i++) if(D[i].slice(5,7)!==D[i-1].slice(5,7)) months.push(i);
+  const every=Math.ceil(months.length/8)||1;
+  const line=(arr,col)=>{let p="";arr.forEach((v,i)=>{if(v!=null)p+=(p?"L":"M")+X(i).toFixed(1)+","+Y(v).toFixed(1);});return p?`<path d="${p}" fill="none" stroke="${col}" stroke-width="1.5" opacity=".85"/>`:"";};
+  let body="";
+  for(let i=0;i<n;i++){
+    const col=up(i)?"var(--up)":"var(--down)", x=X(i), w=Math.max(1,bw*.7);
+    if(hasOHLC && O[i]!=null && Hh[i]!=null){
+      const y1=Y(Math.max(O[i],C[i])), y2=Y(Math.min(O[i],C[i]));
+      body+=`<line x1="${x}" x2="${x}" y1="${Y(Hh[i])}" y2="${Y(Lw[i])}" stroke="${col}" stroke-width="1"/><rect x="${x-w/2}" y="${y1}" width="${w}" height="${Math.max(1,y2-y1)}" fill="${col}"/>`;
+    }
+    body+=`<rect x="${x-w/2}" y="${VY(V[i])}" width="${w}" height="${T+PH+gap+VH-VY(V[i])}" fill="${col}" opacity=".45"/>`;
+  }
+  if(!hasOHLC) body+=line(C,"var(--series)");
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">
+    ${yt.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="var(--ink-2)">${fmt(v,v<100?1:0)}</text>`).join("")}
+    ${months.filter((_,j)=>j%every===0).map(i=>`<text x="${X(i)}" y="${H-4}" font-size="11" text-anchor="middle" fill="var(--ink-2)">${MON3[+D[i].slice(5,7)-1]} '${D[i].slice(2,4)}</text>`).join("")}
+    <text x="${L-6}" y="${T+PH+gap+10}" font-size="10" text-anchor="end" fill="var(--ink-2)">${fmtVol(vmax)}</text>
+    ${body}${line(M50,"var(--unc)")}${line(M200,"var(--con)")}
+    <line id="cx" y1="${T}" y2="${T+PH+gap+VH}" stroke="var(--ink-2)" stroke-dasharray="3,3" opacity="0"/>
+    <rect x="${L}" y="${T}" width="${W-L-R}" height="${PH+gap+VH}" fill="transparent" id="chit"/></svg><div class="ctip" id="ctip"></div>`;
+  const svg=el.querySelector("svg"), tip=el.querySelector("#ctip"), cx=el.querySelector("#cx");
+  el.querySelector("#chit").onmousemove=e=>{ const r=svg.getBoundingClientRect(), x=(e.clientX-r.left)*W/r.width, i=Math.max(0,Math.min(n-1,Math.floor((x-L)/bw)));
+    cx.setAttribute("x1",X(i)); cx.setAttribute("x2",X(i)); cx.setAttribute("opacity",1);
+    const ch=i>0?C[i]/C[i-1]-1:null;
+    tip.innerHTML=`<b>${dateTxt(D[i])}${live&&D[i]===live.d?" (today, live)":""}</b><br>${hasOHLC&&O[i]!=null?`Open ${fmt(O[i],2)} · High ${fmt(Hh[i],2)} · Low ${fmt(Lw[i],2)}<br>`:""}Close <b>${fmt(C[i],2)}</b> ${ch!=null?chg(ch):""}<br>Volume ${fmtVol(V[i])}`;
+    tip.style.display="block"; const px=(X(i)/W)*r.width; tip.style.left=Math.min(r.width-230,Math.max(0,px+12))+"px"; tip.style.top="8px"; };
+  el.querySelector("#chit").onmouseleave=()=>{tip.style.display="none"; cx.setAttribute("opacity",0);};
+}
+// today's moves: price line and volume traded in each interval
+function intradayChart(el, t, px, vol, ref, label){
+  if(!el) return;
+  const pts=t.map((x,i)=>[x,px[i],vol?vol[i]:null]).filter(p=>p[1]!=null);
+  if(pts.length<2){ el.innerHTML=`<div class="muted small">Today's chart starts after the first two price updates of the session.</div>`; return; }
+  const W=Math.max(320,Math.min(1400,el.clientWidth||640)), H=200, L=58, R=12, T=10, PH=130, VH=40;
+  const mins=s=>+s.slice(0,2)*60+ +s.slice(3,5), t0=9*60+30, t1=Math.max(15*60+30, mins(pts[pts.length-1][0]));
+  const vals=pts.map(p=>p[1]).concat(ref!=null?[ref]:[]); let mn=Math.min(...vals), mx=Math.max(...vals); const pad=(mx-mn)*.08||Math.abs(mx)*.002||1; mn-=pad; mx+=pad;
+  const X=s=>L+(Math.max(t0,Math.min(t1,mins(s)))-t0)/(t1-t0)*(W-L-R), Y=v=>T+(mx-v)/(mx-mn)*PH;
+  const dv=pts.map((p,i)=>i&&p[2]!=null&&pts[i-1][2]!=null?Math.max(0,p[2]-pts[i-1][2]):0), vmax=Math.max(1,...dv);
+  const last=pts[pts.length-1][1], col=ref==null||last>=ref?"var(--up)":"var(--down)";
+  const path=pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join("");
+  const hours=[10,11,12,13,14,15].map(h=>`${String(h).padStart(2,"0")}:00`);
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">
+    ${[mn+(mx-mn)*.1,(mn+mx)/2,mx-(mx-mn)*.1].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="var(--ink-2)">${fmt(v,v<100?2:0)}</text>`).join("")}
+    ${ref!=null?`<line x1="${L}" x2="${W-R}" y1="${Y(ref)}" y2="${Y(ref)}" stroke="var(--ink-2)" stroke-dasharray="4,4"/><text x="${W-R}" y="${Y(ref)-4}" font-size="10" text-anchor="end" fill="var(--ink-2)">previous close ${fmt(ref,ref<100?2:0)}</text>`:""}
+    ${hours.map(h=>`<text x="${X(h)}" y="${H-4}" font-size="10" text-anchor="middle" fill="var(--ink-2)">${h}</text>`).join("")}
+    ${vol?pts.map((p,i)=>`<rect x="${X(p[0])-2}" y="${T+PH+18+VH-dv[i]/vmax*VH}" width="4" height="${dv[i]/vmax*VH}" fill="var(--ink-2)" opacity=".35"/>`).join(""):""}
+    <path d="${path}" fill="none" stroke="${col}" stroke-width="2"/><circle cx="${X(pts[pts.length-1][0])}" cy="${Y(last)}" r="3.5" fill="${col}"/></svg>
+    <div class="small muted">${esc(label||"")} · last update ${esc(pts[pts.length-1][0])}${vol?" · grey bars: shares traded in each interval":""}</div>`;
+}
+function liveBar(sym, row){
+  const I=intraday(); if(!I||!I.px||!I.px[sym]) return null;
+  const p=I.px[sym].filter(v=>v!=null), v=(I.vol[sym]||[]).filter(x=>x!=null); if(!p.length) return null;
+  return {d:I.date, o:p[0], h:Math.max(...p), l:Math.min(...p), c:p[p.length-1], v:v.length?v[v.length-1]:null};
+}
+function priceActionCard(d){
+  const t=d.tech||{}, row=(S.data.companies||[]).find(r=>r.sym===d.sym)||{};
+  const K=(lab,val,note)=>`<div class="kpi"><b>${lab}</b><span>${val}</span>${note?`<i>${note}</i>`:""}</div>`;
+  const live=liveBar(d.sym,row);
+  const vx=row.volX!=null?row.volX:(t.lastVolRatio);
+  const ud=t.upDownVol20, ob=t.obvTrend20;
+  const kpis=[
+    K("Volume today", `${fmtVol(row.volume)}`, vx!=null?`${fmt(vx,1)}× its 20-day average (${fmtVol(t.avgVol20)})`:""),
+    K("Buying vs selling volume", ud!=null?`${fmt(ud,2)}×`:"–", ud!=null?(ud>1.2?"more volume on up days (accumulation)":ud<0.8?"more volume on down days (distribution)":"balanced"):"last 20 sessions"),
+    K("On-balance volume", ob!=null?(ob>0.15?"Rising":ob<-0.15?"Falling":"Flat"):"–", "volume flow over 20 sessions"),
+    K("Value traded", t.valueTraded20!=null?money(t.valueTraded20/1e6):"–", "average per day, 20 sessions"),
+    K("Streak", t.streak?`${Math.abs(t.streak)} day${Math.abs(t.streak)>1?"s":""} ${t.streak>0?"up":"down"}`:"–", "consecutive closes"),
+    K("20-day range", t.break20==="up"?'<span style="color:var(--up)">Broke above</span>':t.break20==="down"?'<span style="color:var(--down)">Broke below</span>':"Inside", "last close vs the previous 20 sessions"),
+    t.dayRange?K("Last session", `${fmt(t.dayRange.l,2)} – ${fmt(t.dayRange.h,2)}`, t.dayRange.pos!=null?`closed ${t.dayRange.pos>0.66?"near the high":t.dayRange.pos<0.34?"near the low":"mid-range"}${t.avgRange20?` · typical range ${fmt(t.avgRange20*100,1)}%`:""}`:""):"",
+  ].join("");
+  const spikes=(t.volSpikes||[]).map(x=>`<li><div class="nm"><b>${dateTxt(x.d)}</b><span>${fmtVol(x.v)} shares · ${fmt(x.x,1)}× normal</span></div>${chg(x.chg)}</li>`).join("");
+  const ranges=[["1M",22],["3M",66],["6M",130],["1Y",260],["2Y",520]];
+  return `<div class="card" style="margin-bottom:14px"><div class="hd">Price & volume <small>daily candles from PSX closing files${live?" · today's bar is live":""}</small>
+      <span class="rng" style="margin-left:auto">${ranges.map(([k,n])=>`<button class="chip2 ${(S.rng||130)===n?"on":""}" data-rng="${n}">${k}</button>`).join("")}</span></div>
+    <div class="bd"><div class="legend"><span style="--c:var(--up)">Up day</span><span style="--c:var(--down)">Down day</span><span style="--c:var(--unc)">50-day average</span><span style="--c:var(--con)">200-day average</span><span style="--c:var(--ink-2)">Volume</span></div>
+      <div class="chart" id="candle" style="position:relative"></div></div></div>
+    <div class="card" style="margin-bottom:14px"><div class="hd">Today <small>${live?`${esc(dateTxt(live.d))} · open ${fmt(live.o,2)} · high ${fmt(live.h,2)} · low ${fmt(live.l,2)} · last ${fmt(live.c,2)}`:"updates every ~5 minutes while the market is open"}</small></div><div class="bd"><div id="intra"></div></div></div>
+    <div class="card" style="margin-bottom:14px"><div class="hd">Volume and price action <small>from daily closing data</small></div><div class="bd"><div class="kpis">${kpis}</div>
+      ${spikes?`<div class="sec" style="margin-top:14px">Unusual volume in the last 3 months <span class="muted small">(at least 2× the previous 20-day average)</span></div><ul class="list">${spikes}</ul>`:""}</div></div>`;
+}
+async function mountPriceAction(d){
+  const el=$("#candle"); if(!el) return;
+  let c; try{ c=await getJSON(`charts/${d.sym}.json`); }catch(e){ el.innerHTML='<div class="muted small">Price history not available yet.</div>'; return; }
+  const row=(S.data.companies||[]).find(r=>r.sym===d.sym)||{}, live=liveBar(d.sym,row);
+  const draw=()=>candleChart(el, c, S.rng||130, live);
+  draw();
+  document.querySelectorAll("[data-rng]").forEach(b=>b.onclick=()=>{S.rng=+b.dataset.rng; document.querySelectorAll("[data-rng]").forEach(x=>x.classList.toggle("on",x===b)); draw();});
+  const I=intraday();
+  const prevClose = (()=>{ for(let i=c.d.length-1;i>=0;i--) if(!I||c.d[i]<I.date) return c.c[i]; return null; })();
+  if(I&&I.px&&I.px[d.sym]) intradayChart($("#intra"), I.t, I.px[d.sym], I.vol[d.sym], prevClose, `${d.sym} share price today (Rs)`);
+  else $("#intra").innerHTML='<div class="muted small">No price updates yet today. During market hours this fills in every ~5 minutes.</div>';
 }
 /* ---------------- overview ---------------- */
 const lyOf = (x,k) => x[k+"LY"]!=null ? x[k+"LY"] : (x[k]!=null&&x[k+"YoY"]!=null&&x[k+"YoY"]!==-1&&x[k]/(1+x[k+"YoY"])>0 ? x[k]/(1+x[k+"YoY"]) : null);
@@ -504,6 +638,7 @@ const BASE_COLS = [
 ];
 const PRIV_COLS = [
   {k:"price", t:"Price (Rs)", f:r=>r.price!=null?`${fmt(r.price, r.price<100?2:1)}<span class="sub2">${r.dayChg!=null?`${r.dayChg>=0?"+":""}${fmt(r.dayChg*100,2)}% today`:""}</span>`:"–"},
+  {k:"volume", t:"Volume today", f:r=>r.volume!=null?`${fmtVol(r.volume)}<span class="sub2">${r.volX!=null?`${fmt(r.volX,1)}× avg`:""}</span>`:'<span class="muted small">–</span>'},
   {k:"div.yield", t:"Dividend yield", f:r=>r.div&&r.div.yield!=null?`<b>${fmt(r.div.yield*100,1)}%</b>`:'<span class="muted small">–</span>'},
   {k:"fromHigh", t:"From 52-week high", f:r=>r.fromHigh!=null?pct1(r.fromHigh):"–"},
   {k:"pe", t:"P/E", f:r=>r.pe?fmt(r.pe,1)+"x":"–"},
@@ -529,6 +664,7 @@ const CHIPS = [
   ["loss","In loss", r=>isSeason(r)&&(r.psx||{}).pat<0],
   ["oneoff","⚑ One-offs", r=>!!r.oneOff],
   ["div","Pays dividends", r=>!!(r.div&&r.div.ttm)],
+  ["vol","Unusual volume", r=>PRIVATE()&&r.volX!=null&&r.volX>=2],
   ["notyet","Not reported yet", r=>!isSeason(r)],
 ];
 const isSeason = r => (r.psx||{}).latest===((S.data.index||{}).season||{}).quarter;
@@ -634,9 +770,21 @@ function sectors(){
 }
 
 /* ---------------- market (private) ---------------- */
+function todayMarket(){
+  const I=intraday(), rows=(S.data.companies||[]).filter(r=>r.volume!=null);
+  if(!rows.length && !I) return "";
+  const active=rows.slice().sort((a,c)=>c.volume-a.volume).slice(0,8), spikes=rows.filter(r=>r.volX>=2).sort((a,c)=>c.volX-a.volX).slice(0,8);
+  const li=r=>`<li data-go="${esc(r.sym)}"><div class="nm"><b>${esc(r.sym)}</b><span>${fmtVol(r.volume)} shares${r.volX!=null?` · ${fmt(r.volX,1)}× average`:""}</span></div>${chg(r.dayChg)}</li>`;
+  const lv=(S.data.index||{}).live;
+  return `<div class="card" style="margin-bottom:14px"><div class="hd">KSE-100 today <small>${lv?`${fmt(lv.level,0)} (${lv.change>=0?"+":""}${fmt(lv.change,0)} points) · ${esc((lv.at||"").slice(11,16))}`:""} · updates every ~5 minutes in market hours</small></div><div class="bd"><div id="idxIntra"></div></div></div>
+    <div class="cols" style="margin-bottom:14px">
+      <div class="card"><div class="hd">Most active <small>by shares traded today</small></div><div class="bd"><ul class="list">${active.map(li).join("")||'<li class="muted">No trading yet today</li>'}</ul></div></div>
+      <div class="card"><div class="hd">Unusual volume <small>at least 2× the 20-day average</small></div><div class="bd"><ul class="list">${spikes.map(li).join("")||'<li class="muted">None so far today</li>'}</ul></div></div>
+    </div>`;
+}
 function market(){
   const ix=S.data.index||{}, t=ix.tech, br=ix.breadth||{};
-  $("#app").innerHTML = `<h1>KSE-100 market</h1><p class="lead">${t?`Closing data to ${dateTxt(t.asOf)}.`:"The index history builds up daily from the day the private copy was set up; the chart appears after 30 trading sessions."}</p>
+  $("#app").innerHTML = `<h1>KSE-100 market</h1>${todayMarket()}<p class="lead">${t?`Closing data to ${dateTxt(t.asOf)}.`:"The index history builds up daily from the day the private copy was set up; the chart appears after 30 trading sessions."}</p>
     ${t?`<div class="card" style="margin-bottom:14px"><div class="bd"><div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline"><span class="idx-level">${fmt(ix.liveLevel??t.close,0)}</span><span class="badge ${t.trend==="Uptrend"?"ok":t.trend==="Downtrend"?"warn":""}">${esc(t.trend||"")}</span></div>${retChips(t)}
       <div class="legend"><span style="--c:var(--series)">Index</span><span style="--c:var(--unc)">50-day average</span><span style="--c:var(--con)">200-day average</span></div><div class="chart" id="idxChart"></div>
       <div class="sec">What the chart shows</div><ul class="points">${(t.summary||[]).slice(1,6).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`:""}
@@ -654,6 +802,10 @@ function market(){
     </div>`;
   if(t) loadChart("KSE100", $("#idxChart"), "Index");
   document.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
+  const I=intraday(), lv=(S.data.index||{}).live;
+  if($("#idxIntra")) { if(I&&I.idx&&I.idx.some(v=>v!=null)) intradayChart($("#idxIntra"), I.t, I.idx, null, lv&&lv.level!=null&&lv.change!=null?lv.level-lv.change:null, "KSE-100 index today");
+    else $("#idxIntra").innerHTML='<div class="muted small">No index updates yet today. During market hours this fills in every ~5 minutes.</div>'; }
+  document.querySelectorAll("#app [data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
 }
 
 /* ---------------- external technical analysis (links) ---------------- */
@@ -733,7 +885,7 @@ async function company(sym, tab){
   else if(tab==="results") body=`${d.check==="psx-corrected"?`<div class="alert" style="margin-bottom:14px">These figures were read from the PDF but differ from PSX, so treat them as reference only.</div>`:""}<div class="grid2">${stmtCard(latest,"Unconsolidated","unc","company only")}${stmtCard(latest,"Consolidated","con","group")}</div>`;
   else if(tab==="why") body=whyCard(d)||'<div class="empty">No explanation could be read for this period.</div>';
   else if(tab==="fund") body=fundCard(d)+divCard(d)+`<p class="note">Automatically generated from published figures; not investment advice.</p>`;
-  else if(tab==="tech") body=(PRIVATE()&&d.tech?techCard(d)+`<p class="note">Automatically generated from daily closing prices; not investment advice.</p>`:"")+externalTech(d.sym, d.name);
+  else if(tab==="tech") body=(PRIVATE()&&d.tech?priceActionCard(d)+techCard(d)+`<p class="note">Automatically generated from daily closing prices; not investment advice.</p>`:"")+externalTech(d.sym, d.name);
   else if(tab==="review") body=`<div class="card"><h3>Directors' review: key points ${d.review?.url?`<a class="small" style="margin-left:auto;font-weight:400" href="${esc(d.review.url)}" target="_blank" rel="noopener">Full report (PDF)</a>`:""}</h3><div class="body">${d.review?.points?.length?`<div class="src">From the report for the period ended ${esc(d.review.periods?.end||dateTxt(d.review.date))}${d.review.filed?`, filed ${dateTxt(d.review.filed)}`:""}</div><ul class="points">${d.review.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:'<div class="muted">Key points could not be read from the report.</div>'}</div></div>`;
   else if(tab==="news") body=`<div class="card"><div class="body">${(d.announcements||[]).length?`<table><tbody>${d.announcements.map(a=>`<tr><td class="l muted small" style="width:110px">${dateTxt(a.date)}</td><td class="l" style="white-space:normal">${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title||"Document")}</a>`:esc(a.title)}</td></tr>`).join("")}</tbody></table>`:'<div class="muted">None found.</div>'}</div></div>`;
   $("#app").innerHTML=`<a class="back" href="#/companies">← Companies</a>
@@ -743,7 +895,7 @@ async function company(sym, tab){
   document.querySelectorAll(".keyLink").forEach(a=>a.onclick=e=>{e.preventDefault(); const b=$("#ckey"); b.innerHTML=b.innerHTML?"":rankingKey(true);});
   document.querySelectorAll(".chart[data-m]").forEach(el=>drawBars(el, d.quarterly, el.dataset.m));
   document.querySelectorAll(".toggle-table").forEach(btn=>btn.onclick=()=>{const t=btn.closest(".card").querySelector(".tview"); t.hidden=!t.hidden; btn.textContent=t.hidden?"Table":"Chart only";});
-  if(tab==="tech"&&d.tech&&PRIVATE()) loadChart(d.sym, $("#pxChart"), "Share price");
+  if(tab==="tech"&&d.tech&&PRIVATE()){ loadChart(d.sym, $("#pxChart"), "Share price"); mountPriceAction(d); }
   if(tab==="tech") mountTV(d.sym);
 }
 function retChips(t){

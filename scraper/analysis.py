@@ -204,6 +204,7 @@ def technicals(eod, index_eod=None, noun="share price", cur="Rs "):
     v90 = sum(vols[-90:]) / min(90, len(vols))
     out["avgVol20"], out["avgVol90"] = round(v20), round(v90)
     out["volRatio"] = v20 / v90 if v90 else None
+    out.update(volume_profile(eod, closes, vols, dates))
 
     highs, lows = _pivots(closes, dates)
     above = sorted([h for h in highs if h[0] > last * 1.005], key=lambda x: x[0])
@@ -211,13 +212,66 @@ def technicals(eod, index_eod=None, noun="share price", cur="Rs "):
     out["resistance"] = {"value": round(above[0][0], 2), "date": above[0][1]} if above else None
     out["support"] = {"value": round(below[0][0], 2), "date": below[0][1]} if below else None
 
-    # chart series: last ~1 year
-    k = max(0, len(eod) - 260)
+    # chart series: up to ~2 years, with daily open/high/low and volume for candles
+    k = max(0, len(eod) - 520)
+    r2 = lambda x: round(x, 2) if x is not None else None
     out["chart"] = {"d": [r["d"] for r in eod[k:]], "c": [round(c, 2) for c in closes[k:]],
-                    "s50": [round(x, 2) if x else None for x in s50[k:]],
-                    "s200": [round(x, 2) if x else None for x in s200[k:]],
+                    "o": [r2(r.get("o")) for r in eod[k:]], "h": [r2(r.get("h")) for r in eod[k:]],
+                    "l": [r2(r.get("l")) for r in eod[k:]], "v": [int(r["v"]) if r.get("v") else 0 for r in eod[k:]],
+                    "s20": [r2(x) for x in s20[k:]],
+                    "s50": [r2(x) for x in s50[k:]],
+                    "s200": [r2(x) for x in s200[k:]],
                     "rsi": [round(x, 1) if x else None for x in r14[k:]]}
     out["summary"] = tech_summary(out, noun, cur)
+    return out
+
+
+def volume_profile(eod, closes, vols, dates):
+    """How shares have been traded: volume against its average, buying vs selling pressure, value traded,
+    recent unusual-volume days and price-action facts (streaks, 20-day breakouts, last day's range)."""
+    out = {}
+    n = len(closes)
+    if n < 22:
+        return out
+    last_v = vols[-1]
+    avg20_prev = sum(vols[-21:-1]) / 20
+    out["lastVol"] = int(last_v)
+    out["lastVolRatio"] = last_v / avg20_prev if avg20_prev else None
+    # up-volume vs down-volume over 20 sessions (accumulation / distribution)
+    up = sum(vols[i] for i in range(n - 20, n) if closes[i] > closes[i - 1])
+    dn = sum(vols[i] for i in range(n - 20, n) if closes[i] < closes[i - 1])
+    out["upDownVol20"] = up / dn if dn else None
+    # on-balance volume: direction over 20 sessions
+    obv, series = 0, []
+    for i in range(1, n):
+        obv += vols[i] if closes[i] > closes[i - 1] else -vols[i] if closes[i] < closes[i - 1] else 0
+        series.append(obv)
+    if len(series) > 21:
+        rng = max(series[-60:]) - min(series[-60:]) or 1
+        out["obvTrend20"] = (series[-1] - series[-21]) / rng
+    out["valueTraded20"] = sum(c * v for c, v in zip(closes[-20:], vols[-20:])) / 20
+    # unusual volume days in the last 3 months (2x their own previous 20-day average)
+    spikes = []
+    for i in range(max(21, n - 63), n):
+        base = sum(vols[i - 20:i]) / 20
+        if base and vols[i] >= 2 * base:
+            spikes.append({"d": dates[i].isoformat(), "x": round(vols[i] / base, 1), "v": int(vols[i]),
+                           "chg": closes[i] / closes[i - 1] - 1})
+    out["volSpikes"] = sorted(spikes, key=lambda s: -s["x"])[:6]
+    # price action
+    streak, i = 0, n - 1
+    while i > 0 and closes[i] != closes[i - 1] and ((closes[i] > closes[i - 1]) == (closes[-1] > closes[-2])):
+        streak += 1
+        i -= 1
+    out["streak"] = streak if closes[-1] > closes[-2] else -streak
+    hi20, lo20 = max(closes[-21:-1]), min(closes[-21:-1])
+    out["break20"] = "up" if closes[-1] > hi20 else "down" if closes[-1] < lo20 else None
+    last = eod[-1]
+    if last.get("h") and last.get("l"):
+        out["dayRange"] = {"h": last["h"], "l": last["l"], "o": last.get("o"),
+                           "pos": (last["c"] - last["l"]) / (last["h"] - last["l"]) if last["h"] > last["l"] else None}
+        rngs = [(r["h"] - r["l"]) / r["c"] for r in eod[-20:] if r.get("h") and r.get("l") and r.get("c")]
+        out["avgRange20"] = sum(rngs) / len(rngs) if rngs else None
     return out
 
 

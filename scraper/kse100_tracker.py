@@ -1030,7 +1030,7 @@ def split_market(state):
     """(state without market data, market data) - the first is safe to publish."""
     import copy
     pub = copy.deepcopy(state)
-    market = {"constituents": {}, "companies": {}, "index": pub.pop("index", None)}
+    market = {"constituents": {}, "companies": {}, "index": pub.pop("index", None), "priceAsOf": pub.pop("priceAsOf", None)}
     for c in pub.get("constituents") or []:
         m = {k: c.pop(k) for k in MARKET_CONSTITUENT_KEYS + ("_index",) if k in c}
         if m:
@@ -1053,6 +1053,8 @@ def merge_market(state, market):
             st.update(m)
     if market.get("index") is not None:
         state["index"] = market["index"]
+    if market.get("priceAsOf"):
+        state["priceAsOf"] = market["priceAsOf"]
     return state
 
 
@@ -1159,12 +1161,16 @@ def parse_market_summary(data: bytes, wanted):
                 o, h, l, c, vol = nums[:5]
                 if not (l <= c <= h and l <= o <= h and c > 0):
                     continue
-                out[sym] = (c, vol)
+                out[sym] = (c, vol, o, h, l)
     return out
 
 
-def update_price_history(http, symbols, days=380):
-    """Fetch missing daily closing files (official PSX downloads) and store closes per symbol."""
+PRICE_FMT = "ok2"          # files read with open/high/low as well as close and volume
+
+
+def update_price_history(http, symbols, days=740, budget=None):
+    """Fetch missing daily closing files (official PSX downloads) and store daily bars per symbol
+    as [close, volume, open, high, low]."""
     P = _load_prices()
     today = dt.datetime.now(dt.timezone(dt.timedelta(hours=5)))
     wanted = set(symbols)
@@ -1173,17 +1179,20 @@ def update_price_history(http, symbols, days=380):
         d = (today - dt.timedelta(days=back)).date()
         if d.weekday() >= 5:
             continue
-        if back == 0 and today.hour < 18:
+        if back == 0 and today.hour < 17:
             continue                                   # today's file appears after the close
         key = d.isoformat()
-        if key in P["tried"] and (P["tried"][key] == "ok" or back > 3):
+        t = P["tried"].get(key)
+        if t == PRICE_FMT or (t in ("missing", "empty") and back > 3):
             continue
+        if budget is not None and fetched >= budget:
+            break
         try:
             data = http.get(f"{BASE}/download/mkt_summary/{key}.Z", binary=True, tries=2, timeout=40)
             rows = parse_market_summary(data, wanted)
-            for sym, (c, v) in rows.items():
-                P["stocks"].setdefault(sym, {})[key] = [c, v]
-            P["tried"][key] = "ok" if rows else "empty"
+            for sym, (c, v, o, h, l) in rows.items():
+                P["stocks"].setdefault(sym, {})[key] = [c, v, o, h, l]
+            P["tried"][key] = PRICE_FMT if rows else "empty"
             fetched += 1
         except Exception as e:
             P["tried"][key] = "missing"                # holiday or not published
@@ -1192,6 +1201,89 @@ def update_price_history(http, symbols, days=380):
             _save_prices()
     _save_prices()
     log.info("Price history: %d daily files fetched this run", fetched)
+
+
+# --------------------------------------------------------------------------- intraday (live) snapshots
+INTRADAY_FILE = Path(os.environ.get("INTRADAY_FILE") or (_TMP / "kse_intraday.enc"))
+
+
+def _pkt_now():
+    return dt.datetime.now(dt.timezone(dt.timedelta(hours=5)))
+
+
+def load_intraday():
+    try:
+        text = INTRADAY_FILE.read_text(encoding="utf-8")
+        if os.environ.get("PORTAL_PASSWORD"):
+            import vault
+            return vault.open_sealed(text, os.environ["PORTAL_PASSWORD"])
+        return json.loads(text)
+    except Exception:
+        return {}
+
+
+def save_intraday(data):
+    INTRADAY_FILE.parent.mkdir(parents=True, exist_ok=True)
+    if os.environ.get("PORTAL_PASSWORD"):
+        import vault
+        INTRADAY_FILE.write_text(vault.seal(data, os.environ["PORTAL_PASSWORD"]), encoding="utf-8")
+    else:
+        INTRADAY_FILE.write_text(json.dumps(data), encoding="utf-8")
+
+
+def record_snapshot(cons):
+    """Add the current price and volume of every constituent (and the index level) to today's intraday series.
+    Only during trading hours (9:15-16:45 Pakistan time, Monday-Friday)."""
+    now = _pkt_now()
+    if now.weekday() >= 5 or not (dt.time(9, 15) <= now.time() <= dt.time(16, 45)):
+        return None
+    data = load_intraday()
+    day = data.setdefault(now.date().isoformat(), {"t": [], "idx": [], "px": {}, "vol": {}})
+    hhmm = now.strftime("%H:%M")
+    if day["t"] and day["t"][-1] == hhmm:
+        return data
+    lv = next((c.get("_index") for c in cons if c.get("_index")), None) or {}
+    n = len(day["t"])
+    day["t"].append(hhmm)
+    day["idx"].append(lv.get("level"))
+    for c in cons:
+        if c.get("price") is None:
+            continue
+        px, vol = day["px"].setdefault(c["symbol"], [None] * n), day["vol"].setdefault(c["symbol"], [None] * n)
+        px.append(c["price"])
+        vol.append(c.get("volume"))
+    for sym in day["px"]:                              # keep every series the same length
+        for arr in (day["px"][sym], day["vol"][sym]):
+            arr.extend([None] * (len(day["t"]) - len(arr)))
+    for k in sorted(data)[:-3]:                        # keep the last 3 sessions
+        data.pop(k, None)
+    save_intraday(data)
+    return data
+
+
+def live_update():
+    """Quick refresh during market hours: one request for all KSE-100 prices and volumes, then rebuild."""
+    state = load_state()
+    http = Http()
+    try:
+        cons = get_constituents(http)
+    except Exception as e:
+        log.error("Live prices not available: %s", e)
+        return 3
+    idx = next((c.get("_index") for c in cons if c.get("_index")), None)
+    record_snapshot(cons)
+    if idx:
+        state.setdefault("index", {})["live"] = {"level": idx.get("level"), "change": idx.get("change"),
+                                                 "at": _pkt_now().isoformat(timespec="minutes")}
+    for c in cons:
+        c.pop("_index", None)
+    old = {c["symbol"]: c for c in state.get("constituents") or []}
+    state["constituents"] = [{**old.get(c["symbol"], {}), **c} for c in cons]
+    state["priceAsOf"] = _pkt_now().isoformat(timespec="minutes")
+    save_state(state)
+    build_site(state)
+    log.info("Live prices updated at %s", state["priceAsOf"])
+    return 0
 
 
 def strip_market_data(state):
@@ -1230,7 +1322,8 @@ def record_index_level(cons):
 def price_history_for(sym):
     P = _load_prices()
     rows = P["stocks"].get(sym) or {}
-    return [{"d": d, "c": v[0], "v": v[1]} for d, v in sorted(rows.items())]
+    return [{"d": d, "c": v[0], "v": v[1], "o": v[2] if len(v) > 4 else None, "h": v[3] if len(v) > 4 else None,
+             "l": v[4] if len(v) > 4 else None} for d, v in sorted(rows.items())]
 
 
 def index_history():
@@ -1359,12 +1452,15 @@ def main(argv=None):
     ap.add_argument("--full", action="store_true", help="re-parse all PDFs")
     ap.add_argument("--only", default="", help="comma separated symbols")
     ap.add_argument("--site-only", action="store_true", help="rebuild portal data from saved state")
+    ap.add_argument("--live", action="store_true", help="quick price/volume refresh (market hours)")
     a = ap.parse_args(argv)
 
     LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
                         handlers=[logging.FileHandler(LOG_FILE, encoding="utf-8"),
                                   logging.StreamHandler(sys.stdout)])
+    if a.live:
+        return live_update() if MODE == "private" else 0
     state = load_state()
     run = {"start": dt.datetime.now().isoformat(timespec="seconds"), "ok": 0, "failed": [], "note": ""}
 
@@ -1392,12 +1488,18 @@ def main(argv=None):
         if MODE == "private":
             try:
                 import analysis as an
+                record_snapshot(cons)
+                lv = next((c.get("_index") for c in cons if c.get("_index")), None)
+                if lv:
+                    state.setdefault("index", {})["live"] = {"level": lv.get("level"), "change": lv.get("change"),
+                                                             "at": _pkt_now().isoformat(timespec="minutes")}
+                state["priceAsOf"] = _pkt_now().isoformat(timespec="minutes")
                 record_index_level(cons)
                 update_price_history(http, [c["symbol"] for c in cons])
                 index_eod = index_history()
                 itech = an.technicals(index_eod, noun="index", cur="") if len(index_eod) >= 30 else None
                 write_chart("KSE100", itech)
-                state["index"] = {"tech": itech, "sessions": len(index_eod),
+                state["index"] = {**(state.get("index") or {}), "tech": itech, "sessions": len(index_eod),
                                   "since": index_eod[0]["d"] if index_eod else None,
                                   "updated": dt.datetime.now().isoformat(timespec="minutes")}
             except Exception as e:
@@ -1474,6 +1576,12 @@ def build_site(state):
     files = {}
     for f in sorted(VAULT_SITE.rglob("*.json")):
         files[f.relative_to(VAULT_SITE).as_posix()] = json.loads(f.read_text(encoding="utf-8"))
+    intr = load_intraday()
+    if intr:
+        files["intraday.json"] = intr
+    if "summary.json" in files:
+        files["summary.json"]["priceAsOf"] = state.get("priceAsOf")
+        files["summary.json"].setdefault("index", {})["live"] = (state.get("index") or {}).get("live")
     (SITE_DATA / VAULT_ENC_NAME).write_text(vault.seal({"files": files}, os.environ["PORTAL_PASSWORD"]), encoding="utf-8")
     log.info("Private data sealed: %d files", len(files))
 
