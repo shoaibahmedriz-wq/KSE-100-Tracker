@@ -154,6 +154,50 @@ ul.points{margin:0;padding-left:18px} ul.points li{margin:7px 0}
 .help dt{font-weight:600;margin-top:14px} .help dd{margin:4px 0 0;color:var(--ink-2)}
 .idx-level{font-size:32px;font-weight:700}
 .disclaimer{display:none}
+
+/* ---------- motion & polish ---------- */
+header{background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:saturate(1.6) blur(10px);-webkit-backdrop-filter:saturate(1.6) blur(10px)}
+.brand{background:linear-gradient(90deg,var(--ink),var(--accent));-webkit-background-clip:text;background-clip:text}
+.brand span{background:linear-gradient(90deg,var(--accent),var(--con));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav a{position:relative;transition:color .2s,background .2s}
+nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transition:transform .25s ease}
+nav a.on::after,nav a:hover::after{transform:scaleX(1)}
+.card{transition:transform .2s ease,box-shadow .2s ease,border-color .2s}
+.big .card,.cols2>.card,.cols>.card{will-change:transform}
+.big .card:hover,.cols2>.card:hover,.cols>.card:hover{transform:translateY(-3px);box-shadow:0 10px 28px -12px rgba(20,40,80,.28);border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.big .card{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--surface) 55%,color-mix(in srgb,var(--accent) 7%,var(--surface)))}
+.big .card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--con));opacity:.85}
+.list li{transition:background .15s,padding .15s;border-radius:8px}
+.list li[data-go]:hover{background:var(--surface-2);padding-left:8px;padding-right:8px;cursor:pointer}
+#app.enter>*{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+#app.enter>*:nth-child(2){animation-delay:.04s}#app.enter>*:nth-child(3){animation-delay:.08s}#app.enter>*:nth-child(4){animation-delay:.12s}
+#app.enter>*:nth-child(5){animation-delay:.16s}#app.enter>*:nth-child(6){animation-delay:.2s}#app.enter>*:nth-child(n+7){animation-delay:.24s}
+#app.enter .big>.card,#app.enter .cols2>.card,#app.enter .heat .tile{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+#app.enter .big>.card:nth-child(2),#app.enter .cols2>.card:nth-child(2){animation-delay:.08s}
+#app.enter .big>.card:nth-child(3),#app.enter .cols2>.card:nth-child(3){animation-delay:.16s}
+#app.enter .big>.card:nth-child(4),#app.enter .cols2>.card:nth-child(4){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--up);margin-right:5px;vertical-align:1px;box-shadow:0 0 0 0 color-mix(in srgb,var(--up) 60%,transparent);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--up) 55%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+/* ticker tape */
+.tape{border-top:1px solid var(--line);overflow:hidden;height:32px;position:relative;font-size:13px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.tape .track{display:flex;width:max-content;animation:tape var(--dur,120s) linear infinite;height:32px;align-items:center}
+.tape:hover .track{animation-play-state:paused}
+.tape .ti{display:inline-flex;gap:6px;align-items:center;padding:0 16px;color:var(--ink);white-space:nowrap;border-right:1px solid var(--line)}
+.tape .ti:hover{text-decoration:none;background:var(--surface-2)} .tape .ti b{font-weight:700}
+.tape .ti .up{color:var(--up)} .tape .ti .down{color:var(--down)}
+@keyframes tape{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* heatmap */
+.heat{display:flex;flex-wrap:wrap;gap:3px}
+.heat .tile{flex:1 1 var(--b,70px);max-width:420px;min-width:58px;height:var(--h,58px);border-radius:7px;padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;color:#fff;overflow:hidden;transition:transform .15s,filter .15s,background .6s;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.heat .tile:hover{transform:scale(1.06);filter:brightness(1.12);z-index:2;position:relative;box-shadow:0 6px 18px -6px rgba(0,0,0,.45)}
+.heat .tile b{font-size:12.5px;letter-spacing:.02em} .heat .tile span{font-size:11.5px;opacity:.95}
+.heatkey{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2);margin-top:10px}
+.heatkey i{display:inline-block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,#b4252a,#8a8f98,#14883a)}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .tape .track{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -161,7 +205,7 @@ ul.points{margin:0;padding-left:18px} ul.points li{margin:7px 0}
   <a class="brand" href="#/">KSE-100 <span>Results</span></a>
   <nav id="nav"></nav>
   <div class="meta" id="meta"></div>
-</div></header>
+</div><div class="tape" id="tape" hidden></div></header>
 <main class="wrap" id="app"><div class="empty">Loading…</div></main>
 <script>
 /* private prices: see scraper/vault.py */
@@ -260,6 +304,7 @@ function lockUI(){
                       : `<button class="lockbtn" id="unlockBtn" title="Show prices and technical analysis (owner only)">🔒 Show prices</button>`;
   $("#meta").innerHTML = `${PRIVATE()?"<b>Private view</b> · ":""}${liveBadge()||`Updated ${esc(dtTime(S.data.generated))}`} ${btn}`;
   if($("#unlockBtn")) $("#unlockBtn").onclick = showUnlock;
+  buildTape();
   if($("#lockBtn")) $("#lockBtn").onclick = () => { try{localStorage.removeItem(VAULT_KEY);}catch(e){} S.vault=null; S.pw=null; S.data=S.pub; S.cache={}; lockUI(); route(); };
 }
 function showUnlock(msg){
@@ -318,9 +363,72 @@ function route(){
   else if(h.startsWith("#/market")) { navBar("#/market"); PRIVATE()?market():marketPublic(); }
   else if(h.startsWith("#/help")) { navBar("#/help"); help(); }
   else { navBar("#/"); overview(); }
-  window.scrollTo(0,0);
+  window.scrollTo(0,0); enterAnim(); buildTape();
 }
 
+
+/* ---------------- ticker tape, heatmaps, count-up ---------------- */
+let TAPE_SIG="";
+function buildTape(){
+  const el=$("#tape"); if(!el||!S.data) return;
+  const P=PRIVATE(), rows=(S.data.companies||[]).slice();
+  let items;
+  if(P){
+    const px=rows.filter(r=>r.price!=null).sort((a,c)=>(c.weight||0)-(a.weight||0));
+    items=px.map(r=>`<a class="ti" href="#/c/${esc(r.sym)}" title="${esc(r.name||"")}"><b>${esc(r.sym)}</b><span data-lv="price" data-sym="${esc(r.sym)}" data-v="${r.price}">${lvHtml("price",r)}</span><span data-lv="chgchip" data-sym="${esc(r.sym)}">${lvHtml("chgchip",r)}</span></a>`);
+  } else {
+    const q=(S.data.index||{}).season?.quarter;
+    const rs=rows.filter(r=>r.psx&&r.psx.patYoY!=null&&(!q||r.psx.latest===q)).sort((a,c)=>Math.abs(c.psx.pat||0)-Math.abs(a.psx.pat||0));
+    items=rs.map(r=>`<a class="ti" href="#/c/${esc(r.sym)}" title="${esc(r.name||"")} · profit vs same quarter last year"><b>${esc(r.sym)}</b><span class="muted">profit</span>${chg(Math.max(-9.99,Math.min(9.99,r.psx.patYoY)))}</a>`);
+  }
+  const sig=(P?"p":"u")+items.length;
+  if(!items.length){ el.hidden=true; return; }
+  if(sig===TAPE_SIG && !el.hidden) return;              // already running: live cells are patched in place
+  TAPE_SIG=sig; el.hidden=false;
+  el.innerHTML=`<div class="track" style="--dur:${Math.max(40,items.length*1.6)}s">${items.join("")}${items.join("")}</div>`;
+}
+const heatColor = (v, cap) => { if(v==null) return "#8a8f98"; const t=Math.max(-1,Math.min(1,v/cap)), a=Math.round(Math.pow(Math.abs(t),.7)*100);
+  return `color-mix(in srgb, ${t>=0?"#14883a":"#b4252a"} ${a}%, #8a8f98)`; };
+function heatTiles(rows, val, size, label, cap){
+  const sz=rows.map(size).filter(x=>x>0), mx=Math.max(...sz,1e-9), flat=Math.min(...sz)===mx;
+  return `<div class="heat">${rows.map(r=>{const z=flat?0.25:Math.sqrt(Math.max(size(r),0)/mx); const v=val(r);
+    return `<div class="tile" data-go="${esc(r.sym)}" style="--b:${Math.round(52+z*180)}px;--h:${Math.round(46+z*34)}px;flex-grow:${(0.6+z*3).toFixed(2)};background:${heatColor(v,cap)}" title="${esc(r.sym)} · ${esc(r.name||"")}${r.sector?" · "+esc(r.sector):""}"><b>${esc(r.sym)}</b><span>${label(r)}</span></div>`;}).join("")}</div>`;
+}
+function marketHeat(){
+  const rows=(S.data.companies||[]).filter(r=>r.price!=null&&r.dayChg!=null).sort((a,c)=>(c.weight||0)-(a.weight||0));
+  if(!rows.length) return "";
+  return `<div class="card" style="margin-bottom:14px"><div class="hd">Market heatmap <small>box size = weight in the index · colour = today's move · click a box</small></div><div class="bd" id="lmHeat">
+    ${heatTiles(rows, r=>r.dayChg, r=>r.weight||0.05, r=>`${r.dayChg>=0?"+":""}${fmt(r.dayChg*100,2)}%`, 0.04)}
+    <div class="heatkey">−4% <i></i> +4%</div></div></div>`;
+}
+function resultsHeat(all, q){
+  const rows=all.filter(r=>r.psx&&r.psx.pat!=null&&r.psx.patYoY!=null&&r.psx.latest===q).sort((a,c)=>Math.abs(c.psx.pat)-Math.abs(a.psx.pat));
+  if(rows.length<4) return "";
+  const lab=r=>{const v=r.psx.patYoY; return r.psx.patLY<0&&r.psx.pat>0?"back to profit":r.psx.pat<0&&r.psx.patLY>0?"into loss":Math.abs(v)>=9.99?(v>0?"+999%+":"−999%"):`${v>=0?"+":""}${fmt(v*100,0)}%`;};
+  const val=r=>r.psx.patLY<0&&r.psx.pat>0?1:r.psx.pat<0&&r.psx.patLY>0?-1:r.psx.patYoY;
+  return `<div class="card" style="margin-bottom:22px"><div class="hd">Results heatmap <small>box size = size of profit · colour = profit change vs ${esc(q)} a year earlier · click a box</small></div><div class="bd">
+    ${heatTiles(rows, val, r=>Math.abs(r.psx.pat), lab, 0.5)}<div class="heatkey">−50% <i></i> +50%</div></div></div>`;
+}
+function countUp(root){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  root.querySelectorAll(".big .v, .idx-level").forEach(el=>{
+    const w=document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes=[];
+    while(w.nextNode()) if(/\d/.test(w.currentNode.nodeValue)) nodes.push(w.currentNode);
+    const jobs=nodes.map(n=>({n, orig:n.nodeValue}));
+    const t0=performance.now(), D=800;
+    const step=now=>{ const f=Math.min(1,(now-t0)/D), e=1-Math.pow(1-f,3);
+      for(const j of jobs) j.n.nodeValue = f>=1 ? j.orig : j.orig.replace(/\d[\d,]*(\.\d+)?/g, m=>{
+        const dec=(m.split(".")[1]||"").length, v=parseFloat(m.replace(/,/g,""))*e;
+        return m.includes(",") ? v.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec}) : v.toFixed(dec); });
+      if(f<1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+function enterAnim(){
+  const a=$("#app"); a.classList.remove("enter"); void a.offsetWidth; a.classList.add("enter");
+  clearTimeout(S._enterT); S._enterT=setTimeout(()=>a.classList.remove("enter"), 1100);
+  countUp(a);
+}
 /* ---------------- dividends ---------------- */
 const divName = e => e ? (e.kind==="final" ? `Final ${e.word||""}` : `${["","1st","2nd","3rd","4th"][Math.min(e.n||0,4)]||""} interim ${e.word||""}`).replace(/\s+/g," ").trim() : "";
 const rs = v => v==null ? "–" : "Rs "+fmt(v, v%1?2:0);
@@ -367,7 +475,7 @@ function liveBadge(){
   const t=at.slice(11,16), d=at.slice(0,10), today=pktNow().toISOString().slice(0,10);
   const ageMin = d===today ? Math.round((pktNow()-new Date(at.slice(0,16)+":00"))/60000) : null;
   const on = marketOpen() && d===today && ageMin!=null && ageMin<=4;
-  return `<span class="livebadge ${on?"on":""}" title="Prices are read from PSX every minute while the market is open and this page checks for them every ~75 seconds. PSX's public data is itself delayed by about 5 minutes.">${on?"● Live":"Prices"} ${d===today?t:dateTxt(d)+" "+t}${d===today?" · PSX data ~5 min delayed":""}</span>`;
+  return `<span class="livebadge ${on?"on":""}" title="Prices are read from PSX every minute while the market is open and this page checks for them every ~75 seconds. PSX's public data is itself delayed by about 5 minutes.">${on?'<i class="pulse"></i>Live':"Prices"} ${d===today?t:dateTxt(d)+" "+t}${d===today?" · PSX data ~5 min delayed":""}</span>`;
 }
 // live feed: a small sealed file on the repository's 'live' branch, replaced every minute during market hours.
 // Read through GitHub's API (not cached like the website), roughly every 75 seconds.
@@ -422,7 +530,7 @@ function liveRefresh(){
   patchLiveCells();
   const h=location.hash||"#/";
   if(h.startsWith("#/market")){
-    patchBlocks(todayMarket(), ["lmHead","lmBreadth","lmLists"]);
+    patchBlocks(todayMarket(), ["lmHead","lmBreadth","lmHeat","lmLists"]);
     const I=intraday(), lv=(S.data.index||{}).live;
     if($("#idxIntra")&&I&&I.idx&&I.idx.some(v=>v!=null)) intradayChart($("#idxIntra"), I.t, I.idx, null, lv&&lv.level!=null&&lv.change!=null?lv.level-lv.change:null, "KSE-100 index today");
   } else if(/^#\/c\/[^/]+\/tech/.test(h) && S.curChart){
@@ -687,6 +795,7 @@ function overview(){
       <span class="idx-level">${fmt(ix.liveLevel??t.close,0)}</span><span class="badge ${t.trend==="Uptrend"?"ok":t.trend==="Downtrend"?"warn":""}">${esc(t.trend||"")}</span>
       ${["1M","YTD","1Y"].map(k=>`<span class="small muted">${k==="YTD"?"Year to date":k==="1M"?"1 month":"1 year"} ${chg(t.returns?.[k]?.value)}</span>`).join("")}
       ${ix.pe?`<span class="small muted">P/E ${fmt(ix.pe,1)}x</span>`:""}</div></div>`:""}
+    ${se.quarter?resultsHeat(all, se.quarter):""}
     ${rankedCard(all)}
     ${rankingKey(false)}
     <div class="cols2">
@@ -898,6 +1007,7 @@ function todayMarket(){
       <div id="lmBreadth" style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="bar" style="flex:1;max-width:420px"><i style="width:${up/rows.length*100}%;background:var(--up)"></i><i style="width:${flat/rows.length*100}%;background:var(--line)"></i><i style="width:${dn/rows.length*100}%;background:var(--down)"></i></div>
         <span class="small"><b style="color:var(--up)">${up} up</b> · ${flat} unchanged · <b style="color:var(--down)">${dn} down</b></span></div>
       <div id="idxIntra"></div></div></div>
+    ${marketHeat()}
     <div class="cols2" id="lmLists" style="margin-bottom:14px">
       ${card("Moving the index","points each stock added or took away today",`<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 18px"><ul class="list">${pushUp.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul><ul class="list">${pushDn.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul></div>`)}
       ${card("Unusual volume","trading at 2× or more its normal pace, at least Rs 20m traded",`<ul class="list rich">${spikes.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||`<li class="muted">${sessionFrac()<0.15?"Shown after the first hour of trading":"Nothing unusual so far today"}</li>`}</ul>`)}
