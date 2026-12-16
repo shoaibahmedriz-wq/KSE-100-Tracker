@@ -76,6 +76,8 @@ table.parts td{padding:6px 8px;border-bottom:1px solid var(--line)} table.parts{
 .livebadge{font-size:12.5px;color:var(--ink-2)} .livebadge.on{color:var(--up);font-weight:600}
 .ctip{position:absolute;display:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 6px 16px rgba(0,0,0,.12);pointer-events:none;min-width:200px}
 .rng{display:flex;gap:6px} .rng .chip2{padding:3px 10px;font-size:12px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:var(--surface-2);color:var(--ink-2);margin-left:4px;font-weight:600}
+.tag.up{background:var(--up-bg,#e8f5ec);color:var(--up)} .tag.down{background:var(--down-bg,#fdecec);color:var(--down)} .tag.warn{background:#fff4d6;color:#8a6100}
 .lockbtn{margin-left:8px;border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
 .unlock-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50}
 .unlock{width:min(380px,92vw);padding:20px}
@@ -274,7 +276,7 @@ async function unlock(pw, remember){
     const files = await openVault(pw);
     S.vault = files; S.data = files["summary.json"] || S.pub; S.cache = {}; S.pw = pw;
     if(remember){ try{localStorage.setItem(VAULT_KEY, pw);}catch(e){} }
-    lockUI(); route(); return true;
+    lockUI(); route(); pollLive(true); return true;
   }catch(e){
     S.vaultErr = e.message==="none" ? "Prices are not available yet (the first private update has not run)." : "Wrong password.";
     return false;
@@ -352,22 +354,39 @@ function sessionFrac(){
 }
 const paceX = r => r.volX==null ? null : r.volX/sessionFrac();
 const paceText = r => { const p=paceX(r), f=sessionFrac(); if(p==null) return ""; return f<0.99 ? `on pace for ${fmt(p,1)}× a normal day` : `${fmt(p,1)}× a normal day`; };
-function intraday(){ const I=S.vault&&S.vault["intraday.json"]; if(!I) return null; const k=Object.keys(I).sort().pop(); return k?{date:k,...I[k]}:null; }
+function intraday(){ if(S.liveIntra) return S.liveIntra; const I=S.vault&&S.vault["intraday.json"]; if(!I) return null; const k=Object.keys(I).sort().pop(); return k?{date:k,...I[k]}:null; }
 function liveBadge(){
   const at=S.data.priceAsOf; if(!PRIVATE()||!at) return "";
   const t=at.slice(11,16), d=at.slice(0,10), today=pktNow().toISOString().slice(0,10);
-  return `<span class="livebadge ${marketOpen()&&d===today?"on":""}" title="Prices refresh about every 5 minutes while the market is open; this page updates itself">${marketOpen()&&d===today?"● Live":"Prices"} ${d===today?t:dateTxt(d)+" "+t}</span>`;
+  const ageMin = d===today ? Math.round((pktNow()-new Date(at.slice(0,16)+":00"))/60000) : null;
+  const on = marketOpen() && d===today && ageMin!=null && ageMin<=4;
+  return `<span class="livebadge ${on?"on":""}" title="Prices are read from PSX every minute while the market is open and this page checks for them every ~75 seconds. PSX's public data is itself delayed by about 5 minutes.">${on?"● Live":"Prices"} ${d===today?t:dateTxt(d)+" "+t}${d===today?" · PSX data ~5 min delayed":""}</span>`;
 }
-// keep the private view fresh: re-read the sealed bundle every 2 minutes during market hours
-setInterval(async ()=>{
-  if(!S.vault || !S.pw || !marketOpen() || document.hidden) return;
+// live feed: a small sealed file on the repository's 'live' branch, replaced every minute during market hours.
+// Read through GitHub's API (not cached like the website), roughly every 75 seconds.
+const LIVE_URL = (()=>{ const owner=location.hostname.split(".")[0], repo=location.pathname.split("/").filter(Boolean)[0]||"";
+  return owner&&repo ? `https://api.github.com/repos/${owner}/${repo}/contents/live.enc?ref=live` : null; })();
+async function pollLive(force){
+  if(!S.vault||!S.pw||!LIVE_URL||(!force&&(!marketOpen()||document.hidden))) return;
   try{
-    const box = await fetch("data/vault.enc",{cache:"no-cache"}).then(r=>r.json());
-    const sig = box.iv+box.data.length; if(sig===S.vaultSig) return;
-    const files = await openVaultBox(box, S.pw); S.vaultSig=sig;
-    const y=scrollY; S.vault=files; S.data=files["summary.json"]||S.data; S.cache={}; lockUI(); route(); setTimeout(()=>scrollTo(0,y),60);
+    const r=await fetch(LIVE_URL,{headers:{Accept:"application/vnd.github.raw"},cache:"no-store"}); if(!r.ok) return;
+    const txt=await r.text(); if(txt===S.liveRaw) return; S.liveRaw=txt;
+    S.live=await openVaultBox(JSON.parse(txt), S.pw); applyLive();
+    const busy=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+    if(!busy){ const y=scrollY; lockUI(); route(); setTimeout(()=>scrollTo(0,y),40); } else lockUI();
   }catch(e){}
-}, 120000);
+}
+function applyLive(){
+  const L=S.live; if(!L||!S.data) return;
+  const today=pktNow().toISOString().slice(0,10);
+  if((L.at||"").slice(0,10)!==today && S.data.priceAsOf && S.data.priceAsOf>L.at) return;   // older than what we have
+  for(const r of S.data.companies||[]){ const x=(L.stocks||{})[r.sym]; if(!x) continue;
+    [r.price, r.dayChg, r.volume, r.idxPts, r.ldcp]=x; r.volX = r.volume!=null&&r.avgVol20 ? r.volume/r.avgVol20 : null; }
+  S.data.priceAsOf=(L.at||"").slice(0,16); S.data.index=S.data.index||{}; S.data.index.live={...L.index, at:L.at};
+  if(L.intraday) S.liveIntra=L.intraday;
+}
+setInterval(()=>pollLive(false), 75000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) pollLive(false); });
 
 // candlestick chart with volume bars; ranges 1M..2Y; hover shows the day's bar
 function candleChart(el, c, days, live){
@@ -781,19 +800,61 @@ function sectors(){
 }
 
 /* ---------------- market (private) ---------------- */
+function dayRangePos(sym, price){
+  const I=intraday(); const p=I&&I.px&&I.px[sym]?I.px[sym].filter(v=>v!=null):[]; if(p.length<3||price==null) return null;
+  const hi=Math.max(...p), lo=Math.min(...p); return hi>lo ? {hi, lo, pos:(price-lo)/(hi-lo)} : null;
+}
+function readMove(r){
+  const p=paceX(r), c=r.dayChg, f=sessionFrac();
+  if(p==null||c==null||f<0.15) return "";
+  if(p>=1.5&&c>=0.01) return '<span class="tag up">Buying interest</span>';
+  if(p>=1.5&&c<=-0.01) return '<span class="tag down">Selling pressure</span>';
+  if(p>=1.5) return '<span class="tag">Heavy trading, price steady</span>';
+  if(p<0.5&&Math.abs(c)>=0.02) return '<span class="tag warn">Big move on light trading</span>';
+  return "";
+}
 function todayMarket(){
-  const I=intraday(), rows=(S.data.companies||[]).filter(r=>r.volume!=null);
-  if(!rows.length && !I) return "";
-  const active=rows.slice().sort((a,c)=>(c.volume*(c.price||0))-(a.volume*(a.price||0))).slice(0,8),
-        spikes=rows.filter(r=>paceX(r)>=2 && sessionFrac()>=0.15).sort((a,c)=>paceX(c)-paceX(a)).slice(0,8);
-  const li=r=>`<li data-go="${esc(r.sym)}"><div class="nm"><b>${esc(r.sym)} <span style="display:inline;font-weight:400;color:var(--ink-2);font-size:12px">${esc(r.name||"")}</span></b><span>${fmtVol(r.volume)} shares${r.price?` · ${money(r.volume*r.price/1e6)} traded`:""}${paceX(r)!=null?` · ${paceText(r)}`:""}</span></div><span style="text-align:right">${r.price!=null?`<b>${fmt(r.price,2)}</b><br>`:""}${chg(r.dayChg)}</span></li>`;
-  const lv=(S.data.index||{}).live;
-  return `<div class="card" style="margin-bottom:14px"><div class="hd">KSE-100 today <small>${lv&&lv.level?`<b>${fmt(lv.level,2)}</b> ${lv.change!=null?`(${lv.change>=0?"+":""}${fmt(lv.change,2)} points, ${chg(lv.change/(lv.level-lv.change))})`:""}${lv.high?` · high ${fmt(lv.high,0)} · low ${fmt(lv.low,0)}`:""} · ${esc((lv.at||"").slice(11,16))}`:""} · updates every ~5 minutes</small></div><div class="bd"><div id="idxIntra"></div></div></div>
-    <div class="cols" style="margin-bottom:14px">
-      <div class="card"><div class="hd">Most active <small>by value traded today</small></div><div class="bd"><ul class="list">${active.map(li).join("")||'<li class="muted">No trading yet today</li>'}</ul></div></div>
-      <div class="card"><div class="hd">Unusual volume <small>trading at 2× or more its normal pace for this time of day</small></div><div class="bd"><ul class="list">${spikes.map(li).join("")||`<li class="muted">${sessionFrac()<0.15?"Shown after the first hour of trading":"None so far today"}</li>`}</ul></div></div>
+  const rows=(S.data.companies||[]).filter(r=>r.price!=null&&r.dayChg!=null);
+  if(!rows.length) return "";
+  const lv=(S.data.index||{}).live||{}, val=r=>(r.volume||0)*(r.price||0);
+  const liquid=rows.filter(r=>val(r)>=1e7);                                 // at least Rs 10m traded
+  const up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length, flat=rows.length-up-dn;
+  const turnover=rows.reduce((t,r)=>t+val(r),0);
+  const pushUp=rows.filter(r=>r.idxPts>0).sort((a,c)=>c.idxPts-a.idxPts).slice(0,5), pushDn=rows.filter(r=>r.idxPts<0).sort((a,c)=>a.idxPts-c.idxPts).slice(0,5);
+  const gain=liquid.slice().sort((a,c)=>c.dayChg-a.dayChg).filter(r=>r.dayChg>0).slice(0,6), lose=liquid.slice().sort((a,c)=>a.dayChg-c.dayChg).filter(r=>r.dayChg<0).slice(0,6);
+  const active=rows.slice().sort((a,c)=>val(c)-val(a)).slice(0,8);
+  const spikes=rows.filter(r=>paceX(r)>=2&&val(r)>=2e7&&sessionFrac()>=0.15).sort((a,c)=>paceX(c)-paceX(a)).slice(0,8);
+  const nm=r=>`<b>${esc(r.sym)} <span style="display:inline;font-weight:400;color:var(--ink-2);font-size:12px">${esc(r.name||"")}</span></b>`;
+  const right=r=>`<span style="text-align:right;white-space:nowrap">${r.price!=null?`<b>${fmt(r.price,2)}</b><br>`:""}${chg(r.dayChg)}</span>`;
+  const rng=r=>{const q=dayRangePos(r.sym,r.price); return q?(q.pos>=0.8?" · near today's high":q.pos<=0.2?" · near today's low":""):"";};
+  const li=(r,extra)=>`<li data-go="${esc(r.sym)}"><div class="nm">${nm(r)}<span>${extra(r)}</span></div>${right(r)}</li>`;
+  const valTxt=r=>`${money(val(r)/1e6)} traded${paceX(r)!=null?` · ${fmt(paceX(r),1)}× normal pace`:""}`;
+  const ptsLi=r=>`<li data-go="${esc(r.sym)}"><div class="nm">${nm(r)}<span>${chg(r.dayChg)} · ${money(val(r)/1e6)} traded</span></div><b style="color:var(--${r.idxPts>0?"up":"down"});white-space:nowrap">${r.idxPts>0?"+":""}${fmt(r.idxPts,1)} pts</b></li>`;
+  const card=(title,sub,body)=>`<div class="card"><div class="hd">${title} <small>${sub}</small></div><div class="bd">${body}</div></div>`;
+  const pct=lv.level&&lv.change!=null?lv.change/(lv.level-lv.change):null;
+  return `<div class="card" style="margin-bottom:14px"><div class="hd">KSE-100 today <small>${esc((S.data.priceAsOf||"").slice(11,16))} · PSX data ~5 min delayed · this page refreshes itself</small></div><div class="bd">
+      <div style="display:flex;flex-wrap:wrap;gap:10px 26px;align-items:baseline;margin-bottom:10px">
+        ${lv.level?`<span class="idx-level">${fmt(lv.level,2)}</span><span style="font-size:18px;color:var(--${lv.change>=0?"up":"down"})"><b>${lv.change>=0?"+":""}${fmt(lv.change,2)}</b> pts ${chg(pct)}</span>`:""}
+        ${lv.high?`<span class="muted">Day range <b>${fmt(lv.low,0)} – ${fmt(lv.high,0)}</b></span>`:""}
+        <span class="muted">Value traded <b>${money(turnover/1e6)}</b> <span class="small">(KSE-100 stocks)</span></span></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="bar" style="flex:1;max-width:420px"><i style="width:${up/rows.length*100}%;background:var(--up)"></i><i style="width:${flat/rows.length*100}%;background:var(--line)"></i><i style="width:${dn/rows.length*100}%;background:var(--down)"></i></div>
+        <span class="small"><b style="color:var(--up)">${up} up</b> · ${flat} unchanged · <b style="color:var(--down)">${dn} down</b></span></div>
+      <div id="idxIntra"></div></div></div>
+    <div class="cols2" style="margin-bottom:14px">
+      ${card("Moving the index","points each stock added or took away today",`<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 18px"><ul class="list">${pushUp.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul><ul class="list">${pushDn.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul></div>`)}
+      ${card("Unusual volume","trading at 2× or more its normal pace, at least Rs 20m traded",`<ul class="list rich">${spikes.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||`<li class="muted">${sessionFrac()<0.15?"Shown after the first hour of trading":"Nothing unusual so far today"}</li>`}</ul>`)}
+      ${card("Biggest gainers","stocks with at least Rs 10m traded",`<ul class="list rich">${gain.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||'<li class="muted">None</li>'}</ul>`)}
+      ${card("Biggest losers","stocks with at least Rs 10m traded",`<ul class="list rich">${lose.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||'<li class="muted">None</li>'}</ul>`)}
+      ${card("Most active","by value traded",`<ul class="list rich">${active.map(r=>li(r,x=>`${fmtVol(x.volume)} shares · ${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")}</ul>`)}
+      ${card("How to read this","",`<ul class="small" style="margin:0 0 0 18px;line-height:1.7">
+        <li><b>Normal pace</b>: today's volume compared with what the stock usually trades by this time of day (20-day average). 2× means twice as busy as usual.</li>
+        <li><b>Buying interest</b>: price up 1%+ on heavy trading (1.5× normal or more). <b>Selling pressure</b>: price down 1%+ on heavy trading.</li>
+        <li><b>Big move on light trading</b>: a 2%+ move with little volume, which is easier to reverse.</li>
+        <li><b>Moving the index</b>: index points from each stock's price change × its weight in the KSE-100.</li>
+        <li>Lists skip stocks with tiny turnover so a handful of shares can't look "unusual".</li></ul>`)}
     </div>`;
 }
+
 function market(){
   const ix=S.data.index||{}, t=ix.tech, br=ix.breadth||{};
   $("#app").innerHTML = `<h1>KSE-100 market</h1>${todayMarket()}<p class="lead">${t?`Closing data to ${dateTxt(t.asOf)}. Index history before the recorded closes is rebuilt from the 100 stocks' closing prices weighted by free-float shares, so it can differ slightly from PSX's official figures.`:"The index history builds up daily from the day the private copy was set up; the chart appears after 30 trading sessions."}</p>

@@ -1,16 +1,14 @@
-name: Live prices (every 5 minutes in market hours)
+name: Live prices (every minute in market hours)
 
 on:
   schedule:
-    - cron: "*/5 4-11 * * 1-5"     # 9:00 AM - 4:55 PM Pakistan time, Monday-Friday (GitHub may delay or skip these)
-    - cron: "12 4 * * 1-5"         # morning start of the self-repeating chain
+    - cron: "10 4 * * 1-5"         # 9:10 AM Pakistan time, Monday-Friday: start the session loop
+    - cron: "40 4,6,8,10 * * 1-5"  # backups in case GitHub skipped the start (a running loop makes these wait)
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
-  actions: write          # lets each run start the next one
+  contents: write         # publishes live.enc to the 'live' branch (replaced each minute, no history kept)
+  actions: write          # starts the next leg if a run reaches GitHub's 6-hour limit
 
 concurrency:
   group: kse100-live
@@ -19,9 +17,7 @@ concurrency:
 jobs:
   live:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment:
-      name: github-pages
+    timeout-minutes: 355
     env:
       TZ: Asia/Karachi
       PORTAL_MODE: vault
@@ -32,62 +28,39 @@ jobs:
         id: open
         run: |
           h=$(date +%H%M); d=$(date +%u)
-          if [ "$d" -le 5 ] && [ "$h" -ge 0910 ] && [ "$h" -le 1650 ]; then echo "go=yes" >> $GITHUB_OUTPUT; else echo "go=no" >> $GITHUB_OUTPUT; fi
+          if [ "$d" -le 5 ] && [ "$h" -ge 0905 ] && [ "$h" -le 1645 ]; then echo "go=yes" >> $GITHUB_OUTPUT; else echo "go=no" >> $GITHUB_OUTPUT; fi
       - uses: actions/checkout@v5
-        if: steps.open.outputs.go == 'yes' || github.event_name == 'workflow_dispatch'
+        if: steps.open.outputs.go == 'yes'
         with:
           fetch-depth: 1
       - uses: actions/setup-python@v6
-        if: steps.open.outputs.go == 'yes' || github.event_name == 'workflow_dispatch'
+        if: steps.open.outputs.go == 'yes'
         with:
           python-version: "3.12"
           cache: pip
-      - name: Install
-        if: steps.open.outputs.go == 'yes' || github.event_name == 'workflow_dispatch'
+      - if: steps.open.outputs.go == 'yes'
         run: pip install -q -r requirements.txt
-      - name: Today's price snapshots so far
-        if: steps.open.outputs.go == 'yes' || github.event_name == 'workflow_dispatch'
+      - name: Today's snapshots so far
+        if: steps.open.outputs.go == 'yes'
         uses: actions/cache/restore@v4
         with:
           path: .intraday
           key: intraday-${{ github.run_id }}
           restore-keys: intraday-
-      - name: Fetch current prices and volumes
-        if: steps.open.outputs.go == 'yes' || github.event_name == 'workflow_dispatch'
-        run: python scraper/kse100_tracker.py --live
-      - name: Keep the snapshots for the next run
-        if: steps.open.outputs.go == 'yes' || github.event_name == 'workflow_dispatch'
+      - name: Read PSX every minute until the close
+        if: steps.open.outputs.go == 'yes'
+        run: python scraper/kse100_tracker.py --live-loop 340
+      - name: Keep the snapshots
+        if: always() && steps.open.outputs.go == 'yes'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: .intraday
           key: intraday-${{ github.run_id }}
-      - uses: actions/configure-pages@v5
-        if: steps.open.outputs.go == 'yes' || github.event_name == 'workflow_dispatch'
-      - uses: actions/upload-pages-artifact@v4
-        if: steps.open.outputs.go == 'yes' || github.event_name == 'workflow_dispatch'
-        with:
-          path: docs
-      - id: deploy
-        if: steps.open.outputs.go == 'yes' || github.event_name == 'workflow_dispatch'
-        uses: actions/deploy-pages@v4
-        continue-on-error: true
-      - name: Wait before retrying the publish
-        if: steps.deploy.outcome == 'failure'
-        run: sleep 30
-      - if: steps.deploy.outcome == 'failure'
-        uses: actions/deploy-pages@v4
-      - name: Start the next update in about 5 minutes (while the market is open)
-        if: always() && (steps.open.outputs.go == 'yes' || github.event_name == 'workflow_dispatch')
+      - name: Continue in a new run if the market is still open
+        if: always() && steps.open.outputs.go == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          start=$(date -d "${{ github.event.repository.updated_at }}" +%s 2>/dev/null || echo 0)
-          elapsed=$(( $(date +%s) - $(date -d "$(gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }} --jq .run_started_at)" +%s) ))
-          wait=$(( 270 - elapsed )); [ $wait -gt 0 ] && sleep $wait
           h=$(date +%H%M); d=$(date +%u)
-          if [ "$d" -le 5 ] && [ "$h" -ge 0905 ] && [ "$h" -le 1645 ]; then
-            gh workflow run live.yml --ref main -R ${{ github.repository }} && echo "next update started"
-          else
-            echo "market closed - chain stops until tomorrow morning"
-          fi
+          if [ "$d" -le 5 ] && [ "$h" -le 1640 ]; then gh workflow run live.yml --ref main -R ${{ github.repository }}; fi

@@ -1286,6 +1286,65 @@ def record_snapshot(cons):
     return data
 
 
+def live_loop(max_minutes=340, every=60):
+    """Run through the trading session: read all KSE-100 prices/volumes and the index every `every` seconds,
+    keep 1-minute intraday series, and publish a small sealed file (live.enc) to the 'live' branch, replacing it
+    each time so the repository does not grow. The website polls that file."""
+    import subprocess
+    import time
+    import vault
+    pw = os.environ["PORTAL_PASSWORD"]
+    root = Path(__file__).resolve().parent.parent
+    work = root / ".livebranch"
+    work.mkdir(exist_ok=True)
+    git = lambda *a, cwd=work: subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True)
+    if not (work / ".git").exists():
+        git("init", "-q")
+        url = git("remote", "get-url", "origin", cwd=root).stdout.strip()
+        git("remote", "add", "origin", url)
+        for line in git("config", "--get-regexp", r"^http\..*\.extraheader$", cwd=root).stdout.splitlines():
+            k, v = line.split(" ", 1)
+            git("config", k, v)                      # same credentials as the checkout
+        git("config", "user.name", "kse100-bot")
+        git("config", "user.email", "kse100-bot@users.noreply.github.com")
+    http = Http()
+    start, n_ok = time.time(), 0
+    while time.time() - start < max_minutes * 60:
+        now = _pkt_now()
+        if now.weekday() >= 5 or not (dt.time(9, 10) <= now.time() <= dt.time(16, 50)):
+            log.info("Outside market hours - live loop stops")
+            break
+        t0 = time.time()
+        try:
+            cons = get_constituents(http)
+        except Exception as e:
+            log.info("Live read failed (%s); retrying", e)
+            time.sleep(20)
+            continue
+        lv = next((c.get("_index") for c in cons if c.get("_index")), None) or {}
+        data = record_snapshot(cons) or load_intraday()
+        today = (data or {}).get(now.date().isoformat())
+        live = {"at": now.isoformat(timespec="seconds"), "index": lv,
+                "stocks": {c["symbol"]: [c.get("price"), c.get("chg_pct"), c.get("volume"), c.get("idx_points"), c.get("ldcp")]
+                           for c in cons if c.get("price") is not None},
+                "intraday": {"date": now.date().isoformat(), **today} if today else None}
+        (work / "live.enc").write_text(vault.seal(live, pw), encoding="utf-8")
+        git("checkout", "-q", "--orphan", "tmp")
+        git("add", "live.enc")
+        git("commit", "-q", "-m", "live prices")
+        r = git("push", "-q", "-f", "origin", "HEAD:refs/heads/live")
+        git("branch", "-q", "-D", "live-old")
+        git("branch", "-q", "-m", "live-old")
+        n_ok += 1
+        if r.returncode:
+            log.info("Publish failed: %s", r.stderr[:200])
+        elif n_ok % 15 == 1:
+            log.info("Live %s: KSE-100 %s, %d stocks", now.strftime("%H:%M"), lv.get("level"), len(live["stocks"]))
+        time.sleep(max(5, every - (time.time() - t0)))
+    log.info("Live loop done: %d updates", n_ok)
+    return 0
+
+
 def live_update():
     """Quick refresh during market hours: one request for all KSE-100 prices and volumes, then rebuild."""
     state = load_state()
@@ -1509,12 +1568,15 @@ def main(argv=None):
     ap.add_argument("--only", default="", help="comma separated symbols")
     ap.add_argument("--site-only", action="store_true", help="rebuild portal data from saved state")
     ap.add_argument("--live", action="store_true", help="quick price/volume refresh (market hours)")
+    ap.add_argument("--live-loop", type=int, default=0, help="run the 1-minute live loop for up to N minutes")
     a = ap.parse_args(argv)
 
     LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
                         handlers=[logging.FileHandler(LOG_FILE, encoding="utf-8"),
                                   logging.StreamHandler(sys.stdout)])
+    if a.live_loop:
+        return live_loop(a.live_loop) if MODE == "private" else 0
     if a.live:
         return live_update() if MODE == "private" else 0
     state = load_state()

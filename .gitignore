@@ -2,3 +2,4 @@ data/tracker.log
 data/*.tmp
 __pycache__/
 .intraday/
+.livebranch/
