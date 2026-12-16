@@ -196,12 +196,37 @@ def get_constituents(http: Http):
             for k in MARKET_CONSTITUENT_KEYS:
                 c.pop(k, None)
     else:
-        m = re.search(r"KSE100\s+([\d,]+\.\d+)\s+(-?[\d,]+\.\d+)", soup.get_text(" ", strip=True))
-        if m:
-            out_level = {"level": to_num(m.group(1)), "change": to_num(m.group(2))}
+        lv = index_level(http)
+        if not lv:
+            m = re.search(r"KSE100\s+([\d,]+\.\d+)\s+(-?[\d,]+\.\d+)", soup.get_text(" ", strip=True))
+            if m:
+                lv = {"level": to_num(m.group(1)), "change": to_num(m.group(2))}
+        if not lv:                                     # fall back: today's change = sum of each stock's index points
+            pts = [c.get("idx_points") for c in out if c.get("idx_points") is not None]
+            lv = {"level": None, "change": round(sum(pts), 2)} if pts else None
+        if lv:
             for c in out:
-                c["_index"] = out_level
+                c["_index"] = lv
     return out
+
+
+def index_level(http):
+    """KSE-100 current level, today's high/low and change from PSX's Market Indices page."""
+    try:
+        soup = BeautifulSoup(http.get(f"{BASE}/indices"), "lxml")
+        for table in soup.find_all("table"):
+            head = [th.get_text(" ", strip=True).lower() for th in table.find_all("th")]
+            if "current" not in head:
+                continue
+            ix = {h: i for i, h in enumerate(head)}
+            for tr in table.find_all("tr"):
+                cells = [td.get_text(" ", strip=True) for td in tr.find_all("td")]
+                if cells and cells[0].replace(" ", "").upper() == "KSE100":
+                    g = lambda k: to_num(cells[ix[k]].replace("%", "")) if k in ix and ix[k] < len(cells) else None
+                    return {"level": g("current"), "change": g("change"), "high": g("high"), "low": g("low")}
+    except Exception as e:
+        log.info("Index level not read: %s", e)
+    return None
 
 
 # --------------------------------------------------------------------------- company page
@@ -1272,9 +1297,13 @@ def live_update():
         return 3
     idx = next((c.get("_index") for c in cons if c.get("_index")), None)
     record_snapshot(cons)
+    try:
+        record_index_level([dict(c) for c in cons])     # yesterday's close, and today's after 3:35 PM
+    except Exception as e:
+        log.info("Index close not recorded: %s", e)
     if idx:
-        state.setdefault("index", {})["live"] = {"level": idx.get("level"), "change": idx.get("change"),
-                                                 "at": _pkt_now().isoformat(timespec="minutes")}
+        state.setdefault("index", {})["live"] = {"level": idx.get("level"), "change": idx.get("change"), "high": idx.get("high"),
+                                                 "low": idx.get("low"), "at": _pkt_now().isoformat(timespec="minutes")}
     for c in cons:
         c.pop("_index", None)
     old = {c["symbol"]: c for c in state.get("constituents") or []}
@@ -1306,6 +1335,8 @@ def record_index_level(cons):
         c.pop("_index", None)
     if not lv or lv.get("level") is None:
         return
+    if lv.get("level") is None:
+        return
     P = _load_prices()
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=5)))
     prev = lv["level"] - (lv.get("change") or 0)
@@ -1314,7 +1345,7 @@ def record_index_level(cons):
     while d.weekday() >= 5:
         d -= dt.timedelta(days=1)
     P["index"].setdefault(d.isoformat(), round(prev, 2))
-    if now.hour >= 17 and now.weekday() < 5:
+    if (now.hour, now.minute) >= (15, 35) and now.weekday() < 5:
         P["index"][now.date().isoformat()] = round(lv["level"], 2)
     _save_prices()
 
@@ -1326,9 +1357,33 @@ def price_history_for(sym):
              "l": v[4] if len(v) > 4 else None} for d, v in sorted(rows.items())]
 
 
-def index_history():
+def index_history(cons=None):
+    """KSE-100 daily closes. Real recorded closes where we have them; before that, rebuilt from the
+    constituents' closing prices weighted by their free-float shares (the way the index is built),
+    scaled to meet the real level. Rebuilt days are flagged with "r": True."""
     P = _load_prices()
-    return [{"d": d, "c": v, "v": 0} for d, v in sorted(P["index"].items())]
+    real = {d: v for d, v in P["index"].items() if v}
+    ff = {c["symbol"]: c.get("free_float_m") for c in (cons or []) if c.get("free_float_m")}
+    rebuilt = {}
+    if len(ff) >= 80:
+        dates = sorted({d for sym in ff for d in (P["stocks"].get(sym) or {})})
+        for d in dates:
+            tot, have = 0.0, 0
+            for sym, f in ff.items():
+                row = (P["stocks"].get(sym) or {}).get(d)
+                if row:
+                    tot += f * row[0]
+                    have += 1
+            if have >= 0.9 * len(ff):
+                rebuilt[d] = tot * len(ff) / have
+        anchors = [d for d in sorted(real) if d in rebuilt]
+        if anchors:
+            k = real[anchors[-1]] / rebuilt[anchors[-1]]
+            rebuilt = {d: v * k for d, v in rebuilt.items()}
+        else:
+            rebuilt = {}
+    days = sorted(set(real) | set(rebuilt))
+    return [{"d": d, "c": round(real.get(d) or rebuilt[d], 2), "v": 0, "r": d not in real} for d in days]
 
 
 def _n_items(p):
@@ -1496,7 +1551,7 @@ def main(argv=None):
                 state["priceAsOf"] = _pkt_now().isoformat(timespec="minutes")
                 record_index_level(cons)
                 update_price_history(http, [c["symbol"] for c in cons])
-                index_eod = index_history()
+                index_eod = index_history(cons)
                 itech = an.technicals(index_eod, noun="index", cur="") if len(index_eod) >= 30 else None
                 write_chart("KSE100", itech)
                 state["index"] = {**(state.get("index") or {}), "tech": itech, "sessions": len(index_eod),
@@ -1557,7 +1612,7 @@ def build_site(state):
     full = copy.deepcopy(state)
     try:
         import analysis as an
-        idx = index_history()
+        idx = index_history(full.get("constituents"))
         if len(idx) >= 30:
             itech = an.technicals(idx, noun="index", cur="")
             write_chart("KSE100", itech)

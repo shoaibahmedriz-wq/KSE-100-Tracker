@@ -341,6 +341,17 @@ function divCard(d){
 const fmtVol = v => v==null ? "–" : v>=1e7 ? fmt(v/1e6,0)+"M" : v>=1e6 ? fmt(v/1e6,1)+"M" : v>=1e3 ? fmt(v/1e3,0)+"K" : fmt(v,0);
 const pktNow = () => new Date(Date.now() + (new Date().getTimezoneOffset()+300)*60000);
 const marketOpen = () => { const d=pktNow(), h=d.getHours()*60+d.getMinutes(); return d.getDay()>=1&&d.getDay()<=5&&h>=9*60&&h<=17*60+30; };
+// share of a normal day's volume that has usually traded by now (straight-line through the session)
+function sessionFrac(){
+  const at=S.data.priceAsOf; if(!at) return 1;
+  const today=pktNow().toISOString().slice(0,10); if(at.slice(0,10)!==today) return 1;
+  const m=+at.slice(11,13)*60+ +at.slice(14,16), fri=pktNow().getDay()===5;
+  const segs = fri ? [[9*60+15,12*60],[14*60+30,16*60+30]] : [[9*60+30,15*60+30]];
+  const tot=segs.reduce((a,[x,y])=>a+y-x,0), done=segs.reduce((a,[x,y])=>a+Math.max(0,Math.min(m,y)-x),0);
+  return Math.max(0.1, Math.min(1, done/tot));
+}
+const paceX = r => r.volX==null ? null : r.volX/sessionFrac();
+const paceText = r => { const p=paceX(r), f=sessionFrac(); if(p==null) return ""; return f<0.99 ? `on pace for ${fmt(p,1)}× a normal day` : `${fmt(p,1)}× a normal day`; };
 function intraday(){ const I=S.vault&&S.vault["intraday.json"]; if(!I) return null; const k=Object.keys(I).sort().pop(); return k?{date:k,...I[k]}:null; }
 function liveBadge(){
   const at=S.data.priceAsOf; if(!PRIVATE()||!at) return "";
@@ -434,7 +445,7 @@ function priceActionCard(d){
   const vx=row.volX!=null?row.volX:(t.lastVolRatio);
   const ud=t.upDownVol20, ob=t.obvTrend20;
   const kpis=[
-    K("Volume today", `${fmtVol(row.volume)}`, vx!=null?`${fmt(vx,1)}× its 20-day average (${fmtVol(t.avgVol20)})`:""),
+    K("Volume today", `${fmtVol(row.volume)}`, row.volX!=null?`${paceText(row)} (normal day ≈ ${fmtVol(t.avgVol20)})`:(vx!=null?`${fmt(vx,1)}× the 20-day average`:"")),
     K("Buying vs selling volume", ud!=null?`${fmt(ud,2)}×`:"–", ud!=null?(ud>1.2?"more volume on up days (accumulation)":ud<0.8?"more volume on down days (distribution)":"balanced"):"last 20 sessions"),
     K("On-balance volume", ob!=null?(ob>0.15?"Rising":ob<-0.15?"Falling":"Flat"):"–", "volume flow over 20 sessions"),
     K("Value traded", t.valueTraded20!=null?money(t.valueTraded20/1e6):"–", "average per day, 20 sessions"),
@@ -638,7 +649,7 @@ const BASE_COLS = [
 ];
 const PRIV_COLS = [
   {k:"price", t:"Price (Rs)", f:r=>r.price!=null?`${fmt(r.price, r.price<100?2:1)}<span class="sub2">${r.dayChg!=null?`${r.dayChg>=0?"+":""}${fmt(r.dayChg*100,2)}% today`:""}</span>`:"–"},
-  {k:"volume", t:"Volume today", f:r=>r.volume!=null?`${fmtVol(r.volume)}<span class="sub2">${r.volX!=null?`${fmt(r.volX,1)}× avg`:""}</span>`:'<span class="muted small">–</span>'},
+  {k:"volume", t:"Volume today", f:r=>r.volume!=null?`${fmtVol(r.volume)}<span class="sub2">${paceX(r)!=null?(sessionFrac()<0.99?`pace ${fmt(paceX(r),1)}× normal`:`${fmt(paceX(r),1)}× normal`):""}</span>`:'<span class="muted small">–</span>'},
   {k:"div.yield", t:"Dividend yield", f:r=>r.div&&r.div.yield!=null?`<b>${fmt(r.div.yield*100,1)}%</b>`:'<span class="muted small">–</span>'},
   {k:"fromHigh", t:"From 52-week high", f:r=>r.fromHigh!=null?pct1(r.fromHigh):"–"},
   {k:"pe", t:"P/E", f:r=>r.pe?fmt(r.pe,1)+"x":"–"},
@@ -664,7 +675,7 @@ const CHIPS = [
   ["loss","In loss", r=>isSeason(r)&&(r.psx||{}).pat<0],
   ["oneoff","⚑ One-offs", r=>!!r.oneOff],
   ["div","Pays dividends", r=>!!(r.div&&r.div.ttm)],
-  ["vol","Unusual volume", r=>PRIVATE()&&r.volX!=null&&r.volX>=2],
+  ["vol","Unusual volume", r=>PRIVATE()&&paceX(r)!=null&&paceX(r)>=2&&sessionFrac()>=0.15],
   ["notyet","Not reported yet", r=>!isSeason(r)],
 ];
 const isSeason = r => (r.psx||{}).latest===((S.data.index||{}).season||{}).quarter;
@@ -773,18 +784,19 @@ function sectors(){
 function todayMarket(){
   const I=intraday(), rows=(S.data.companies||[]).filter(r=>r.volume!=null);
   if(!rows.length && !I) return "";
-  const active=rows.slice().sort((a,c)=>c.volume-a.volume).slice(0,8), spikes=rows.filter(r=>r.volX>=2).sort((a,c)=>c.volX-a.volX).slice(0,8);
-  const li=r=>`<li data-go="${esc(r.sym)}"><div class="nm"><b>${esc(r.sym)}</b><span>${fmtVol(r.volume)} shares${r.volX!=null?` · ${fmt(r.volX,1)}× average`:""}</span></div>${chg(r.dayChg)}</li>`;
+  const active=rows.slice().sort((a,c)=>(c.volume*(c.price||0))-(a.volume*(a.price||0))).slice(0,8),
+        spikes=rows.filter(r=>paceX(r)>=2 && sessionFrac()>=0.15).sort((a,c)=>paceX(c)-paceX(a)).slice(0,8);
+  const li=r=>`<li data-go="${esc(r.sym)}"><div class="nm"><b>${esc(r.sym)} <span style="display:inline;font-weight:400;color:var(--ink-2);font-size:12px">${esc(r.name||"")}</span></b><span>${fmtVol(r.volume)} shares${r.price?` · ${money(r.volume*r.price/1e6)} traded`:""}${paceX(r)!=null?` · ${paceText(r)}`:""}</span></div><span style="text-align:right">${r.price!=null?`<b>${fmt(r.price,2)}</b><br>`:""}${chg(r.dayChg)}</span></li>`;
   const lv=(S.data.index||{}).live;
-  return `<div class="card" style="margin-bottom:14px"><div class="hd">KSE-100 today <small>${lv?`${fmt(lv.level,0)} (${lv.change>=0?"+":""}${fmt(lv.change,0)} points) · ${esc((lv.at||"").slice(11,16))}`:""} · updates every ~5 minutes in market hours</small></div><div class="bd"><div id="idxIntra"></div></div></div>
+  return `<div class="card" style="margin-bottom:14px"><div class="hd">KSE-100 today <small>${lv&&lv.level?`<b>${fmt(lv.level,2)}</b> ${lv.change!=null?`(${lv.change>=0?"+":""}${fmt(lv.change,2)} points, ${chg(lv.change/(lv.level-lv.change))})`:""}${lv.high?` · high ${fmt(lv.high,0)} · low ${fmt(lv.low,0)}`:""} · ${esc((lv.at||"").slice(11,16))}`:""} · updates every ~5 minutes</small></div><div class="bd"><div id="idxIntra"></div></div></div>
     <div class="cols" style="margin-bottom:14px">
-      <div class="card"><div class="hd">Most active <small>by shares traded today</small></div><div class="bd"><ul class="list">${active.map(li).join("")||'<li class="muted">No trading yet today</li>'}</ul></div></div>
-      <div class="card"><div class="hd">Unusual volume <small>at least 2× the 20-day average</small></div><div class="bd"><ul class="list">${spikes.map(li).join("")||'<li class="muted">None so far today</li>'}</ul></div></div>
+      <div class="card"><div class="hd">Most active <small>by value traded today</small></div><div class="bd"><ul class="list">${active.map(li).join("")||'<li class="muted">No trading yet today</li>'}</ul></div></div>
+      <div class="card"><div class="hd">Unusual volume <small>trading at 2× or more its normal pace for this time of day</small></div><div class="bd"><ul class="list">${spikes.map(li).join("")||`<li class="muted">${sessionFrac()<0.15?"Shown after the first hour of trading":"None so far today"}</li>`}</ul></div></div>
     </div>`;
 }
 function market(){
   const ix=S.data.index||{}, t=ix.tech, br=ix.breadth||{};
-  $("#app").innerHTML = `<h1>KSE-100 market</h1>${todayMarket()}<p class="lead">${t?`Closing data to ${dateTxt(t.asOf)}.`:"The index history builds up daily from the day the private copy was set up; the chart appears after 30 trading sessions."}</p>
+  $("#app").innerHTML = `<h1>KSE-100 market</h1>${todayMarket()}<p class="lead">${t?`Closing data to ${dateTxt(t.asOf)}. Index history before the recorded closes is rebuilt from the 100 stocks' closing prices weighted by free-float shares, so it can differ slightly from PSX's official figures.`:"The index history builds up daily from the day the private copy was set up; the chart appears after 30 trading sessions."}</p>
     ${t?`<div class="card" style="margin-bottom:14px"><div class="bd"><div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline"><span class="idx-level">${fmt(ix.liveLevel??t.close,0)}</span><span class="badge ${t.trend==="Uptrend"?"ok":t.trend==="Downtrend"?"warn":""}">${esc(t.trend||"")}</span></div>${retChips(t)}
       <div class="legend"><span style="--c:var(--series)">Index</span><span style="--c:var(--unc)">50-day average</span><span style="--c:var(--con)">200-day average</span></div><div class="chart" id="idxChart"></div>
       <div class="sec">What the chart shows</div><ul class="points">${(t.summary||[]).slice(1,6).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`:""}
