@@ -242,7 +242,8 @@ async function openVaultBox(box, pw){
   const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(box.salt), iterations:box.iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
   const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(box.iv)}, key, b64(box.data));   // throws on a wrong password
   const text = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
-  return JSON.parse(text).files;
+  const obj = JSON.parse(text);
+  return obj.files !== undefined && !obj.stocks ? obj.files : obj;     // main bundle -> its files; live feed -> as is
 }
 async function getJSON(path){                       // private bundle first, then the public files
   if(S.vault && S.vault[path]) return S.vault[path];
