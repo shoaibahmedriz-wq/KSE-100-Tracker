@@ -2,17 +2,19 @@ name: Live prices (every 5 minutes in market hours)
 
 on:
   schedule:
-    - cron: "*/5 4-11 * * 1-5"     # 9:00 AM - 4:55 PM Pakistan time, Monday-Friday
+    - cron: "*/5 4-11 * * 1-5"     # 9:00 AM - 4:55 PM Pakistan time, Monday-Friday (GitHub may delay or skip these)
+    - cron: "12 4 * * 1-5"         # morning start of the self-repeating chain
   workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write          # lets each run start the next one
 
 concurrency:
   group: kse100-live
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   live:
@@ -75,3 +77,17 @@ jobs:
         run: sleep 30
       - if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
+      - name: Start the next update in about 5 minutes (while the market is open)
+        if: always() && (steps.open.outputs.go == 'yes' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          start=$(date -d "${{ github.event.repository.updated_at }}" +%s 2>/dev/null || echo 0)
+          elapsed=$(( $(date +%s) - $(date -d "$(gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }} --jq .run_started_at)" +%s) ))
+          wait=$(( 270 - elapsed )); [ $wait -gt 0 ] && sleep $wait
+          h=$(date +%H%M); d=$(date +%u)
+          if [ "$d" -le 5 ] && [ "$h" -ge 0905 ] && [ "$h" -le 1645 ]; then
+            gh workflow run live.yml --ref main -R ${{ github.repository }} && echo "next update started"
+          else
+            echo "market closed - chain stops until tomorrow morning"
+          fi
