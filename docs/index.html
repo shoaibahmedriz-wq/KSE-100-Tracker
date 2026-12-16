@@ -123,7 +123,7 @@ td .sub2,.sub2{display:block;font-size:11.5px;color:var(--ink-2);font-weight:400
 .glance .num span{font-size:24px;font-weight:700;margin-right:8px}
 .glance .txt{padding:16px 22px}
 .glance ul{margin:6px 0 0;padding-left:18px} .glance li{margin:6px 0}
-@media (max-width:760px){.glance{grid-template-columns:1fr}.glance .nums{border-right:0;border-bottom:1px solid var(--line)} nav{display:none}}
+@media (max-width:760px){.glance{grid-template-columns:1fr}.glance .nums{border-right:0;border-bottom:1px solid var(--line)}}
 .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:22px 0 16px;overflow:auto}
 .tabs a{padding:10px 14px;color:var(--ink-2);font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
 .tabs a.on{color:var(--ink);border-bottom-color:var(--accent)} .tabs a:hover{text-decoration:none;color:var(--ink)}
@@ -239,6 +239,49 @@ table.fin .hl{background:color-mix(in srgb,var(--accent) 7%,transparent)}
 .acts .btn{font-size:13px;padding:6px 12px;line-height:1.4;display:inline-block}
 .pal table.fin th small{white-space:normal;max-width:90px;margin-left:auto}
 @media (max-width:820px){ .kpi3 .v{font-size:15px} .kpi3>div{padding:8px} .pal{grid-template-columns:1fr;overflow:auto} .pal .snap{overflow:visible} .pal .side{border-right:0;max-height:38vh} .pal .snap{min-height:0} .qs span{display:none} .qs{min-width:0} }
+
+/* ---------- alignment ---------- */
+.wrap{max-width:1320px}
+.top{gap:14px}
+.brand{white-space:nowrap;font-size:18px;flex:none}
+nav{margin-left:4px;flex:none} nav a{white-space:nowrap;padding:7px 10px}
+.qs{min-width:180px;white-space:nowrap;flex:none}
+.meta{white-space:nowrap;display:flex;align-items:center;gap:10px;justify-content:flex-end}
+main{padding-top:22px}
+h1{line-height:1.2} .lead{max-width:860px}
+.card>.hd{align-items:center} .card>.hd small{line-height:1.4}
+.cols2{align-items:start}
+table td,table th{vertical-align:middle}
+@media (max-width:1180px){ nav a{padding:7px 7px;font-size:14px} .qs span{display:none} .qs{min-width:0} }
+@media (max-width:900px){ .top{height:auto;flex-wrap:wrap;padding:8px 16px;row-gap:6px} nav{display:flex!important;order:3;width:100%;overflow-x:auto;margin:0;scrollbar-width:none} .meta{margin-left:auto} select{max-width:100%} .filters{flex-wrap:wrap} }
+main.wrap{padding-top:26px;padding-bottom:60px}
+
+/* ---------- sentiment colour ---------- */
+.chg.i2.up{background:color-mix(in srgb,var(--up) 24%,var(--surface))} .chg.i2.down{background:color-mix(in srgb,var(--down) 22%,var(--surface))}
+.chg.i3.up{background:color-mix(in srgb,var(--up) 45%,var(--surface));color:color-mix(in srgb,var(--up) 60%,#000)} .chg.i3.down{background:color-mix(in srgb,var(--down) 40%,var(--surface));color:color-mix(in srgb,var(--down) 60%,#000)}
+.chg.i4.up{background:var(--up);color:#fff} .chg.i4.down{background:var(--down);color:#fff}
+@media (prefers-color-scheme: dark){ .chg.i3.up,.chg.i3.down{color:#fff} }
+.big .card.pos::before{background:linear-gradient(90deg,var(--up),color-mix(in srgb,var(--up) 40%,var(--con)))}
+.big .card.neg::before{background:linear-gradient(90deg,var(--down),color-mix(in srgb,var(--down) 50%,#f59e0b))}
+.big .card.pos{background:linear-gradient(160deg,var(--surface) 50%,color-mix(in srgb,var(--up) 9%,var(--surface)))}
+.big .card.neg{background:linear-gradient(160deg,var(--surface) 50%,color-mix(in srgb,var(--down) 9%,var(--surface)))}
+.card.sent-up{border-top:3px solid var(--up)} .card.sent-up>.hd{background:linear-gradient(90deg,color-mix(in srgb,var(--up) 9%,transparent),transparent 70%)}
+.card.sent-dn{border-top:3px solid var(--down)} .card.sent-dn>.hd{background:linear-gradient(90deg,color-mix(in srgb,var(--down) 9%,transparent),transparent 70%)}
+.card.sent-nt{border-top:3px solid #d99a1b} .card.sent-nt>.hd{background:linear-gradient(90deg,rgba(217,154,27,.10),transparent 70%)}
+.card.sent-up>.hd,.card.sent-dn>.hd,.card.sent-nt>.hd{border-radius:var(--radius) var(--radius) 0 0}
+.mood{display:grid;grid-template-columns:auto 1fr auto;gap:8px 22px;align-items:center;border-radius:14px;padding:16px 20px;margin:0 0 18px;border:1px solid color-mix(in srgb,var(--mc) 35%,var(--line));
+  background:linear-gradient(110deg,color-mix(in srgb,var(--mc) 16%,var(--surface)) 0%,var(--surface) 75%)}
+.mood .face{font-size:30px;line-height:1;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--mc) 22%,var(--surface));box-shadow:0 0 0 4px color-mix(in srgb,var(--mc) 10%,transparent)}
+.mood .t{font-size:18px;font-weight:700;color:color-mix(in srgb,var(--mc) 75%,var(--ink))} .mood .d{color:var(--ink-2);font-size:13.5px;margin-top:2px}
+.mood .meter{width:230px} .mood .meter .bar2{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--down),#d99a1b 50%,var(--up));position:relative}
+.mood .meter .bar2 i{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--ink);transform:translateX(-50%);box-shadow:0 0 0 2px var(--surface);transition:left .8s cubic-bezier(.2,.8,.2,1)}
+.mood .meter .lb{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-2);margin-top:6px}
+@media (max-width:760px){ .mood{grid-template-columns:auto 1fr} .mood .meter{grid-column:1/-1;width:auto} }
+#tbl tbody tr[data-s] td:first-child{box-shadow:inset 4px 0 0 var(--sc,transparent)}
+#tbl tbody tr[data-s]{background:linear-gradient(90deg,var(--sb,transparent),transparent 30%)}
+.sectbl tr[data-sector] td:first-child{box-shadow:inset 4px 0 0 var(--sc,transparent);font-weight:600}
+.co-head.sentb{border-radius:14px;padding:16px 20px;margin:6px 0 16px;background:linear-gradient(110deg,color-mix(in srgb,var(--mc) 14%,var(--surface)),var(--surface) 70%);border:1px solid color-mix(in srgb,var(--mc) 30%,var(--line))}
+.qpill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:20px;background:color-mix(in srgb,var(--mc) 18%,var(--surface));color:color-mix(in srgb,var(--mc) 75%,var(--ink));margin-left:8px;vertical-align:4px}
 </style>
 </head>
 <body>
@@ -261,14 +304,15 @@ const money = v => v==null ? "–" : v<0 ? "−"+money(-v) : v>=1000 ? "Rs "+fmt
 const chg = (v, title) => {
   if (v==null||isNaN(v)) return '<span class="chg na">–</span>';
   const up = v>=0, a = Math.abs(v)*100;
-  return `<span class="chg ${up?"up":"down"}" ${title?`title="${esc(title)}"`:""}>${up?"▲":"▼"} ${a>=1000&&up?fmt(1+v,0)+"×":a>=1000?"999%+":fmt(a,1)+"%"}</span>`;
+  const lvl = a<2?"i1":a<10?"i2":a<30?"i3":"i4";
+  return `<span class="chg ${up?"up":"down"} ${lvl}" ${title?`title="${esc(title)}"`:""}>${up?"▲":"▼"} ${a>=1000&&up?fmt(1+v,0)+"×":a>=1000?"999%+":fmt(a,1)+"%"}</span>`;
 };
 const patChg = (x, title) => {            // profit change that stays meaningful when either year is a loss
   if(!x) return chg(null);
   const now=x.pat, ly=x.patLY;
   if(now!=null && ly!=null && (ly<=0 || now<0)){
     const [cls,txt] = ly<=0&&now>0 ? ["up","▲ to profit"] : ly>0&&now<0 ? ["down","▼ to loss"] : now<ly ? ["down","▼ loss wider"] : ["up","▲ loss smaller"];
-    return `<span class="chg ${cls}" title="${esc((title?title+": ":"")+profitMove(now,ly))}">${txt}</span>`;
+    return `<span class="chg ${cls} ${txt.includes("to ")?"i4":"i2"}" title="${esc((title?title+": ":"")+profitMove(now,ly))}">${txt}</span>`;
   }
   return chg(x.patYoY, title);
 };
@@ -344,7 +388,7 @@ async function getJSON(path){                       // private bundle first, the
 function lockUI(){
   const btn = S.vault ? `<button class="lockbtn" id="lockBtn" title="Hide prices and forget the password on this device">🔓 Prices on</button>`
                       : `<button class="lockbtn" id="unlockBtn" title="Show prices and technical analysis (owner only)">🔒 Show prices</button>`;
-  $("#meta").innerHTML = `${PRIVATE()?"<b>Private view</b> · ":""}${liveBadge()||`Updated ${esc(dtTime(S.data.generated))}`} ${btn}`;
+  $("#meta").innerHTML = `${liveBadge()||`Updated ${esc(dtTime(S.data.generated))}`} ${btn}`;
   if($("#unlockBtn")) $("#unlockBtn").onclick = showUnlock;
   buildTape();
   if($("#lockBtn")) $("#lockBtn").onclick = () => { try{localStorage.removeItem(VAULT_KEY);}catch(e){} S.vault=null; S.pw=null; S.data=S.pub; S.cache={}; lockUI(); route(); };
@@ -368,7 +412,7 @@ function showUnlock(msg){
 async function unlock(pw, remember){
   try{
     const files = await openVault(pw);
-    S.vault = files; S.data = files["summary.json"] || S.pub; S.cache = {}; S.pw = pw;
+    S.vault = files; S.data = normData(files["summary.json"]) || S.pub; S.cache = {}; S.pw = pw;
     if(remember){ try{localStorage.setItem(VAULT_KEY, pw);}catch(e){} }
     lockUI(); route(); pollLive(true); return true;
   }catch(e){
@@ -378,7 +422,7 @@ async function unlock(pw, remember){
 }
 
 async function load(){
-  try{ const r = await fetch("data/summary.json?v="+Date.now()); if(!r.ok) throw 0; S.data = await r.json(); S.pub = S.data; }
+  try{ const r = await fetch("data/summary.json?v="+Date.now()); if(!r.ok) throw 0; S.data = normData(await r.json()); S.pub = S.data; }
   catch(e){ $("#app").innerHTML = '<div class="empty">No data yet. The first update is running; check back soon.</div>'; return; }
   lockUI();
   route();
@@ -408,6 +452,32 @@ function route(){
 }
 
 
+
+/* ---------------- sentiment helpers ---------------- */
+const secName = x => !x ? x : x.toLowerCase().replace(/(^|[\s\/(&-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\bP\/e\b/g,"P/E").replace(/\bReit\b/g,"REIT");
+function normData(D){ if(!D||D._norm) return D; (D.companies||[]).forEach(r=>{ if(r.sector) r.sector=secName(r.sector); }); ((D.index||{}).sectors||[]).forEach(x=>{ if(x.sector) x.sector=secName(x.sector); }); D._norm=1; return D; }
+// -1 … +1: how good the latest quarter's profit change is
+function sentOf(now, ly){ if(now==null||ly==null) return null; if(ly<=0&&now>0) return 1; if(ly>0&&now<0) return -1; if(ly<0&&now<0) return now>ly?0.3:-0.3; return Math.max(-1,Math.min(1,(now-ly)/Math.abs(ly)/0.5)); }
+const sentColor = (t, a=1) => t==null ? "transparent" : `color-mix(in srgb, var(--${t>=0?"up":"down"}) ${Math.round((25+75*Math.min(1,Math.abs(t)))*a)}%, transparent)`;
+const moodColor = t => t>=0.15 ? "var(--up)" : t<=-0.15 ? "var(--down)" : "#d99a1b";
+function moodBanner(t, face, title, detail, lo="Weak", hi="Strong"){
+  return `<div class="mood" style="--mc:${moodColor(t)}"><div class="face">${face}</div><div><div class="t">${title}</div><div class="d">${detail}</div></div>
+    <div class="meter"><div class="bar2"><i style="left:${Math.round((Math.max(-1,Math.min(1,t))+1)*50)}%"></i></div><div class="lb"><span>${lo}</span><span>Mixed</span><span>${hi}</span></div></div></div>`;
+}
+function seasonMood(se){
+  if(!se||!se.up&&!se.down) return "";
+  const br=se.up/(se.up+se.down), g=se.patGrowth??0, t=Math.max(-1,Math.min(1,(br-0.5)*2*0.6+Math.max(-1,Math.min(1,g/0.3))*0.4));
+  const [face,title]= t>=0.45?["🚀","Strong results season"]:t>=0.15?["📈","Good results season"]:t>-0.15?["⚖️","Mixed results season"]:t>-0.45?["📉","Weak results season"]:["⚠️","Very weak results season"];
+  return moodBanner(t, face, title, `${se.up} of ${se.up+se.down} companies grew profit (${fmt(br*100,0)}%) · combined profit ${esc(profitChgText(se.pat,se.patLy))} on a year earlier (${money(se.patLy)} → ${money(se.pat)})`);
+}
+function dayMood(){
+  const rows=(S.data.companies||[]).filter(r=>r.dayChg!=null); if(!rows.length) return "";
+  const lv=(S.data.index||{}).live||{}, up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length;
+  const ich=lv.level&&lv.change!=null?lv.change/(lv.level-lv.change):null, br=up+dn?up/(up+dn):0.5;
+  const t=Math.max(-1,Math.min(1,(br-0.5)*2*0.5+(ich==null?0:Math.max(-1,Math.min(1,ich/0.015))*0.5)));
+  const [face,title]= t>=0.45?["🟢","Strong buying today"]:t>=0.15?["📈","Market leaning positive"]:t>-0.15?["⚖️","Market mixed today"]:t>-0.45?["📉","Market leaning negative"]:["🔴","Heavy selling today"];
+  return moodBanner(t, face, title, `${ich!=null?`KSE-100 ${ich>=0?"up":"down"} ${fmt(Math.abs(ich)*100,2)}% · `:""}${up} stocks up, ${dn} down`, "Selling", "Buying");
+}
 /* ---------------- ticker tape, heatmaps, count-up ---------------- */
 let TAPE_SIG="";
 function buildTape(){
@@ -567,7 +637,7 @@ function finPanel(d){
 const RECENT_KEY="kse100.recent";
 const recent = () => { try{ return JSON.parse(localStorage.getItem(RECENT_KEY)||"[]"); }catch(e){ return []; } };
 function noteRecent(sym){ try{ const r=[sym,...recent().filter(x=>x!==sym)].slice(0,8); localStorage.setItem(RECENT_KEY, JSON.stringify(r)); }catch(e){} }
-async function getCo(sym){ if(S.cache[sym]) return S.cache[sym]; const d=await getJSON(`companies/${sym}.json`); S.cache[sym]=d; return d; }
+async function getCo(sym){ if(S.cache[sym]) return S.cache[sym]; const d=await getJSON(`companies/${sym}.json`); if(d.sector) d.sector=secName(d.sector); S.cache[sym]=d; return d; }
 function searchCos(q){
   const rows=S.data.companies||[]; q=q.trim().toUpperCase();
   if(!q) return null;
@@ -684,7 +754,7 @@ function liveBadge(){
   const t=at.slice(11,16), d=at.slice(0,10), today=pktNow().toISOString().slice(0,10);
   const ageMin = d===today ? Math.round((pktNow()-new Date(at.slice(0,16)+":00"))/60000) : null;
   const on = marketOpen() && d===today && ageMin!=null && ageMin<=4;
-  return `<span class="livebadge ${on?"on":""}" title="Prices are read from PSX every minute while the market is open and this page checks for them every ~75 seconds. PSX's public data is itself delayed by about 5 minutes.">${on?'<i class="pulse"></i>Live':"Prices"} ${d===today?t:dateTxt(d)+" "+t}${d===today?" · PSX data ~5 min delayed":""}</span>`;
+  return `<span class="livebadge ${on?"on":""}" title="Prices are read from PSX every minute while the market is open and this page checks for them every ~75 seconds. PSX's public data is itself delayed by about 5 minutes.">${on?'<i class="pulse"></i>Live':"Prices"} ${d===today?t:dateTxt(d)+" "+t}</span>`;
 }
 // live feed: a small sealed file on the repository's 'live' branch, replaced every minute during market hours.
 // Read through GitHub's API (not cached like the website), roughly every 75 seconds.
@@ -739,7 +809,7 @@ function liveRefresh(){
   patchLiveCells();
   const h=location.hash||"#/";
   if(h.startsWith("#/market")){
-    patchBlocks(todayMarket(), ["lmHead","lmBreadth","lmHeat","lmLists"]);
+    patchBlocks(todayMarket(), ["lmMood","lmHead","lmBreadth","lmHeat","lmLists"]);
     const I=intraday(), lv=(S.data.index||{}).live;
     if($("#idxIntra")&&I&&I.idx&&I.idx.some(v=>v!=null)) intradayChart($("#idxIntra"), I.t, I.idx, null, lv&&lv.level!=null&&lv.change!=null?lv.level-lv.change:null, "KSE-100 index today");
   } else if(/^#\/c\/[^/]+\/tech/.test(h) && S.curChart){
@@ -750,7 +820,7 @@ function liveRefresh(){
   }
 }
 const todayText = live => `${esc(dateTxt(live.d))} · open ${fmt(live.o,2)} · high ${fmt(live.h,2)} · low ${fmt(live.l,2)} · last <b>${fmt(live.c,2)}</b>`;
-function applyLive(){
+function applyLive(){ if(S.data) normData(S.data);
   const L=S.live; if(!L||!S.data) return;
   const today=pktNow().toISOString().slice(0,10);
   if((L.at||"").slice(0,10)!==today && S.data.priceAsOf && S.data.priceAsOf>L.at) return;   // older than what we have
@@ -983,7 +1053,7 @@ function overview(){
     const main = L ? `${esc(divName(L))}: <b>${rs(L.dps)}</b> per share${L.new?" (just declared)":""}` : esc(divText(r.payout, r.fv));
     const extra = v.ttm ? `Last 12 months ${rs(v.ttm)}${v.cycle?` · ${esc(v.cycle)}`:""}${v.payout!=null?` · payout ${fmt(v.payout*100,0)}%`:""}${PRIVATE()&&v.yield!=null?` · <b>yield ${fmt(v.yield*100,1)}%</b>`:""}` : `With results for the ${esc((r.period||"").replace(/^./,c=>c.toLowerCase()))}`;
     return item(r, PRIVATE()&&v.yield!=null?`<span class="amt up">${fmt(v.yield*100,1)}%</span>`:"", main, `<span class="why">${extra}</span>`); };
-  const listCard = (title, sub, rows, fn, n, id) => `<div class="card"><div class="hd">${title} <small>${sub}</small></div><div class="bd"><ul class="list rich" id="${id}">${rows.slice(0,n).map(fn).join("")||'<li class="muted">None</li>'}</ul>${rows.length>n?`<button class="showall" data-more="${id}">Show all ${rows.length}</button>`:""}</div></div>`;
+  const listCard = (title, sub, rows, fn, n, id) => `<div class="card ${{lr:"sent-up",lf:"sent-dn",lo:"sent-nt",ld:"sent-up"}[id]||""}"><div class="hd">${title} <small>${sub}</small></div><div class="bd"><ul class="list rich" id="${id}">${rows.slice(0,n).map(fn).join("")||'<li class="muted">None</li>'}</ul>${rows.length>n?`<button class="showall" data-more="${id}">Show all ${rows.length}</button>`:""}</div></div>`;
   const t = PRIVATE()? ix.tech : null;
   const cmp = se.quarter ? `${esc(se.quarter)} vs ${esc(se.compare)}` : "";
   $("#app").innerHTML = `
@@ -994,11 +1064,12 @@ function overview(){
       <select id="ovSector"><option value="">All sectors (${all0.length} companies)</option>${sectors.map(x=>`<option value="${esc(x)}" ${x===S.sector?"selected":""}>${esc(x)} (${all0.filter(r=>r.sector===x).length})</option>`).join("")}</select>
       ${S.sector?`<button class="showall" id="ovClear" style="padding:0">Show all sectors</button>`:""}
     </div>
+    ${seasonMood(se)}
     <div class="big">
       <div class="card" data-nav="all" title="See these companies"><div class="k">Companies reported <span class="go">→</span></div><div class="v">${se.reported??"–"}<span class="muted" style="font-size:16px"> / ${all.length}</span></div><div class="s">for ${esc(se.quarter||"the latest quarter")}</div></div>
-      <div class="card" data-nav="sectors" title="See each sector"><div class="k">Combined profit <span class="go">by sector →</span></div><div class="v">${patChg({pat:se.pat, patLY:se.patLy, patYoY:se.patGrowth})}</div><div class="s">${se.pat<0?"Loss of "+money(-se.pat):money(se.pat)} vs ${se.patLy<0?"loss of "+money(-se.patLy):money(se.patLy)}${S.sector?` · ${se.withLy} ${se.withLy===1?"company":"companies"}`:""}</div></div>
-      <div class="card" data-nav="sectors" title="See each sector"><div class="k">Combined sales <span class="go">by sector →</span></div><div class="v">${chg(se.salesGrowth)}</div><div class="s">same companies</div></div>
-      <div class="card" data-nav="up" title="Click the green number for companies whose profit rose, the red one for those whose profit fell"><div class="k">Profit up / down <span class="go">→</span></div><div class="v"><span style="color:var(--up)" data-nav="up">${se.up??"–"}</span> <span class="muted" style="font-size:18px">/</span> <span style="color:var(--down)" data-nav="down">${se.down??"–"}</span></div><div class="s">companies · click a number</div></div>
+      <div class="card ${se.patGrowth>=0?"pos":"neg"}" data-nav="sectors" title="See each sector"><div class="k">Combined profit <span class="go">by sector →</span></div><div class="v">${patChg({pat:se.pat, patLY:se.patLy, patYoY:se.patGrowth})}</div><div class="s">${se.pat<0?"Loss of "+money(-se.pat):money(se.pat)} vs ${se.patLy<0?"loss of "+money(-se.patLy):money(se.patLy)}${S.sector?` · ${se.withLy} ${se.withLy===1?"company":"companies"}`:""}</div></div>
+      <div class="card ${se.salesGrowth>=0?"pos":"neg"}" data-nav="sectors" title="See each sector"><div class="k">Combined sales <span class="go">by sector →</span></div><div class="v">${chg(se.salesGrowth)}</div><div class="s">same companies</div></div>
+      <div class="card ${(se.up||0)>=(se.down||0)?"pos":"neg"}" data-nav="up" title="Click the green number for companies whose profit rose, the red one for those whose profit fell"><div class="k">Profit up / down <span class="go">→</span></div><div class="v"><span style="color:var(--up)" data-nav="up">${se.up??"–"}</span> <span class="muted" style="font-size:18px">/</span> <span style="color:var(--down)" data-nav="down">${se.down??"–"}</span></div><div class="s">companies · click a number</div></div>
     </div>
     ${t?`<div class="card" style="margin-bottom:22px"><div class="hd">KSE-100 index <small>${PRIVATE()?"close on "+dateTxt(t.asOf):""}</small> <a href="#/market" style="margin-left:auto;font-weight:400" class="small">Full market view →</a></div><div class="bd" style="display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center">
       <span class="idx-level">${fmt(ix.liveLevel??t.close,0)}</span><span class="badge ${t.trend==="Uptrend"?"ok":t.trend==="Downtrend"?"warn":""}">${esc(t.trend||"")}</span>
@@ -1146,7 +1217,7 @@ function drawTable(){
   rows.sort((a,c)=>{const x=getv(a,key),y=getv(c,key); if(x==null&&y==null)return 0; if(x==null)return 1; if(y==null)return -1; return (typeof x==="string"?x.localeCompare(y):x-y)*dir;});
   const arrow=k=>S.sort.key===k?(S.sort.dir>0?" ▲":" ▼"):"";
   $("#tbl").innerHTML=`<thead><tr>${cols.map(c=>`<th data-k="${c.k}" class="${c.l?"l":""}">${esc(c.t)}${arrow(c.k)}</th>`).join("")}</tr></thead>
-    <tbody>${rows.map(r=>`<tr data-s="${esc(r.sym)}">${cols.map(c=>`<td class="${c.l?"l":""}">${c.f?c.f(r):esc(r[c.k]??"–")}</td>`).join("")}</tr>`).join("")}</tbody>`;
+    <tbody>${rows.map(r=>{const b=r[S.basis]||{}, t=sentOf(b.pat??r.psx?.pat, b.patLY??r.psx?.patLY); return `<tr data-s="${esc(r.sym)}" style="--sc:${sentColor(t)};--sb:${sentColor(t,.09)}">${cols.map(c=>`<td class="${c.l?"l":""}">${c.f?c.f(r):esc(r[c.k]??"–")}</td>`).join("")}</tr>`;}).join("")}</tbody>`;
   $("#count").textContent=`${rows.length} of ${S.data.companies.length}`;
   $("#tbl thead").onclick=e=>{const th=e.target.closest("th[data-k]"); if(!th||th.dataset.k==="flags")return; const k=th.dataset.k; S.sort={key:k,dir:S.sort.key===k?-S.sort.dir:(["sym","sector","b.period","why","check","fyEnd","rank","sectorRank"].includes(k)?1:-1)}; drawTable();};
   S.lastRows=rows;
@@ -1169,9 +1240,9 @@ function hidePeek(){ const p=document.getElementById("peek"); if(p){p.style.disp
 function sectors(){
   const ix=S.data.index||{}, se=ix.season||{};
   const P=PRIVATE();
-  $("#app").innerHTML = `<h1>Sectors</h1><p class="lead">Combined company-only profit of each sector for ${esc(se.quarter||"the latest quarter")} compared with ${esc(se.compare||"a year earlier")}. Click a sector to see its companies.</p>
-    <div class="card tablewrap"><table><thead><tr><th class="l">Sector</th><th>Companies</th><th>Profit change <span class="muted small">(bar: −100% … +100%)</span></th>${P?"<th>Weight in KSE-100</th><th>Share prices, 1 month</th><th>Share prices, this year</th><th>Median P/E</th>":""}</tr></thead>
-    <tbody>${(ix.sectors||[]).map(x=>`<tr data-sector="${esc(x.sector)}" style="cursor:pointer"><td class="l">${esc(x.sector)}</td><td>${x.count}</td><td>${chg(x.patGrowth)} <span class="divbar" title="Profit change ${pct1(x.patGrowth)}">${x.patGrowth==null?"":`<i style="${x.patGrowth>=0?`left:50%;width:${Math.min(50,Math.abs(x.patGrowth)*50)}%;background:var(--up)`:`right:50%;width:${Math.min(50,Math.abs(x.patGrowth)*50)}%;background:var(--down)`}"></i>`}</span></td>${P?`<td>${fmt(x.weight,1)}%</td><td>${chg(x.ret1m)}</td><td>${chg(x.retYtd)}</td><td>${x.peMedian?fmt(x.peMedian,1)+"x":"–"}</td>`:""}</tr>`).join("")}</tbody></table></div>`;
+  $("#app").innerHTML = `<h1>Sectors</h1><p class="lead">Combined company-only profit of each sector for ${esc(se.quarter||"the latest quarter")} compared with ${esc(se.compare||"a year earlier")}. Click a sector to see its companies.</p>${seasonMood(se)}
+    <div class="card tablewrap"><table class="sectbl"><thead><tr><th class="l">Sector</th><th>Companies</th><th>Profit change <span class="muted small">(bar: −100% … +100%)</span></th>${P?"<th>Weight in KSE-100</th><th>Share prices, 1 month</th><th>Share prices, this year</th><th>Median P/E</th>":""}</tr></thead>
+    <tbody>${(ix.sectors||[]).map(x=>`<tr data-sector="${esc(x.sector)}" style="cursor:pointer;--sc:${sentColor(x.patGrowth==null?null:Math.max(-1,Math.min(1,x.patGrowth/0.5)))}"><td class="l">${esc(x.sector)}</td><td>${x.count}</td><td>${chg(x.patGrowth)} <span class="divbar" title="Profit change ${pct1(x.patGrowth)}">${x.patGrowth==null?"":`<i style="${x.patGrowth>=0?`left:50%;width:${Math.min(50,Math.abs(x.patGrowth)*50)}%;background:var(--up)`:`right:50%;width:${Math.min(50,Math.abs(x.patGrowth)*50)}%;background:var(--down)`}"></i>`}</span></td>${P?`<td>${fmt(x.weight,1)}%</td><td>${chg(x.ret1m)}</td><td>${chg(x.retYtd)}</td><td>${x.peMedian?fmt(x.peMedian,1)+"x":"–"}</td>`:""}</tr>`).join("")}</tbody></table></div>`;
   document.querySelectorAll("[data-sector]").forEach(el=>el.onclick=()=>{S.sector=el.dataset.sector; S.chip="all"; S.sort={key:"sectorRank",dir:1}; location.hash="#/companies";});
 }
 
@@ -1209,6 +1280,7 @@ function todayMarket(){
   const card=(title,sub,body)=>`<div class="card"><div class="hd">${title} <small>${sub}</small></div><div class="bd">${body}</div></div>`;
   const pct=lv.level&&lv.change!=null?lv.change/(lv.level-lv.change):null;
   return `<div class="card" style="margin-bottom:14px"><div class="hd">KSE-100 today <small>PSX data ~5 min delayed · updates by itself every minute or two</small></div><div class="bd">
+      <div id="lmMood">${dayMood()}</div>
       <div id="lmHead" style="display:flex;flex-wrap:wrap;gap:10px 26px;align-items:baseline;margin-bottom:10px">
         ${lv.level?`<span class="idx-level">${fmt(lv.level,2)}</span><span style="font-size:18px;color:var(--${lv.change>=0?"up":"down"})"><b>${lv.change>=0?"+":""}${fmt(lv.change,2)}</b> pts ${chg(pct)}</span>`:""}
         ${lv.high?`<span class="muted">Day range <b>${fmt(lv.low,0)} – ${fmt(lv.high,0)}</b></span>`:""}
@@ -1307,7 +1379,7 @@ function help(){
 async function company(sym, tab){
   noteRecent(sym);
   let d=S.cache[sym];
-  if(!d){ $("#app").innerHTML='<div class="empty">Loading…</div>'; try{ d=await getJSON(`companies/${sym}.json`); S.cache[sym]=d; }catch(e){ $("#app").innerHTML=`<a class="back" href="#/companies">← Companies</a><div class="empty">No data for ${esc(sym)}.</div>`; return; } }
+  if(!d){ $("#app").innerHTML='<div class="empty">Loading…</div>'; try{ d=await getJSON(`companies/${sym}.json`); if(d.sector) d.sector=secName(d.sector); S.cache[sym]=d; }catch(e){ $("#app").innerHTML=`<a class="back" href="#/companies">← Companies</a><div class="empty">No data for ${esc(sym)}.</div>`; return; } }
   const latest=(d.results||[]).find(r=>r.url===d.pdf)||d.results?.[0];
   const u=d.unc;
   const fy={Jun:"June",Dec:"December",Mar:"March",Sep:"September"}[d.fyEnd]||d.fyEnd;
@@ -1341,7 +1413,8 @@ async function company(sym, tab){
   else if(tab==="review") body=`<div class="card"><h3>Directors' review: key points ${d.review?.url?`<a class="small" style="margin-left:auto;font-weight:400" href="${esc(d.review.url)}" target="_blank" rel="noopener">Full report (PDF)</a>`:""}</h3><div class="body">${d.review?.points?.length?`<div class="src">From the report for the period ended ${esc(d.review.periods?.end||dateTxt(d.review.date))}${d.review.filed?`, filed ${dateTxt(d.review.filed)}`:""}</div><ul class="points">${d.review.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:'<div class="muted">Key points could not be read from the report.</div>'}</div></div>`;
   else if(tab==="news") body=`<div class="card"><div class="body">${(d.announcements||[]).length?`<table><tbody>${d.announcements.map(a=>`<tr><td class="l muted small" style="width:110px">${dateTxt(a.date)}</td><td class="l" style="white-space:normal">${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title||"Document")}</a>`:esc(a.title)}</td></tr>`).join("")}</tbody></table>`:'<div class="muted">None found.</div>'}</div></div>`;
   $("#app").innerHTML=`<a class="back" href="#/companies">← Companies</a>
-    <div class="co-head"><h1>${esc(d.name)} <span class="muted" style="font-weight:500">${esc(d.sym)}</span></h1>
+    ${(()=>{const p=d.psx||{}, t=sentOf(p.pat??u?.pat, p.patLY??u?.patLY); S._coSent=t; return "";})()}
+    <div class="co-head ${S._coSent!=null?"sentb":""}" style="--mc:${moodColor(S._coSent??0)}"><h1>${esc(d.name)} <span class="muted" style="font-weight:500">${esc(d.sym)}</span>${S._coSent!=null?`<span class="qpill">${S._coSent>=0.45?"🚀 Strong quarter":S._coSent>=0.15?"📈 Good quarter":S._coSent>-0.15?"⚖️ Flat quarter":S._coSent>-0.45?"📉 Weak quarter":"⚠️ Very weak quarter"} · profit ${esc(profitChgText((d.psx||{}).pat??u?.pat,(d.psx||{}).patLY??u?.patLY))}</span>`:""}</h1>
       <div class="sub">${esc(d.sector||"")} · ${yearType(d)?`${esc(yearType(d))}, so ${esc((d.unc||{}).period||"the latest quarter")} is <b>${esc(fqLabel((d.unc||{}).period, d.fyEnd)||"")}</b>`:"financial year-end not stated in its recent PSX filings"}</div></div>
     <div class="tabs">${tabs.map(([k,t])=>`<a href="#/c/${esc(sym)}/${k}" class="${k===tab?"on":""}">${t}</a>`).join("")}</div>${body}`;
   document.querySelectorAll(".keyLink").forEach(a=>a.onclick=e=>{e.preventDefault(); const b=$("#ckey"); b.innerHTML=b.innerHTML?"":rankingKey(true);});
