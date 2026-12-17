@@ -544,6 +544,13 @@ body.news-open.as-open #asPane{right:402px} @media (max-width:1559px){ body.news
 .asmsg.asaiv{border-left:3px solid #b02868;background:linear-gradient(120deg,color-mix(in srgb,#da2862 7%,var(--surface-2)),var(--surface-2))}
 #asWake.on{background:linear-gradient(135deg,#da2862,#862878)!important;color:#fff;border-radius:8px}
 #asFab.wake::after{content:"🎙";position:absolute;left:-8px;top:-8px;width:22px;height:22px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.25);animation:pulse 2s infinite}
+.wkbtn{background:linear-gradient(135deg,#da2862,#862878)!important;border:0!important}
+#asWakeBar{display:flex;align-items:center;gap:8px;padding:7px 14px;font-size:12.5px;border-top:1px solid var(--line);background:color-mix(in srgb,#b02868 6%,var(--surface));color:var(--ink-2);min-height:32px}
+#asWakeBar[hidden]{display:none} #asWakeBar b{color:var(--ink)} #asWakeBar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#asWakeBar .wkdot{flex:none;width:9px;height:9px;border-radius:50%;background:#da2862;box-shadow:0 0 0 0 rgba(218,40,98,.5);animation:asmic 1.4s infinite}
+#asWakeBar.wk-heard{background:color-mix(in srgb,#1a9a4a 12%,var(--surface))} #asWakeBar.wk-heard .wkdot{background:#1a9a4a}
+#asWakeBar.wk-starting .wkdot,#asWakeBar.wk-paused .wkdot{background:var(--ink-2);animation:none}
+#asWakeBar.wk-error{background:var(--warn-bg);color:var(--warn)} #asWakeBar.wk-error span{white-space:normal}
 .asdet{margin-top:8px} .asdet summary{cursor:pointer;font-size:12px;color:var(--ink-2);font-weight:600}
 .asmsg.bot .aslist li{margin:4px 0;line-height:1.5}
 .asai{border:1px solid color-mix(in srgb,#b02868 40%,var(--line));border-radius:12px;padding:10px 12px;background:linear-gradient(120deg,color-mix(in srgb,#da2862 9%,var(--surface)),color-mix(in srgb,#862878 7%,var(--surface)));display:flex;flex-direction:column;gap:8px}
@@ -1828,7 +1835,7 @@ function asSpeak(text){
   const vs=speechSynthesis.getVoices(), lang=AS.lang.startsWith("ur")?"ur":"en";
   u.voice=vs.find(v=>v.lang.replace("_","-").startsWith(AS.lang))||vs.find(v=>v.lang.startsWith(lang)&&/female|zira|samantha|google/i.test(v.name))||vs.find(v=>v.lang.startsWith(lang))||null;
   u.lang=u.voice?u.voice.lang:AS.lang; u.rate=1.02;
-  if(WAKE.on){ wakeStop(); u.onend=()=>setTimeout(wakeStart,400); }
+  if(WAKE.on){ wakeStop("paused"); u.onend=()=>setTimeout(wakeStart,500); u.onerror=()=>setTimeout(wakeStart,500); }
   speechSynthesis.speak(u);
 }
 function asListen(){
@@ -1837,62 +1844,89 @@ function asListen(){
   if(WAKE.rec) wakeStop();
   const rec=new SR(); AS.rec=rec; rec.lang=AS.lang; rec.interimResults=true; rec.maxAlternatives=1; rec.continuous=false;
   const inp=$("#asIn"); let final="";
-  rec.onstart=()=>{ AS.listening=true; $("#asMic").classList.add("on"); inp.placeholder="Listening… speak now"; window.speechSynthesis&&speechSynthesis.cancel(); };
+  rec.onstart=()=>{ AS.listening=true; $("#asMic").classList.add("on"); inp.placeholder="Listening… speak now"; window.speechSynthesis&&speechSynthesis.cancel(); if(WAKE.on) wakeSet("heard"); };
   rec.onresult=e=>{ let t=""; for(let i=e.resultIndex;i<e.results.length;i++){ t+=e.results[i][0].transcript; if(e.results[i].isFinal) final+=e.results[i][0].transcript; } inp.value=final||t; };
-  rec.onerror=e=>{ if(e.error==="not-allowed") asAdd("bot", say("The microphone is blocked. Allow microphone access for this site in your browser (the icon in the address bar), then try again.")); else if(e.error!=="no-speech"&&e.error!=="aborted") asAdd("bot", say("Voice input stopped ("+esc(e.error)+"). Please try again.")); };
+  rec.onerror=e=>{ if(WAKE_MSG[e.error]) asAdd("bot", say("🎤 "+esc(WAKE_MSG[e.error]))); else if(e.error==="no-speech") asAdd("bot", say(`<span class="small muted">I didn't hear anything — tap 🎤 and speak, or say “Hey Edge” again.</span>`)); else if(e.error!=="aborted") asAdd("bot", say("Voice input stopped ("+esc(e.error)+"). Please try again.")); };
   rec.onend=()=>{ AS.listening=false; $("#asMic")?.classList.remove("on"); if(inp) inp.placeholder=WAKE.on?'Ask anything, or say "Hey Edge"':"Ask anything, or tap 🎤"; const t=(final||inp.value).trim(); const after=AS.afterListen; AS.afterListen=null;
     if(t){ const was=AS.speak; AS.speak=AS.speak||AS.voiceReply; asAsk(t, true).finally(()=>{ AS.speak=was; after&&after(); }); } else after&&after(); };
   try{ rec.start(); }catch(e){}
 }
 
 /* ---------- voice activation: say "Hey Edge" ---------- */
-const WAKE = { on:(()=>{ try{ return localStorage.getItem("kse100.wake")==="1"; }catch(e){ return false; } })(), rec:null, paused:false, restartT:null };
-const WAKE_RX = /\b(?:hey|hi|hello|ok|okay|hay|a)[\s,]+(?:edge|edges|ej|age|edgy|hedge|ech)\b|\bforward edge\b/i;
-function wakeIndicator(){
+const WAKE = { on:(()=>{ try{ return localStorage.getItem("kse100.wake")==="1"; }catch(e){ return false; } })(), rec:null, restartT:null, errs:0, heard:"", state:"off" };
+// generous: speech engines often hear "Edge" as hedge / edg / age / ej / H
+const WAKE_RX = /\b(?:hey|hi|hello|ok|okay|hay|he|a|yo)[\s,.]+(?:edge|edges|edged|edg|ej|age|edgy|hedge|hedges|ech|etch|h)\b|\bforward edge\b|^\s*(?:edge|hedge)\b/i;
+const WAKE_MSG = {
+  "not-allowed": "The microphone is blocked for this site. Click the 🔒/microphone icon in the address bar → allow Microphone, then turn 🎙 on again. (Voice can't work inside the Claude app's built-in browser — open the portal in Chrome or Edge.)",
+  "service-not-allowed": "This browser doesn't allow speech recognition here. Open the portal in Google Chrome or Microsoft Edge.",
+  "audio-capture": "No microphone was found. Plug in or enable a microphone (Windows Settings → Privacy → Microphone) and try again.",
+  "network": "The browser's speech service can't be reached (it needs the internet; in Edge, turn on 'Online speech recognition' in Windows Settings → Privacy → Speech)."
+};
+function wakeBar(){
+  let bar=$("#asWakeBar"); const pane=$("#asPane"); if(!pane) return;
+  if(!bar){ bar=document.createElement("div"); bar.id="asWakeBar"; pane.insertBefore(bar, $("#asForm")); }
+  const st=WAKE.state;
+  bar.hidden = !WAKE.on && st!=="error";
+  bar.className = "wk-"+st;
+  bar.innerHTML = st==="listening" ? `<i class="wkdot"></i><span>Listening for <b>“Hey Edge”</b>${WAKE.heard?` · heard: “${esc(WAKE.heard.slice(-60))}”`:""}</span>`
+    : st==="heard" ? `<i class="wkdot"></i><span><b>Yes?</b> Ask your question…</span>`
+    : st==="starting" ? `<i class="wkdot"></i><span>Starting the microphone…</span>`
+    : st==="error" ? `<span>⚠ ${esc(WAKE.err||"Voice activation stopped.")}</span>`
+    : st==="paused" ? `<i class="wkdot"></i><span>Voice activation paused while answering…</span>` : "";
   const f=$("#asFab"), h=$("#asWake");
-  if(f) f.classList.toggle("wake", WAKE.on && !!WAKE.rec);
+  if(f) f.classList.toggle("wake", WAKE.on && st==="listening");
   if(h){ h.classList.toggle("on", WAKE.on); h.title = WAKE.on ? 'Voice activation is on — say "Hey Edge" (click to turn off)' : 'Turn on voice activation — then just say "Hey Edge"'; }
 }
-function wakeStop(){ clearTimeout(WAKE.restartT); if(WAKE.rec){ const r=WAKE.rec; WAKE.rec=null; try{ r.onend=null; r.abort(); }catch(e){} } wakeIndicator(); }
+const wakeIndicator = wakeBar;
+function wakeSet(st, extra){ WAKE.state=st; if(extra) Object.assign(WAKE, extra); wakeBar(); }
+function wakeStop(state){ clearTimeout(WAKE.restartT); clearTimeout(WAKE.silenceT); if(WAKE.rec){ const r=WAKE.rec; WAKE.rec=null; try{ r.onend=null; r.onerror=null; r.abort(); }catch(e){} } if(state) wakeSet(state); else wakeBar(); }
 function wakeStart(){
-  if(!WAKE.on||!SR||WAKE.rec||AS.listening||document.hidden) return;
-  const rec=new SR(); rec.lang=AS.lang; rec.continuous=true; rec.interimResults=true; WAKE.rec=rec;
-  let fired=false;
+  if(!WAKE.on||!SR||WAKE.rec||AS.listening||document.hidden||(window.speechSynthesis&&speechSynthesis.speaking)) return;
+  const rec=new SR(); rec.lang=/^en/.test(AS.lang)?AS.lang:"en-US"; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=3; WAKE.rec=rec;
+  let fired=false; const fire=q=>{ if(fired) return; fired=true; wakeStop("heard"); wakeHeard(q); };
+  wakeSet("starting");
+  rec.onstart=()=>{ WAKE.errs=0; wakeSet("listening",{heard:""}); };
   rec.onresult=e=>{
     if(fired) return;
-    let all=""; for(let i=0;i<e.results.length;i++) all+=e.results[i][0].transcript+" ";
-    const m=all.match(WAKE_RX); if(!m) return;
-    const after=all.slice(m.index+m[0].length).replace(/^[\s,.!?]+/,"").trim();
+    let all="", alts="";
+    for(let i=e.resultIndex;i<e.results.length;i++){ all+=e.results[i][0].transcript+" "; for(let k=0;k<e.results[i].length;k++) alts+=" | "+e.results[i][k].transcript; }
+    WAKE.heard=all.trim(); wakeBar();
+    const m=(all.match(WAKE_RX)?all:alts).match(WAKE_RX); if(!m) return;
+    const src=all.match(WAKE_RX)?all:alts.split(" | ").find(x=>WAKE_RX.test(x))||all, mm=src.match(WAKE_RX);
+    const after=src.slice(mm.index+mm[0].length).replace(/^[\s,.!?]+/,"").trim();
     const last=e.results[e.results.length-1];
-    if(after.split(/\s+/).filter(Boolean).length>=2 && last.isFinal){       // "Hey Edge, how did OGDC do?" in one breath
-      fired=true; wakeStop(); wakeHeard(after);
-    } else if(!after && last.isFinal){                                     // just "Hey Edge": listen for the question
-      fired=true; wakeStop(); wakeHeard("");
-    }
+    clearTimeout(WAKE.silenceT);
+    if(after.split(/\s+/).filter(Boolean).length>=2 && last.isFinal) fire(after);          // "Hey Edge, how did OGDC do?"
+    else if(!after && last.isFinal) fire("");                                              // "Hey Edge" … then the question
+    else WAKE.silenceT=setTimeout(()=>fire(after.split(/\s+/).filter(Boolean).length>=2?after:""), after?1600:1200);   // paused mid-way: go with what was heard
   };
-  rec.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed"){ WAKE.on=false; try{localStorage.setItem("kse100.wake","0");}catch(x){} wakeIndicator();
-      asAdd("bot", say("Voice activation needs microphone access. Allow the microphone for this site (icon in the address bar), then turn it on again.")); } };
-  rec.onend=()=>{ if(WAKE.rec===rec){ WAKE.rec=null; WAKE.restartT=setTimeout(wakeStart, 400); } wakeIndicator(); };   // the browser ends long sessions: keep listening
-  try{ rec.start(); }catch(e){ WAKE.rec=null; }
-  wakeIndicator();
+  rec.onerror=e=>{
+    if(e.error==="no-speech"||e.error==="aborted") return;
+    WAKE.errs++;
+    if(WAKE_MSG[e.error]||WAKE.errs>=3){ WAKE.on=false; try{localStorage.setItem("kse100.wake","0");}catch(x){} WAKE.err=WAKE_MSG[e.error]||("Voice activation stopped ("+e.error+")."); const r=WAKE.rec; WAKE.rec=null; try{ r&&(r.onend=null); }catch(x){} wakeSet("error");
+      if(AS.open) asAdd("bot", say(`🎙 ${esc(WAKE.err)}`)); }
+  };
+  rec.onend=()=>{ if(WAKE.rec===rec){ WAKE.rec=null; WAKE.restartT=setTimeout(wakeStart, WAKE.errs?1500:300); } };   // the browser ends sessions every minute or so: keep listening
+  try{ rec.start(); }catch(e){ WAKE.rec=null; WAKE.restartT=setTimeout(wakeStart,1000); }
 }
 function wakeChime(){ try{ const a=new (window.AudioContext||window.webkitAudioContext)(), o=a.createOscillator(), g=a.createGain(); o.type="sine"; o.frequency.setValueAtTime(660,a.currentTime); o.frequency.linearRampToValueAtTime(990,a.currentTime+.12);
   g.gain.setValueAtTime(.0001,a.currentTime); g.gain.exponentialRampToValueAtTime(.18,a.currentTime+.02); g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.25); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+.26); }catch(e){} }
 function wakeHeard(question){
   wakeChime(); if(!AS.open) asToggle(true);
   const was=AS.speak; AS.speak=AS.voiceReply!==false||AS.speak;
-  const done=()=>{ AS.speak=was; setTimeout(wakeStart, 600); };
-  if(question){ asAsk(question, true).finally(done); }
-  else { AS.afterListen=done; asListen(); }
+  const done=()=>{ AS.speak=was; setTimeout(()=>{ if(!(window.speechSynthesis&&speechSynthesis.speaking)) wakeStart(); }, 700); };
+  if(question){ wakeSet("paused"); asAsk(question, true).finally(done); }
+  else { AS.afterListen=done; setTimeout(asListen, 250); }
 }
 function wakeToggle(){
   WAKE.on=!WAKE.on; try{ localStorage.setItem("kse100.wake",WAKE.on?"1":"0"); }catch(e){}
-  if(WAKE.on){ if(!SR){ WAKE.on=false; asAdd("bot", say("Voice activation works in Chrome or Edge.")); wakeIndicator(); return; }
-    wakeStart(); asAdd("bot", say(`🎙 <b>Voice activation is on.</b> Just say <b>"Hey Edge"</b> followed by your question — for example <i>"Hey Edge, how is the market today?"</i> — or say "Hey Edge", wait for the chime, then ask. It listens while this page is open; your browser shows a microphone icon while it does.`)); }
-  else { wakeStop(); asAdd("bot", say("Voice activation is off.")); }
+  if(WAKE.on){
+    if(!SR){ WAKE.on=false; WAKE.err=WAKE_MSG["service-not-allowed"]; wakeSet("error"); return; }
+    WAKE.errs=0; WAKE.err=null; wakeStart();
+    asAdd("bot", say(`🎙 <b>Voice activation is on.</b> Say <b>“Hey Edge”</b> then your question — e.g. <i>“Hey Edge, how is the market today?”</i> — or say “Hey Edge”, wait for the chime, then ask. The strip above the box shows what it hears, so you can check it's picking you up.`));
+  } else { wakeStop("off"); asAdd("bot", say("Voice activation is off.")); }
 }
-document.addEventListener("visibilitychange", ()=>{ if(document.hidden) wakeStop(); else if(WAKE.on) setTimeout(wakeStart, 500); });
-
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) wakeStop(WAKE.on?"paused":"off"); else if(WAKE.on) setTimeout(wakeStart, 500); });
 /* ---------- chat panel ---------- */
 function asAdd(who, a){
   const box=$("#asMsgs"); if(!box) return null;
@@ -1958,7 +1992,7 @@ async function asAddRetry(q){ AS.busy=true; try{ const found=await asLocal(q); a
 function asToggle(open){
   AS.open = open===undefined ? !AS.open : open;
   document.body.classList.toggle("as-open", AS.open);
-  if(AS.open){ if(!$("#asMsgs").children.length){ asAdd("bot", say(`<b>Hi! I'm your Forward Edge assistant.</b> ${asHelpHtml()}`));
+  if(AS.open){ if(!$("#asMsgs").children.length){ asAdd("bot", say(`<b>Hi! I'm your Forward Edge assistant.</b> ${asHelpHtml()}${SR&&!WAKE.on?`<div style="margin-top:10px"><button class="btn primary wkbtn" data-wakeon>🎙 Turn on voice activation (“Hey Edge”)</button></div>`:""}`));
       if(aiMode()==="local") gpuOK().then(g=>{ if(!g.ok) asAdd("bot", say(`<span class="small muted">Free AI needs WebGPU, which this browser doesn't offer (${esc(g.why)}). Built-in answers work everywhere — for AI answers use Chrome or Edge on a computer.</span>`)); else if(!LAI.ready) asAdd("bot", say(`<span class="small muted">✨ Free AI is ${LAI.loading?"getting ready in the background":"starting"} — ${localStorage.getItem("kse100.localReady")?"a few seconds":`the first time it downloads the model once (${aiTier()==="max"?"~5":aiTier()==="light"?"~1":aiTier()==="tiny"?"~0.7":"~2"} GB)`}. You can ask straight away.</span>`)); }); }
     aiAutoStart();
     setTimeout(()=>$("#asIn")?.focus(),150); }
@@ -2023,6 +2057,7 @@ function asInit(){
     const on=e.target.closest("[data-aion]");
     if(on){ e.preventDefault(); try{ localStorage.setItem("kse100.localConsent","1"); localStorage.setItem("kse100.aiMode","local"); }catch(x){} on.closest(".asai").outerHTML='<div class="small">✨ Free AI turned on — getting the model ready…</div>'; asModeTag();
       const q=AS.pending; AS.pending=null; if(q){ asAddRetry(q); } else { const el=asAdd("bot",{html:""}); localAI(p=>{ const pc=Math.round((p.progress||0)*100); el.innerHTML=`<div class="small"><b>Downloading the AI model (one time)…</b></div><div class="asprog"><i style="width:${pc}%"></i></div><div class="small muted">${pc}%</div>`; }).then(()=>{ el.innerHTML="✨ <b>Free AI is ready.</b> Ask me anything about the market, companies, news or world prices."; }).catch(x=>{ el.innerHTML="The free AI could not start: "+esc(x.message); }); } return; }
+    const wo=e.target.closest("[data-wakeon]"); if(wo){ e.preventDefault(); wo.remove(); if(!WAKE.on) wakeToggle(); return; }
     if(e.target.closest("[data-asset]")){ e.preventDefault(); if($("#asSet").hidden) asSettings(); setTimeout(()=>$("#asKeyIn")?.focus(),100); }
     const l=e.target.closest("a.aslink"); if(l&&innerWidth<900) asToggle(false); });
   document.addEventListener("keydown", e=>{ if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
