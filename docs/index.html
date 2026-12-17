@@ -8,6 +8,11 @@
 <meta name="theme-color" content="#1d4ed8">
 <meta name="application-name" content="Forward Edge">
 <meta name="apple-mobile-web-app-title" content="Forward Edge">
+<script>
+(function(){ try{ var m=localStorage.getItem("kse100.theme")||"system", t=m==="mood"?(localStorage.getItem("kse100.moodTheme")||"light"):m;
+  if(t==="system") t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+  document.documentElement.dataset.theme=t; document.documentElement.dataset.dark=["dark","midnight","bear","royal"].indexOf(t)>=0?"1":"0"; }catch(e){} })();
+</script>
 <style>
 :root{
   --page:#f5f6f8; --surface:#fff; --surface-2:#f1f3f6; --line:#e4e7ec;
@@ -22,6 +27,45 @@
     --up:#3fcf57; --up-bg:#14301a; --down:#f07a7b; --down-bg:#3a1a1a;
     --warn-bg:#3a2e10; --warn:#f2c24b; --alert-bg:#2b2410; --alert-line:#5a4a1a; --alert-ink:#f2d58a; }
 }
+
+/* ---------- themes (picked in 🎨, or chosen automatically by market mood) ---------- */
+html[data-theme="light"]{ --page:#f5f6f8; --surface:#fff; --surface-2:#f1f3f6; --line:#e4e7ec; --ink:#16181d; --ink-2:#626a75; --accent:#1b64be; --series:#257de0;
+  --up:#0a7d1e; --up-bg:#e5f5e8; --down:#c42e2f; --down-bg:#fceaea; --warn-bg:#fff3d6; --warn:#7a5200; --alert-bg:#fff8e6; --alert-line:#f1d58a; --alert-ink:#6b4a00; --con:#00a888; }
+html[data-theme="dark"]{ --page:#0d0e10; --surface:#17191c; --surface-2:#202328; --line:#2c3036; --ink:#eef0f3; --ink-2:#9aa1ab; --accent:#6aabf1; --series:#338ced;
+  --up:#3fcf57; --up-bg:#14301a; --down:#f07a7b; --down-bg:#3a1a1a; --warn-bg:#3a2e10; --warn:#f2c24b; --alert-bg:#2b2410; --alert-line:#5a4a1a; --alert-ink:#f2d58a; --con:#2dd4bf; }
+html[data-theme="bull"]{ --page:#eff8f1; --surface:#ffffff; --surface-2:#e7f4ea; --line:#cfe6d5; --ink:#0f2416; --ink-2:#4f6b57; --accent:#118a3e; --series:#16a34a;
+  --up:#0b7a2a; --up-bg:#dcf3e2; --down:#c0392b; --down-bg:#fbe9e7; --warn-bg:#fff3d6; --warn:#7a5200; --alert-bg:#f2fbe9; --alert-line:#bfe3a5; --alert-ink:#355a1a; --con:#0d9488; }
+html[data-theme="ocean"]{ --page:#eef6fa; --surface:#ffffff; --surface-2:#e5f1f7; --line:#cfe2ec; --ink:#0c2230; --ink-2:#4d6676; --accent:#0e7490; --series:#0891b2;
+  --up:#0a7d4e; --up-bg:#dcf3ea; --down:#c2410c; --down-bg:#fdece4; --warn-bg:#fff3d6; --warn:#7a5200; --alert-bg:#eaf6fb; --alert-line:#a9d6e8; --alert-ink:#0c4a5e; --con:#2563eb; }
+html[data-theme="sand"]{ --page:#f7f3ea; --surface:#fffdf8; --surface-2:#f1ebdd; --line:#e4dac6; --ink:#2a2116; --ink-2:#776a55; --accent:#b45309; --series:#d97706;
+  --up:#3f7d20; --up-bg:#eaf3dc; --down:#b42318; --down-bg:#fbe8e4; --warn-bg:#fdf0d2; --warn:#7a5200; --alert-bg:#fbf3e0; --alert-line:#e8cf96; --alert-ink:#6b4a00; --con:#0f766e; }
+html[data-theme="midnight"]{ --page:#0a1020; --surface:#111a2e; --surface-2:#18233b; --line:#25324d; --ink:#e7ecf7; --ink-2:#93a0bb; --accent:#7aa2ff; --series:#5b8cff;
+  --up:#4ade80; --up-bg:#123321; --down:#fb7185; --down-bg:#3b1520; --warn-bg:#33290f; --warn:#f5c451; --alert-bg:#1d2540; --alert-line:#34406a; --alert-ink:#c9d4ff; --con:#22d3ee; }
+html[data-theme="bear"]{ --page:#120d0e; --surface:#1c1516; --surface-2:#261c1d; --line:#3a2a2b; --ink:#f3e9e9; --ink-2:#b39c9d; --accent:#f05d5e; --series:#e25555;
+  --up:#4ade80; --up-bg:#16301f; --down:#ff7b7b; --down-bg:#421a1b; --warn-bg:#3a2a10; --warn:#f5b94a; --alert-bg:#2c1c1c; --alert-line:#5a3434; --alert-ink:#f6c9c9; --con:#fb923c; }
+html[data-theme="royal"]{ --page:#100c1c; --surface:#19142b; --surface-2:#221b39; --line:#332a52; --ink:#efeafc; --ink-2:#a79cc7; --accent:#b38cff; --series:#9b6dff;
+  --up:#4ade80; --up-bg:#15301f; --down:#fb7185; --down-bg:#3b1525; --warn-bg:#33290f; --warn:#f5c451; --alert-bg:#231b3a; --alert-line:#3f3366; --alert-ink:#ddd0ff; --con:#f0abfc; }
+html[data-theme="contrast"]{ --page:#ffffff; --surface:#ffffff; --surface-2:#f2f2f2; --line:#8a8a8a; --ink:#000000; --ink-2:#2b2b2b; --accent:#0035a8; --series:#0035a8;
+  --up:#006b12; --up-bg:#d9f2dd; --down:#b00000; --down-bg:#fbdede; --warn-bg:#fff0c2; --warn:#5c3d00; --alert-bg:#fff6d6; --alert-line:#b08a00; --alert-ink:#3d2900; --con:#006b5a; }
+html[data-dark="1"]{color-scheme:dark} html[data-dark="0"]{color-scheme:light}
+html[data-dark="1"] .chg.i3.up,html[data-dark="1"] .chg.i3.down{color:#fff}
+html[data-dark="0"] .chg.i3.up{color:color-mix(in srgb,var(--up) 60%,#000)} html[data-dark="0"] .chg.i3.down{color:color-mix(in srgb,var(--down) 60%,#000)}
+html[data-dark="1"] header{background:color-mix(in srgb,var(--surface) 82%,transparent)}
+html[data-dark="1"] .livebadge.stale{background:#3a2a10;color:#f5c451;border-color:#6b4f1a}
+body,header,.card,#newsPane,#mktPane,.tape{transition:background-color .5s ease,color .5s ease,border-color .5s ease}
+/* theme picker */
+.thbtn{position:relative}
+.thpop{position:fixed;z-index:70;width:330px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px -18px rgba(0,0,0,.45);padding:14px;animation:rise .18s ease-out}
+.thpop h4{margin:0 0 2px;font-size:14px} .thpop .sub{font-size:12px;color:var(--ink-2);margin-bottom:10px}
+.thpop .modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.thpop .modes button,.thpop .sw{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 10px;cursor:pointer;text-align:left;font:inherit;font-size:12.5px}
+.thpop .modes button.on,.thpop .sw.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.thpop .modes button small{display:block;color:var(--ink-2);font-size:11px}
+.thpop .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.thpop .sw{display:flex;align-items:center;gap:8px}
+.thpop .sw i{display:inline-flex;width:38px;height:22px;border-radius:6px;overflow:hidden;flex:none;border:1px solid rgba(0,0,0,.12)}
+.thpop .sw i b{flex:1}
+.thpop .moodnow{font-size:12px;color:var(--ink-2);margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
@@ -263,6 +307,7 @@ h1{line-height:1.2} .lead{max-width:860px}
 .cols2{align-items:start}
 table td,table th{vertical-align:middle}
 @media (max-width:1180px){ nav a{padding:7px 7px;font-size:14px} .qs span{display:none} .qs{min-width:0} }
+@media (max-width:1100px){ .top{height:auto;flex-wrap:wrap;padding:8px 16px;row-gap:6px} nav{display:flex!important;order:3;width:100%;overflow-x:auto;margin:0;scrollbar-width:none} }
 @media (max-width:900px){ .top{height:auto;flex-wrap:wrap;padding:8px 16px;row-gap:6px} nav{display:flex!important;order:3;width:100%;overflow-x:auto;margin:0;scrollbar-width:none} .meta{margin-left:auto} select{max-width:100%} .filters{flex-wrap:wrap} }
 main.wrap{padding-top:26px;padding-bottom:60px}
 
@@ -391,6 +436,7 @@ body.mkt-open #mktPane{transform:none}
 #mktPane .lockmsg{padding:24px 16px;color:var(--ink-2);font-size:13.5px;line-height:1.5}
 @media (max-width:900px){ #mktPane{width:100vw} }
 @media (max-width:1500px){ .newsbtn span{display:none} .newsbtn{padding:6px 9px} }
+@media (max-width:1340px){ .top{gap:8px!important} nav a{padding:7px 6px!important;font-size:13.5px} .meta{font-size:12px;gap:6px} .newsbtn{padding:5px 7px} }
 
 /* ---------- Forward Edge brand ---------- */
 a.brand{display:flex!important;align-items:center;gap:9px;background:none!important;-webkit-text-fill-color:initial;color:var(--ink)!important;text-decoration:none!important}
@@ -409,6 +455,7 @@ a.brand .bw small{flex-basis:100%;white-space:nowrap;font-size:10px;font-weight:
   <a class="brand" href="#/" title="Forward Edge · KSE-100 strategic intelligence"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><defs><linearGradient id="feg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1d4ed8"/><stop offset="1" stop-color="#0d9488"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#feg)"/><path d="M6 22 L13 15 L17 19 L25 10" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 10 H25 V15.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bw"><b>Forward</b><span>Edge</span><small>KSE-100 strategic intelligence</small></span></a>
   <nav id="nav"></nav>
   <button class="qs" id="qsBtn" title="Find any company and see its financials (Ctrl+K or /)">🔍 <span>Find a company…</span><kbd>Ctrl K</kbd></button>
+  <button class="newsbtn thbtn" id="thBtn" title="Themes - pick a look, or let it follow the market mood">🎨</button>
   <button class="newsbtn" id="mktBtn" title="Commodities, Asian and world indices, currencies">🌐 <span>Markets</span></button>
   <button class="newsbtn" id="newsBtn" title="Market news from Pakistan and around the world">📰 <span>News</span></button>
   <div class="meta" id="meta"></div>
@@ -538,7 +585,7 @@ async function unlock(pw, remember){
     const files = await openVault(pw);
     S.vault = files; S.data = normData(files["summary.json"]) || S.pub; S.cache = {}; S.pw = pw;
     if(remember){ try{localStorage.setItem(VAULT_KEY, pw);}catch(e){} }
-    lockUI(); route(); pollLive(true); loadMkt(); return true;
+    lockUI(); route(); pollLive(true); loadMkt(); applyTheme(); return true;
   }catch(e){
     S.vaultErr = e.message==="none" ? "Prices are not available yet (the first private update has not run)." : "Wrong password.";
     return false;
@@ -550,7 +597,7 @@ async function load(){
   catch(e){ $("#app").innerHTML = '<div class="empty">No data yet. The first update is running; check back soon.</div>'; return; }
   lockUI();
   route();
-  newsInit(); mktInit();
+  newsInit(); mktInit(); applyTheme();
   let pw=null; try{ pw=localStorage.getItem(VAULT_KEY); }catch(e){}
   if(pw && !(await unlock(pw, true))) { try{localStorage.removeItem(VAULT_KEY);}catch(e){} }
 }
@@ -1068,6 +1115,56 @@ document.addEventListener("click", e=>{
   if(e.target.closest("#mktX")){ setMkt(false); return; }
   if(e.target.closest("#mktUnlock")){ showUnlock(); }
 });
+
+/* ---------------- themes ---------------- */
+const THEMES = [
+  ["light","Classic light",["#f5f6f8","#ffffff","#1b64be"]],["dark","Graphite dark",["#0d0e10","#17191c","#6aabf1"]],
+  ["bull","Bull run",["#eff8f1","#ffffff","#118a3e"]],["ocean","Ocean calm",["#eef6fa","#ffffff","#0e7490"]],
+  ["sand","Desert sand",["#f7f3ea","#fffdf8","#b45309"]],["midnight","Midnight",["#0a1020","#111a2e","#7aa2ff"]],
+  ["bear","Bear market",["#120d0e","#1c1516","#f05d5e"]],["royal","Royal night",["#100c1c","#19142b","#b38cff"]],
+  ["contrast","High contrast",["#ffffff","#ffffff","#0035a8"]]];
+const DARK_THEMES = ["dark","midnight","bear","royal"];
+const themeMode = () => { try{ return localStorage.getItem("kse100.theme")||"system"; }catch(e){ return "system"; } };
+// market mood -1 … +1: today's trading when the market is open (private view), otherwise the results season
+function moodScore(){
+  const rows=(S.data&&S.data.companies)||[], lv=((S.data||{}).index||{}).live||{};
+  const live=PRIVATE()&&marketOpen()&&rows.some(r=>r.dayChg!=null);
+  if(live){ const up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length, br=up+dn?up/(up+dn):0.5;
+    const ich=lv.level&&lv.change!=null?lv.change/(lv.level-lv.change):null;
+    return {t:Math.max(-1,Math.min(1,(br-0.5)*2*0.5+(ich==null?0:Math.max(-1,Math.min(1,ich/0.015))*0.5))), src:"today's trading"}; }
+  const se=((S.data||{}).index||{}).season||{}; if(!se.up&&!se.down) return {t:0, src:"results season"};
+  const br=se.up/(se.up+se.down), g=se.patGrowth??0;
+  return {t:Math.max(-1,Math.min(1,(br-0.5)*2*0.6+Math.max(-1,Math.min(1,g/0.3))*0.4)), src:"the results season"};
+}
+const moodTheme = t => t>=0.45?"bull":t>=0.15?"ocean":t>-0.15?"sand":t>-0.45?"midnight":"bear";
+const moodWord = t => t>=0.45?"strongly positive":t>=0.15?"positive":t>-0.15?"mixed":t>-0.45?"negative":"strongly negative";
+function applyTheme(){
+  const m=themeMode(); let t=m;
+  if(m==="mood"){ t=moodTheme(moodScore().t); try{ localStorage.setItem("kse100.moodTheme",t); }catch(e){} }
+  if(m==="system") t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+  const H=document.documentElement; if(H.dataset.theme!==t){ H.dataset.theme=t; H.dataset.dark=DARK_THEMES.includes(t)?"1":"0"; }
+  const tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.content=getComputedStyle(H).getPropertyValue("--surface").trim()||"#ffffff";
+}
+function themePicker(){
+  const old=$(".thpop"); if(old){ old.remove(); return; }
+  const m=themeMode(), cur=document.documentElement.dataset.theme, ms=moodScore();
+  const p=document.createElement("div"); p.className="thpop"; p.setAttribute("role","dialog");
+  p.innerHTML=`<h4>Theme</h4><div class="sub">Pick a look, or let it change with the market.</div>
+    <div class="modes"><button data-thm="mood" class="${m==="mood"?"on":""}">📈 Follow market mood<small>changes by itself</small></button><button data-thm="system" class="${m==="system"?"on":""}">💻 Match my device<small>light or dark</small></button></div>
+    <div class="grid">${THEMES.map(([k,n,c])=>`<button class="sw ${m!=="mood"&&m!=="system"&&k===cur?"on":""}" data-thm="${k}"><i>${c.map(x=>`<b style="background:${x}"></b>`).join("")}</i>${n}</button>`).join("")}</div>
+    <div class="moodnow">Market mood now: <b>${moodWord(ms.t)}</b> (from ${ms.src}) → mood theme <b>${THEMES.find(x=>x[0]===moodTheme(ms.t))[1]}</b><br>
+    <span class="small">Mood themes: Bull run (strong) · Ocean calm (positive) · Desert sand (mixed) · Midnight (negative) · Bear market (weak)</span></div>`;
+  document.body.appendChild(p);
+  const r=$("#thBtn").getBoundingClientRect(); p.style.top=(r.bottom+8)+"px"; p.style.left=Math.max(8,Math.min(innerWidth-338, r.right-330))+"px";
+}
+document.addEventListener("click", e=>{
+  if(e.target.closest("#thBtn")){ themePicker(); return; }
+  const b=e.target.closest("[data-thm]");
+  if(b){ try{ localStorage.setItem("kse100.theme", b.dataset.thm); }catch(x){} applyTheme(); $(".thpop")?.remove(); themePicker(); return; }
+  if($(".thpop") && !e.target.closest(".thpop")) $(".thpop").remove();
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyTheme);
+setInterval(()=>{ if(themeMode()==="mood") applyTheme(); }, 60000);
 /* ---------------- dividends ---------------- */
 const divName = e => e ? (e.kind==="final" ? `Final ${e.word||""}` : `${["","1st","2nd","3rd","4th"][Math.min(e.n||0,4)]||""} interim ${e.word||""}`).replace(/\s+/g," ").trim() : "";
 const rs = v => v==null ? "–" : "Rs "+fmt(v, v%1?2:0);
@@ -1167,6 +1264,7 @@ function patchBlocks(fresh, ids){
   document.querySelectorAll("#app [data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
 }
 function liveRefresh(){
+  if(themeMode()==="mood") applyTheme();
   const b=document.querySelector(".livebadge"); if(b) b.outerHTML=liveBadge(); else lockUI();
   patchLiveCells();
   const h=location.hash||"#/";
