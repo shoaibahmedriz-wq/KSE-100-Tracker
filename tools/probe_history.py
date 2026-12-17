@@ -1,31 +1,24 @@
-"""One-off: how far back PSX's daily closing files go and what format the older ones use."""
-import sys, datetime as dt
+"""One-off: old closing-file format, and how PSX records a bonus issue (MARI, late 2024)."""
+import sys, io, gzip, zipfile, datetime as dt
 sys.path.insert(0, "scraper")
 import kse100_tracker as k
-
 h = k.Http()
-def bday(y, m):
-    d = dt.date(y, m, 3)
-    while d.weekday() >= 4: d += dt.timedelta(days=1)
-    return d
-res = {}
-for y in range(2008, 2021):
-    for m in (1, 4, 7, 10):
-        d = bday(y, m)
+def text(b):
+    if b[:2] == b"\x1f\x8b":
+        return gzip.decompress(b).decode("latin-1")
+    with zipfile.ZipFile(io.BytesIO(b)) as z:
+        return z.read(z.namelist()[0]).decode("latin-1")
+for d in ["2014-01-06", "2017-04-03", "2024-01-02"]:
+    t = text(h.get(f"{k.BASE}/download/mkt_summary/{d}.Z", binary=True))
+    ls = t.splitlines()
+    print("==", d, len(ls), "lines"); [print("  ", l) for l in ls[:4]]
+    [print("  ", l) for l in ls if "|OGDC|" in l or "|MARI|" in l or "|LUCK|" in l]
+d = dt.date(2024, 9, 1)
+while d <= dt.date(2024, 11, 30):
+    if d.weekday() < 5:
         try:
-            b = h.get(f"{k.BASE}/download/mkt_summary/{d}.Z", binary=True, tries=1, timeout=40)
-            res[d] = b
-            print(d, len(b), b[:12].hex(), repr(b[:60]))
+            t = text(h.get(f"{k.BASE}/download/mkt_summary/{d}.Z", binary=True, tries=1))
+            print(d, [l for l in t.splitlines() if "|MARI|" in l])
         except Exception as e:
-            print(d, "ERR", str(e)[-20:])
-# full look at one old file
-old = [d for d, b in res.items() if not b.startswith(b"PK")]
-if old:
-    b = res[old[-1]]
-    print("OLD SAMPLE", old[-1])
-    try:
-        import unlzw3
-        t = unlzw3.unlzw(b).decode("latin-1")
-        print("LZW OK"); print(t[:1500])
-    except Exception as e:
-        print("lzw fail", e); print(b[:1500])
+            print(d, "x")
+    d += dt.timedelta(days=1)
