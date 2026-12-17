@@ -20,7 +20,7 @@ html[data-theme="midnight"] #splash{--sp-bg:#0a1020} html[data-theme="bear"] #sp
 body{margin:0}
 /* ---------- opening cover ---------- */
 #splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;
-  background:radial-gradient(1200px 600px at 50% 40%,color-mix(in srgb,#b02868 10%,var(--sp-bg)),var(--sp-bg) 70%);transition:opacity .55s ease,visibility .55s}
+  background:radial-gradient(1200px 600px at 50% 40%,color-mix(in srgb,#b02868 10%,var(--sp-bg)),var(--sp-bg) 70%);transition:opacity .4s ease,visibility .4s}
 #splash.gone{opacity:0;visibility:hidden}
 #splash .sp-in{text-align:center;position:relative;z-index:1;animation:spIn .6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes spIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
@@ -36,6 +36,12 @@ body{margin:0}
 #splash .sp-bar i{display:block;width:40%;height:100%;border-radius:4px;background:linear-gradient(90deg,#da2862,#862878);animation:spBar 1.1s ease-in-out infinite}
 @keyframes spBar{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
 #splash .sp-step{font-size:13px;color:var(--sp-mute);min-height:18px}
+#splash .sp-list{list-style:none;padding:0;margin:12px auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;max-width:520px;font-size:12.5px;color:var(--sp-mute)}
+#splash .sp-list li{display:flex;align-items:center;gap:6px;transition:color .3s}
+#splash .sp-list li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid color-mix(in srgb,#b02868 35%,transparent);border-top-color:#b02868;animation:spSpin .8s linear infinite;box-sizing:border-box}
+#splash .sp-list li.done{color:var(--sp-ink)} #splash .sp-list li.done::before{content:"✓";animation:none;border:0;background:#1a9a4a;color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;width:14px;height:14px}
+#splash .sp-list li.skip{opacity:.5} #splash .sp-list li.skip::before{animation:none;border-color:var(--sp-mute)}
+@keyframes spSpin{to{transform:rotate(360deg)}}
 #splash .sp-fact{font-size:13px;color:var(--sp-ink);margin-top:14px;min-height:18px;opacity:0;transform:translateY(4px);transition:opacity .4s,transform .4s}
 #splash .sp-fact.on{opacity:1;transform:none} #splash .sp-fact b{color:#b02868}
 #splash .sp-ticks{position:absolute;left:0;right:0;bottom:0;height:38vh;display:flex;align-items:flex-end;justify-content:center;gap:2.2vw;opacity:.16;pointer-events:none}
@@ -56,6 +62,7 @@ body{margin:0}
     <div class="sp-tag">KSE-100 strategic intelligence</div>
     <div class="sp-bar"><i></i></div>
     <div class="sp-step" id="spStep">Starting…</div>
+    <ul class="sp-list" id="spList"></ul>
     <div class="sp-fact" id="spFact"></div>
   </div>
   <div class="sp-ticks" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -670,6 +677,11 @@ async function openVaultBox(box, pw){
 }
 async function getJSON(path){                       // private bundle first, then the public files
   if(S.vault && S.vault[path]) return S.vault[path];
+  if(S.pw && path.startsWith("charts/")){             // charts are sealed one per company, fetched when opened
+    S.chartP=S.chartP||{};
+    S.chartP[path]=S.chartP[path]||fetch(`data/${path.replace(/\.json$/,".enc")}`,{cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(b=>openVaultBox(b,S.pw)).then(c=>{ if(S.vault) S.vault[path]=c; return c; });
+    try{ return await S.chartP[path]; }catch(e){ delete S.chartP[path]; throw e; }
+  }
   const r = await fetch(`data/${path}`,{cache:"no-cache"}); if(!r.ok) throw new Error(r.status); return r.json();
 }
 function lockUI(){
@@ -714,36 +726,44 @@ const IDB = (()=>{ let dbp=null; const db=()=>dbp||(dbp=new Promise((res,rej)=>{
 // the encrypted price bundle is kept on this device and only downloaded again when a newer one has been published
 async function vaultBox(gen){
   const c=await IDB.get("vaultBox");
-  if(c&&c.gen&&c.gen===gen&&c.box) return c.box;
-  const box=await fetch("data/vault.enc",{cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error("none"); return r.json(); });
+  if(c&&c.gen&&c.gen===gen&&c.box){ S.vaultPre=null; return c.box; }
+  const box=await (S.vaultPre || fetch("data/vault.enc",{cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error("none"); return r.json(); })); S.vaultPre=null;
   IDB.set("vaultBox",{gen,box}); return box;
 }
 function splash(step){ const e=document.getElementById("spStep"); if(e) e.textContent=step; }
 function splashFact(){ const se=((S.data||{}).index||{}).season, e=document.getElementById("spFact"); if(!e||!se||!se.up) return;
   e.innerHTML=`<b>${se.up} of ${se.up+se.down}</b> KSE-100 companies grew profit in ${esc(se.quarter)} · combined profit ${pctS(se.patGrowth)}`; e.classList.add("on"); }
 function splashDone(){ const sp=document.getElementById("splash"); if(!sp||sp.dataset.done) return; sp.dataset.done=1;
-  const wait=Math.max(0,(S.splashMin||0)-(performance.now())); setTimeout(()=>{ sp.classList.add("gone"); setTimeout(()=>sp.remove(),650); }, wait); }
+  sp.classList.add("gone"); setTimeout(()=>sp.remove(),450); }
+const withTimeout = (p, ms) => Promise.race([p, new Promise(r=>setTimeout(()=>r("timeout"), ms))]);
+function coverTick(key, state){ const li=document.querySelector(`#spList [data-k="${key}"]`); if(li) li.className=state; }
 async function load(){
+  const T0=performance.now();
   let pw=null; try{ pw=localStorage.getItem(VAULT_KEY); }catch(e){}
-  try{ S.splashMin = sessionStorage.getItem("kse100.seen") ? 0 : 900; sessionStorage.setItem("kse100.seen","1"); }catch(e){}
-  splash("Fetching the latest results…");
-  try{ const r=await fetch("data/summary.json",{cache:"no-cache"}); if(!r.ok) throw 0; S.data=normData(await r.json()); S.pub=S.data; }
+  const list=document.getElementById("spList");
+  if(list) list.innerHTML=[["res","Latest results"],...(pw?[["px","Your prices"],["live","Live feed"]]:[]),["news","News"],...(pw?[["mkt","World markets"]]:[])].map(([k,t])=>`<li data-k="${k}" class="wait">${t}</li>`).join("");
+  splash("Getting everything ready…");
+  if(pw) IDB.get("vaultBox").then(c=>{ if(!c) S.vaultPre=fetch("data/vault.enc",{cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error("none"); return r.json(); }); });   // nothing stored yet: start the price download now
+  // results first (small) — everything else starts the moment they arrive
+  try{ const r=await fetch("data/summary.json",{cache:"no-cache"}); if(!r.ok) throw 0; S.data=normData(await r.json()); S.pub=S.data; coverTick("res","done"); }
   catch(e){ splashDone(); $("#app").innerHTML = '<div class="empty">No data yet. The first update is running; check back soon.</div>'; return; }
   splashFact();
+  const newsP=loadNews().then(()=>coverTick("news",NEWS.data?"done":"skip")).catch(()=>coverTick("news","skip"));
   let opened=false;
-  if(pw){ splash("Unlocking your prices…");
-    const u=(async()=>{ try{ const files=await openVault(pw); S.vault=files; S.data=normData(files["summary.json"])||S.pub; S.cache={}; S.pw=pw; return "ok"; }catch(e){ return e.message==="none"?"none":"fail"; } })();
-    const res=await Promise.race([u, new Promise(r=>setTimeout(()=>r("slow"), 700))]);   // on the device already: ~0.2 s; otherwise don't hold the page back
-    if(res==="ok") opened=true;
-    else if(res==="fail"){ try{localStorage.removeItem(VAULT_KEY);}catch(e){} }
-    else if(res==="slow") u.then(r=>{ if(r==="ok"){ lockUI(); const y=scrollY; route(); scrollTo(0,y); pollLive(true); loadMkt(); applyTheme(); toast("Prices loaded"); } else if(r==="fail"){ try{localStorage.removeItem(VAULT_KEY);}catch(e){} } });
-  }
-  splash("Drawing your dashboard…");
+  const pricesP = pw ? (async()=>{
+      try{ const files=await openVault(pw); S.vault=files; S.data=normData(files["summary.json"])||S.pub; S.cache={}; S.pw=pw; opened=true; coverTick("px","done");
+        await Promise.all([ withTimeout(pollLive(true),4000).then(()=>coverTick("live","done")), loadMkt().then(()=>coverTick("mkt",MKT.data?"done":"skip")) ]);
+      }catch(e){ coverTick("px","skip"); coverTick("live","skip"); coverTick("mkt","skip"); if(e.message!=="none"){ try{localStorage.removeItem(VAULT_KEY);}catch(x){} } }
+    })() : Promise.resolve();
+  // draw the dashboard behind the cover while the rest arrives
   lockUI(); route(); applyTheme();
-  splashDone();
-  if(opened) pollLive(true);
-  setTimeout(()=>{ asInit(); newsInit(); mktInit(); if(opened) loadMkt(); }, 60);
-  setTimeout(()=>{ if(window.requestIdleCallback) requestIdleCallback(()=>aiAutoStart(), {timeout:6000}); else aiAutoStart(); }, 6000);
+  const all=await withTimeout(Promise.all([newsP, pricesP]), 8000);     // never keep you waiting more than ~8 s
+  lockUI(); const y=scrollY; route(); scrollTo(0,y); applyTheme();
+  asInit(); newsInit(); mktInit();
+  if(all==="timeout") pricesP.then(()=>{ if(opened){ lockUI(); route(); applyTheme(); toast("Prices loaded"); } });
+  S.readyMs=Math.round(performance.now()-T0);
+  splash("Ready"); splashDone();
+  setTimeout(()=>{ if(window.requestIdleCallback) requestIdleCallback(()=>aiAutoStart(), {timeout:6000}); else aiAutoStart(); }, 4000);
 }
 // new results published while the page is open: load them and redraw in place, no reload needed
 async function refreshData(){
@@ -1192,7 +1212,7 @@ function newsInit(){
   hh(); addEventListener("resize",hh); new ResizeObserver(hh).observe(document.querySelector("header"));
   let pref=null; try{ pref=localStorage.getItem("kse100.newsOpen"); }catch(e){}
   setNews(pref===null ? innerWidth>=1560 : pref==="1");
-  loadNews(); setInterval(loadNews, 5*60*1000);
+  if(!NEWS.data) loadNews(); setInterval(loadNews, 5*60*1000);
   addEventListener("hashchange", ()=>{ if(NEWS.data){ const s=newsSym(); if(s&&NEWS.data.items.some(x=>x.syms.includes(s))) NEWS.f="sym"; else if(NEWS.f==="sym") NEWS.f="top"; drawNews(); } });
 }
 document.addEventListener("click", e=>{

@@ -1756,8 +1756,21 @@ def build_site(state):
     if "summary.json" in files:
         files["summary.json"]["priceAsOf"] = state.get("priceAsOf")
         files["summary.json"].setdefault("index", {})["live"] = (state.get("index") or {}).get("live")
-    (SITE_DATA / VAULT_ENC_NAME).write_text(vault.seal({"files": files}, os.environ["PORTAL_PASSWORD"]), encoding="utf-8")
-    log.info("Private data sealed: %d files", len(files))
+    # price charts (2 years of daily prices per stock) are most of the private data but only needed on a company's
+    # Technical tab: seal each one separately so the main bundle the page loads at start is small
+    pw = os.environ["PORTAL_PASSWORD"]
+    cdir = SITE_DATA / "charts"
+    cdir.mkdir(parents=True, exist_ok=True)
+    keep = set()
+    for k in [k for k in files if k.startswith("charts/")]:
+        name = k.split("/", 1)[1].rsplit(".", 1)[0] + ".enc"
+        (cdir / name).write_text(vault.seal(files.pop(k), pw), encoding="utf-8")
+        keep.add(name)
+    for f in cdir.glob("*.enc"):
+        if f.name not in keep:
+            f.unlink()
+    (SITE_DATA / VAULT_ENC_NAME).write_text(vault.seal({"files": files}, pw), encoding="utf-8")
+    log.info("Private data sealed: %d files (+%d charts sealed separately)", len(files), len(keep))
 
 
 if __name__ == "__main__":
