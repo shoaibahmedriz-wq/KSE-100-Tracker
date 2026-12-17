@@ -31,6 +31,7 @@ jobs:
       PORTAL_MODE: vault                                  # results public; prices only in encrypted files
       PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD || secrets.SHOAIB }}   # your password (Settings > Secrets > Actions)
       INTRADAY_FILE: ${{ github.workspace }}/.intraday/kse_intraday.enc
+      KSE100_OFFICIAL: ${{ secrets.KSE100_OFFICIAL }}           # optional: official index history, supplied once
     steps:
       - uses: actions/checkout@v5
         with:

@@ -1588,6 +1588,37 @@ def price_history_for(sym, adjust=True):
     return out
 
 
+OFFICIAL_SEED = Path(__file__).resolve().parent.parent / "data" / "kse100_official.b64"
+
+
+def merge_official_index():
+    """Official PSX KSE-100 daily closes (copied from PSX's own index chart) supplied once, either as the
+    KSE100_OFFICIAL secret or a seed file (gzip+base64 JSON {date: close}). They replace any rebuilt values and
+    are kept in the sealed price store; the seed file is removed once merged."""
+    import base64
+    import gzip
+    txt = os.environ.get("KSE100_OFFICIAL") or (OFFICIAL_SEED.read_text().strip() if OFFICIAL_SEED.exists() else "")
+    if not txt:
+        return 0
+    try:
+        seed = json.loads(gzip.decompress(base64.b64decode(txt)))
+    except Exception as e:
+        log.warning("Official KSE-100 seed unreadable: %s", e)
+        return 0
+    P = _load_prices()
+    n = 0
+    for d, v in seed.items():
+        if v and P["index"].get(d) != v:
+            P["index"][d] = round(float(v), 2)
+            n += 1
+    P["indexOfficialSince"] = min(seed)
+    _save_prices()
+    if OFFICIAL_SEED.exists():
+        OFFICIAL_SEED.unlink()
+    log.info("Official KSE-100 closes merged: %d days updated (%s to %s)", n, min(seed), max(seed))
+    return n
+
+
 def index_history(cons=None):
     """KSE-100 daily closes. Real recorded closes where we have them; before that, rebuilt from today's
     members' bonus/split-adjusted closing prices weighted by their free-float shares (the way the index is
@@ -1634,6 +1665,9 @@ def index_history(cons=None):
         thin = sorted(d for d, w in cover.items() if w < 0.4 * len(ff) and d not in real)
         log.info("Index history: %d rebuilt days from %s, anchored on %s%s", len(rebuilt), min(rebuilt, default=None),
                  anchor, f"; skipped {len(thin)} thin days (e.g. {', '.join(thin[-3:])})" if thin else "")
+    if P.get("indexOfficialSince"):
+        # official closes exist: never show an estimated line before them; fill only later gaps
+        rebuilt = {d: v for d, v in rebuilt.items() if d > P["indexOfficialSince"]}
     days = sorted(set(real) | set(rebuilt))
     return [{"d": d, "c": round(real.get(d) or rebuilt[d], 2), "v": 0, "r": d not in real} for d in days]
 
@@ -1826,6 +1860,7 @@ def main(argv=None):
                                                              "at": _pkt_now().isoformat(timespec="minutes")}
                 state["priceAsOf"] = _pkt_now().isoformat(timespec="minutes")
                 record_index_level(cons)
+                merge_official_index()
                 update_price_history(http, [c["symbol"] for c in cons], budget=1800)
                 index_eod = index_history(cons)
                 itech = an.technicals(index_eod, noun="index", cur="") if len(index_eod) >= 30 else None
@@ -1888,6 +1923,7 @@ def build_site(state):
     full = copy.deepcopy(state)
     try:
         import analysis as an
+        merge_official_index()
         idx = index_history(full.get("constituents"))
         if len(idx) >= 30:
             itech = an.technicals(idx, noun="index", cur="")
