@@ -485,6 +485,8 @@ body.news-open.as-open #asPane{right:402px} @media (max-width:1559px){ body.news
 #asMic.on{background:#da2862;border-color:#da2862;animation:asmic 1.2s infinite} #asMic:disabled{opacity:.4;cursor:not-allowed}
 @keyframes asmic{0%{box-shadow:0 0 0 0 rgba(218,40,98,.5)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
 
+#asFab .aib{position:absolute;top:-8px;right:-6px;font-style:normal;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:10px;background:#fff;color:#862878;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:nowrap}
+#asFab .aib:empty{display:none} #asFab .aib.ld{animation:pulse 1.6s infinite} #asFab{position:fixed}
 .asdet{margin-top:8px} .asdet summary{cursor:pointer;font-size:12px;color:var(--ink-2);font-weight:600}
 .asmsg.bot .aslist li{margin:4px 0;line-height:1.5}
 .asai{border:1px solid color-mix(in srgb,#b02868 40%,var(--line));border-radius:12px;padding:10px 12px;background:linear-gradient(120deg,color-mix(in srgb,#da2862 9%,var(--surface)),color-mix(in srgb,#862878 7%,var(--surface)));display:flex;flex-direction:column;gap:8px}
@@ -651,6 +653,7 @@ async function load(){
   lockUI();
   route();
   newsInit(); mktInit(); applyTheme(); asInit();
+  setTimeout(()=>{ if(window.requestIdleCallback) requestIdleCallback(()=>aiAutoStart(), {timeout:4000}); else aiAutoStart(); }, 2500);
   let pw=null; try{ pw=localStorage.getItem(VAULT_KEY); }catch(e){}
   if(pw && !(await unlock(pw, true))) { try{localStorage.removeItem(VAULT_KEY);}catch(e){} }
 }
@@ -1348,7 +1351,8 @@ const LOCAL_TIERS = {
   light:    {label:"Light — faster, for modest computers (~1 GB)", prefer:["Qwen2.5-1.5B-Instruct-q4f16_1-MLC","Llama-3.2-1B-Instruct-q4f16_1-MLC","Qwen2-1.5B-Instruct-q4f16_1-MLC"]},
   tiny:     {label:"Tiny — for weak computers / phones (~0.7 GB)", prefer:["Llama-3.2-1B-Instruct-q4f16_1-MLC","Qwen2.5-0.5B-Instruct-q4f16_1-MLC","Qwen2-0.5B-Instruct-q4f16_1-MLC"]} };
 const LAI = { engine:null, loading:null, model:null, ready:false, err:null };
-const aiMode = () => { try{ return localStorage.getItem("kse100.aiMode") || (asKey()?"claude":"local"); }catch(e){ return "local"; } };
+const aiMode = () => { try{ return localStorage.getItem("kse100.aiMode") || "local"; }catch(e){ return "local"; } };
+const isPhone = () => /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || innerWidth<760;
 const aiTier = () => { try{ return localStorage.getItem("kse100.localTier")||"standard"; }catch(e){ return "standard"; } };
 async function gpuInfo(){
   if(!navigator.gpu) return {ok:false, why:"This browser has no WebGPU. Use the latest Chrome or Edge on a computer."};
@@ -1696,7 +1700,7 @@ function asAdd(who, a){
   return el;
 }
 const htmlText = h => (h||"").replace(/<\/(p|li|tr|div|summary)>/g,"\n").replace(/<td>/g," | ").replace(/<[^>]+>/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/[ \t]+/g," ").replace(/\n\s*\n+/g,"\n").trim();
-const localConsent = () => { try{ return localStorage.getItem("kse100.localConsent")==="1"; }catch(e){ return false; } };
+const localConsent = () => true;      // free AI is always on (turn it off in ⚙ if ever needed)
 let GPU=null; const gpuOK = async () => GPU || (GPU = await gpuInfo());
 function aiCard(){
   return `<div class="asai"><b>✨ Turn on free AI answers</b><div>An open-source AI model (Qwen / Llama) runs <b>on this computer</b> — free, no account or key, and your data never leaves your device. It reads the portal's figures, news and prices for each question and answers like an analyst.</div>
@@ -1716,11 +1720,11 @@ async function asAnswerAI(q, found){
   if(!g.ok){ if(!AS.gpuWarned){ AS.gpuWarned=true; asAdd("bot", say(`<span class="small muted">Free AI can't run in this browser: ${esc(g.why)} Showing built-in answers instead.</span>`)); } return false; }
   if(!localConsent()){ AS.pending=q; if(!AS.cardShown){ AS.cardShown=true; asAdd("bot", say(aiCard())); } return false; }
   const el=asAdd("bot", {html:'<span class="astyping"><i></i><i></i><i></i></span>'});
-  const prog=p=>{ const pc=Math.round((p.progress||0)*100), cached=/cache/i.test(p.text||"");
+  const prog=p=>{ const pc=Math.round((p.progress||0)*100), cached=/cache/i.test(p.text||""); aiBadge(`AI ${pc}%`,"ld");
     el.innerHTML=`<div class="small"><b>${LAI.ready?"":cached||localStorage.getItem("kse100.localReady")?"Starting the AI model…":"Downloading the AI model (one time)…"}</b></div><div class="asprog"><i style="width:${pc}%"></i></div><div class="small muted">${pc}% · ${esc((p.text||"").replace(/\[.*?\]/g,"").slice(0,90))}</div>`; $("#asMsgs").scrollTop=1e9; };
   try{
     const txt=await asLocalAI(q, found?htmlText(found.html):"", t=>{ el.innerHTML=mdLite(t)+'<div class="asby">✨ AI is writing…</div>'; $("#asMsgs").scrollTop=1e9; }, prog);
-    el.innerHTML=mdLite(txt)+`<div class="asby">✨ Free AI on this computer · ${esc((LAI.model||"").replace(/-q4f(16|32)_1-MLC/,"").replace(/-/g," "))}</div>`+(found?`<details class="asdet"><summary>Figures used</summary>${found.html}</details>`:"");
+    aiBadge("✨","ok"); el.innerHTML=mdLite(txt)+`<div class="asby">✨ Free AI on this computer · ${esc((LAI.model||"").replace(/-q4f(16|32)_1-MLC/,"").replace(/-/g," "))}</div>`+(found?`<details class="asdet"><summary>Figures used</summary>${found.html}</details>`:"");
     AS.msgs[AS.msgs.length-1].html=el.innerHTML; asSpeak(txt); return true;
   }catch(e){ el.innerHTML=`<span class="small">The free AI could not run (${esc(e.message)}). ${found?"Here is the built-in answer:":""}</span>`; if(found){ asAdd("bot", found); asSpeak(found.speech); } return true; }
 }
@@ -1737,13 +1741,22 @@ async function asAsk(q, byVoice){
     asAdd("bot", a); asSpeak(a.speech);
   } finally { AS.busy=false; }
 }
+function aiBadge(txt, cls){ const f=$("#asFab"); if(!f) return; let b=f.querySelector(".aib"); if(!b){ b=document.createElement("i"); b.className="aib"; f.appendChild(b); } b.textContent=txt; b.className="aib "+(cls||""); }
+function aiAutoStart(){
+  if(aiMode()!=="local"||LAI.ready||LAI.loading) return;
+  if(isPhone() && !localStorage.getItem("kse100.localReady")) return;      // phones: load on the first question instead of a big download right away
+  gpuOK().then(g=>{ if(!g.ok){ aiBadge("",""); return; }
+    aiBadge("AI 0%","ld");
+    localAI(p=>aiBadge(`AI ${Math.round((p.progress||0)*100)}%`,"ld")).then(()=>{ aiBadge("AI ready","ok"); asModeTag(); setTimeout(()=>aiBadge("✨","ok"),4000); }).catch(e=>{ aiBadge("",""); console.warn("Free AI:", e.message); });
+  });
+}
 async function asAddRetry(q){ AS.busy=true; try{ const found=await asLocal(q); await asAnswerAI(q, found); } finally { AS.busy=false; } }
 function asToggle(open){
   AS.open = open===undefined ? !AS.open : open;
   document.body.classList.toggle("as-open", AS.open);
   if(AS.open){ if(!$("#asMsgs").children.length){ asAdd("bot", say(`<b>Hi! I'm your Forward Edge assistant.</b> ${asHelpHtml()}`));
-      if(aiMode()==="local"&&!localConsent()){ AS.cardShown=true; gpuOK().then(g=>{ if(g.ok) asAdd("bot", say(aiCard())); else asAdd("bot", say(`<span class="small muted">Free AI needs WebGPU, which this browser doesn't offer (${esc(g.why)}). Built-in answers work everywhere.</span>`)); }); } }
-    if(aiMode()==="local"&&localConsent()&&!LAI.ready&&!LAI.loading) gpuOK().then(g=>{ if(g.ok) localAI(()=>{}).catch(()=>{}); });   // warm the model in the background
+      if(aiMode()==="local") gpuOK().then(g=>{ if(!g.ok) asAdd("bot", say(`<span class="small muted">Free AI needs WebGPU, which this browser doesn't offer (${esc(g.why)}). Built-in answers work everywhere — for AI answers use Chrome or Edge on a computer.</span>`)); else if(!LAI.ready) asAdd("bot", say(`<span class="small muted">✨ Free AI is ${LAI.loading?"getting ready in the background":"starting"} — ${localStorage.getItem("kse100.localReady")?"a few seconds":"the first time it downloads the model once (~2 GB)"}. You can ask straight away.</span>`)); }); }
+    aiAutoStart();
     setTimeout(()=>$("#asIn")?.focus(),150); }
   else { window.speechSynthesis&&speechSynthesis.cancel(); AS.rec&&AS.listening&&AS.rec.stop(); }
 }
@@ -1778,7 +1791,7 @@ function asSettings(){
   if($("#asKeyDel")) $("#asKeyDel").onclick=()=>{ try{ localStorage.removeItem("kse100.claudeKey"); if(aiMode()==="claude") localStorage.setItem("kse100.aiMode","local"); }catch(e){} box.hidden=true; asAdd("bot", say("Claude key removed.")); asModeTag(); };
 }
 function asModeTag(){ const t=$("#asMode"); if(!t) return; const m=aiMode(), on=(m==="local"&&localConsent())||(m==="claude"&&asKey());
-  t.textContent=on?(m==="claude"?"✨ Claude AI":"✨ Free AI"):"Built-in · turn on AI"; t.classList.toggle("ai",!!on); t.onclick=()=>{ if($("#asSet").hidden) asSettings(); }; }
+  t.textContent=m==="claude"&&asKey()?"✨ Claude AI":m==="local"?(LAI.ready?"✨ Free AI":"✨ Free AI · loading"):"Built-in only"; t.classList.toggle("ai",!!on); t.onclick=()=>{ if($("#asSet").hidden) asSettings(); }; }
 function asInit(){
   try{ AS.voiceReply=localStorage.getItem("kse100.asVoiceReply")!=="0"; }catch(e){ AS.voiceReply=true; }
   const fab=document.createElement("button"); fab.id="asFab"; fab.title="Ask Forward Edge (press A)"; fab.innerHTML=`<span>💬</span><b>Ask</b>`; document.body.appendChild(fab);
