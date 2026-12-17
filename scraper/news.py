@@ -158,6 +158,22 @@ def parse_cnn(page, base="https://edition.cnn.com"):
     return out
 
 
+def summary_of(desc, title):
+    """The publisher's own short summary from its feed: first one or two sentences, at most ~230 characters."""
+    d = re.sub(r"\s+", " ", re.sub(r"(Continue reading|Read more|The post .* appeared first on .*|\[\u2026\]|\[\.\.\.\])", "", desc or "")).strip()
+    if not d or d.lower().startswith(title.lower()[:40].lower()) and len(d) <= len(title) + 5:
+        return ""
+    sents = re.split(r"(?<=[.!?])\s+", d)
+    out = ""
+    for x in sents:
+        if len(out) + len(x) > 230:
+            break
+        out = (out + " " + x).strip()
+    if not out:
+        out = d[:220].rsplit(" ", 1)[0] + "…"
+    return out
+
+
 def fetch(feed, session):
     name, region, url, keep = feed
     try:
@@ -200,7 +216,8 @@ def collect(summary_path=None, hours=72, limit=300):
             seen.add(key)
             syms = [sym for sym, rxs in names if any(r.search(t) for r in rxs)][:4]
             pk = region == "pk" or bool(PK_RE.search(t))
-            items.append({"t": t, "u": x["link"], "s": name, "r": region, "pk": pk,
+            desc = summary_of(x["desc"], t)
+            items.append({"t": t, "u": x["link"], "s": name, "r": region, "pk": pk, "d": desc,
                           "at": when.isoformat(timespec="minutes").replace("+00:00", "Z"), "tags": tags[:3], "syms": syms})
             kept += 1
         sources.append({"name": name, "region": region, "url": url, "ok": err is None, "items": kept, "error": err})

@@ -503,6 +503,20 @@ body.news-open.as-open #asPane{right:402px} @media (max-width:1559px){ body.news
 .asset label{display:flex;flex-direction:column;gap:3px} .asset label.row{flex-direction:row;align-items:center;gap:6px}
 .asset input[type=password],.asset select{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;background:var(--surface);color:var(--ink)}
 @media (max-width:600px){ #asPane{right:6px;bottom:6px;width:calc(100vw - 12px);height:calc(100vh - 90px)} #asFab{right:14px;bottom:14px;padding:11px 14px} #asFab b{display:none} }
+#hovCard{position:fixed;z-index:75;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 22px 50px -16px rgba(0,0,0,.45);font-size:13px;line-height:1.45;
+  opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .15s,transform .15s;max-height:calc(100vh - 24px);overflow:auto}
+#hovCard.on{opacity:1;transform:none;pointer-events:auto}
+#hovCard .hvsrc{font-size:11.5px;color:var(--ink-2)} #hovCard .hvt{font-weight:700;font-size:14.5px;margin-top:3px;line-height:1.35}
+#hovCard .hvd{margin-top:9px;padding-top:8px;border-top:1px solid var(--line)} #hovCard .hvd:empty{display:none}
+#hovCard .hvlab{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);margin-bottom:3px}
+#hovCard .hvai .hvlab{color:#b02868}
+#hovCard .hvchips{display:flex;flex-wrap:wrap;gap:5px} #hovCard .hvc{font-size:12px;font-weight:700;padding:2px 8px;border-radius:12px;background:var(--surface-2);color:var(--ink);text-decoration:none}
+#hovCard .hvc:hover{background:color-mix(in srgb,var(--accent) 14%,var(--surface))} #hovCard .up{color:var(--up)} #hovCard .down{color:var(--down)}
+#hovCard .hvnums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px} #hovCard .hvnums div{background:var(--surface-2);border-radius:8px;padding:6px 8px}
+#hovCard .hvnums span{display:block;font-size:10.5px;color:var(--ink-2)} #hovCard .hvnums b{font-size:15px} #hovCard .hvnums i{display:block;font-style:normal;font-size:10.5px;color:var(--ink-2)}
+#hovCard .hvspark svg{width:100%;height:46px;margin-top:8px} #hovCard .hvrange{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-2)}
+#hovCard .hvfoot{margin-top:9px;font-size:11px;color:var(--ink-2)}
+@media (hover:none){ #hovCard{display:none} }
 </style>
 </head>
 <body>
@@ -1141,13 +1155,13 @@ function drawMkt(){
   if(!S.pw){ P.innerHTML=head+`<div class="lockmsg">World prices are kept with your other private price data.<br><br><button class="btn primary" id="mktUnlock">🔒 Show prices</button></div>`; return; }
   if(!D){ P.innerHTML=head+`<div class="lockmsg">Loading… (the first update appears within 15 minutes)</div>`; return; }
   const rows=D.rows.slice(), lv=(S.data.index||{}).live;
-  if(lv&&lv.level) rows.unshift({g:"Pakistan",n:"KSE-100",u:"PSX, ~5 min delayed",d:0,price:lv.level,chg:lv.change!=null?lv.change/(lv.level-lv.change):null,open:marketOpen(),spark:null});
+  if(lv&&lv.level){ MKT._kse={g:"Pakistan",n:"KSE-100",s:"KSE",u:"PSX, ~5 min delayed",d:0,price:lv.level,chg:lv.change!=null?lv.change/(lv.level-lv.change):null,open:marketOpen(),spark:null}; rows.unshift(MKT._kse); }
   const groups=[...new Set(rows.map(r=>r.g))];
   const fmtV=r=>{ const v=r.price, d=r.d??2; return r.u==="%"?fmt(v,d)+"%":fmt(v, v>=1000&&d>1?1:d); };
   const sl=$("#mktPane .ml"), y=sl?sl.scrollTop:0;
   P.innerHTML=head+`<div class="ml">${groups.map(g=>{ const rs=rows.filter(r=>r.g===g), up=rs.filter(r=>r.chg>0).length, dn=rs.filter(r=>r.chg<0).length;
     return `<details ${MKT.closed.has(g)?"":"open"} data-mg="${esc(g)}"><summary>${esc(g)} <span class="gm"><b style="color:var(--up)">${up}▲</b> <b style="color:var(--down)">${dn}▼</b></span></summary>
-      ${rs.map(r=>`<div class="mr" title="${esc(r.n)}${r.s?` (${esc(r.s)})`:""}${r.at?` · last price ${new Date(r.at*1000).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})}`:""}">
+      ${rs.map(r=>`<div class="mr" data-ms="${esc(r.s||"KSE")}" tabindex="0">
         <div class="n">${esc(r.n)}${r.open?'<span class="od" title="Market open now"></span>':""}${r.u?`<i>${esc(r.u)}</i>`:""}</div>
         <div class="v">${fmtV(r)}<small style="color:var(--${r.chg==null?"ink-2":r.chg>=0?"up":"down"})">${r.chg==null?"–":`${r.chg>=0?"▲":"▼"} ${fmt(Math.abs(r.chg)*100,2)}%`}</small></div>
         <div>${spark(r.spark, (r.spark&&r.spark.length>1)?r.spark[r.spark.length-1]>=r.spark[0]:r.chg>=0)}</div></div>`).join("")}</details>`; }).join("")}</div>`;
@@ -1820,6 +1834,125 @@ function asInit(){
     if(e.key.toLowerCase()==="m"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&AS.open){ e.preventDefault(); asListen(); } });
   if(window.speechSynthesis) speechSynthesis.onvoiceschanged=()=>{};
 }
+
+/* ================= hover summaries for news and world markets ================= */
+const IMPACT = [
+  {rx:/\b(oil|crude|brent|wti|opec|petrol|diesel)\b/i, what:"Oil prices", eff:"Higher oil lifts revenue for oil & gas producers and inventory gains for fuel marketers, but raises Pakistan's import bill and pressure on the rupee and inflation.", syms:["OGDC","PPL","MARI","POL","PSO","APL","ATRL"]},
+  {rx:/\b(lng|rlng|natural gas|gas price|gas supply|sngpl|ssgc)\b/i, what:"Gas", eff:"Gas prices and supply drive costs for fertilizer makers and power plants, and the gas utilities' circular debt.", syms:["FFC","EFERT","FATIMA","SNGP","SSGC","HUBC"]},
+  {rx:/\b(policy rate|interest rates?|rate cut|rate hike|monetary policy|sbp|state bank|t-?bills?|pibs?|yield)\b/i, what:"Interest rates", eff:"Rate changes move banks' interest margins, the cost of debt for leveraged companies, and demand for cars, cement and housing.", syms:["MEBL","HBL","UBL","MCB","BAFL","LUCK","INDU"]},
+  {rx:/\b(inflation|cpi|spi|prices rise)\b/i, what:"Inflation", eff:"Inflation shapes the State Bank's rate decisions and squeezes consumers and companies' costs.", syms:["MEBL","HBL","NESTLE","UNITY"]},
+  {rx:/\b(rupee|pkr|dollar|exchange rate|forex|reserves|remittances?|interbank)\b/i, what:"The rupee", eff:"A weaker rupee hurts importers (cars, pharma, oil) and helps exporters (textiles, IT); reserves and remittances steady it.", syms:["SYS","TRG","ILP","NML","INDU","HCAR","SEARL"]},
+  {rx:/\b(imf|budget|fiscal|tax|fbr|privati[sz]ation|eff programme|bailout)\b/i, what:"Government finances", eff:"IMF reviews, budgets and taxes set the policy backdrop for the whole market — especially banks, energy and heavily taxed sectors.", syms:["HBL","UBL","OGDC","PSO","PAKT"]},
+  {rx:/\b(cement|construction|housing)\b/i, what:"Construction", eff:"Construction activity drives cement volumes and prices.", syms:["LUCK","DGKC","MLCF","FCCL","CHCC","BWCL","PIOC","KOHC"]},
+  {rx:/\b(coal)\b/i, what:"Coal", eff:"Coal is the main fuel cost for cement makers and some power plants.", syms:["LUCK","DGKC","MLCF","FCCL","HUBC"]},
+  {rx:/\b(cotton|textiles?|apparel|garments?|exports?)\b/i, what:"Exports and textiles", eff:"Textile and other exporters gain from strong overseas demand and a weaker rupee; cotton prices set their raw-material cost.", syms:["ILP","NML","GATM","KTML"]},
+  {rx:/\b(it exports|software|tech(nology)? sector|digital|ai\b|chips?|semiconductor)/i, what:"Technology", eff:"Global tech demand and IT export growth drive Pakistan's listed tech companies.", syms:["SYS","TRG","AIRLINK","NETSOL"]},
+  {rx:/\b(cars?|auto(mobile)?s?|vehicle)\b/i, what:"Autos", eff:"Car sales respond to interest rates, the rupee and taxes.", syms:["INDU","HCAR","SAZEW","ATLH","MTL"]},
+  {rx:/\b(fertili[sz]er|urea|dap)\b/i, what:"Fertilizer", eff:"Urea and DAP prices and gas supply drive fertilizer makers' earnings.", syms:["FFC","EFERT","FATIMA","ENGROH"]},
+  {rx:/\b(power|electricity|circular debt|nepra|tariff|ipps?)\b/i, what:"Power sector", eff:"Tariffs and circular debt decide cash flows for power producers, distributors and fuel suppliers.", syms:["HUBC","KEL","PSO","SNGP","NCPL"]},
+  {rx:/\b(gold)\b/i, what:"Gold", eff:"Gold mostly moves local savings; it signals global risk mood more than listed companies' earnings.", syms:[]},
+  {rx:/\b(fed|federal reserve|wall street|s&p|nasdaq|dow|recession|global markets?|stocks? (fall|slide|rally|surge))\b/i, what:"Global markets", eff:"Global risk mood and US rates influence foreign flows into emerging markets like Pakistan.", syms:[]},
+  {rx:/\b(china|cpec|saudi|uae|gulf|qatar)\b/i, what:"Key partners", eff:"China, Saudi Arabia, the UAE and Qatar matter for financing, investment, oil and remittances.", syms:[]},
+  {rx:/\b(banks?|banking|deposits?|loans?|lending)\b/i, what:"Banks", eff:"Banking news affects the largest group in the KSE-100 by number of companies.", syms:["MEBL","HBL","UBL","MCB","NBP","BAFL"]},
+  {rx:/\b(psx|kse|stock exchange|bourse|shares)\b/i, what:"Pakistan stocks", eff:"Directly about the Pakistan Stock Exchange.", syms:[]},
+];
+const MKT_WHY = {
+  "PKR=X":["The rupee's value against the dollar.","A weaker rupee raises import costs and inflation (fuel, cars, machinery) but helps exporters such as textiles and IT.",["SYS","TRG","ILP","INDU","PSO"]],
+  "AEDPKR=X":["Rupees per UAE dirham.","The UAE is a top source of remittances; this tracks the dollar rate closely because the dirham is pegged.",[]],
+  "SARPKR=X":["Rupees per Saudi riyal.","Saudi Arabia is Pakistan's biggest source of remittances; the riyal is pegged to the dollar.",[]],
+  "GBPPKR=X":["Rupees per UK pound.","Matters for UK remittances and exports to Britain.",[]],
+  "EURPKR=X":["Rupees per euro.","Europe is the biggest market for Pakistan's textile exports.",["ILP","NML","GATM"]],
+  "GOLD-PKR":["International gold converted to rupees per tola (11.66 g).","A reference for local gold prices (local bullion rates differ slightly); it rises with global gold and a weaker rupee.",[]],
+  "BZ=F":["Brent crude, the global oil benchmark.","Higher oil raises E&P earnings (OGDC, PPL, MARI, POL) and OMC inventory gains, but increases Pakistan's import bill, inflation and rupee pressure.",["OGDC","PPL","MARI","POL","PSO","APL"]],
+  "CL=F":["WTI, the US oil benchmark.","Moves with Brent; same effects on Pakistan's oil companies and import bill.",["OGDC","PPL","POL"]],
+  "NG=F":["US natural gas (Henry Hub).","A guide to global gas prices; LNG costs feed into power and fertilizer costs in Pakistan.",["FFC","EFERT","SNGP"]],
+  "GC=F":["Gold, the classic safe haven.","Rises when investors are nervous; drives local gold prices.",[]],
+  "SI=F":["Silver.","Precious and industrial metal; follows gold.",[]],
+  "HG=F":["Copper, a gauge of global industrial demand.","A rough signal of world growth; also a cost for cable and electrical makers.",["PAEL","PCAL"]],
+  "MTF=F":["Coal delivered to Europe (Rotterdam).","A guide to imported coal costs — the main fuel for Pakistan's cement makers and some power plants.",["LUCK","DGKC","MLCF","FCCL","HUBC"]],
+  "CT=F":["Cotton (US futures).","The key raw material for Pakistan's textile exporters.",["ILP","NML","GATM","KTML"]],
+  "ZW=F":["Wheat.","Affects food inflation and the import bill when Pakistan imports wheat.",[]],
+  "ZL=F":["Soybean oil (a proxy for palm oil).","Edible oil prices drive food inflation and costs for food companies.",["NESTLE","UNITY"]],
+  "^N225":["Japan's main share index.","A barometer for Asian risk appetite.",[]],
+  "^HSI":["Hong Kong's main share index.","Tracks sentiment toward China, Pakistan's biggest partner.",[]],
+  "000001.SS":["China's Shanghai Composite.","China's economy matters for CPEC, imports and commodity demand.",[]],
+  "^BSESN":["India's Sensex.","The main regional emerging-market peer.",[]],
+  "^KS11":["South Korea's KOSPI.","Tech-heavy; reflects global chip and export demand.",[]],
+  "^TWII":["Taiwan's weighted index.","Dominated by chipmakers; a gauge of global tech demand.",[]],
+  "^AXJO":["Australia's ASX 200.","Commodity-heavy; reflects metals and energy demand.",[]],
+  "^STI":["Singapore's Straits Times index.","A regional financial-centre benchmark.",[]],
+  "^JKSE":["Indonesia's Jakarta Composite.","A large emerging-market peer with similar investors to Pakistan.",[]],
+  "^TASI.SR":["Saudi Arabia's Tadawul index.","Saudi economic health matters for remittances, oil and investment in Pakistan.",[]],
+  "DFMGI.AE":["Dubai Financial Market index.","The UAE is a top source of remittances and investment.",[]],
+  "^GSPC":["The S&P 500 — 500 big US companies.","The world's main risk-mood gauge; global sell-offs often spill into emerging markets.",[]],
+  "^DJI":["The Dow Jones — 30 big US companies.","A headline US market measure.",[]],
+  "^IXIC":["The Nasdaq Composite — US tech-heavy index.","Signals global appetite for growth and tech stocks.",["SYS","TRG"]],
+  "^VIX":["The VIX 'fear gauge' — expected US market swings.","Above ~20 means investors are nervous; high readings usually mean money leaves riskier markets.",[]],
+  "^FTSE":["The UK's FTSE 100.","A European benchmark; Britain is an export and remittance market.",[]],
+  "^GDAXI":["Germany's DAX.","Europe's industrial heartland; Europe buys much of Pakistan's textiles.",[]],
+  "^FCHI":["France's CAC 40.","A European benchmark.",[]],
+  "DX-Y.NYB":["The US dollar against six major currencies.","A stronger dollar usually pressures emerging-market currencies like the rupee.",[]],
+  "EURUSD=X":["Dollars per euro.","Moves the value of euro-priced exports.",[]],
+  "CNY=X":["Chinese yuan per dollar.","China is Pakistan's largest source of imports.",[]],
+  "INR=X":["Indian rupees per dollar.","A regional currency comparison.",[]],
+  "^TNX":["US 10-year government bond yield (%).","Higher US yields pull money toward the US and away from emerging markets, and raise global borrowing costs.",[]],
+  "BTC-USD":["Bitcoin in dollars.","A speculative risk-appetite gauge.",[]],
+};
+function hovCard(){ let c=$("#hovCard"); if(!c){ c=document.createElement("div"); c.id="hovCard"; c.setAttribute("role","tooltip"); document.body.appendChild(c);
+  c.addEventListener("mouseenter",()=>clearTimeout(HOV.hide)); c.addEventListener("mouseleave",()=>hovHide()); } return c; }
+const HOV={t:null,hide:null,el:null,ai:{}};
+function hovPlace(c, el){
+  const r=el.getBoundingClientRect(), w=Math.min(380, innerWidth-24); c.style.width=w+"px";
+  const h=c.offsetHeight, left = r.left>innerWidth/2 ? r.left-w-12 : r.right+12;
+  c.style.left=Math.max(12,Math.min(innerWidth-w-12,left))+"px"; c.style.top=Math.max(12,Math.min(innerHeight-h-12, r.top-8))+"px";
+}
+function hovShow(el, html){ const c=hovCard(); c.innerHTML=html; c.classList.add("on"); hovPlace(c, el); HOV.el=el; }
+function hovHide(){ HOV.hide=setTimeout(()=>{ $("#hovCard")?.classList.remove("on"); HOV.el=null; },160); }
+const stockChips = syms => { const by=Object.fromEntries((S.data.companies||[]).map(r=>[r.sym,r])); const rs=syms.map(s=>by[s]).filter(Boolean); if(!rs.length) return "";
+  return `<div class="hvchips">${rs.slice(0,7).map(r=>`<a href="#/c/${esc(r.sym)}" class="hvc">${esc(r.sym)}${PRIVATE()&&r.dayChg!=null?` <span class="${r.dayChg>=0?"up":"down"}">${pctS(r.dayChg)}</span>`:""}</a>`).join("")}</div>`; };
+function newsHover(x){
+  const hits=IMPACT.filter(i=>i.rx.test(x.t+" "+(x.d||"")));
+  const syms=[...new Set([...(x.syms||[]), ...hits.flatMap(h=>h.syms)])];
+  return `<div class="hvsrc">${esc(x.s)} · ${ago(x.at)}${x.pk?" · 🇵🇰 Pakistan":" · 🌍 World"}</div><div class="hvt">${esc(x.t)}</div>
+    ${x.d?`<div class="hvd"><span class="hvlab">Publisher's summary</span>${esc(x.d)}</div>`:""}
+    ${hits.length?`<div class="hvd"><span class="hvlab">Why it matters for the PSX</span>${hits.slice(0,2).map(h=>`<b>${esc(h.what)}:</b> ${esc(h.eff)}`).join("<br>")}</div>`:""}
+    ${syms.length?`<div class="hvd"><span class="hvlab">${x.syms&&x.syms.length?"Companies named / likely affected":"Shares likely affected"}</span>${stockChips(syms)}</div>`:""}
+    <div class="hvd hvai" id="hvAi">${HOV.ai[x.u]?`<span class="hvlab">✨ AI take</span>${esc(HOV.ai[x.u])}`:LAI.ready?'<span class="small muted">✨ AI take coming…</span>':""}</div>
+    <div class="hvfoot">Click to read the full story on ${esc(x.s)}</div>`;
+}
+async function newsAI(x){
+  if(!LAI.ready||HOV.ai[x.u]||HOV.aiBusy) return; HOV.aiBusy=true;
+  try{ const eng=LAI.engine, hits=IMPACT.filter(i=>i.rx.test(x.t+" "+(x.d||"")));
+    const msgs=[{role:"system",content:"You explain news for an investor in Pakistan's stock market. In at most 2 short sentences, say what this headline means and how it could affect Pakistani shares or the economy. Use only the information given; if the link to Pakistan is weak, say so. No buy or sell advice."},
+      {role:"user",content:`Headline: ${x.t}\nSource: ${x.s}\n${x.d?"Summary: "+x.d+"\n":""}${hits.length?"Context: "+hits.map(h=>h.eff).join(" "):""}`}];
+    const st=await eng.chat.completions.create({messages:msgs,stream:true,temperature:0.2,max_tokens:90}); let out="";
+    for await (const ch of st){ out+=ch.choices?.[0]?.delta?.content||""; const b=$("#hvAi"); if(b&&HOV.cur===x.u) b.innerHTML=`<span class="hvlab">✨ AI take</span>${esc(out)}`; }
+    HOV.ai[x.u]=out.trim();
+  }catch(e){} finally{ HOV.aiBusy=false; }
+}
+function mktHover(r){
+  const sp=(r.spark||[]).filter(v=>v!=null), m1=sp.length>1?sp[sp.length-1]/sp[0]-1:null, hi=sp.length?Math.max(...sp):null, lo=sp.length?Math.min(...sp):null;
+  const w=MKT_WHY[r.s]||(r.s==="KSE"?["Pakistan's main share index.","",[]]:["","",[]]);
+  const pos=hi!=null&&hi>lo?(r.price-lo)/(hi-lo):null, fv=v=>v==null?"–":r.u==="%"?fmt(v,2)+"%":fmt(v, v>=1000?(r.d>1?1:r.d):(r.d??2));
+  return `<div class="hvsrc">${esc(r.g)}${r.open?' · <span style="color:var(--up)">● open now</span>':" · closed"}${r.at?` · last price ${new Date(r.at*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}`:""}</div>
+    <div class="hvt">${esc(r.n)}</div>${w[0]?`<div class="small muted" style="margin-top:2px">${esc(w[0])}</div>`:""}
+    <div class="hvnums"><div><span>Now</span><b>${fv(r.price)}</b>${r.u?`<i>${esc(r.u)}</i>`:""}</div><div><span>Today</span><b class="${chgCls(r.chg)}">${pctS(r.chg)}</b></div><div><span>1 month</span><b class="${chgCls(m1)}">${pctS(m1)}</b></div></div>
+    ${sp.length>1?`<div class="hvspark">${spark(sp, m1>=0).replace('viewBox="0 0 64 24"','viewBox="0 0 64 24" preserveAspectRatio="none"')}</div><div class="hvrange"><span>1-month low ${fv(lo)}</span>${pos!=null?`<span>${pos>0.85?"near the month's high":pos<0.15?"near the month's low":"mid-range"}</span>`:""}<span>high ${fv(hi)}</span></div>`:""}
+    ${w[1]?`<div class="hvd"><span class="hvlab">Why it matters for Pakistan</span>${esc(w[1])}</div>`:""}
+    ${w[2]&&w[2].length?`<div class="hvd"><span class="hvlab">Linked KSE-100 shares</span>${stockChips(w[2])}</div>`:""}`;
+}
+// wire up: news items (sidebar) and world-market rows; desktop hover + keyboard focus
+document.addEventListener("mouseover", e=>{
+  const n=e.target.closest("#newsPane .ni"), m=e.target.closest("#mktPane .mr");
+  const el=n||m; if(!el||el===HOV.el) return;
+  clearTimeout(HOV.t); clearTimeout(HOV.hide);
+  HOV.t=setTimeout(()=>{
+    if(n){ const x=(NEWS.data?.items||[]).find(i=>i.u===n.getAttribute("href")); if(!x) return; HOV.cur=x.u; hovShow(n, newsHover(x)); if(LAI.ready) setTimeout(()=>{ if(HOV.cur===x.u&&HOV.el===n) newsAI(x); },500); }
+    else { const r=(MKT.data?.rows||[]).find(i=>i.s===m.dataset.ms) || (m.dataset.ms==="KSE"?MKT._kse:null); if(r) hovShow(m, mktHover(r)); }
+  }, 260);
+});
+document.addEventListener("mouseout", e=>{ const el=e.target.closest("#newsPane .ni, #mktPane .mr"); if(el&&!el.contains(e.relatedTarget)){ clearTimeout(HOV.t); hovHide(); } });
+document.addEventListener("scroll", ()=>{ if(HOV.el){ $("#hovCard")?.classList.remove("on"); HOV.el=null; } }, true);
 
 /* ---------------- dividends ---------------- */
 const divName = e => e ? (e.kind==="final" ? `Final ${e.word||""}` : `${["","1st","2nd","3rd","4th"][Math.min(e.n||0,4)]||""} interim ${e.word||""}`).replace(/\s+/g," ").trim() : "";
