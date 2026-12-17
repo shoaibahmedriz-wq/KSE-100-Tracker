@@ -14,6 +14,53 @@
   document.documentElement.dataset.theme=t; document.documentElement.dataset.dark=["dark","midnight","bear","royal"].indexOf(t)>=0?"1":"0"; }catch(e){} })();
 </script>
 <style>
+#splash{--sp-bg:#f5f6f8;--sp-ink:#16181d;--sp-mute:#626a75;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html[data-dark="1"] #splash{--sp-bg:#0d0e10;--sp-ink:#eef0f3;--sp-mute:#9aa1ab}
+html[data-theme="midnight"] #splash{--sp-bg:#0a1020} html[data-theme="bear"] #splash{--sp-bg:#120d0e} html[data-theme="royal"] #splash{--sp-bg:#100c1c} html[data-theme="bull"] #splash{--sp-bg:#eff8f1} html[data-theme="ocean"] #splash{--sp-bg:#eef6fa} html[data-theme="sand"] #splash{--sp-bg:#f7f3ea}
+body{margin:0}
+/* ---------- opening cover ---------- */
+#splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(1200px 600px at 50% 40%,color-mix(in srgb,#b02868 10%,var(--sp-bg)),var(--sp-bg) 70%);transition:opacity .55s ease,visibility .55s}
+#splash.gone{opacity:0;visibility:hidden}
+#splash .sp-in{text-align:center;position:relative;z-index:1;animation:spIn .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes spIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+#splash .sp-logo{filter:drop-shadow(0 12px 28px rgba(176,40,104,.45));animation:spFloat 2.4s ease-in-out infinite}
+@keyframes spFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#splash .sp-line{stroke-dasharray:30;stroke-dashoffset:30;animation:spDraw 1.1s .15s ease-out forwards}
+#splash .sp-head{stroke-dasharray:12;stroke-dashoffset:12;animation:spDraw .5s 1.05s ease-out forwards}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+#splash .sp-name{margin-top:16px;font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--sp-ink)}
+#splash .sp-name span{background:linear-gradient(90deg,#da2862,#862878);-webkit-background-clip:text;background-clip:text;color:transparent}
+#splash .sp-tag{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sp-mute);margin-top:4px}
+#splash .sp-bar{width:220px;height:4px;border-radius:4px;background:color-mix(in srgb,var(--sp-ink) 10%,transparent);margin:26px auto 10px;overflow:hidden}
+#splash .sp-bar i{display:block;width:40%;height:100%;border-radius:4px;background:linear-gradient(90deg,#da2862,#862878);animation:spBar 1.1s ease-in-out infinite}
+@keyframes spBar{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+#splash .sp-step{font-size:13px;color:var(--sp-mute);min-height:18px}
+#splash .sp-fact{font-size:13px;color:var(--sp-ink);margin-top:14px;min-height:18px;opacity:0;transform:translateY(4px);transition:opacity .4s,transform .4s}
+#splash .sp-fact.on{opacity:1;transform:none} #splash .sp-fact b{color:#b02868}
+#splash .sp-ticks{position:absolute;left:0;right:0;bottom:0;height:38vh;display:flex;align-items:flex-end;justify-content:center;gap:2.2vw;opacity:.16;pointer-events:none}
+#splash .sp-ticks span{width:1.6vw;max-width:18px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#da2862,#862878);animation:spTick 1.6s ease-in-out infinite alternate}
+#splash .sp-ticks span:nth-child(1){height:22%;animation-delay:-.2s}#splash .sp-ticks span:nth-child(2){height:35%;animation-delay:-.5s}#splash .sp-ticks span:nth-child(3){height:28%;animation-delay:-.9s}
+#splash .sp-ticks span:nth-child(4){height:46%;animation-delay:-.3s}#splash .sp-ticks span:nth-child(5){height:40%;animation-delay:-1.1s}#splash .sp-ticks span:nth-child(6){height:58%;animation-delay:-.6s}
+#splash .sp-ticks span:nth-child(7){height:52%;animation-delay:-1.3s}#splash .sp-ticks span:nth-child(8){height:66%;animation-delay:-.1s}#splash .sp-ticks span:nth-child(9){height:61%;animation-delay:-.8s}
+#splash .sp-ticks span:nth-child(10){height:74%;animation-delay:-1.4s}#splash .sp-ticks span:nth-child(11){height:70%;animation-delay:-.4s}#splash .sp-ticks span:nth-child(12){height:86%;animation-delay:-1s}
+@keyframes spTick{from{transform:scaleY(.82);transform-origin:bottom}to{transform:scaleY(1.06);transform-origin:bottom}}
+@media (prefers-reduced-motion: reduce){ #splash *{animation:none!important} #splash .sp-line,#splash .sp-head{stroke-dashoffset:0} }
+</style>
+</head>
+<body>
+<div id="splash" aria-label="Loading Forward Edge">
+  <div class="sp-in">
+    <svg class="sp-logo" viewBox="0 0 32 32" width="72" height="72" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#862878"/><stop offset=".55" stop-color="#b02868"/><stop offset="1" stop-color="#da2862"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#spg)"/><path class="sp-line" d="M6 22 L13 15 L17 19 L25 10" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path class="sp-head" d="M19.5 10 H25 V15.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="sp-name"><b>Forward</b> <span>Edge</span></div>
+    <div class="sp-tag">KSE-100 strategic intelligence</div>
+    <div class="sp-bar"><i></i></div>
+    <div class="sp-step" id="spStep">Starting…</div>
+    <div class="sp-fact" id="spFact"></div>
+  </div>
+  <div class="sp-ticks" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+</div>
+<style>
 :root{
   --page:#f5f6f8; --surface:#fff; --surface-2:#f1f3f6; --line:#e4e7ec;
   --ink:#16181d; --ink-2:#626a75; --accent:#1b64be; --series:#257de0;
@@ -517,9 +564,9 @@ body.news-open.as-open #asPane{right:402px} @media (max-width:1559px){ body.news
 #hovCard .hvspark svg{width:100%;height:46px;margin-top:8px} #hovCard .hvrange{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-2)}
 #hovCard .hvfoot{margin-top:9px;font-size:11px;color:var(--ink-2)}
 @media (hover:none){ #hovCard{display:none} }
+
 </style>
-</head>
-<body>
+
 <header><div class="wrap top">
   <a class="brand" href="#/" title="Forward Edge · KSE-100 strategic intelligence"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><defs><linearGradient id="feg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#862878"/><stop offset=".55" stop-color="#b02868"/><stop offset="1" stop-color="#da2862"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#feg)"/><path d="M6 22 L13 15 L17 19 L25 10" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 10 H25 V15.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bw"><b>Forward</b><span>Edge</span><small>KSE-100 strategic intelligence</small></span></a>
   <nav id="nav"></nav>
@@ -609,7 +656,7 @@ const NOTICE_PUBLIC = "Share prices are not shown on this site because PSX licen
 const VAULT_KEY = "kse100.pw";
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function openVault(pw){
-  const box = await fetch("data/vault.enc?v="+Date.now()).then(r=>{ if(!r.ok) throw new Error("none"); return r.json(); });
+  const box = await vaultBox((S.pub||S.data||{}).generated);
   S.vaultSig = box.iv+box.data.length;
   return openVaultBox(box, pw);
 }
@@ -623,7 +670,7 @@ async function openVaultBox(box, pw){
 }
 async function getJSON(path){                       // private bundle first, then the public files
   if(S.vault && S.vault[path]) return S.vault[path];
-  const r = await fetch(`data/${path}?v=`+Date.now()); if(!r.ok) throw new Error(r.status); return r.json();
+  const r = await fetch(`data/${path}`,{cache:"no-cache"}); if(!r.ok) throw new Error(r.status); return r.json();
 }
 function lockUI(){
   const btn = S.vault ? `<button class="lockbtn" id="lockBtn" title="Hide prices and forget the password on this device">🔓 Prices on</button>`
@@ -661,21 +708,48 @@ async function unlock(pw, remember){
   }
 }
 
+const IDB = (()=>{ let dbp=null; const db=()=>dbp||(dbp=new Promise((res,rej)=>{ const r=indexedDB.open("kse100",1); r.onupgradeneeded=()=>r.result.createObjectStore("kv"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }));
+  const tx=(mode,fn)=>db().then(d=>new Promise((res,rej)=>{ const t=d.transaction("kv",mode), st=t.objectStore("kv"), q=fn(st); t.oncomplete=()=>res(q&&q.result); t.onerror=()=>rej(t.error); }));
+  return { get:k=>tx("readonly",st=>st.get(k)).catch(()=>null), set:(k,v)=>tx("readwrite",st=>st.put(v,k)).catch(()=>null) }; })();
+// the encrypted price bundle is kept on this device and only downloaded again when a newer one has been published
+async function vaultBox(gen){
+  const c=await IDB.get("vaultBox");
+  if(c&&c.gen&&c.gen===gen&&c.box) return c.box;
+  const box=await fetch("data/vault.enc",{cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error("none"); return r.json(); });
+  IDB.set("vaultBox",{gen,box}); return box;
+}
+function splash(step){ const e=document.getElementById("spStep"); if(e) e.textContent=step; }
+function splashFact(){ const se=((S.data||{}).index||{}).season, e=document.getElementById("spFact"); if(!e||!se||!se.up) return;
+  e.innerHTML=`<b>${se.up} of ${se.up+se.down}</b> KSE-100 companies grew profit in ${esc(se.quarter)} · combined profit ${pctS(se.patGrowth)}`; e.classList.add("on"); }
+function splashDone(){ const sp=document.getElementById("splash"); if(!sp||sp.dataset.done) return; sp.dataset.done=1;
+  const wait=Math.max(0,(S.splashMin||0)-(performance.now())); setTimeout(()=>{ sp.classList.add("gone"); setTimeout(()=>sp.remove(),650); }, wait); }
 async function load(){
-  try{ const r = await fetch("data/summary.json?v="+Date.now()); if(!r.ok) throw 0; S.data = normData(await r.json()); S.pub = S.data; }
-  catch(e){ $("#app").innerHTML = '<div class="empty">No data yet. The first update is running; check back soon.</div>'; return; }
-  lockUI();
-  route();
-  newsInit(); mktInit(); applyTheme(); asInit();
-  setTimeout(()=>{ if(window.requestIdleCallback) requestIdleCallback(()=>aiAutoStart(), {timeout:4000}); else aiAutoStart(); }, 2500);
   let pw=null; try{ pw=localStorage.getItem(VAULT_KEY); }catch(e){}
-  if(pw && !(await unlock(pw, true))) { try{localStorage.removeItem(VAULT_KEY);}catch(e){} }
+  try{ S.splashMin = sessionStorage.getItem("kse100.seen") ? 0 : 900; sessionStorage.setItem("kse100.seen","1"); }catch(e){}
+  splash("Fetching the latest results…");
+  try{ const r=await fetch("data/summary.json",{cache:"no-cache"}); if(!r.ok) throw 0; S.data=normData(await r.json()); S.pub=S.data; }
+  catch(e){ splashDone(); $("#app").innerHTML = '<div class="empty">No data yet. The first update is running; check back soon.</div>'; return; }
+  splashFact();
+  let opened=false;
+  if(pw){ splash("Unlocking your prices…");
+    const u=(async()=>{ try{ const files=await openVault(pw); S.vault=files; S.data=normData(files["summary.json"])||S.pub; S.cache={}; S.pw=pw; return "ok"; }catch(e){ return e.message==="none"?"none":"fail"; } })();
+    const res=await Promise.race([u, new Promise(r=>setTimeout(()=>r("slow"), 700))]);   // on the device already: ~0.2 s; otherwise don't hold the page back
+    if(res==="ok") opened=true;
+    else if(res==="fail"){ try{localStorage.removeItem(VAULT_KEY);}catch(e){} }
+    else if(res==="slow") u.then(r=>{ if(r==="ok"){ lockUI(); const y=scrollY; route(); scrollTo(0,y); pollLive(true); loadMkt(); applyTheme(); toast("Prices loaded"); } else if(r==="fail"){ try{localStorage.removeItem(VAULT_KEY);}catch(e){} } });
+  }
+  splash("Drawing your dashboard…");
+  lockUI(); route(); applyTheme();
+  splashDone();
+  if(opened) pollLive(true);
+  setTimeout(()=>{ asInit(); newsInit(); mktInit(); if(opened) loadMkt(); }, 60);
+  setTimeout(()=>{ if(window.requestIdleCallback) requestIdleCallback(()=>aiAutoStart(), {timeout:6000}); else aiAutoStart(); }, 6000);
 }
 // new results published while the page is open: load them and redraw in place, no reload needed
 async function refreshData(){
   if(!S.pub) return;
   try{
-    const r=await fetch("data/summary.json?v="+Date.now()); if(!r.ok) return;
+    const r=await fetch("data/summary.json",{cache:"no-cache"}); if(!r.ok) return;
     const fresh=await r.json(); if(!fresh || fresh.generated===S.pub.generated) return;
     S.pub=normData(fresh);
     if(S.pw){ const files=await openVault(S.pw); S.vault=files; S.data=normData(files["summary.json"])||S.pub; if(S.live) applyLive(); }
