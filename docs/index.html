@@ -551,6 +551,22 @@ body.news-open.as-open #asPane{right:402px} @media (max-width:1559px){ body.news
 #asWakeBar.wk-heard{background:color-mix(in srgb,#1a9a4a 12%,var(--surface))} #asWakeBar.wk-heard .wkdot{background:#1a9a4a}
 #asWakeBar.wk-starting .wkdot,#asWakeBar.wk-paused .wkdot{background:var(--ink-2);animation:none}
 #asWakeBar.wk-error{background:var(--warn-bg);color:var(--warn)} #asWakeBar.wk-error span{white-space:normal}
+
+/* voice bubble */
+#vOrb{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);z-index:90;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:40px;
+  background:linear-gradient(135deg,#2a0f24,#3a1035);color:#fff;box-shadow:0 18px 50px -12px rgba(134,40,120,.7);min-width:280px;max-width:min(640px,92vw);opacity:0;pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1)}
+#vOrb.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#vOrb .vw{display:flex;align-items:center;gap:3px;height:28px;flex:none}
+#vOrb .vw i{width:4px;border-radius:3px;background:linear-gradient(180deg,#ff5c93,#b65aa6);height:30%;animation:vw 1s ease-in-out infinite}
+#vOrb .vw i:nth-child(2){animation-delay:-.2s}#vOrb .vw i:nth-child(3){animation-delay:-.4s}#vOrb .vw i:nth-child(4){animation-delay:-.6s}#vOrb .vw i:nth-child(5){animation-delay:-.8s}
+#vOrb.v-think .vw i{animation-duration:.5s;opacity:.7} #vOrb.v-follow .vw i{animation-duration:1.6s}
+@keyframes vw{0%,100%{height:25%}50%{height:100%}}
+#vOrb .vt{display:flex;flex-direction:column;min-width:0;flex:1} #vOrb .vt b{font-size:12px;letter-spacing:.03em;opacity:.85;font-weight:700}
+#vOrb .vt span{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vOrb .vt span:empty::before{content:"…";opacity:.6}
+#vOrb .vx{flex:none;border:0;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px}
+#vOrb .vx:hover{background:rgba(255,255,255,.28)}
+@media (prefers-reduced-motion: reduce){ #vOrb .vw i{animation:none;height:60%} }
 .asdet{margin-top:8px} .asdet summary{cursor:pointer;font-size:12px;color:var(--ink-2);font-weight:600}
 .asmsg.bot .aslist li{margin:4px 0;line-height:1.5}
 .asai{border:1px solid color-mix(in srgb,#b02868 40%,var(--line));border-radius:12px;padding:10px 12px;background:linear-gradient(120deg,color-mix(in srgb,#da2862 9%,var(--surface)),color-mix(in srgb,#862878 7%,var(--surface)));display:flex;flex-direction:column;gap:8px}
@@ -1759,7 +1775,7 @@ function asHelpHtml(){
   const ex=["How did OGDC do?","Compare HBL and MCB","Why did NBP's profit fall?","Lucky Cement dividend","Top gainers today","Most active stocks","Biggest profit increases in banks","Highest dividend yield","Gold price","How are Asian markets?","Dollar rate","News about IMF","How is the market today?","Open UBL financials","Switch to dark theme","Show the market page"];
   return `<div>Ask about any KSE-100 company, sector, today's market, news or world markets. Try:</div><div class="aschips">${ex.slice(0,6).map(e=>`<button data-ask="${esc(e)}">${esc(e)}</button>`).join("")}</div>
     <details class="asdet"><summary>More examples</summary><div class="aschips">${ex.slice(6).map(e=>`<button data-ask="${esc(e)}">${esc(e)}</button>`).join("")}</div></details>
-    <div class="small muted" style="margin-top:8px">🎙 Turn on voice activation and just say <b>"Hey Edge"</b> · 🎤 tap to speak once · 🔊 reads answers aloud · ⤢ larger reading view.</div>`;
+    <div class="small muted" style="margin-top:8px">🎙 Say <b>"Hey Edge"</b> (or press <b>Ctrl + Space</b>) · follow-ups need no wake word · say <b>"stop"</b>, <b>"repeat that"</b>, <b>"read the news"</b>, <b>"close the chat"</b> · ⤢ larger view.</div>`;
 }
 
 /* ---------- smart answers (Claude, with your own API key) ---------- */
@@ -1829,13 +1845,16 @@ function mdLite(t){
 }
 
 /* ---------- voice ---------- */
-function asSpeak(text){
-  if(!AS.speak||!window.speechSynthesis||!text) return;
-  speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text.replace(/\bRs\b/g,"rupees").replace(/(\d)bn\b/g,"$1 billion").replace(/(\d)m\b/g,"$1 million").slice(0,900));
-  const vs=speechSynthesis.getVoices(), lang=AS.lang.startsWith("ur")?"ur":"en";
-  u.voice=vs.find(v=>v.lang.replace("_","-").startsWith(AS.lang))||vs.find(v=>v.lang.startsWith(lang)&&/female|zira|samantha|google/i.test(v.name))||vs.find(v=>v.lang.startsWith(lang))||null;
-  u.lang=u.voice?u.voice.lang:AS.lang; u.rate=1.02;
-  if(WAKE.on){ wakeStop("paused"); u.onend=()=>setTimeout(wakeStart,500); u.onerror=()=>setTimeout(wakeStart,500); }
+function asSpeak(text, force){
+  if((!AS.speak&&!force)||!window.speechSynthesis||!text) return;
+  speechSynthesis.cancel();
+  const said=spokenText(text); VOICE.last=text;
+  const u=new SpeechSynthesisUtterance(said.replace(/\bRs\b/g,"rupees").replace(/(\d)bn\b/g,"$1 billion").replace(/(\d)m\b/g,"$1 million").replace(/\bKSE-100\b/g,"K S E 100").replace(/\bPSX\b/g,"P S X").replace(/−/g,"minus "));
+  u.voice=pickVoice(); u.lang=u.voice?u.voice.lang:AS.lang; u.rate=VOICE.rate;
+  VOICE.speaking=true; vOrb("speak", said.slice(0,110)+(said.length>110?"…":""));
+  const end=()=>{ VOICE.speaking=false; vOrb(null); if(AS.byVoice&&!AS.noFollow) vFollowUp(); else if(WAKE.on) setTimeout(wakeStart,400); };
+  u.onend=end; u.onerror=end;
+  if(WAKE.on&&!WAKE.rec) setTimeout(wakeStart,200);       // keep listening for "stop" while speaking
   speechSynthesis.speak(u);
 }
 function asListen(){
@@ -1844,11 +1863,11 @@ function asListen(){
   if(WAKE.rec) wakeStop();
   const rec=new SR(); AS.rec=rec; rec.lang=AS.lang; rec.interimResults=true; rec.maxAlternatives=1; rec.continuous=false;
   const inp=$("#asIn"); let final="";
-  rec.onstart=()=>{ AS.listening=true; $("#asMic").classList.add("on"); inp.placeholder="Listening… speak now"; window.speechSynthesis&&speechSynthesis.cancel(); if(WAKE.on) wakeSet("heard"); };
-  rec.onresult=e=>{ let t=""; for(let i=e.resultIndex;i<e.results.length;i++){ t+=e.results[i][0].transcript; if(e.results[i].isFinal) final+=e.results[i][0].transcript; } inp.value=final||t; };
-  rec.onerror=e=>{ if(WAKE_MSG[e.error]) asAdd("bot", say("🎤 "+esc(WAKE_MSG[e.error]))); else if(e.error==="no-speech") asAdd("bot", say(`<span class="small muted">I didn't hear anything — tap 🎤 and speak, or say “Hey Edge” again.</span>`)); else if(e.error!=="aborted") asAdd("bot", say("Voice input stopped ("+esc(e.error)+"). Please try again.")); };
+  rec.onstart=()=>{ AS.listening=true; $("#asMic").classList.add("on"); inp.placeholder="Listening… speak now"; window.speechSynthesis&&speechSynthesis.cancel(); VOICE.speaking=false; if(WAKE.on) wakeSet("heard"); vOrb(AS.followMode?"follow":"listen",""); };
+  rec.onresult=e=>{ let t=""; for(let i=e.resultIndex;i<e.results.length;i++){ t+=e.results[i][0].transcript; if(e.results[i].isFinal) final+=e.results[i][0].transcript; } inp.value=final||t; vOrb(AS.followMode?"follow":"listen", final||t); if(AS.followMode) clearTimeout(VOICE.followT); };
+  rec.onerror=e=>{ if(WAKE_MSG[e.error]) asAdd("bot", say("🎤 "+esc(WAKE_MSG[e.error]))); else if(e.error==="no-speech"){ if(!AS.followMode) asAdd("bot", say(`<span class="small muted">I didn't hear anything — tap 🎤 and speak, or say “Hey Edge” again.</span>`)); } else if(e.error!=="aborted") asAdd("bot", say("Voice input stopped ("+esc(e.error)+"). Please try again.")); };
   rec.onend=()=>{ AS.listening=false; $("#asMic")?.classList.remove("on"); if(inp) inp.placeholder=WAKE.on?'Ask anything, or say "Hey Edge"':"Ask anything, or tap 🎤"; const t=(final||inp.value).trim(); const after=AS.afterListen; AS.afterListen=null;
-    if(t){ const was=AS.speak; AS.speak=AS.speak||AS.voiceReply; asAsk(t, true).finally(()=>{ AS.speak=was; after&&after(); }); } else after&&after(); };
+    if(t){ vOrb("think", t); const was=AS.speak; AS.speak=AS.speak||AS.voiceReply; asAsk(t, true).finally(()=>{ AS.speak=was; after&&after(); }); } else { vOrb(null); after&&after(); } };
   try{ rec.start(); }catch(e){}
 }
 
@@ -1881,13 +1900,14 @@ const wakeIndicator = wakeBar;
 function wakeSet(st, extra){ WAKE.state=st; if(extra) Object.assign(WAKE, extra); wakeBar(); }
 function wakeStop(state){ clearTimeout(WAKE.restartT); clearTimeout(WAKE.silenceT); if(WAKE.rec){ const r=WAKE.rec; WAKE.rec=null; try{ r.onend=null; r.onerror=null; r.abort(); }catch(e){} } if(state) wakeSet(state); else wakeBar(); }
 function wakeStart(){
-  if(!WAKE.on||!SR||WAKE.rec||AS.listening||document.hidden||(window.speechSynthesis&&speechSynthesis.speaking)) return;
+  if(!WAKE.on||!SR||WAKE.rec||AS.listening||document.hidden) return;
   const rec=new SR(); rec.lang=/^en/.test(AS.lang)?AS.lang:"en-US"; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=3; WAKE.rec=rec;
   let fired=false; const fire=q=>{ if(fired) return; fired=true; wakeStop("heard"); wakeHeard(q); };
   wakeSet("starting");
   rec.onstart=()=>{ WAKE.errs=0; wakeSet("listening",{heard:""}); };
   rec.onresult=e=>{
     if(fired) return;
+    if(VOICE.speaking){ let t=""; for(let i=e.resultIndex;i<e.results.length;i++) t+=e.results[i][0].transcript+" "; if(STOP_RX.test(t)&&t.trim().split(/\s+/).length<=4){ fired=true; vStopAll(); } return; }
     let all="", alts="";
     for(let i=e.resultIndex;i<e.results.length;i++){ all+=e.results[i][0].transcript+" "; for(let k=0;k<e.results[i].length;k++) alts+=" | "+e.results[i][k].transcript; }
     WAKE.heard=all.trim(); wakeBar();
@@ -1912,9 +1932,9 @@ function wakeStart(){
 function wakeChime(){ try{ const a=new (window.AudioContext||window.webkitAudioContext)(), o=a.createOscillator(), g=a.createGain(); o.type="sine"; o.frequency.setValueAtTime(660,a.currentTime); o.frequency.linearRampToValueAtTime(990,a.currentTime+.12);
   g.gain.setValueAtTime(.0001,a.currentTime); g.gain.exponentialRampToValueAtTime(.18,a.currentTime+.02); g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.25); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+.26); }catch(e){} }
 function wakeHeard(question){
-  wakeChime(); if(!AS.open) asToggle(true);
+  wakeChime(); if(!AS.open) asToggle(true); vOrb(question?"think":"listen", question);
   const was=AS.speak; AS.speak=AS.voiceReply!==false||AS.speak;
-  const done=()=>{ AS.speak=was; setTimeout(()=>{ if(!(window.speechSynthesis&&speechSynthesis.speaking)) wakeStart(); }, 700); };
+  const done=()=>{ AS.speak=was; setTimeout(()=>{ if(!VOICE.speaking&&!AS.listening) wakeStart(); }, 700); };
   if(question){ wakeSet("paused"); asAsk(question, true).finally(done); }
   else { AS.afterListen=done; setTimeout(asListen, 250); }
 }
@@ -1927,6 +1947,67 @@ function wakeToggle(){
   } else { wakeStop("off"); asAdd("bot", say("Voice activation is off.")); }
 }
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden) wakeStop(WAKE.on?"paused":"off"); else if(WAKE.on) setTimeout(wakeStart, 500); });
+/* ---------- voice: overlay, follow-ups, commands, interrupt ---------- */
+const VOICE = { followUp:(()=>{ try{ return localStorage.getItem("kse100.vFollow")!=="0"; }catch(e){ return true; } })(),
+  short:(()=>{ try{ return localStorage.getItem("kse100.vShort")!=="0"; }catch(e){ return true; } })(),
+  voiceName:(()=>{ try{ return localStorage.getItem("kse100.vVoice")||""; }catch(e){ return ""; } })(),
+  rate:(()=>{ try{ return +(localStorage.getItem("kse100.vRate")||1.03); }catch(e){ return 1.03; } })(),
+  last:"", speaking:false, followT:null };
+const STOP_RX = /\b(stop|cancel|quiet|enough|be quiet|shut up|pause|ruko|bas|chup)\b/i;
+function vOrb(state, text){
+  let o=$("#vOrb"); if(!o){ o=document.createElement("div"); o.id="vOrb"; o.innerHTML=`<div class="vw"><i></i><i></i><i></i><i></i><i></i></div><div class="vt"><b></b><span></span></div><button class="vx" title="Stop">✕</button>`; document.body.appendChild(o);
+    o.querySelector(".vx").onclick=()=>{ vStopAll(); }; }
+  if(!state){ o.classList.remove("on"); return; }
+  const label={listen:"Listening…",follow:"Any follow-up? (or stay quiet)",think:"Thinking…",speak:"Speaking — say “stop” to interrupt"}[state]||"";
+  o.className="on v-"+state; o.querySelector(".vt b").textContent=label; o.querySelector(".vt span").textContent=text||"";
+}
+function vStopAll(){ AS.noFollow=true; window.speechSynthesis&&speechSynthesis.cancel(); setTimeout(()=>{ AS.noFollow=false; },1500); VOICE.speaking=false; clearTimeout(VOICE.followT); if(AS.listening&&AS.rec){ AS.afterListen=null; try{AS.rec.abort();}catch(e){} AS.listening=false; $("#asMic")?.classList.remove("on"); } vOrb(null); if(WAKE.on) setTimeout(wakeStart,400); }
+// what to say out loud: the gist, not the whole page of figures
+function spokenText(t){
+  t=(t||"").replace(/&amp;/g,"and").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;|&#39;|[“”]/g,"").replace(/&nbsp;/g," ").replace(/\([^)]{0,40}\)/g,"").replace(/[#*|`_]+/g," ").replace(/\s+-\s+/g,". ").replace(/\s+/g," ").trim();
+  if(!VOICE.short||t.length<=330) return t;
+  const sents=t.match(/[^.!?]+[.!?]+/g)||[t]; let out="";
+  for(const x of sents){ if((out+x).length>300) break; out+=x; }
+  return (out||t.slice(0,280))+" The details are on screen.";
+}
+function pickVoice(){
+  const vs=speechSynthesis.getVoices(); if(!vs.length) return null;
+  if(VOICE.voiceName){ const v=vs.find(v=>v.name===VOICE.voiceName); if(v) return v; }
+  const lang=AS.lang.startsWith("ur")?"ur":"en";
+  const pref=[/Natural/i,/Google UK English Female/i,/Google US English/i,/Aria|Jenny|Sonia|Libby|Neerja/i,/Zira|Samantha|Female/i];
+  const L=vs.filter(v=>v.lang.replace("_","-").startsWith(AS.lang))||[], L2=vs.filter(v=>v.lang.startsWith(lang));
+  for(const rx of pref){ const v=(L.length?L:L2).find(v=>rx.test(v.name)); if(v) return v; }
+  return L[0]||L2[0]||null;
+}
+// follow-up window: after an answer, listen briefly for another question without the wake phrase
+function vFollowUp(){
+  if(!VOICE.followUp||!SR||AS.listening) { if(WAKE.on) setTimeout(wakeStart,400); return; }
+  wakeStop("paused"); vOrb("follow");
+  AS.followMode=true; AS.afterListen=()=>{ AS.followMode=false; vOrb(null); if(WAKE.on) setTimeout(wakeStart,500); };
+  asListen();
+  clearTimeout(VOICE.followT); VOICE.followT=setTimeout(()=>{ if(AS.listening&&AS.followMode&&!$("#asIn").value.trim()){ try{AS.rec.stop();}catch(e){} } }, 6500);
+}
+// commands spoken (or typed) to the assistant itself
+function vCommand(q){
+  const t=q.toLowerCase().replace(/[?.!,]/g,"").trim();
+  if(STOP_RX.test(t)&&t.split(/\s+/).length<=3){ vStopAll(); return say("Stopped."); }
+  if(/^(repeat|say (that|it) again|again|what did you say)/.test(t)){ if(VOICE.last){ asSpeak(VOICE.last, true); return {html:`<span class="small muted">🔁 Repeating the last answer.</span>`, speech:""}; } return say("There's nothing to repeat yet."); }
+  if(/^(read|tell me)( me)? (the )?(latest |top )?(news|headlines)/.test(t)){
+    const items=(NEWS.data?.items||[]).filter(x=>x.pk||x.tags.length).slice(0,4);
+    if(!items.length) return say("No headlines are loaded yet.");
+    return say(`<div class="ash">📰 Top headlines</div><ul class="aslist">${items.map(x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a> <span class="small muted">· ${esc(x.s)}, ${ago(x.at)}</span></li>`).join("")}</ul>`,
+      "Here are the top headlines. "+items.map((x,i)=>`${i+1}. ${x.t}, from ${x.s}.`).join(" "));
+  }
+  if(/^(close|hide|minimi[sz]e) (the )?(chat|assistant|window)/.test(t)){ setTimeout(()=>asToggle(false),600); return say("Closing the chat. Say “Hey Edge” whenever you need me."); }
+  if(/^(turn off|disable|stop) (voice|listening|voice activation|the mic(rophone)?)/.test(t)){ if(WAKE.on) setTimeout(wakeToggle,300); return say("Turning voice activation off."); }
+  if(/^(louder|speak (up|faster))/.test(t)){ VOICE.rate=Math.min(1.4,VOICE.rate+0.1); try{localStorage.setItem("kse100.vRate",VOICE.rate);}catch(e){} return say("I'll speak a little faster."); }
+  if(/^(slower|speak slower|slow down)/.test(t)){ VOICE.rate=Math.max(0.75,VOICE.rate-0.1); try{localStorage.setItem("kse100.vRate",VOICE.rate);}catch(e){} return say("I'll speak a little slower."); }
+  if(/^(thank(s| you)|shukriya|that'?s all|nothing)/.test(t)){ AS.noFollow=true; setTimeout(()=>{ AS.noFollow=false; },4000); return say("You're welcome! Say “Hey Edge” any time."); }
+  return null;
+}
+document.addEventListener("keydown", e=>{ if(e.ctrlKey&&e.code==="Space"){ e.preventDefault(); if(AS.listening){ try{AS.rec.stop();}catch(x){} return; } wakeStop("paused"); if(!AS.open) asToggle(true); AS.afterListen=()=>{ if(WAKE.on) setTimeout(wakeStart,500); }; vOrb("listen"); asListen(); }
+  if(e.key==="Escape"&&(VOICE.speaking||$("#vOrb.on"))) vStopAll(); });
+
 /* ---------- chat panel ---------- */
 function asAdd(who, a){
   const box=$("#asMsgs"); if(!box) return null;
@@ -1962,15 +2043,22 @@ async function asAnswerAI(q, found){
     el.innerHTML=`<div class="small"><b>${LAI.ready?"":cached||localStorage.getItem("kse100.localReady")?"Starting the AI model…":"Downloading the AI model (one time)…"}</b></div><div class="asprog"><i style="width:${pc}%"></i></div><div class="small muted">${pc}% · ${esc((p.text||"").replace(/\[.*?\]/g,"").slice(0,90))}</div>`; $("#asMsgs").scrollTop=1e9; };
   try{
     const txt=await asLocalAI(q, found?htmlText(found.html):"", t=>{ el.innerHTML='<div class="asby" style="margin:0 0 4px">✨ Analyst view</div>'+mdLite(t); }, prog);
-    aiBadge("✨","ok"); el.innerHTML='<div class="asby" style="margin:0 0 4px">✨ Analyst view</div>'+mdLite(txt)+`<div class="asby">Free AI on this computer · ${esc((LAI.model||"").replace(/-q4f(16|32)_1-MLC/,"").replace(/-/g," "))}${LAI.tps?` · ${fmt(LAI.tps,0)} words/s`:""}</div>`;
+    vOrb(null); aiBadge("✨","ok"); el.innerHTML='<div class="asby" style="margin:0 0 4px">✨ Analyst view</div>'+mdLite(txt)+`<div class="asby">Free AI on this computer · ${esc((LAI.model||"").replace(/-q4f(16|32)_1-MLC/,"").replace(/-/g," "))}${LAI.tps?` · ${fmt(LAI.tps,0)} words/s`:""}</div>`;
     AS.msgs[AS.msgs.length-1].html=el.innerHTML; asSpeak(txt); return true;
   }catch(e){ el.innerHTML=`<span class="small">The AI analyst view isn't available right now (${esc(e.message)}).</span>`; if(found) asSpeak(found.speech); return true; }
 }
 async function asAsk(q, byVoice){
   q=(q||"").trim(); if(!q||AS.busy) return;
   if(!AS.open) asToggle(true);
+  AS.byVoice=!!byVoice;
   asAdd("me", q); $("#asIn").value=""; AS.busy=true;
   try{
+    // "it" / "its" / "they" in a follow-up means the company we were just talking about
+    const named=asFindCos(q);
+    if(named.length===1 && AS.lastSym && named[0].sym!==AS.lastSym && /\b(it|its|them|they)\b/i.test(q) && /\b(compare|vs|versus|against|than|with)\b/i.test(q)){ q=q+" and "+AS.lastSym; }
+    else if(!named.length && AS.lastSym && /\b(it|its|it's|they|them|their|this company|that company|the company|this stock|that stock|this one)\b/i.test(q)) q=q+" ("+AS.lastSym+")";
+    else if(named.length) AS.lastSym=named[0].sym;
+    const vc=vCommand(q); if(vc){ asAdd("bot", vc); if(vc.speech) asSpeak(vc.speech, byVoice); else if(byVoice&&!/Repeating/.test(vc.html)) vFollowUp(); if(!byVoice) vOrb(null); return; }
     const isCmd=/^(please )?(open|show|go to|take me|navigate|display|switch|change|close|hide|unlock)\b|\b(theme|mode)\b/.test(q.toLowerCase());
     const found=await asLocal(q);
     if(isCmd&&found){ asAdd("bot", found); asSpeak(found.speech); return; }
@@ -2005,6 +2093,11 @@ function asSettings(){
   box.innerHTML=`<div class="ash">Settings</div>
     <label>Voice language <select id="asLang">${[["en-US","English (US)"],["en-GB","English (UK)"],["en-IN","English (South Asia)"],["ur-PK","Urdu (Pakistan)"]].map(([v,n])=>`<option value="${v}" ${AS.lang===v?"selected":""}>${n}</option>`).join("")}</select></label>
     <label class="row"><input type="checkbox" id="asVoiceReply" ${AS.voiceReply!==false?"checked":""}> Speak the answer when I ask by voice</label>
+    <label class="row"><input type="checkbox" id="vFollow" ${VOICE.followUp?"checked":""}> Listen for a follow-up question after each answer (no need to say “Hey Edge” again)</label>
+    <label class="row"><input type="checkbox" id="vShort" ${VOICE.short?"checked":""}> Speak a short summary (details stay on screen)</label>
+    <label>Voice <select id="vVoice"><option value="">Automatic (most natural available)</option>${(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^(en|ur)/.test(v.lang)).map(v=>`<option value="${esc(v.name)}" ${VOICE.voiceName===v.name?"selected":""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")}</select></label>
+    <label>Speaking speed <input type="range" id="vRate" min="0.75" max="1.4" step="0.05" value="${VOICE.rate}"></label>
+    <div><button class="btn" id="vTest">▶ Test voice</button></div>
     <div class="ash" style="margin-top:10px">✨ AI answers</div>
     <label class="row"><input type="radio" name="aim" value="local" ${m==="local"?"checked":""}> <span><b>Free AI on this computer</b> (open-source, no key, private)</span></label>
     <label style="margin-left:22px">Model size <select id="asTier">${Object.entries(LOCAL_TIERS).map(([k2,t])=>`<option value="${k2}" ${aiTier()===k2?"selected":""}>${t.label}</option>`).join("")}</select></label>
@@ -2015,6 +2108,7 @@ function asSettings(){
       ${k?'<button class="btn" id="asKeyDel" style="margin-top:4px">Remove key</button>':""}</div>
     <label class="row"><input type="radio" name="aim" value="off" ${m==="off"?"checked":""}> <span><b>Off</b> — built-in answers only</span></label>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn primary" id="asSetSave">Save</button></div>`;
+  $("#vTest").onclick=()=>{ const keep=[VOICE.voiceName,VOICE.rate]; VOICE.voiceName=$("#vVoice").value; VOICE.rate=+$("#vRate").value; const by=AS.byVoice; AS.byVoice=false; asSpeak("Hello! This is Forward Edge. The KSE-100 results season looks strong.", true); AS.byVoice=by; [VOICE.voiceName,VOICE.rate]=keep; };
   box.querySelectorAll('input[name="aim"]').forEach(r=>r.onchange=()=>{ $("#asClaudeBox").style.display=r.value==="claude"&&r.checked?"":"none"; });
   $("#asSetSave").onclick=()=>{ try{
       const mode=box.querySelector('input[name="aim"]:checked').value, tier=$("#asTier").value, nk=$("#asKeyIn").value.trim();
@@ -2023,6 +2117,8 @@ function asSettings(){
       if(tier!==aiTier()){ localStorage.setItem("kse100.localTier",tier); LAI.engine=null; LAI.ready=false; LAI.loading=null; }
       localStorage.setItem("kse100.aiMode", mode==="claude"&&!asKey()?"local":mode);
       AS.lang=$("#asLang").value; localStorage.setItem("kse100.asLang",AS.lang); AS.voiceReply=$("#asVoiceReply").checked; localStorage.setItem("kse100.asVoiceReply",AS.voiceReply?"1":"0");
+      VOICE.followUp=$("#vFollow").checked; VOICE.short=$("#vShort").checked; VOICE.voiceName=$("#vVoice").value; VOICE.rate=+$("#vRate").value;
+      localStorage.setItem("kse100.vFollow",VOICE.followUp?"1":"0"); localStorage.setItem("kse100.vShort",VOICE.short?"1":"0"); localStorage.setItem("kse100.vVoice",VOICE.voiceName); localStorage.setItem("kse100.vRate",VOICE.rate);
     }catch(e){}
     box.hidden=true; const m2=aiMode();
     asAdd("bot", say(m2==="local"?(localConsent()?"✨ Free AI on this computer is on.":aiCard()):m2==="claude"?"✨ Claude AI answers are on.":"AI is off — built-in answers only.")); asModeTag(); };
