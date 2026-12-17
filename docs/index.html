@@ -624,6 +624,19 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 #hovCard .hvnums span{display:block;font-size:10.5px;color:var(--ink-2)} #hovCard .hvnums b{font-size:15px} #hovCard .hvnums i{display:block;font-style:normal;font-size:10.5px;color:var(--ink-2)}
 #hovCard .hvspark svg{width:100%;height:46px;margin-top:8px} #hovCard .hvrange{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-2)}
 #hovCard .hvfoot{margin-top:9px;font-size:11px;color:var(--ink-2)}
+
+#hovCard{width:400px}
+#hovCard .hvrel{float:right;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:10px;background:var(--surface-2)}
+#hovCard .hvrel.r-high{background:color-mix(in srgb,#da2862 16%,var(--surface));color:#b02868} #hovCard .hvrel.r-medium{background:color-mix(in srgb,#d99a1b 18%,var(--surface));color:#8a5d00}
+#hovCard .hvnums2{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px} #hovCard .hvnums2 span{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--surface-2)}
+#hovCard .hvimp{margin:4px 0 8px} #hovCard .hvimp:last-child{margin-bottom:0}
+#hovCard .hvdir{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:10px;margin-right:2px} #hovCard .hvdir.nt{background:var(--surface-2);color:var(--ink-2)} #hovCard .hvdir.up{background:var(--up-bg);color:var(--up)} #hovCard .hvdir.dn{background:var(--down-bg);color:var(--down)}
+#hovCard .hvrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:5px} #hovCard .hvlab2{font-size:10.5px;font-weight:700;margin-right:2px} #hovCard .hvlab2.pos{color:var(--up)} #hovCard .hvlab2.neg{color:var(--down)}
+#hovCard .hvc.pos{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--up) 40%,transparent)} #hovCard .hvc.neg{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--down) 40%,transparent)}
+#hovCard .hvc i{font-style:normal;font-weight:500;color:var(--ink-2);font-size:11px}
+#hovCard .hvms{display:flex;flex-direction:column;gap:3px} #hovCard .hvm{font-size:12.5px}
+#hovCard .hvrn{font-size:12.5px;margin:4px 0;line-height:1.4}
+#hovCard .hvline{margin:3px 0} #hovCard .hvnums{grid-template-columns:repeat(4,1fr)} #hovCard .hvnums i{color:#b02868!important;font-weight:700}
 @media (hover:none){ #hovCard{display:none} }
 
 </style>
@@ -2229,7 +2242,7 @@ function hovCard(){ let c=$("#hovCard"); if(!c){ c=document.createElement("div")
   c.addEventListener("mouseenter",()=>clearTimeout(HOV.hide)); c.addEventListener("mouseleave",()=>hovHide()); } return c; }
 const HOV={t:null,hide:null,el:null,ai:{}};
 function hovPlace(c, el){
-  const r=el.getBoundingClientRect(), w=Math.min(380, innerWidth-24); c.style.width=w+"px";
+  const r=el.getBoundingClientRect(), w=Math.min(410, innerWidth-24); c.style.width=w+"px";
   const h=c.offsetHeight, left = r.left>innerWidth/2 ? r.left-w-12 : r.right+12;
   c.style.left=Math.max(12,Math.min(innerWidth-w-12,left))+"px"; c.style.top=Math.max(12,Math.min(innerHeight-h-12, r.top-8))+"px";
 }
@@ -2268,6 +2281,145 @@ function mktHover(r){
     ${w[1]?`<div class="hvd"><span class="hvlab">Why it matters for Pakistan</span>${esc(w[1])}</div>`:""}
     ${w[2]&&w[2].length?`<div class="hvd"><span class="hvlab">Linked KSE-100 shares</span>${stockChips(w[2])}</div>`:""}`;
 }
+/* ---------- sharper hover summaries: direction-aware impact, live numbers, related news ---------- */
+const UPW = /\b(rise|rises|rising|rose|jump|jumps|jumped|surge|surges|surged|soar|soars|soared|climb|climbs|climbed|gain|gains|gained|higher|rally|rallies|rallied|spike|spikes|record high|up|increase|increases|increased|boost|boosts|strengthen|strengthens|strengthened|appreciat\w*|recover\w*|rebound\w*|expand\w*|beat)\b/i;
+const DNW = /\b(fall|falls|falling|fell|drop|drops|dropped|slump|slumps|slumped|slide|slides|slid|plunge|plunges|plunged|lower|decline|declines|declined|down|decrease\w*|tumble\w*|sink|sinks|sank|weak|weaken\w*|depreciat\w*|slow\w*|contract\w*|miss|misses|losses|crash\w*)\b/i;
+const TOPIC = {oil:"oil prices",rate:"interest rates",rupee:"the rupee",inflation:"inflation",imf:"IMF programme",reserves:"external account",fed:"US rates",gold:"gold",global:"global markets",trade:"trade tensions",cement:"cement",autos:"car sales",fert:"fertilizer",power:"power sector",psx:"Pakistan stocks"};
+const DIR_RULES = [
+  {k:"psx", rx:/\b(psx|kse-?100|kse|bourse|pakistan stocks?|pakistani stocks?|stock exchange)\b/i, mkt:["KSE"],
+    up:{eff:"Buying at the PSX — the index is rising. The Market page shows which shares lifted it most.", pos:[], neg:[]},
+    dn:{eff:"Selling at the PSX — the index is falling. The Market page shows which shares dragged it most.", pos:[], neg:[]},
+    upRx:/(gain\w*|rise\w*|rose|up|surge\w*|rall\w*|climb\w*|adds?|added|jump\w*|record high|bull\w*)\b/i, dnRx:/\b(shed\w*|fall\w*|fell|drop\w*|declin\w*|los[et]\w*|slump\w*|plunge\w*|down|sell\w*|bear\w*|tumbl\w*)\b/i},
+  {k:"oil", rx:/\b(oil|crude|brent|wti|opec)\b/i, mkt:["BZ=F"],
+    up:{eff:"Higher oil lifts revenue for oil & gas producers and gives fuel marketers inventory gains — but swells Pakistan's import bill and adds pressure on the rupee and inflation.", pos:["OGDC","PPL","MARI","POL","APL","PSO"], neg:[]},
+    dn:{eff:"Cheaper oil trims oil & gas producers' revenue, but eases Pakistan's import bill, inflation and the rupee — a relief for the wider market.", pos:["LUCK","INDU","FFC"], neg:["OGDC","PPL","MARI","POL"]}},
+  {k:"rate", rx:/\b(policy rate|interest rates?|rate cut|rate hike|cuts? rates?|raises? rates?|hikes? rates?|monetary policy|sbp|state bank|basis points|bps)\b/i, mkt:["KSE","PKR=X"],
+    up:{eff:"Higher rates widen banks' interest margins but raise borrowing costs — a headwind for cement, autos, steel and indebted companies, and for share prices generally.", pos:["MEBL","HBL","UBL","MCB"], neg:["LUCK","INDU","ISL","DGKC"]},
+    dn:{eff:"Lower rates usually lift the stock market: cheaper loans help cement, autos, steel and leveraged companies, while banks' interest margins narrow.", pos:["LUCK","DGKC","INDU","HCAR","ISL"], neg:["MEBL","HBL","UBL","MCB"]},
+    upRx:/\b(hike|hikes|raise|raises|raised|increase|tighten\w*|up)\b/i, dnRx:/\b(cut|cuts|lower|lowers|lowered|reduce\w*|eas\w*|slash\w*|down)\b/i},
+  {k:"rupee", rx:/\b(rupee|pkr)\b/i, mkt:["PKR=X"],
+    up:{eff:"A stronger rupee cuts the cost of imports and foreign debt — good for importers (cars, pharma, oil marketers) and inflation; less helpful for exporters' rupee earnings.", pos:["INDU","HCAR","SEARL","PSO"], neg:["SYS","TRG","ILP"]},
+    dn:{eff:"A weaker rupee raises import costs and inflation (cars, pharma, fuel) but boosts exporters' rupee income — textiles and IT services benefit.", pos:["SYS","TRG","ILP","NML"], neg:["INDU","HCAR","SEARL","PSO"]},
+    upRx:/\b(gain\w*|strengthen\w*|appreciat\w*|rise|rises|rose|firm\w*|recover\w*)\b/i, dnRx:/\b(fall\w*|fell|weaken\w*|depreciat\w*|slide|slid|slump\w*|lose|loses|lost|record low|drop\w*)\b/i},
+  {k:"inflation", rx:/\b(inflation|cpi|spi|consumer prices|price index)\b/i, mkt:["KSE"],
+    up:{eff:"Rising inflation makes rate cuts less likely — negative for rate-sensitive sectors and consumer demand; banks hold up better.", pos:["MEBL","HBL"], neg:["LUCK","INDU","NESTLE"]},
+    dn:{eff:"Easing inflation opens room for rate cuts — usually good for the whole market, especially cement, autos and consumer companies.", pos:["LUCK","INDU","NESTLE","DGKC"], neg:[]}},
+  {k:"imf", rx:/\b(imf|eff|tranche|bailout|staff-level)\b/i, mkt:["PKR=X"],
+    up:{eff:"IMF progress (approvals, tranches) supports reserves, the rupee and investor confidence — typically positive for the whole PSX, banks especially.", pos:["HBL","UBL","MCB","OGDC"], neg:[]},
+    dn:{eff:"IMF delays or tough conditions weigh on confidence, the rupee and reserves — usually negative for the market.", pos:[], neg:["HBL","UBL","OGDC"]},
+    upRx:/\b(approv\w*|release\w*|disburs\w*|agree\w*|staff-level|deal|complete\w*|success\w*|receive\w*)\b/i, dnRx:/\b(delay\w*|stall\w*|reject\w*|halt\w*|demand\w*|conditions?|concern\w*|fail\w*)\b/i},
+  {k:"reserves", pk:true, rx:/\b(forex reserves|foreign exchange reserves|sbp reserves|liquid reserves|reserves (rose|rise|fell|fall|up|down|increase\w*|decline\w*)|remittances?|current account|exports?)\b/i, mkt:["PKR=X"],
+    up:{eff:"More reserves, remittances or exports strengthen Pakistan's external position and the rupee — positive for market sentiment.", pos:["HBL","MEBL","ILP"], neg:[]},
+    dn:{eff:"Weaker reserves, remittances or exports pressure the rupee and confidence — negative for importers and the market.", pos:[], neg:["INDU","PSO"]}},
+  {k:"fed", rx:/\b(fed|federal reserve|powell|us rates?|treasury yields?)\b/i, mkt:["^TNX","DX-Y.NYB"],
+    up:{eff:"Higher US rates or yields strengthen the dollar and pull money out of emerging markets like Pakistan.", pos:[], neg:[]},
+    dn:{eff:"Lower US rates weaken the dollar and tend to push money into emerging markets — supportive for the PSX and the rupee.", pos:[], neg:[]},
+    upRx:/\b(hike\w*|raise\w*|higher|rise\w*|hawkish)\b/i, dnRx:/\b(cut\w*|lower\w*|dovish|eas\w*|fall\w*)\b/i},
+  {k:"gold", rx:/\bgold\b/i, mkt:["GC=F","GOLD-PKR"],
+    up:{eff:"Gold rising usually signals global nervousness; local gold prices per tola climb too.", pos:[], neg:[]},
+    dn:{eff:"Gold falling usually means calmer global markets; local gold prices ease.", pos:[], neg:[]}},
+  {k:"global", rx:/\b(wall street|s&p|nasdaq|dow|global stocks|world stocks|asian (shares|stocks|markets)|european (shares|stocks)|sell-?off)\b/i, mkt:["^GSPC","^N225"],
+    up:{eff:"Rising global markets mean healthy risk appetite — supportive for foreign buying in emerging markets like Pakistan.", pos:[], neg:[]},
+    dn:{eff:"Falling global markets mean investors are cutting risk — foreign selling in emerging markets like Pakistan becomes more likely.", pos:[], neg:[]}},
+  {k:"trade", rx:/\b(tariffs?|trade war|sanctions)\b/i, mkt:["^GSPC","000001.SS"],
+    up:{eff:"New tariffs or sanctions raise global risk and can hit exporters; watch textiles and markets that buy Pakistan's goods.", pos:[], neg:["ILP","NML"]},
+    dn:{eff:"Easing tariffs or trade tensions improve global risk appetite and export prospects.", pos:["ILP","NML"], neg:[]},
+    upRx:/\b(impos\w*|new|rais\w*|hike\w*|threat\w*|escalat\w*|announce\w*)\b/i, dnRx:/\b(cut\w*|eas\w*|lift\w*|remov\w*|truce|deal|pause\w*)\b/i},
+  {k:"cement", rx:/\b(cement|despatch\w*|dispatch\w*|construction)\b/i, mkt:["MTF=F"],
+    up:{eff:"Rising cement sales or prices are good news for cement makers' earnings.", pos:["LUCK","DGKC","MLCF","FCCL","CHCC","PIOC"], neg:[]},
+    dn:{eff:"Falling cement sales or prices weigh on cement makers' earnings.", pos:[], neg:["LUCK","DGKC","MLCF","FCCL"]}},
+  {k:"autos", rx:/\b(car sales|auto sales|cars?|vehicles?|automobile)\b/i, mkt:[],
+    up:{eff:"Higher car sales lift automakers' volumes and earnings.", pos:["INDU","HCAR","SAZEW","MTL"], neg:[]},
+    dn:{eff:"Lower car sales hurt automakers' volumes and earnings.", pos:[], neg:["INDU","HCAR","SAZEW"]}},
+  {k:"fert", rx:/\b(urea|dap|fertili[sz]er)\b/i, mkt:["NG=F"],
+    up:{eff:"Higher fertilizer prices or sales help fertilizer makers' earnings.", pos:["FFC","EFERT","FATIMA"], neg:[]},
+    dn:{eff:"Lower fertilizer prices or sales weigh on fertilizer makers.", pos:[], neg:["FFC","EFERT","FATIMA"]}},
+  {k:"power", rx:/\b(power tariff|electricity|circular debt|nepra|ipps?|capacity payments?)\b/i, mkt:[],
+    up:{eff:"Higher power tariffs or debt payments improve power producers' cash flows but raise costs for industry and households.", pos:["HUBC","KEL","NCPL"], neg:[]},
+    dn:{eff:"Tariff cuts or unpaid circular debt squeeze power producers' cash flows.", pos:[], neg:["HUBC","KEL"]}},
+];
+function newsDir(rule, text){
+  const t=text.toLowerCase(), m=t.match(rule.rx); if(!m) return null;
+  const words=t.split(/\s+/), pos=t.slice(0,m.index).split(/\s+/).length-1;
+  const near=words.slice(Math.max(0,pos-4), pos+6).join(" ");                  // a few words either side of the topic
+  const upR=rule.upRx||UPW, dnR=rule.dnRx||DNW, u=upR.test(near), d=dnR.test(near);
+  return u&&!d?"up":d&&!u?"dn":null;
+}
+const keyNums = t => [...new Set((t.match(/(?:Rs\.?\s?|PKR\s?|\$|US\$)\s?[\d,.]+\s?(?:bn|billion|mn|million|m|trillion|tr|k)?|\b[\d,.]+\s?(?:%|percent|bps|basis points)\b|\b[\d,.]+\s?(?:bn|billion|million|trillion)\b/gi)||[]).map(x=>x.trim()))].slice(0,5);
+function coChip(sym, role){
+  const r=(S.data.companies||[]).find(x=>x.sym===sym); if(!r) return "";
+  const p=r.psx||{}, pc=profitChgText(p.pat,p.patLY);
+  return `<a href="#/c/${esc(sym)}" class="hvc ${role||""}" title="${esc(r.name)} · profit ${esc(pc)} in ${esc(p.latest||"")}${r.rank?` · rank #${r.rank}`:""}"><b>${esc(sym)}</b>${PRIVATE()&&r.dayChg!=null?` <span class="${r.dayChg>=0?"up":"down"}">${pctS(r.dayChg)}</span>`:pc?` <i>${esc(pc)}</i>`:""}</a>`;
+}
+function relatedNews(rx, skipUrl, n=2, skipTitle){ return (NEWS.data?.items||[]).filter(x=>x.u!==skipUrl&&x.t!==skipTitle&&rx.test(x.t)).slice(0,n); }
+function mktMini(sym){ const r=sym==="KSE"?(()=>{ const lv=(S.data.index||{}).live; return lv&&lv.level?{n:"KSE-100",price:lv.level,d:0,chg:lv.change!=null?lv.change/(lv.level-lv.change):null}:null; })():(MKT.data?.rows||[]).find(x=>x.s===sym); if(!r) return "";
+  return `<span class="hvm"><b>${esc(r.n)}</b> ${r.u==="%"?fmt(r.price,2)+"%":fmt(r.price, r.price>=1000?0:(r.d??2))} <span class="${chgCls(r.chg)}">${pctS(r.chg)}</span></span>`; }
+function relevance(x, hits){ const named=(x.syms||[]).length; if(named||(x.pk&&hits.length)||/\b(psx|kse-?100)\b/i.test(x.t)) return ["High","Directly about Pakistan's market or listed companies"]; if(x.pk||hits.some(h=>["oil","rupee","rate","imf","fed"].includes(h.rule.k))) return ["Medium","Can move Pakistani shares through prices, rates or the rupee"]; return ["Low","Global context — little direct effect on the PSX"]; }
+newsHover = function(x){
+  const text=x.t+" "+(x.d||"");
+  const hits=DIR_RULES.filter(r=>r.rx.test(text)&&(!r.pk||x.pk||/pakistan/i.test(text))).map(rule=>({rule, dir:newsDir(rule, x.t)}));
+  const nums=keyNums(text), [rel,relWhy]=relevance(x,hits);
+  const blocks=hits.slice(0,2).map(h=>{ const side=h.dir?h.rule[h.dir]:null;
+    const eff=side?side.eff:`${h.rule.up.eff.split(" — ")[0]}; the opposite applies when it falls.`;
+    const pos=side?side.pos:[], neg=side?side.neg:[];
+    return `<div class="hvimp"><div>${h.dir?`<span class="hvdir ${h.dir}">${h.dir==="up"?"▲":"▼"} ${esc(TOPIC[h.rule.k]||h.rule.k)} ${h.dir==="up"?(h.rule.k==="psx"?"up":"rising"):(h.rule.k==="psx"?"down":"falling")}</span> `:`<span class="hvdir nt">${esc(TOPIC[h.rule.k]||h.rule.k)}</span> `}${esc(eff)}</div>
+      ${pos.length?`<div class="hvrow"><span class="hvlab2 pos">Likely helped</span>${pos.map(s=>coChip(s,"pos")).join("")}</div>`:""}${neg.length?`<div class="hvrow"><span class="hvlab2 neg">Likely hurt</span>${neg.map(s=>coChip(s,"neg")).join("")}</div>`:""}</div>`; }).join("");
+  const generic=!hits.length?IMPACT.filter(i=>i.rx.test(text)).slice(0,1).map(h=>`<div class="hvimp">${esc(h.eff)}</div>`).join(""):"";
+  const mk=[...new Set(hits.flatMap(h=>h.rule.mkt))].filter(Boolean).map(mktMini).filter(Boolean);
+  const named=(x.syms||[]).map(s=>coChip(s)).filter(Boolean);
+  const rel2=hits.length?relatedNews(hits[0].rule.rx, x.u, 2, x.t):(x.syms&&x.syms.length?relatedNews(new RegExp("\\b("+x.syms.join("|")+")\\b"), x.u, 2, x.t):[]);
+  return `<div class="hvsrc">${esc(x.s)} · ${ago(x.at)}${x.pk?" · 🇵🇰 Pakistan":" · 🌍 World"} <span class="hvrel r-${rel.toLowerCase()}" title="${esc(relWhy)}">${rel} relevance to PSX</span></div>
+    <div class="hvt">${esc(x.t)}</div>
+    ${x.d?`<div class="hvd"><span class="hvlab">In brief</span>${esc(x.d)}</div>`:""}
+    ${nums.length?`<div class="hvnums2">${nums.map(n=>`<span>${esc(n)}</span>`).join("")}</div>`:""}
+    ${named.length?`<div class="hvd"><span class="hvlab">Companies in the story</span><div class="hvchips">${named.join("")}</div></div>`:""}
+    ${blocks||generic?`<div class="hvd"><span class="hvlab">What it means for the PSX</span>${blocks||generic}</div>`:""}
+    ${mk.length?`<div class="hvd"><span class="hvlab">Live prices</span><div class="hvms">${mk.join("")}</div></div>`:""}
+    ${rel2.length?`<div class="hvd"><span class="hvlab">Related headlines</span>${rel2.map(r=>`<div class="hvrn">${esc(r.t)} <span class="small muted">· ${esc(r.s)}, ${ago(r.at)}</span></div>`).join("")}</div>`:""}
+    <div class="hvfoot">Click to read the full story on ${esc(x.s)}</div>`;
+};
+const MKT_DIR = {
+  "BZ=F":["Oil up: good for E&P earnings, bad for the import bill and rupee.","Oil down: lower E&P revenue, but relief for the import bill, inflation and rupee."],
+  "CL=F":["Oil up: good for E&Ps, bad for the import bill.","Oil down: eases the import bill; E&P revenue softer."],
+  "PKR=X":["Dollar up (rupee weaker): exporters gain, importers and inflation suffer.","Dollar down (rupee stronger): imports cheaper, inflation eases; exporters earn less in rupees."],
+  "GC=F":["Gold up: investors seeking safety; local gold dearer.","Gold down: calmer markets; local gold cheaper."],
+  "GOLD-PKR":["Local gold dearer.","Local gold cheaper."],
+  "^TNX":["US yields up: money tends to leave emerging markets.","US yields down: supportive for emerging-market flows."],
+  "DX-Y.NYB":["Strong dollar: pressure on emerging-market currencies like the rupee.","Weak dollar: relief for emerging-market currencies."],
+  "^VIX":["Fear rising: risk-off — foreign selling more likely.","Fear easing: risk appetite improving."],
+  "MTF=F":["Coal up: higher fuel costs for cement makers.","Coal down: lower fuel costs for cement makers."],
+  "CT=F":["Cotton up: higher raw-material costs for textile mills.","Cotton down: cheaper raw material for textile mills."],
+  "NG=F":["Gas up: higher LNG-linked costs for fertilizer and power.","Gas down: cheaper LNG-linked energy."],
+};
+mktHover = function(r){
+  const sp=(r.spark||[]).filter(v=>v!=null), n=sp.length;
+  const m1=n>1?sp[n-1]/sp[0]-1:null, w1=n>5?sp[n-1]/sp[n-6]-1:null, hi=n?Math.max(...sp):null, lo=n?Math.min(...sp):null;
+  const avg=n?sp.reduce((a,b)=>a+b,0)/n:null, moves=sp.slice(1).map((v,i)=>Math.abs(v/sp[i]-1)), typ=moves.length?moves.reduce((a,b)=>a+b,0)/moves.length:null;
+  const big=typ&&r.chg!=null&&Math.abs(r.chg)>2*typ;
+  const w=MKT_WHY[r.s]||["","",[]], fv=v=>v==null?"–":r.u==="%"?fmt(v,2)+"%":fmt(v, v>=1000?(r.d>1?1:r.d):(r.d??2));
+  const pos=hi!=null&&hi>lo?(r.price-lo)/(hi-lo):null;
+  const peers=(MKT.data?.rows||[]).filter(x=>x.g===r.g&&x.s!==r.s&&x.chg!=null), pu=peers.filter(x=>x.chg>0).length;
+  const dir=MKT_DIR[r.s], dirTxt=dir&&r.chg!=null&&Math.abs(r.chg)>0.0015?dir[r.chg>0?0:1]:"";
+  const linked=(w[2]||[]).map(sym=>(S.data.companies||[]).find(c=>c.sym===sym)).filter(Boolean), lm=linked.filter(c=>c.dayChg!=null);
+  const avgL=lm.length?lm.reduce((a,c)=>a+c.dayChg,0)/lm.length:null;
+  const words=(r.n.match(/^[A-Za-z&' ]+/)||[""])[0].trim().split(/\s+/).filter(x=>x.length>2&&!/^(the|index|composite|weighted|price|per|in|of)$/i.test(x)).slice(0,2);
+  const nrx=r.s==="BZ=F"||r.s==="CL=F"?/\b(oil|crude|brent|opec)\b/i:r.s==="PKR=X"?/\b(rupee|pkr|dollar)\b/i:/GC=F|GOLD-PKR/.test(r.s)?/\bgold\b/i:words.length?new RegExp("\\b("+words.join("|")+")\\b","i"):null;
+  const rn=nrx?relatedNews(nrx,null,2):[];
+  const trendTxt=avg!=null?(r.price>avg*1.005?"above its 1-month average — trending up":r.price<avg*0.995?"below its 1-month average — trending down":"close to its 1-month average — no clear trend"):"";
+  return `<div class="hvsrc">${esc(r.g)}${r.open?' · <span style="color:var(--up)">● open now</span>':" · closed"}${r.at?` · last ${new Date(r.at*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}`:""}</div>
+    <div class="hvt">${esc(r.n)}</div>${w[0]?`<div class="small muted" style="margin-top:2px">${esc(w[0])}</div>`:""}
+    <div class="hvnums"><div><span>Now</span><b>${fv(r.price)}</b>${r.u?`<i>${esc(r.u)}</i>`:""}</div><div><span>Today</span><b class="${chgCls(r.chg)}">${pctS(r.chg)}</b>${big?`<i>⚡ unusually big</i>`:""}</div><div><span>1 week</span><b class="${chgCls(w1)}">${pctS(w1)}</b></div><div><span>1 month</span><b class="${chgCls(m1)}">${pctS(m1)}</b></div></div>
+    ${n>1?`<div class="hvspark">${spark(sp, m1>=0).replace('viewBox="0 0 64 24"','viewBox="0 0 64 24" preserveAspectRatio="none"')}</div><div class="hvrange"><span>low ${fv(lo)}</span>${pos!=null?`<span>${pos>0.85?"near the month's high":pos<0.15?"near the month's low":"mid-range"}</span>`:""}<span>high ${fv(hi)}</span></div>`:""}
+    <div class="hvd"><span class="hvlab">Reading today's move</span>${[
+      trendTxt&&`It is ${trendTxt}.`,
+      big?`Today's ${pctS(r.chg)} is more than twice its typical daily move (${fmt(typ*100,1)}%).`:"",
+      peers.length&&!/^(Pakistan|Currencies)/.test(r.g)?`${esc(r.g)}: ${pu} of ${peers.length} others are up today${pu>peers.length*0.7?" — a broad rally":pu<peers.length*0.3?" — a broad decline":""}.`:"",
+      dirTxt].filter(Boolean).map(t=>`<div class="hvline">${t}</div>`).join("")}</div>
+    ${w[1]?`<div class="hvd"><span class="hvlab">Why it matters for Pakistan</span>${esc(w[1])}</div>`:""}
+    ${linked.length?`<div class="hvd"><span class="hvlab">Linked KSE-100 shares${avgL!=null?` · ${pctS(avgL)} on average today${r.chg!=null&&Math.abs(r.chg)>0.002?((avgL>0)===(r.chg>0)?" (moving with it)":" (moving against it)"):""}`:""}</span><div class="hvchips">${linked.map(c=>coChip(c.sym)).join("")}</div></div>`:""}
+    ${rn.length?`<div class="hvd"><span class="hvlab">In the news</span>${rn.map(x=>`<div class="hvrn">${esc(x.t)} <span class="small muted">· ${esc(x.s)}, ${ago(x.at)}</span></div>`).join("")}</div>`:""}`;
+};
+
 // wire up: news items (sidebar) and world-market rows; desktop hover + keyboard focus
 document.addEventListener("mouseover", e=>{
   const n=e.target.closest("#newsPane .ni"), m=e.target.closest("#mktPane .mr");
