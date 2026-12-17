@@ -1,25 +1,31 @@
-"""One-off: how far back PSX's public data portal keeps daily prices."""
-import json, sys, datetime as dt
+"""One-off: how far back PSX's daily closing files go and what format the older ones use."""
+import sys, datetime as dt
 sys.path.insert(0, "scraper")
 import kse100_tracker as k
 
 h = k.Http()
-for path in ["/timeseries/eod/OGDC", "/timeseries/eod/KSE100", "/timeseries/int/OGDC"]:
+def bday(y, m):
+    d = dt.date(y, m, 3)
+    while d.weekday() >= 4: d += dt.timedelta(days=1)
+    return d
+res = {}
+for y in range(2008, 2021):
+    for m in (1, 4, 7, 10):
+        d = bday(y, m)
+        try:
+            b = h.get(f"{k.BASE}/download/mkt_summary/{d}.Z", binary=True, tries=1, timeout=40)
+            res[d] = b
+            print(d, len(b), b[:12].hex(), repr(b[:60]))
+        except Exception as e:
+            print(d, "ERR", str(e)[-20:])
+# full look at one old file
+old = [d for d, b in res.items() if not b.startswith(b"PK")]
+if old:
+    b = res[old[-1]]
+    print("OLD SAMPLE", old[-1])
     try:
-        t = h.get(k.BASE + path, xhr=True, tries=2, timeout=60)
-        j = json.loads(t)
-        d = j.get("data") if isinstance(j, dict) else j
-        print(path, "rows", len(d), "first", d[-1] if d else None, "last", d[0] if d else None, "keys", list(j)[:5] if isinstance(j, dict) else "")
-        if d:
-            ts = sorted(r[0] for r in d)
-            print("   range", dt.datetime.utcfromtimestamp(ts[0]).date(), "->", dt.datetime.utcfromtimestamp(ts[-1]).date())
+        import unlzw3
+        t = unlzw3.unlzw(b).decode("latin-1")
+        print("LZW OK"); print(t[:1500])
     except Exception as e:
-        print(path, "ERR", e)
-for day in ["1995-01-03", "2000-01-04", "2003-01-02", "2005-01-04", "2007-01-03", "2008-01-02", "2010-01-04",
-            "2012-01-03", "2014-01-02", "2016-01-04", "2018-01-02", "2020-01-02", "2022-01-03", "2024-01-02"]:
-    try:
-        data = h.get(f"{k.BASE}/download/mkt_summary/{day}.Z", binary=True, tries=1, timeout=40)
-        rows = k.parse_market_summary(data, {"OGDC", "HUBC", "LUCK", "PSO", "MCB"})
-        print(day, "bytes", len(data), "rows", rows)
-    except Exception as e:
-        print(day, "ERR", e)
+        print("lzw fail", e); print(b[:1500])
