@@ -1600,35 +1600,40 @@ def index_history(cons=None):
     rebuilt = {}
     if len(ff) >= 80:
         adj = {sym: {r["d"]: r["c"] for r in price_history_for(sym)} for sym in ff}
-        dates = sorted({d for m in adj.values() for d in m})
-        tot_ff = sum(ff.values())
+        cover = {}
+        for m_sym in ff:
+            for d in adj[m_sym]:
+                cover[d] = cover.get(d, 0) + 1
+        # only full trading days (most of today's free-float weight traded); thin files - holidays with a few
+        # odd trades, half days - are skipped instead of breaking the chain
+        dates = sorted(d for d, w in cover.items() if w >= 0.4 * len(ff) or d in real)
         moves = {}
         for p_d, d in zip(dates, dates[1:]):
-            a = b = w = 0.0
-            for sym, f in ff.items():
-                x, y = adj[sym].get(p_d), adj[sym].get(d)
+            a = b = 0.0
+            n = 0
+            for m_sym, f in ff.items():
+                x, y = adj[m_sym].get(p_d), adj[m_sym].get(d)
                 if x and y:
                     a += f * x
                     b += f * y
-                    w += f
-            if a and w >= 0.5 * tot_ff:              # at least half the free-float weight traded both days
-                moves[d] = b / a
+                    n += 1
+            moves[d] = b / a if a and n >= 20 else 1.0   # nothing comparable: carry the level flat
         anchor = min((d for d in real if d in set(dates)), default=None)
         if anchor:
             lvl = real[anchor]
             i = dates.index(anchor)
             for j in range(i, 0, -1):                 # walk back from the first real close
-                m = moves.get(dates[j])
-                if not m:
-                    break
-                lvl = lvl / m
+                lvl = lvl / moves[dates[j]]
                 rebuilt[dates[j - 1]] = lvl
             lvl = real[anchor]
             for j in range(i + 1, len(dates)):        # fill any later gaps in the real record
                 d = dates[j]
-                lvl = real.get(d) or (lvl * moves[d] if moves.get(d) else lvl)
+                lvl = real.get(d) or lvl * moves[d]
                 if d not in real:
                     rebuilt[d] = lvl
+        thin = sorted(d for d, w in cover.items() if w < 0.4 * len(ff) and d not in real)
+        log.info("Index history: %d rebuilt days from %s, anchored on %s%s", len(rebuilt), min(rebuilt, default=None),
+                 anchor, f"; skipped {len(thin)} thin days (e.g. {', '.join(thin[-3:])})" if thin else "")
     days = sorted(set(real) | set(rebuilt))
     return [{"d": d, "c": round(real.get(d) or rebuilt[d], 2), "v": 0, "r": d not in real} for d in days]
 
