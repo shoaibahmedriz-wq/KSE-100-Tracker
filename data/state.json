@@ -679,7 +679,7 @@
    "review_title": "Transmission of Quarterly Report for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288114.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:39",
    "error": null,
    "equity": {
     "shares": 1145073830.0,
@@ -1318,7 +1318,7 @@
    "review_title": "Transmission of Quarterly Reports for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287822.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:39",
    "error": null,
    "equity": {
     "shares": 97900302.0,
@@ -2030,7 +2030,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288076.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:39",
    "error": null,
    "equity": {
     "shares": 280000000.0,
@@ -2878,7 +2878,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288220.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:39",
    "error": null,
    "equity": {
     "shares": 4216967470.0,
@@ -3646,7 +3646,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288118.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:39",
    "error": null,
    "equity": {
     "shares": 350000000.0,
@@ -4236,7 +4236,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2025-06-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287305.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:39",
    "error": null,
    "equity": {
     "shares": 395269231.0,
@@ -5184,7 +5184,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287560.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:39",
    "error": null,
    "equity": {
     "shares": 1449299207.0,
@@ -5786,7 +5786,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287510.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:39",
    "error": null,
    "equity": {
     "shares": 124416000.0,
@@ -6698,7 +6698,7 @@
    "review_title": "Transmission of Half Yearly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288171.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 124087935.0,
@@ -7485,7 +7485,7 @@
    "review_title": "Transmission of Quarterly Financial Statement for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288061.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 106616250.0,
@@ -7970,7 +7970,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287601.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 3154330238.0,
@@ -8623,7 +8623,7 @@
    "review_title": "BAHL-Transmission of Quarterly Report for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287652.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 1111425419.0,
@@ -8779,6 +8779,12 @@
    },
    "announcements": [
     {
+     "date": "2026-12-17",
+     "title": "NEWSPAPER CUTTING - Notice of Closure of Share Transfer Books",
+     "tab": "Others",
+     "url": "https://dps.psx.com.pk/download/document/291201.pdf"
+    },
+    {
      "date": "2026-12-16",
      "title": "Notice of Closure of Share Transfer Books For Others",
      "tab": "Others",
@@ -8831,12 +8837,6 @@
      "title": "Board Meeting Other Than Financial Results",
      "tab": "Board Meetings",
      "url": "https://dps.psx.com.pk/download/document/283646.pdf"
-    },
-    {
-     "date": "2026-09-10",
-     "title": "Material Information",
-     "tab": "Others",
-     "url": "https://dps.psx.com.pk/download/document/282465.pdf"
     },
     {
      "date": "2026-08-28",
@@ -9182,7 +9182,7 @@
    "review_title": "BML | Bank Makramah Limited (Formerly: Summit Bank Limited) Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/attachment/288296-1.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 1027888469.0,
@@ -9651,7 +9651,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/286995.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 9506250.0,
@@ -10282,7 +10282,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/281937.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 3271569319.0,
@@ -11355,7 +11355,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288359.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 596252783.0,
@@ -12015,7 +12015,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287895.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 194295038.0,
@@ -12529,7 +12529,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/284880.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 5493447571.0,
@@ -13331,7 +13331,7 @@
    "review_title": "TRANSMISSION OF QUARTERLY REPORT FOR THE PERIOD ENDED 30 SEPTEMBER 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287978.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 242773288.0,
@@ -14003,7 +14003,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288326.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 228461200.0,
@@ -14342,7 +14342,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288247.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 2223700000.0,
@@ -14976,7 +14976,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287896.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 438119097.0,
@@ -15599,7 +15599,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288018.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 1335299375.0,
@@ -16291,7 +16291,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288033.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 1204231994.0,
@@ -17302,7 +17302,7 @@
    "review_title": "Transmission of Quarterly Report for the Third Quarter ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287535.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 1517696526.0,
@@ -18171,7 +18171,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287909.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 2100000000.0,
@@ -18821,7 +18821,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 2026-09-30",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287906.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 2452847220.0,
@@ -19708,7 +19708,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 Sep 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287804.pdf",
-   "updated": "2026-12-17T11:46",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 1439023262.0,
@@ -20215,7 +20215,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287958.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 2519963139.0,
@@ -20683,7 +20683,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288162.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 110830500.0,
@@ -21098,7 +21098,7 @@
    "review_title": "GADT | Gadoon Textile Mills Limited Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/attachment/288300-1.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 28029583.0,
@@ -21768,7 +21768,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287818.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 57002500.0,
@@ -22480,7 +22480,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288231.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 999714838.0,
@@ -23001,7 +23001,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287659.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 42608844.0,
@@ -23571,7 +23571,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288010.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 318467278.0,
@@ -24193,7 +24193,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288235.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 117054508.0,
@@ -25487,7 +25487,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287750.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 1466852508.0,
@@ -26147,7 +26147,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290310.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 142800000.0,
@@ -26359,7 +26359,7 @@
    ],
    "history": {},
    "latest_result_url": null,
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 283500000.0,
@@ -26997,7 +26997,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287931.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:40",
    "error": null,
    "equity": {
     "shares": 52983368.0,
@@ -28038,7 +28038,7 @@
    "review_title": "Transmission of Quarterly and Nine Months Accounts for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287910.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 1047831480.0,
@@ -28669,7 +28669,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287398.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 1297154400.0,
@@ -29131,7 +29131,7 @@
    "review_title": "Placement of Quarterly Report for the period ended September 30, 2026",
    "review_date": "2026-10-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288223.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 310506995.0,
@@ -29824,7 +29824,7 @@
    "review_title": "Transmission of 1st Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287967.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 1401709468.0,
@@ -30479,7 +30479,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended  30/09/2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288414.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 230369650.0,
@@ -30886,7 +30886,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288191.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 78600000.0,
@@ -31606,7 +31606,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288110.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 131881860.0,
@@ -32305,7 +32305,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288195.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 435000000.0,
@@ -33055,7 +33055,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-Jun-2026",
    "review_date": "2026-03-31",
    "latest_result_url": "https://dps.psx.com.pk/download/document/280538.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 57776661.0,
@@ -33762,7 +33762,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287987.pdf",
-   "updated": "2026-12-17T11:47",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 380860447.0,
@@ -34370,7 +34370,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287525.pdf",
-   "updated": "2026-12-17T11:48",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 880253228.0,
@@ -34569,7 +34569,7 @@
    ],
    "history": {},
    "latest_result_url": null,
-   "updated": "2026-12-17T11:48",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 27615194245.0,
@@ -35187,7 +35187,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288135.pdf",
-   "updated": "2026-12-17T11:48",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 919306485.0,
@@ -35937,7 +35937,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 30.09.2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287846.pdf",
-   "updated": "2026-12-17T11:48",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 1346497280.0,
@@ -36873,7 +36873,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288102.pdf",
-   "updated": "2026-12-17T11:48",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 461795250.0,
@@ -37833,7 +37833,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended - September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288146.pdf",
-   "updated": "2026-12-17T11:49",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 1465000000.0,
@@ -38537,7 +38537,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288151.pdf",
-   "updated": "2026-12-17T11:49",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 1200622500.0,
@@ -39378,7 +39378,7 @@
    "review_title": "MCB | MCB Bank Limited Transmission of Quarterly Report for the Period Ended 30th September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/attachment/287767-1.pdf",
-   "updated": "2026-12-17T11:49",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 1185060006.0,
@@ -40252,7 +40252,7 @@
    "review_title": "TRANSMISSION OF QUARTERLY REPORT OF MEEZAN BANK LIMITED FOR THE PERIOD ENDED SEPTEMBER 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287198.pdf",
-   "updated": "2026-12-17T11:49",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 1807096448.0,
@@ -41088,7 +41088,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 30.09.2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287851.pdf",
-   "updated": "2026-12-17T11:49",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 1047562608.0,
@@ -41997,7 +41997,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 2026-09-30",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288353.pdf",
-   "updated": "2026-12-17T11:50",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 399031894.0,
@@ -42546,7 +42546,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287585.pdf",
-   "updated": "2026-12-17T11:50",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 27663631.0,
@@ -43223,7 +43223,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287882.pdf",
-   "updated": "2026-12-17T11:50",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 1165576250.0,
@@ -44232,7 +44232,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287533.pdf",
-   "updated": "2026-12-17T11:50",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 2127512862.0,
@@ -44747,7 +44747,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the period ended September 30,2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288007.pdf",
-   "updated": "2026-12-17T11:50",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 367346939.0,
@@ -45479,7 +45479,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/286984.pdf",
-   "updated": "2026-12-17T11:51",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 45349584.0,
@@ -46484,7 +46484,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the period ended September 30,2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288136.pdf",
-   "updated": "2026-12-17T11:51",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 351599848.0,
@@ -46647,7 +46647,7 @@
    "announcements": [],
    "history": {},
    "latest_result_url": null,
-   "updated": "2026-12-17T11:51",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 1514207200.0,
@@ -47320,7 +47320,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the period  ended September 30,2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288158.pdf",
-   "updated": "2026-12-17T11:51",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 354088500.0,
@@ -48666,7 +48666,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288050.pdf",
-   "updated": "2026-12-17T11:51",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 4300928400.0,
@@ -49261,7 +49261,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/289222.pdf",
-   "updated": "2026-12-17T11:51",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 923649501.0,
@@ -50179,7 +50179,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287820.pdf",
-   "updated": "2026-12-17T11:51",
+   "updated": "2026-12-17T13:41",
    "error": null,
    "equity": {
     "shares": 255493792.0,
@@ -50805,7 +50805,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287616.pdf",
-   "updated": "2026-12-17T11:51",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 49471110.0,
@@ -51202,7 +51202,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287885.pdf",
-   "updated": "2026-12-17T11:51",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 1786092772.0,
@@ -51859,7 +51859,7 @@
    "review_title": "Transmission of Quarterly Report for the period ended 300926",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288180.pdf",
-   "updated": "2026-12-17T11:51",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 227148793.0,
@@ -52466,7 +52466,7 @@
    "review_title": "Transmission of Half Yearly Report for the Period Ended 30 June 2026",
    "review_date": "2026-06-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287482.pdf",
-   "updated": "2026-12-17T11:51",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 89379504.0,
@@ -53447,7 +53447,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287836.pdf",
-   "updated": "2026-12-17T11:52",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 283855104.0,
@@ -54007,7 +54007,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288077.pdf",
-   "updated": "2026-12-17T11:52",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 1291733004.0,
@@ -54864,7 +54864,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287983.pdf",
-   "updated": "2026-12-17T11:52",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 2720967548.0,
@@ -55216,7 +55216,7 @@
    "review_title": "Transmission of Quarterly Report for the period ended March 31, 2025",
    "review_date": "2025-03-31",
    "latest_result_url": "https://dps.psx.com.pk/download/document/253189.pdf",
-   "updated": "2026-12-17T11:52",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 32524250.0,
@@ -56124,7 +56124,7 @@
    "review_title": "Transmission of Quarterly Report for the period ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287807.pdf",
-   "updated": "2026-12-17T11:52",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 469473300.0,
@@ -57161,7 +57161,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288268.pdf",
-   "updated": "2026-12-17T11:53",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 801476600.0,
@@ -57738,7 +57738,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288113.pdf",
-   "updated": "2026-12-17T11:53",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 3774000000.0,
@@ -58446,7 +58446,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287650.pdf",
-   "updated": "2026-12-17T11:53",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 60445961.0,
@@ -58951,7 +58951,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287666.pdf",
-   "updated": "2026-12-17T11:53",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 3871585021.0,
@@ -59904,7 +59904,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended 30/09/2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287878.pdf",
-   "updated": "2026-12-17T11:53",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 588218590.0,
@@ -60497,7 +60497,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/284297.pdf",
-   "updated": "2026-12-17T11:53",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 63293243.0,
@@ -61089,7 +61089,7 @@
    "review_title": "Transmission of Quarterly Financial Statements for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290267.pdf",
-   "updated": "2026-12-17T11:53",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 634216665.0,
@@ -61914,7 +61914,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287955.pdf",
-   "updated": "2026-12-17T11:53",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 469875000.0,
@@ -62540,7 +62540,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290308.pdf",
-   "updated": "2026-12-17T11:53",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 880916309.0,
@@ -63189,7 +63189,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30-09-2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288117.pdf",
-   "updated": "2026-12-17T11:53",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 5658400.0,
@@ -63890,7 +63890,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287062.pdf",
-   "updated": "2026-12-17T11:53",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 1535249400.0,
@@ -64597,7 +64597,7 @@
    "review_title": "Transmission of 1st Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287932.pdf",
-   "updated": "2026-12-17T11:54",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 172167188.0,
@@ -65594,7 +65594,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288069.pdf",
-   "updated": "2026-12-17T11:54",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 81029917.0,
@@ -66158,7 +66158,7 @@
    "review_title": "Trnasmission of Quarterly accounts for the period Ended Sep 30th, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/290348.pdf",
-   "updated": "2026-12-17T11:54",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 498590625.0,
@@ -66513,7 +66513,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288666.pdf",
-   "updated": "2026-12-17T11:54",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 1835000000.0,
@@ -66974,7 +66974,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/288286.pdf",
-   "updated": "2026-12-17T11:54",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 545390665.0,
@@ -67739,7 +67739,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287948.pdf",
-   "updated": "2026-12-17T11:54",
+   "updated": "2026-12-17T13:42",
    "error": null,
    "equity": {
     "shares": 2504247750.0,
@@ -68057,6 +68057,204 @@
      "title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
      "type": "report",
      "date": "2026-10-28"
+    },
+    "https://dps.psx.com.pk/download/document/281879.pdf": {
+     "status": "OK (read by OCR)",
+     "period_kind": "half year",
+     "period_end": "2026-06-30",
+     "statements": {
+      "Unconsolidated": {
+       "Revenue": {
+        "cur_q": 12064.524,
+        "prev_q": 9117.324,
+        "cur_cum": 25256.341,
+        "prev_cum": 19589.89
+       },
+       "Other expenses": {
+        "cur_q": -176.882,
+        "prev_q": -118.391,
+        "cur_cum": -352.512,
+        "prev_cum": -257.576
+       },
+       "Other income": {
+        "cur_q": 205.701,
+        "prev_q": 296.16700000000003,
+        "cur_cum": 365.098,
+        "prev_cum": 616.758
+       },
+       "Finance cost": {
+        "cur_q": -12.263,
+        "prev_q": -32.625,
+        "cur_cum": -43.654,
+        "prev_cum": -65.03
+       },
+       "Taxation": {
+        "cur_q": -7.102,
+        "prev_q": -82.44800000000001,
+        "cur_cum": -7.102,
+        "prev_cum": -84.917
+       },
+       "EPS": {
+        "cur_q": 349.89,
+        "prev_q": 222.25,
+        "cur_cum": 680.9,
+        "prev_cum": 484.86
+       }
+      }
+     },
+     "layouts": {
+      "Unconsolidated": "q_first"
+     },
+     "dividends": [],
+     "bonus": [],
+     "source": "report-OCR",
+     "review_head": "Directors\u2019 Review",
+     "review_points": [
+      "Gross margin improved to 42.9%, representing an increase of 442 basis points compared to same period last year.",
+      "As a result, earnings per share increased to Rs. 680.90 vs Rs. 484.86 same period last year.",
+      "The brand continued to outperform expectations in Modern Trade channels, further strengthening its proposition of \u201cBoosting Flavor in Every Bite.\u201d Growth was driven through a focus on superior taste, value-driven promotions across core products, and continued expansion of the variety sauces portfolio.",
+      "Future Outlook Pakistan's economic environment remained on a path of gradual stabilization during the period, supported by continued fiscal consolidation, strengthening foreign exchange reserves, and a more disciplined macroeconomic policy framework.",
+      "Amid these ongoing challenges impacting consumer spending and operating costs, the Company remains well positioned to navigate the evolving landscape through its strong brand equity, consumer-relevant innovations, disciplined cost management, and value-led propositions, supporting sustainable growth and long-term value creation for shareholders."
+     ],
+     "current_dividend": null,
+     "reasons": [],
+     "one_offs": [],
+     "explain": [
+      {
+       "text": "During the period, the Company delivered strong sales growth of 28.9%, driven by volume expansion across all key product segments, particularly Knorr Noodles, Rafhan, and Unilever Food Solutions.",
+       "dir": "up",
+       "score": 4.0,
+       "pos": 7
+      }
+     ],
+     "div_events": [],
+     "div_v": 6,
+     "diag": {
+      "pages": 19,
+      "chars": 8472,
+      "has_director_word": true
+     },
+     "attempts": 1,
+     "url": "https://dps.psx.com.pk/download/document/281879.pdf",
+     "title": "Transmission of Quarterly Report for the Half Year Ended June 30, 2026",
+     "type": "report",
+     "date": "2026-08-28",
+     "role": "earlier-report"
+    },
+    "https://dps.psx.com.pk/download/document/276278.pdf": {
+     "status": "OK (read by OCR)",
+     "period_kind": "quarter",
+     "period_end": "2026-03-31",
+     "statements": {
+      "Unconsolidated": {
+       "Revenue": {
+        "cur_q": 13191.817000000001,
+        "prev_q": 10472.566,
+        "cur_cum": null,
+        "prev_cum": null
+       },
+       "Gross profit": {
+        "cur_q": 5476.64,
+        "prev_q": 3999.19,
+        "cur_cum": null,
+        "prev_cum": null
+       },
+       "Other expenses": {
+        "cur_q": -175.63,
+        "prev_q": -139.185,
+        "cur_cum": null,
+        "prev_cum": null
+       },
+       "Other income": {
+        "cur_q": 159.397,
+        "prev_q": 320.591,
+        "cur_cum": null,
+        "prev_cum": null
+       },
+       "Operating profit": {
+        "cur_q": 3488.8740000000003,
+        "prev_q": 2770.131,
+        "cur_cum": null,
+        "prev_cum": null
+       },
+       "Finance cost": {
+        "cur_q": -31.391000000000002,
+        "prev_q": -32.405,
+        "cur_cum": null,
+        "prev_cum": null
+       },
+       "PBT": {
+        "cur_q": 3457.483,
+        "prev_q": 0.0027370000000000003,
+        "cur_cum": null,
+        "prev_cum": null
+       },
+       "Taxation": {
+        "cur_q": -1348.9950000000001,
+        "prev_q": -1062.478,
+        "cur_cum": null,
+        "prev_cum": null
+       },
+       "PAT": {
+        "cur_q": 3108.4880000000003,
+        "prev_q": 4672.779,
+        "cur_cum": null,
+        "prev_cum": null
+       },
+       "EPS": {
+        "cur_q": 331.01,
+        "prev_q": 262.6,
+        "cur_cum": null,
+        "prev_cum": null
+       }
+      }
+     },
+     "layouts": {
+      "Unconsolidated": "quarter_only"
+     },
+     "dividends": [],
+     "bonus": [],
+     "source": "report-OCR",
+     "review_head": "Directors\u2019 Review",
+     "review_points": [
+      "Future Outlook The economic and business environment in Pakistan remains highly vulnerable to shifts in global commodity prices, inflationary trends, and various external factors."
+     ],
+     "current_dividend": null,
+     "reasons": [],
+     "one_offs": [],
+     "explain": [
+      {
+       "text": "The business delivered a sales growth of 26.0% on the back of strong volumetric gains across major portfolio.",
+       "dir": "up",
+       "score": 3.5,
+       "pos": 8
+      },
+      {
+       "text": "Ongoing instability in international markets, particularly due to conflict in the Middle East, continues to elevate input costs and disrupt supply chains, thereby increasing the cost of doing business and eroding consumer purchasing power.",
+       "dir": "up",
+       "score": 2.0,
+       "pos": 18
+      },
+      {
+       "text": "Ramadan execution was reinforced through improved visibility at shelf, complemented by refreshed price packs and strengthened in-store execution to sustain momentum beyond the season The company continued to build Knorr\u2019s Masterbrand Ramadan campaign \u2018Refresh Karo Iftar\u2019, by offering unique Iftar combinations backed by the first of its kind, Knorr Recipe Al.",
+       "dir": "up",
+       "score": -0.5,
+       "pos": 11
+      }
+     ],
+     "div_events": [],
+     "div_v": 6,
+     "diag": {
+      "pages": 16,
+      "chars": 7178,
+      "has_director_word": true
+     },
+     "attempts": 1,
+     "url": "https://dps.psx.com.pk/download/document/276278.pdf",
+     "title": "Transmission of Quarterly Financial Statements for the Period Ended 31-March- 2026",
+     "type": "report",
+     "date": "2026-04-30",
+     "role": "earlier-report"
     }
    },
    "review_url": "https://dps.psx.com.pk/download/document/287371.pdf",
@@ -68066,7 +68264,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended 30 September 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287371.pdf",
-   "updated": "2026-12-17T11:54",
+   "updated": "2026-12-17T13:43",
    "error": null,
    "equity": {
     "shares": 6369932.0,
@@ -68508,6 +68706,107 @@
      "type": "report",
      "date": "2026-10-07",
      "role": "annual-for-dividends"
+    },
+    "https://dps.psx.com.pk/download/document/277056.pdf": {
+     "status": "OK (read by OCR)",
+     "period_kind": "nine months",
+     "period_end": "2026-03-31",
+     "statements": {
+      "Unconsolidated": {
+       "Revenue": {
+        "cur_q": 119.60040699999999,
+        "prev_q": 153.03061399999999,
+        "cur_cum": 469.99701999999996,
+        "prev_cum": 405.16824199999996
+       },
+       "Gross profit": {
+        "cur_q": 5.661382,
+        "prev_q": 5.92253,
+        "cur_cum": 13.203436,
+        "prev_cum": 12.848343999999999
+       },
+       "Operating profit": {
+        "cur_q": -2.74119,
+        "prev_q": -3.4945109999999997,
+        "cur_cum": -19.203678,
+        "prev_cum": -16.134898
+       },
+       "Other income": {
+        "cur_q": null,
+        "prev_q": null,
+        "cur_cum": 0.055171,
+        "prev_cum": 0.055171
+       },
+       "Taxation": {
+        "cur_q": -1.495005,
+        "prev_q": -1.912883,
+        "cur_cum": -5.874963,
+        "prev_cum": -5.064603
+       },
+       "PBT": {
+        "cur_q": -4.483541,
+        "prev_q": -6.184070999999999,
+        "cur_cum": -26.349804,
+        "prev_cum": -23.475503999999997
+       },
+       "PAT": {
+        "cur_q": -4.483541,
+        "prev_q": -6.184070999999999,
+        "cur_cum": -26.349804,
+        "prev_cum": -3.475504
+       },
+       "EPS": {
+        "cur_q": -0.03,
+        "prev_q": -0.05,
+        "cur_cum": -0.19,
+        "prev_cum": -0.17
+       }
+      }
+     },
+     "layouts": {
+      "Unconsolidated": "cum_only"
+     },
+     "dividends": [],
+     "bonus": [],
+     "source": "report-OCR",
+     "review_head": "DIRECTORS\u2019 REPORT",
+     "review_points": [
+      "During the period under review, sales revenue increased; however, due to a corresponding rise in the cost of sales, gross profit stood at Rs. 13.203 million, reflecting a modest increase of 3% over the corresponding period.",
+      "Operating expenses increased by 12%, primarily due to higher depreciation on newly capitalized assets.",
+      "Encouragingly, finance costs decreased by 45%, driven by the Company\u2019s continued efforts to reduce its long-term borrowings.",
+      "These investments are expected to improve production efficiency and reduce operating costs in future periods.",
+      "This proposed conversion is expected to strengthen the Company's equity base, improve its capital structure, and enhance stakeholders\u2019 confidence. - The Company has fully repaid the principal amounts of financing obtained from National Bank of Pakistan and Bank of Punjab and is currently negotiating with these banks for concession in respect of related mark-up / cost of funds."
+     ],
+     "current_dividend": null,
+     "reasons": [],
+     "one_offs": [],
+     "explain": [
+      {
+       "text": "During the period under review, sales revenue increased; however, due to a corresponding rise in the cost of sales, gross profit stood at Rs. 13.203 million, reflecting a modest increase of 3% over the corresponding period.",
+       "dir": "up",
+       "score": 9.0,
+       "pos": 1
+      },
+      {
+       "text": "Encouragingly, finance costs decreased by 45%, driven by the Company\u2019s continued efforts to reduce its long-term borrowings.",
+       "dir": "down",
+       "score": 3.5,
+       "pos": 3
+      }
+     ],
+     "div_events": [],
+     "div_v": 6,
+     "diag": {
+      "pages": 11,
+      "chars": 10,
+      "has_director_word": false
+     },
+     "attempts": 1,
+     "url": "https://dps.psx.com.pk/download/document/277056.pdf",
+     "title": "Transmission of Quarterly Report for the Period Ended March 31, 2026",
+     "type": "report",
+     "date": "2026-05-12",
+     "role": "earlier-report"
     }
    },
    "review_url": "https://dps.psx.com.pk/download/document/287939.pdf",
@@ -68519,7 +68818,7 @@
    "review_title": "Transmission of Quarterly Report for the Period Ended September 30, 2026",
    "review_date": "2026-09-30",
    "latest_result_url": "https://dps.psx.com.pk/download/document/287939.pdf",
-   "updated": "2026-12-17T11:54",
+   "updated": "2026-12-17T13:43",
    "error": null,
    "equity": {
     "shares": 172352500.0,
@@ -68959,114 +69258,6 @@
  ],
  "runs": [
   {
-   "start": "2026-12-15T22:17:44",
-   "ok": 0,
-   "failed": [
-    "ABL",
-    "ABOT",
-    "AGP",
-    "AHCL",
-    "AICL",
-    "AIRLINK",
-    "AKBL",
-    "APL",
-    "ATLH",
-    "ATRL",
-    "BAFL",
-    "BAHL",
-    "BML",
-    "BNWM",
-    "BOP",
-    "BWCL",
-    "CHCC",
-    "CNERGY",
-    "COLG",
-    "CPHL",
-    "DCR",
-    "DGKC",
-    "EFERT",
-    "ENGROH",
-    "FABL",
-    "FATIMA",
-    "FCCL",
-    "FFC",
-    "FFL",
-    "FHAM",
-    "GADT",
-    "GAL",
-    "GHGL",
-    "GHNI",
-    "GLAXO",
-    "HALEON",
-    "HBL",
-    "HCAR",
-    "HGFA",
-    "HINOON",
-    "HMB",
-    "HUBC",
-    "IBFL",
-    "ILP",
-    "IMAGE",
-    "INDU",
-    "INIL",
-    "ISL",
-    "JDWS",
-    "JVDC",
-    "KAPCO",
-    "KEL",
-    "KOHC",
-    "KTML",
-    "LCI",
-    "LUCK",
-    "MARI",
-    "MCB",
-    "MEBL",
-    "MLCF",
-    "MTL",
-    "MUREB",
-    "NATF",
-    "NBP",
-    "NCPL",
-    "NESTLE",
-    "NML",
-    "NOVENTRA",
-    "NPL",
-    "OGDC",
-    "PAEL",
-    "PAKT",
-    "PGLC",
-    "PIBTL",
-    "PIOC",
-    "PKGS",
-    "POL",
-    "POWER",
-    "PPL",
-    "PSEL",
-    "PSO",
-    "PSX",
-    "PTC",
-    "SAZEW",
-    "SCBPL",
-    "SEARL",
-    "SHFA",
-    "SNGP",
-    "SRVI",
-    "SSGC",
-    "SSOM",
-    "SYS",
-    "TGL",
-    "THALL",
-    "THCCL",
-    "TPLRF1",
-    "TRG",
-    "UBL",
-    "UPFL",
-    "YOUW"
-   ],
-   "note": "Constituents not refreshed (GET https://dps.psx.com.pk/indices/KSE100 failed: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))); used saved list of 100.",
-   "end": "2026-12-15T22:38:44"
-  },
-  {
    "start": "2026-12-16T09:39:21",
    "ok": 100,
    "failed": [],
@@ -69278,6 +69469,13 @@
    "failed": [],
    "note": "",
    "end": "2026-12-17T12:45:10"
+  },
+  {
+   "start": "2026-12-17T12:45:57",
+   "ok": 100,
+   "failed": [],
+   "note": "",
+   "end": "2026-12-17T13:43:33"
   }
  ]
 }
