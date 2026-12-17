@@ -1,8 +1,0 @@
-name: One-off AI endpoint check
-on: workflow_dispatch
-jobs:
-  p:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - run: bash tools/probe_ai.sh

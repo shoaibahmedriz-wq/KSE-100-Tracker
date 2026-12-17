@@ -542,6 +542,8 @@ body.news-open.as-open #asPane{right:402px} @media (max-width:1559px){ body.news
 #asFab .aib{position:absolute;top:-8px;right:-6px;font-style:normal;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:10px;background:#fff;color:#862878;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:nowrap}
 #asFab .aib:empty{display:none} #asFab .aib.ld{animation:pulse 1.6s infinite} #asFab{position:fixed}
 .asmsg.asaiv{border-left:3px solid #b02868;background:linear-gradient(120deg,color-mix(in srgb,#da2862 7%,var(--surface-2)),var(--surface-2))}
+#asWake.on{background:linear-gradient(135deg,#da2862,#862878)!important;color:#fff;border-radius:8px}
+#asFab.wake::after{content:"🎙";position:absolute;left:-8px;top:-8px;width:22px;height:22px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.25);animation:pulse 2s infinite}
 .asdet{margin-top:8px} .asdet summary{cursor:pointer;font-size:12px;color:var(--ink-2);font-weight:600}
 .asmsg.bot .aslist li{margin:4px 0;line-height:1.5}
 .asai{border:1px solid color-mix(in srgb,#b02868 40%,var(--line));border-radius:12px;padding:10px 12px;background:linear-gradient(120deg,color-mix(in srgb,#da2862 9%,var(--surface)),color-mix(in srgb,#862878 7%,var(--surface)));display:flex;flex-direction:column;gap:8px}
@@ -792,7 +794,7 @@ async function load(){
   if(all==="timeout") pricesP.then(()=>{ if(opened){ lockUI(); route(); applyTheme(); toast("Prices loaded"); } });
   S.readyMs=Math.round(performance.now()-T0);
   splash("Ready"); splashDone();
-  setTimeout(()=>{ if(window.requestIdleCallback) requestIdleCallback(()=>aiAutoStart(), {timeout:2000}); else aiAutoStart(); }, 800);
+  // the AI model loads when you head for the chat (hover / open), so browsing the portal stays smooth
 }
 // new results published while the page is open: load them and redraw in place, no reload needed
 async function refreshData(){
@@ -1551,7 +1553,9 @@ function aiSpeedCheck(chars, ms){
     if(tps<5 && !localStorage.getItem("kse100.slowTip")){ localStorage.setItem("kse100.slowTip","1"); asAdd("bot", say(`<span class="small muted">Tip: this computer runs the best-quality model at about ${fmt(tps,0)} words/s. If you'd prefer quicker analyst views, choose <b>Fast</b> in ⚙ Settings — the instant answer above always comes first either way.</span>`)); }
   }catch(e){}
 }
+function throttled(fn, ms=120){ let last=0, t=null, v; const f=x=>{ v=x; const now=performance.now(); if(now-last>=ms){ last=now; fn(v); } else { clearTimeout(t); t=setTimeout(()=>{ last=performance.now(); fn(v); }, ms-(now-last)); } }; f.cancel=()=>clearTimeout(t); return f; }
 async function asLocalAI(q, found, onText, onProgress){
+  onText=throttled(onText);
   for(const r of asFindCos(q).slice(0,3)) if(!S.cache[r.sym]) { try{ await getCo(r.sym); }catch(e){} }
   if(!NEWS.data) { try{ await loadNews(); }catch(e){} }
   const engine=await localAI(onProgress);
@@ -1562,7 +1566,7 @@ async function asLocalAI(q, found, onText, onProgress){
   try{
     const stream=await engine.chat.completions.create({messages:msgs, stream:true, temperature:0.2, max_tokens:230});
     for await (const ch of stream){ const t=ch.choices?.[0]?.delta?.content||""; if(t){ if(!tFirst) tFirst=performance.now(); out+=t; onText(out); } }
-  } finally { LAI.busy=false; }
+  } finally { LAI.busy=false; onText.cancel&&onText.cancel(); }
   aiSpeedCheck(out.length, tFirst?performance.now()-tFirst:0);
   out=out.replace(/<think>[\s\S]*?<\/think>/g,"").trim();
   AS.hist.push({role:"user",content:q},{role:"assistant",content:out}); AS.hist=AS.hist.slice(-6);
@@ -1748,7 +1752,7 @@ function asHelpHtml(){
   const ex=["How did OGDC do?","Compare HBL and MCB","Why did NBP's profit fall?","Lucky Cement dividend","Top gainers today","Most active stocks","Biggest profit increases in banks","Highest dividend yield","Gold price","How are Asian markets?","Dollar rate","News about IMF","How is the market today?","Open UBL financials","Switch to dark theme","Show the market page"];
   return `<div>Ask about any KSE-100 company, sector, today's market, news or world markets. Try:</div><div class="aschips">${ex.slice(0,6).map(e=>`<button data-ask="${esc(e)}">${esc(e)}</button>`).join("")}</div>
     <details class="asdet"><summary>More examples</summary><div class="aschips">${ex.slice(6).map(e=>`<button data-ask="${esc(e)}">${esc(e)}</button>`).join("")}</div></details>
-    <div class="small muted" style="margin-top:8px">🎤 Tap the mic and speak · 🔊 reads answers aloud · ⤢ larger reading view · ⚙ voice language and AI model.</div>`;
+    <div class="small muted" style="margin-top:8px">🎙 Turn on voice activation and just say <b>"Hey Edge"</b> · 🎤 tap to speak once · 🔊 reads answers aloud · ⤢ larger reading view.</div>`;
 }
 
 /* ---------- smart answers (Claude, with your own API key) ---------- */
@@ -1785,6 +1789,7 @@ Money figures in the data are in Rs million unless stated: write them as Rs 1.2b
 Write in clear prose with short paragraphs; use a few bullets or one small markdown table only when it truly helps (comparisons, lists). Keep it under ~250 words unless the user asks for more detail. No preamble, no restating the question.
 Do not tell the user to buy or sell. If asked what to do, set out the case for and against from the data and say the decision is theirs. Reply in the language the user writes in (English or Urdu).`;
 async function asClaude(q, onText){
+  onText=throttled(onText);
   for(const r of asFindCos(q).slice(0,4)) if(!S.cache[r.sym]) { try{ await getCo(r.sym); }catch(e){} }
   if(PRIVATE()&&!MKT.data) { try{ await loadMkt(); }catch(e){} }
   if(!NEWS.data) { try{ await loadNews(); }catch(e){} }
@@ -1797,6 +1802,7 @@ async function asClaude(q, onText){
   for(;;){ const {done,value}=await rd.read(); if(done) break; buf+=dec.decode(value,{stream:true});
     let i; while((i=buf.indexOf("\n"))>=0){ const line=buf.slice(0,i).trim(); buf=buf.slice(i+1);
       if(!line.startsWith("data:")) continue; try{ const ev=JSON.parse(line.slice(5)); if(ev.type==="content_block_delta"&&ev.delta?.text){ out+=ev.delta.text; onText(out); } }catch(e){} } }
+  onText.cancel&&onText.cancel();
   AS.hist.push({role:"user",content:q},{role:"assistant",content:out}); AS.hist=AS.hist.slice(-8);
   return out;
 }
@@ -1821,19 +1827,71 @@ function asSpeak(text){
   speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text.replace(/\bRs\b/g,"rupees").replace(/(\d)bn\b/g,"$1 billion").replace(/(\d)m\b/g,"$1 million").slice(0,900));
   const vs=speechSynthesis.getVoices(), lang=AS.lang.startsWith("ur")?"ur":"en";
   u.voice=vs.find(v=>v.lang.replace("_","-").startsWith(AS.lang))||vs.find(v=>v.lang.startsWith(lang)&&/female|zira|samantha|google/i.test(v.name))||vs.find(v=>v.lang.startsWith(lang))||null;
-  u.lang=u.voice?u.voice.lang:AS.lang; u.rate=1.02; speechSynthesis.speak(u);
+  u.lang=u.voice?u.voice.lang:AS.lang; u.rate=1.02;
+  if(WAKE.on){ wakeStop(); u.onend=()=>setTimeout(wakeStart,400); }
+  speechSynthesis.speak(u);
 }
 function asListen(){
   if(!SR){ asAdd("bot", say("Voice input works in Chrome, Edge and Safari. This browser doesn't support it — you can still type.")); return; }
   if(AS.listening){ AS.rec&&AS.rec.stop(); return; }
+  if(WAKE.rec) wakeStop();
   const rec=new SR(); AS.rec=rec; rec.lang=AS.lang; rec.interimResults=true; rec.maxAlternatives=1; rec.continuous=false;
   const inp=$("#asIn"); let final="";
   rec.onstart=()=>{ AS.listening=true; $("#asMic").classList.add("on"); inp.placeholder="Listening… speak now"; window.speechSynthesis&&speechSynthesis.cancel(); };
   rec.onresult=e=>{ let t=""; for(let i=e.resultIndex;i<e.results.length;i++){ t+=e.results[i][0].transcript; if(e.results[i].isFinal) final+=e.results[i][0].transcript; } inp.value=final||t; };
   rec.onerror=e=>{ if(e.error==="not-allowed") asAdd("bot", say("The microphone is blocked. Allow microphone access for this site in your browser (the icon in the address bar), then try again.")); else if(e.error!=="no-speech"&&e.error!=="aborted") asAdd("bot", say("Voice input stopped ("+esc(e.error)+"). Please try again.")); };
-  rec.onend=()=>{ AS.listening=false; $("#asMic")?.classList.remove("on"); if(inp) inp.placeholder="Ask anything, or tap 🎤"; const t=(final||inp.value).trim(); if(t){ const was=AS.speak; AS.speak=AS.speak||AS.voiceReply; asAsk(t, true).finally(()=>{ AS.speak=was; }); } };
+  rec.onend=()=>{ AS.listening=false; $("#asMic")?.classList.remove("on"); if(inp) inp.placeholder=WAKE.on?'Ask anything, or say "Hey Edge"':"Ask anything, or tap 🎤"; const t=(final||inp.value).trim(); const after=AS.afterListen; AS.afterListen=null;
+    if(t){ const was=AS.speak; AS.speak=AS.speak||AS.voiceReply; asAsk(t, true).finally(()=>{ AS.speak=was; after&&after(); }); } else after&&after(); };
   try{ rec.start(); }catch(e){}
 }
+
+/* ---------- voice activation: say "Hey Edge" ---------- */
+const WAKE = { on:(()=>{ try{ return localStorage.getItem("kse100.wake")==="1"; }catch(e){ return false; } })(), rec:null, paused:false, restartT:null };
+const WAKE_RX = /\b(?:hey|hi|hello|ok|okay|hay|a)[\s,]+(?:edge|edges|ej|age|edgy|hedge|ech)\b|\bforward edge\b/i;
+function wakeIndicator(){
+  const f=$("#asFab"), h=$("#asWake");
+  if(f) f.classList.toggle("wake", WAKE.on && !!WAKE.rec);
+  if(h){ h.classList.toggle("on", WAKE.on); h.title = WAKE.on ? 'Voice activation is on — say "Hey Edge" (click to turn off)' : 'Turn on voice activation — then just say "Hey Edge"'; }
+}
+function wakeStop(){ clearTimeout(WAKE.restartT); if(WAKE.rec){ const r=WAKE.rec; WAKE.rec=null; try{ r.onend=null; r.abort(); }catch(e){} } wakeIndicator(); }
+function wakeStart(){
+  if(!WAKE.on||!SR||WAKE.rec||AS.listening||document.hidden) return;
+  const rec=new SR(); rec.lang=AS.lang; rec.continuous=true; rec.interimResults=true; WAKE.rec=rec;
+  let fired=false;
+  rec.onresult=e=>{
+    if(fired) return;
+    let all=""; for(let i=0;i<e.results.length;i++) all+=e.results[i][0].transcript+" ";
+    const m=all.match(WAKE_RX); if(!m) return;
+    const after=all.slice(m.index+m[0].length).replace(/^[\s,.!?]+/,"").trim();
+    const last=e.results[e.results.length-1];
+    if(after.split(/\s+/).filter(Boolean).length>=2 && last.isFinal){       // "Hey Edge, how did OGDC do?" in one breath
+      fired=true; wakeStop(); wakeHeard(after);
+    } else if(!after && last.isFinal){                                     // just "Hey Edge": listen for the question
+      fired=true; wakeStop(); wakeHeard("");
+    }
+  };
+  rec.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed"){ WAKE.on=false; try{localStorage.setItem("kse100.wake","0");}catch(x){} wakeIndicator();
+      asAdd("bot", say("Voice activation needs microphone access. Allow the microphone for this site (icon in the address bar), then turn it on again.")); } };
+  rec.onend=()=>{ if(WAKE.rec===rec){ WAKE.rec=null; WAKE.restartT=setTimeout(wakeStart, 400); } wakeIndicator(); };   // the browser ends long sessions: keep listening
+  try{ rec.start(); }catch(e){ WAKE.rec=null; }
+  wakeIndicator();
+}
+function wakeChime(){ try{ const a=new (window.AudioContext||window.webkitAudioContext)(), o=a.createOscillator(), g=a.createGain(); o.type="sine"; o.frequency.setValueAtTime(660,a.currentTime); o.frequency.linearRampToValueAtTime(990,a.currentTime+.12);
+  g.gain.setValueAtTime(.0001,a.currentTime); g.gain.exponentialRampToValueAtTime(.18,a.currentTime+.02); g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.25); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+.26); }catch(e){} }
+function wakeHeard(question){
+  wakeChime(); if(!AS.open) asToggle(true);
+  const was=AS.speak; AS.speak=AS.voiceReply!==false||AS.speak;
+  const done=()=>{ AS.speak=was; setTimeout(wakeStart, 600); };
+  if(question){ asAsk(question, true).finally(done); }
+  else { AS.afterListen=done; asListen(); }
+}
+function wakeToggle(){
+  WAKE.on=!WAKE.on; try{ localStorage.setItem("kse100.wake",WAKE.on?"1":"0"); }catch(e){}
+  if(WAKE.on){ if(!SR){ WAKE.on=false; asAdd("bot", say("Voice activation works in Chrome or Edge.")); wakeIndicator(); return; }
+    wakeStart(); asAdd("bot", say(`🎙 <b>Voice activation is on.</b> Just say <b>"Hey Edge"</b> followed by your question — for example <i>"Hey Edge, how is the market today?"</i> — or say "Hey Edge", wait for the chime, then ask. It listens while this page is open; your browser shows a microphone icon while it does.`)); }
+  else { wakeStop(); asAdd("bot", say("Voice activation is off.")); }
+}
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) wakeStop(); else if(WAKE.on) setTimeout(wakeStart, 500); });
 
 /* ---------- chat panel ---------- */
 function asAdd(who, a){
@@ -1943,15 +2001,18 @@ function asInit(){
   const fab=document.createElement("button"); fab.id="asFab"; fab.title="Ask Forward Edge (press A)"; fab.innerHTML=`<span>💬</span><b>Ask</b>`; document.body.appendChild(fab);
   const p=document.createElement("section"); p.id="asPane"; p.setAttribute("aria-label","Ask Forward Edge");
   p.innerHTML=`<div class="ashd"><div><b>Ask Forward Edge</b><span id="asMode" class="asmode"></span></div><div class="asbtns">
-      <button id="asBig" title="Larger reading view">⤢</button><button id="asSpk" title="Speak answers aloud">${AS.speak?"🔊":"🔈"}</button><button id="asCfg" title="Settings">⚙</button><button id="asClr" title="Clear chat">🧹</button><button id="asX" title="Close">✕</button></div></div>
+      <button id="asWake" title="Turn on voice activation — then just say &quot;Hey Edge&quot;">🎙</button><button id="asBig" title="Larger reading view">⤢</button><button id="asSpk" title="Speak answers aloud">${AS.speak?"🔊":"🔈"}</button><button id="asCfg" title="Settings">⚙</button><button id="asClr" title="Clear chat">🧹</button><button id="asX" title="Close">✕</button></div></div>
     <div id="asSet" class="asset" hidden></div>
     <div id="asMsgs" class="asmsgs" aria-live="polite"></div>
     <form id="asForm" class="asform"><button type="button" id="asMic" title="${SR?"Speak your question":"Voice input not supported in this browser"}" ${SR?"":"disabled"}>🎤</button>
       <input id="asIn" placeholder="Ask anything, or tap 🎤" autocomplete="off"><button class="btn primary" id="asGo">➤</button></form>`;
   document.body.appendChild(p); asModeTag();
   fab.onclick=()=>asToggle(); $("#asX").onclick=()=>asToggle(false);
+  fab.addEventListener("mouseenter", ()=>aiAutoStart(), {once:true});
   $("#asForm").onsubmit=e=>{ e.preventDefault(); asAsk($("#asIn").value); };
-  $("#asMic").onclick=asListen; $("#asCfg").onclick=asSettings;
+  $("#asMic").onclick=()=>{ wakeStop(); AS.afterListen=()=>setTimeout(wakeStart,600); asListen(); }; $("#asCfg").onclick=asSettings;
+  $("#asWake").onclick=wakeToggle; if(!SR) $("#asWake").style.display="none";
+  if(WAKE.on) setTimeout(wakeStart, 1500); wakeIndicator();
   const big=on=>{ document.body.classList.toggle("as-big",on); $("#asBig").textContent=on?"⤡":"⤢"; $("#asBig").title=on?"Smaller view":"Larger reading view"; try{localStorage.setItem("kse100.asBig",on?"1":"0");}catch(e){} };
   try{ if(localStorage.getItem("kse100.asBig")==="1") big(true); }catch(e){}
   $("#asBig").onclick=()=>big(!document.body.classList.contains("as-big"));
@@ -2052,7 +2113,7 @@ function newsHover(x){
     ${x.d?`<div class="hvd"><span class="hvlab">Publisher's summary</span>${esc(x.d)}</div>`:""}
     ${hits.length?`<div class="hvd"><span class="hvlab">Why it matters for the PSX</span>${hits.slice(0,2).map(h=>`<b>${esc(h.what)}:</b> ${esc(h.eff)}`).join("<br>")}</div>`:""}
     ${syms.length?`<div class="hvd"><span class="hvlab">${x.syms&&x.syms.length?"Companies named / likely affected":"Shares likely affected"}</span>${stockChips(syms)}</div>`:""}
-    <div class="hvd hvai" id="hvAi">${HOV.ai[x.u]?`<span class="hvlab">✨ AI take</span>${esc(HOV.ai[x.u])}`:LAI.ready?'<span class="small muted">✨ AI take coming…</span>':""}</div>
+    <div class="hvd hvai" id="hvAi">${HOV.ai[x.u]?`<span class="hvlab">✨ AI take</span>${esc(HOV.ai[x.u])}`:""}</div>
     <div class="hvfoot">Click to read the full story on ${esc(x.s)}</div>`;
 }
 async function newsAI(x){
@@ -2082,7 +2143,7 @@ document.addEventListener("mouseover", e=>{
   const el=n||m; if(!el||el===HOV.el) return;
   clearTimeout(HOV.t); clearTimeout(HOV.hide);
   HOV.t=setTimeout(()=>{
-    if(n){ const x=(NEWS.data?.items||[]).find(i=>i.u===n.getAttribute("href")); if(!x) return; HOV.cur=x.u; hovShow(n, newsHover(x)); if(LAI.ready) setTimeout(()=>{ if(HOV.cur===x.u&&HOV.el===n) newsAI(x); },1100); }
+    if(n){ const x=(NEWS.data?.items||[]).find(i=>i.u===n.getAttribute("href")); if(!x) return; HOV.cur=x.u; hovShow(n, newsHover(x));  }
     else { const r=(MKT.data?.rows||[]).find(i=>i.s===m.dataset.ms) || (m.dataset.ms==="KSE"?MKT._kse:null); if(r) hovShow(m, mktHover(r)); }
   }, 260);
 });
