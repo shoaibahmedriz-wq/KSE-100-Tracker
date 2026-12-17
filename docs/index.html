@@ -541,6 +541,7 @@ body.news-open.as-open #asPane{right:402px} @media (max-width:1559px){ body.news
 
 #asFab .aib{position:absolute;top:-8px;right:-6px;font-style:normal;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:10px;background:#fff;color:#862878;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:nowrap}
 #asFab .aib:empty{display:none} #asFab .aib.ld{animation:pulse 1.6s infinite} #asFab{position:fixed}
+.asmsg.asaiv{border-left:3px solid #b02868;background:linear-gradient(120deg,color-mix(in srgb,#da2862 7%,var(--surface-2)),var(--surface-2))}
 .asdet{margin-top:8px} .asdet summary{cursor:pointer;font-size:12px;color:var(--ink-2);font-weight:600}
 .asmsg.bot .aslist li{margin:4px 0;line-height:1.5}
 .asai{border:1px solid color-mix(in srgb,#b02868 40%,var(--line));border-radius:12px;padding:10px 12px;background:linear-gradient(120deg,color-mix(in srgb,#da2862 9%,var(--surface)),color-mix(in srgb,#862878 7%,var(--surface)));display:flex;flex-direction:column;gap:8px}
@@ -1455,13 +1456,13 @@ function sectorStory(sector){
 /* ---------- free AI on this computer: open-source model in the browser (WebLLM + WebGPU) ---------- */
 const WEBLLM_URL = "https://esm.run/@mlc-ai/web-llm@0.2.89";
 const LOCAL_TIERS = {
-  standard: {label:"Standard — best answers (~2 GB download)", prefer:["Qwen2.5-3B-Instruct-q4f16_1-MLC","Llama-3.2-3B-Instruct-q4f16_1-MLC","Phi-3.5-mini-instruct-q4f16_1-MLC","Qwen2.5-1.5B-Instruct-q4f16_1-MLC"]},
-  light:    {label:"Light — faster, for modest computers (~1 GB)", prefer:["Qwen2.5-1.5B-Instruct-q4f16_1-MLC","Llama-3.2-1B-Instruct-q4f16_1-MLC","Qwen2-1.5B-Instruct-q4f16_1-MLC"]},
-  tiny:     {label:"Tiny — for weak computers / phones (~0.7 GB)", prefer:["Llama-3.2-1B-Instruct-q4f16_1-MLC","Qwen2.5-0.5B-Instruct-q4f16_1-MLC","Qwen2-0.5B-Instruct-q4f16_1-MLC"]} };
+  standard: {label:"Best quality — slower (~2 GB download)", prefer:["Qwen2.5-3B-Instruct-q4f16_1-MLC","Llama-3.2-3B-Instruct-q4f16_1-MLC","Phi-3.5-mini-instruct-q4f16_1-MLC","Qwen2.5-1.5B-Instruct-q4f16_1-MLC"]},
+  light:    {label:"Fast — recommended (~1 GB)", prefer:["Qwen2.5-1.5B-Instruct-q4f16_1-MLC","Llama-3.2-1B-Instruct-q4f16_1-MLC","Qwen2-1.5B-Instruct-q4f16_1-MLC"]},
+  tiny:     {label:"Fastest — for weak computers / phones (~0.7 GB)", prefer:["Llama-3.2-1B-Instruct-q4f16_1-MLC","Qwen2.5-0.5B-Instruct-q4f16_1-MLC","Qwen2-0.5B-Instruct-q4f16_1-MLC"]} };
 const LAI = { engine:null, loading:null, model:null, ready:false, err:null };
 const aiMode = () => { try{ return localStorage.getItem("kse100.aiMode") || "local"; }catch(e){ return "local"; } };
 const isPhone = () => /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || innerWidth<760;
-const aiTier = () => { try{ return localStorage.getItem("kse100.localTier")||"standard"; }catch(e){ return "standard"; } };
+const aiTier = () => { try{ return localStorage.getItem("kse100.localTier")||localStorage.getItem("kse100.autoTier")||"light"; }catch(e){ return "light"; } };
 async function gpuInfo(){
   if(!navigator.gpu) return {ok:false, why:"This browser has no WebGPU. Use the latest Chrome or Edge on a computer."};
   try{ const a=await navigator.gpu.requestAdapter(); if(!a) return {ok:false, why:"No graphics adapter is available to WebGPU on this device (try Chrome or Edge, and make sure hardware acceleration is on)."};
@@ -1486,7 +1487,9 @@ async function localAI(onProgress){
       const worker=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"})),{type:"module"});
       engine=await webllm.CreateWebWorkerMLCEngine(worker, model, {initProgressCallback:onProgress});
     }catch(e){ engine=await webllm.CreateMLCEngine(model, {initProgressCallback:onProgress}); }   // fall back to the page itself
-    LAI.engine=engine; LAI.ready=true; try{ localStorage.setItem("kse100.localReady",model); }catch(e){}
+    LAI.engine=engine;
+    try{ LAI.busy=true; await engine.chat.completions.create({messages:[{role:"user",content:"Hi"}], max_tokens:1}); }catch(e){} finally{ LAI.busy=false; }   // warm-up
+    LAI.ready=true; try{ localStorage.setItem("kse100.localReady",model); }catch(e){}
     return engine;
   })();
   try{ return await LAI.loading; }catch(e){ LAI.err=e.message; LAI.loading=null; throw e; }
@@ -1494,41 +1497,44 @@ async function localAI(onProgress){
 // the slice of portal data that matters for this question (small models have short memories)
 function aiContext(q, found){
   const C=S.data.companies||[], ix=S.data.index||{}, se=ix.season||{}, lv=ix.live||{}, P=PRIVATE(), lq=q.toLowerCase(), L=[];
-  L.push(`Date (Pakistan): ${pktNow().toISOString().slice(0,10)}. Latest results season: ${se.quarter} vs ${se.compare}; ${se.up} of ${se.up+se.down} KSE-100 companies grew profit; combined profit ${money(se.patLy)} -> ${money(se.pat)} (${pctS(se.patGrowth)}). Market mood: ${moodWord(moodScore().t)}.`);
-  if(P&&lv.level) L.push(`KSE-100 index now ${fmt(lv.level,0)} (${lv.change>=0?"+":""}${fmt(lv.change,0)} pts) at ${(S.data.priceAsOf||"").slice(11,16)}.`);
-  if(found) L.push("FACTS FOUND FOR THIS QUESTION:\n"+found.slice(0,2600));
-  const cos=asFindCos(q).slice(0,3);
-  for(const r of cos){ const p=r.psx||{}, d=S.cache[r.sym], Q=d&&d.quarterly, A=d&&d.fund&&d.fund.annual;
-    L.push(`${r.sym} (${r.name}, ${r.sector}): ${p.latest} sales ${money(p.sales)} (year before ${money(p.salesLY)}), profit ${money(p.pat)} (year before ${money(p.patLY)}, previous quarter ${money(p.patPQ)}), EPS ${p.eps}; rank ${r.rank||"-"} of ${r.rankOf||"-"}${r.sectorRank?`, #${r.sectorRank} in sector`:""}; dividends last 12m Rs ${r.div?.ttm??"-"}${P&&r.price!=null?`; price Rs ${fmt(r.price,2)} (${pctS(r.dayChg)} today)${r.div?.yield?`, dividend yield ${fmt(r.div.yield*100,1)}%`:""}${d&&d.fund&&d.fund.ttmEps>0?`, P/E ${fmt(r.price/d.fund.ttmEps,1)}`:""}`:""}.`
-      +(Q?` Quarterly profit: ${Q.periods.map((x,i)=>`${Q.months?.[i]||x} ${money(Q.pat[i])}`).join(", ")}.`:"")
-      +(A&&A.length?` Yearly profit: ${A.map(a=>`${a.year.split(" ")[0]} ${money(a.pat)}`).join(", ")}.`:"")
-      +(r.driverText?` Driver: ${r.driverText}`:"")+(r.reasonText&&r.reasonText[0]?` Company says: ${cleanQuote(r.reasonText[0]).slice(0,240)}`:"")+(r.oneOff?` One-off: ${(r.oneOffNote||"").slice(0,160)}`:"")); }
+  L.push(`${pktNow().toISOString().slice(0,10)}. ${se.quarter} results: ${se.up}/${se.up+se.down} companies grew profit, total ${pctS(se.patGrowth)}.${P&&lv.level?` KSE-100 ${fmt(lv.level,0)} (${lv.change>=0?"+":""}${fmt(lv.change,0)}).`:""}`);
+  if(found) L.push(found.replace(/\n(Key figures|Side by side|All \d+ companies)[\s\S]*$/,"").slice(0,1100));
+  const cos=asFindCos(q).slice(0,2);
+  for(const r of cos){ const d=S.cache[r.sym], Q=d&&d.quarterly;
+    if(Q) L.push(`${r.sym} quarterly profit: ${Q.periods.slice(-4).map((x,i,a)=>`${Q.months?.[Q.periods.length-a.length+i]||x} ${money(Q.pat[Q.periods.length-a.length+i])}`).join(", ")}.`);
+    if(P&&r.price!=null&&d&&d.fund&&d.fund.ttmEps>0) L.push(`${r.sym} price Rs ${fmt(r.price,2)}, P/E ${fmt(r.price/d.fund.ttmEps,1)}${r.div?.yield?`, yield ${fmt(r.div.yield*100,1)}%`:""}.`); }
   const sec=asFindSector(q);
-  if(!cos.length&&(sec||/\b(which|best|strongest|weakest|top|worst|stocks?|compan|shares?|invest|buy|pick)\b/.test(lq))){
-    const pool=(sec?C.filter(r=>r.sector===sec):C).filter(r=>r.psx&&r.psx.pat!=null).sort((a,b)=>(a.rank||999)-(b.rank||999)).slice(0,sec?14:15);
-    L.push(`${sec?sec+" companies":"Top-ranked KSE-100 companies"} (rank, profit change, dividend${P?", price, P/E":""}): `+pool.map(r=>`${r.sym} #${r.rank||"-"} profit ${profitChgText(r.psx.pat,r.psx.patLY)} to ${money(r.psx.pat)}${r.div?.ttm?`, div Rs ${r.div.ttm}`:""}${P&&r.price!=null?`, Rs ${fmt(r.price,1)}`:""}`).join("; "));
-  }
-  if(!found||!/headline|news/i.test(found)){
-    const words=lq.split(/[^a-z0-9]+/).filter(w=>w.length>3&&!["what","which","when","does","will","about","with","have","that","this","there","their","should","could","would","market","today","price","stock","stocks","company","companies","pakistan"].includes(w));
-    const stop=new Set(["look","looks","strongest","weakest","best","good","hold","better","worse","explain","tell","think","doing","performance","perform","why","much","many","more","most","year","quarter","results","profit","sales"]);
-    const ws=words.filter(w=>!stop.has(w)).map(w=>new RegExp("\\b"+w.replace(/s$/,"")+"s?\\b","i"));
-    const secW=sec?[new RegExp("\\b"+sec.split(/\s+/).slice(-1)[0].replace(/s$/,"").toLowerCase()+"s?\\b","i")]:[];
-    const hits=NEWS.data?NEWS.data.items.filter(x=>cos.some(c=>x.syms.includes(c.sym))||[...ws,...secW].some(rx=>rx.test(x.t))).sort((a,b)=>(b.pk?1:0)-(a.pk?1:0)).slice(0,6):[];
-    if(hits.length) L.push("RELATED HEADLINES: "+hits.map(x=>`${x.t} (${x.s}, ${ago(x.at)})`).join(" | "));
-  }
-  if(P&&MKT.data&&/\b(oil|gold|dollar|rupee|global|world|asia|us |china|commodit|rate|inflation|fed|currency|macro|exchange)\b/.test(lq)&&!(found&&/delayed/.test(found))){
-    const key=["PKR=X","BZ=F","GC=F","^GSPC","^N225","^HSI","DX-Y.NYB","^TNX"]; L.push("WORLD MARKETS: "+MKT.data.rows.filter(r=>key.includes(r.s)).map(r=>`${r.n} ${fmt(r.price,r.d??2)} (${pctS(r.chg)})`).join("; "));
-  }
+  if(!cos.length&&!found&&(sec||/\b(which|best|strongest|weakest|top|worst|stocks?|compan|shares?|invest)\b/.test(lq))){
+    const pool=(sec?C.filter(r=>r.sector===sec):C).filter(r=>r.psx&&r.psx.pat!=null).sort((a,b)=>(a.rank||999)-(b.rank||999)).slice(0,8);
+    L.push(pool.map(r=>`${r.sym} #${r.rank||"-"} profit ${profitChgText(r.psx.pat,r.psx.patLY)} to ${money(r.psx.pat)}`).join("; ")); }
+  if(NEWS.data){ const stop=new Set(["what","which","when","does","will","about","with","have","that","this","should","could","would","market","today","price","stock","stocks","company","companies","pakistan","look","looks","best","good","doing","why","profit","results"]);
+    const ws=lq.split(/[^a-z0-9]+/).filter(w=>w.length>3&&!stop.has(w)).map(w=>new RegExp("\\b"+w.replace(/s$/,"")+"s?\\b","i"));
+    const hits=NEWS.data.items.filter(x=>cos.some(c=>x.syms.includes(c.sym))||ws.some(rx=>rx.test(x.t))).slice(0,3);
+    if(hits.length) L.push("News: "+hits.map(x=>`${x.t} (${x.s})`).join(" | ")); }
   return L.join("\n");
 }
-const LOCAL_SYSTEM = `You are Forward Edge's market analyst for Pakistan's KSE-100. Answer the user's question using ONLY the DATA provided. Write like an analyst briefing an investor: start with a one-sentence answer, then 2-4 short points explaining why with the exact figures (Rs amounts, percentages, quarters), then one line on what to watch if relevant. If the DATA does not contain the answer, say clearly that the portal doesn't have that information. Never invent numbers, companies or news. Do not tell the user to buy or sell; give the facts for and against instead. Keep it under 180 words. Plain text with simple "-" bullets.`;
+const LOCAL_SYSTEM = `You are a stock market analyst for Pakistan's KSE-100. Using ONLY the DATA, answer in under 90 words: one-line verdict, then 2-3 short "-" points with the key figures, then what to watch. If the DATA lacks the answer, say so. Never invent numbers. No buy/sell advice.`;
+function aiSpeedCheck(chars, ms){
+  if(!ms||chars<120) return; const tps=chars/4/(ms/1000);    // ≈ words-pieces per second
+  LAI.tps=tps;
+  try{ if(localStorage.getItem("kse100.localTier")) return;  // the user picked a size: leave it
+    const order=["standard","light","tiny"], cur=aiTier(), i=order.indexOf(cur);
+    if(tps<6 && i<2){ localStorage.setItem("kse100.autoTier",order[i+1]); asAdd("bot", say(`<span class="small muted">This computer runs the AI slowly (${fmt(tps,0)} words/s), so next time it will use the faster, smaller model automatically.</span>`)); }
+  }catch(e){}
+}
 async function asLocalAI(q, found, onText, onProgress){
   for(const r of asFindCos(q).slice(0,3)) if(!S.cache[r.sym]) { try{ await getCo(r.sym); }catch(e){} }
   if(!NEWS.data) { try{ await loadNews(); }catch(e){} }
   const engine=await localAI(onProgress);
-  const msgs=[{role:"system",content:LOCAL_SYSTEM}, ...AS.hist.slice(-4), {role:"user",content:`DATA:\n${aiContext(q, found)}\n\nQUESTION: ${q}`}];
-  const stream=await engine.chat.completions.create({messages:msgs, stream:true, temperature:0.2, max_tokens:420});
-  let out=""; for await (const ch of stream){ const t=ch.choices?.[0]?.delta?.content||""; if(t){ out+=t; onText(out); } }
+  while(LAI.busy) await new Promise(r=>setTimeout(r,80));     // a hover summary may be finishing
+  LAI.busy=true;
+  const msgs=[{role:"system",content:LOCAL_SYSTEM}, ...AS.hist.slice(-2).map(m=>({role:m.role,content:m.content.slice(0,300)})), {role:"user",content:`DATA:\n${aiContext(q, found)}\n\nQUESTION: ${q}`}];
+  let out="", t0=performance.now(), tFirst=0;
+  try{
+    const stream=await engine.chat.completions.create({messages:msgs, stream:true, temperature:0.2, max_tokens:230});
+    for await (const ch of stream){ const t=ch.choices?.[0]?.delta?.content||""; if(t){ if(!tFirst) tFirst=performance.now(); out+=t; onText(out); } }
+  } finally { LAI.busy=false; }
+  aiSpeedCheck(out.length, tFirst?performance.now()-tFirst:0);
   out=out.replace(/<think>[\s\S]*?<\/think>/g,"").trim();
   AS.hist.push({role:"user",content:q},{role:"assistant",content:out}); AS.hist=AS.hist.slice(-6);
   return out;
@@ -1827,14 +1833,15 @@ async function asAnswerAI(q, found){
   const g=await gpuOK();
   if(!g.ok){ if(!AS.gpuWarned){ AS.gpuWarned=true; asAdd("bot", say(`<span class="small muted">Free AI can't run in this browser: ${esc(g.why)} Showing built-in answers instead.</span>`)); } return false; }
   if(!localConsent()){ AS.pending=q; if(!AS.cardShown){ AS.cardShown=true; asAdd("bot", say(aiCard())); } return false; }
-  const el=asAdd("bot", {html:'<span class="astyping"><i></i><i></i><i></i></span>'});
+  if(found){ asAdd("bot", found); }                     // instant answer from the portal's data
+  const el=asAdd("bot", {html:'<div class="asby" style="margin:0 0 4px">✨ Analyst view</div><span class="astyping"><i></i><i></i><i></i></span>'}); el.classList.add("asaiv");
   const prog=p=>{ const pc=Math.round((p.progress||0)*100), cached=/cache/i.test(p.text||""); aiBadge(`AI ${pc}%`,"ld");
     el.innerHTML=`<div class="small"><b>${LAI.ready?"":cached||localStorage.getItem("kse100.localReady")?"Starting the AI model…":"Downloading the AI model (one time)…"}</b></div><div class="asprog"><i style="width:${pc}%"></i></div><div class="small muted">${pc}% · ${esc((p.text||"").replace(/\[.*?\]/g,"").slice(0,90))}</div>`; $("#asMsgs").scrollTop=1e9; };
   try{
-    const txt=await asLocalAI(q, found?htmlText(found.html):"", t=>{ el.innerHTML=mdLite(t)+'<div class="asby">✨ AI is writing…</div>'; $("#asMsgs").scrollTop=1e9; }, prog);
-    aiBadge("✨","ok"); el.innerHTML=mdLite(txt)+`<div class="asby">✨ Free AI on this computer · ${esc((LAI.model||"").replace(/-q4f(16|32)_1-MLC/,"").replace(/-/g," "))}</div>`+(found?`<details class="asdet"><summary>Figures used</summary>${found.html}</details>`:"");
+    const txt=await asLocalAI(q, found?htmlText(found.html):"", t=>{ el.innerHTML='<div class="asby" style="margin:0 0 4px">✨ Analyst view</div>'+mdLite(t); $("#asMsgs").scrollTop=1e9; }, prog);
+    aiBadge("✨","ok"); el.innerHTML='<div class="asby" style="margin:0 0 4px">✨ Analyst view</div>'+mdLite(txt)+`<div class="asby">Free AI on this computer · ${esc((LAI.model||"").replace(/-q4f(16|32)_1-MLC/,"").replace(/-/g," "))}${LAI.tps?` · ${fmt(LAI.tps,0)} words/s`:""}</div>`;
     AS.msgs[AS.msgs.length-1].html=el.innerHTML; asSpeak(txt); return true;
-  }catch(e){ el.innerHTML=`<span class="small">The free AI could not run (${esc(e.message)}). ${found?"Here is the built-in answer:":""}</span>`; if(found){ asAdd("bot", found); asSpeak(found.speech); } return true; }
+  }catch(e){ el.innerHTML=`<span class="small">The AI analyst view isn't available right now (${esc(e.message)}).</span>`; if(found) asSpeak(found.speech); return true; }
 }
 async function asAsk(q, byVoice){
   q=(q||"").trim(); if(!q||AS.busy) return;
@@ -2015,14 +2022,14 @@ function newsHover(x){
     <div class="hvfoot">Click to read the full story on ${esc(x.s)}</div>`;
 }
 async function newsAI(x){
-  if(!LAI.ready||HOV.ai[x.u]||HOV.aiBusy) return; HOV.aiBusy=true;
+  if(!LAI.ready||HOV.ai[x.u]||HOV.aiBusy||LAI.busy||AS.busy) return; HOV.aiBusy=true; LAI.busy=true;
   try{ const eng=LAI.engine, hits=IMPACT.filter(i=>i.rx.test(x.t+" "+(x.d||"")));
     const msgs=[{role:"system",content:"You explain news for an investor in Pakistan's stock market. In at most 2 short sentences, say what this headline means and how it could affect Pakistani shares or the economy. Use only the information given; if the link to Pakistan is weak, say so. No buy or sell advice."},
       {role:"user",content:`Headline: ${x.t}\nSource: ${x.s}\n${x.d?"Summary: "+x.d+"\n":""}${hits.length?"Context: "+hits.map(h=>h.eff).join(" "):""}`}];
-    const st=await eng.chat.completions.create({messages:msgs,stream:true,temperature:0.2,max_tokens:90}); let out="";
+    const st=await eng.chat.completions.create({messages:msgs,stream:true,temperature:0.2,max_tokens:70}); let out="";
     for await (const ch of st){ out+=ch.choices?.[0]?.delta?.content||""; const b=$("#hvAi"); if(b&&HOV.cur===x.u) b.innerHTML=`<span class="hvlab">✨ AI take</span>${esc(out)}`; }
     HOV.ai[x.u]=out.trim();
-  }catch(e){} finally{ HOV.aiBusy=false; }
+  }catch(e){} finally{ HOV.aiBusy=false; LAI.busy=false; }
 }
 function mktHover(r){
   const sp=(r.spark||[]).filter(v=>v!=null), m1=sp.length>1?sp[sp.length-1]/sp[0]-1:null, hi=sp.length?Math.max(...sp):null, lo=sp.length?Math.min(...sp):null;
@@ -2041,7 +2048,7 @@ document.addEventListener("mouseover", e=>{
   const el=n||m; if(!el||el===HOV.el) return;
   clearTimeout(HOV.t); clearTimeout(HOV.hide);
   HOV.t=setTimeout(()=>{
-    if(n){ const x=(NEWS.data?.items||[]).find(i=>i.u===n.getAttribute("href")); if(!x) return; HOV.cur=x.u; hovShow(n, newsHover(x)); if(LAI.ready) setTimeout(()=>{ if(HOV.cur===x.u&&HOV.el===n) newsAI(x); },500); }
+    if(n){ const x=(NEWS.data?.items||[]).find(i=>i.u===n.getAttribute("href")); if(!x) return; HOV.cur=x.u; hovShow(n, newsHover(x)); if(LAI.ready) setTimeout(()=>{ if(HOV.cur===x.u&&HOV.el===n) newsAI(x); },1100); }
     else { const r=(MKT.data?.rows||[]).find(i=>i.s===m.dataset.ms) || (m.dataset.ms==="KSE"?MKT._kse:null); if(r) hovShow(m, mktHover(r)); }
   }, 260);
 });
