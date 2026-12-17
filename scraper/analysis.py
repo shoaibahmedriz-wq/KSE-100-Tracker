@@ -212,8 +212,10 @@ def technicals(eod, index_eod=None, noun="share price", cur="Rs "):
     out["resistance"] = {"value": round(above[0][0], 2), "date": above[0][1]} if above else None
     out["support"] = {"value": round(below[0][0], 2), "date": below[0][1]} if below else None
 
-    # chart series: up to ~2 years, with daily open/high/low and volume for candles
-    k = max(0, len(eod) - 520)
+    out["history"] = long_term(closes, dates)
+    # chart series: the full daily history (PSX closing files go back to early 2014), with open/high/low and
+    # volume for candles; the page groups old days into weekly or monthly candles for long ranges
+    k = 0
     r2 = lambda x: round(x, 2) if x is not None else None
     out["chart"] = {"d": [r["d"] for r in eod[k:]], "c": [round(c, 2) for c in closes[k:]],
                     "o": [r2(r.get("o")) for r in eod[k:]], "h": [r2(r.get("h")) for r in eod[k:]],
@@ -223,6 +225,55 @@ def technicals(eod, index_eod=None, noun="share price", cur="Rs "):
                     "s200": [r2(x) for x in s200[k:]],
                     "rsi": [round(x, 1) if x else None for x in r14[k:]]}
     out["summary"] = tech_summary(out, noun, cur)
+    return out
+
+
+def long_term(closes, dates):
+    """Long-run record from the full daily history: returns over 3/5/10 years and since the first day
+    (with yearly compound rates), all-time high and low, the deepest fall from a peak and calendar-year returns."""
+    n = len(closes)
+    if n < 30:
+        return None
+    last, last_d = closes[-1], dates[-1]
+    out = {"since": dates[0].isoformat(), "sessions": n}
+    rets = {}
+    for key, yrs in (("3Y", 3), ("5Y", 5), ("10Y", 10)):
+        tgt = last_d - dt.timedelta(days=round(365.25 * yrs))
+        if dates[0] > tgt + dt.timedelta(days=10):
+            continue
+        i = max((j for j in range(n) if dates[j] <= tgt), default=0)
+        if closes[i]:
+            r = last / closes[i] - 1
+            rets[key] = {"value": r, "cagr": (last / closes[i]) ** (1 / yrs) - 1, "since": dates[i].isoformat()}
+    yrs_all = (last_d - dates[0]).days / 365.25
+    if closes[0] and yrs_all >= 1:
+        rets["All"] = {"value": last / closes[0] - 1, "cagr": (last / closes[0]) ** (1 / yrs_all) - 1,
+                       "since": dates[0].isoformat()}
+    out["returns"] = rets
+    hi = max(range(n), key=lambda j: closes[j])
+    lo = min(range(n), key=lambda j: closes[j])
+    out["ath"] = {"v": round(closes[hi], 2), "d": dates[hi].isoformat()}
+    out["atl"] = {"v": round(closes[lo], 2), "d": dates[lo].isoformat()}
+    out["fromATH"] = last / closes[hi] - 1 if closes[hi] else None
+    peak, peak_i, dd = closes[0], 0, (0.0, 0, 0)
+    for j in range(1, n):
+        if closes[j] > peak:
+            peak, peak_i = closes[j], j
+        elif peak and closes[j] / peak - 1 < dd[0]:
+            dd = (closes[j] / peak - 1, peak_i, j)
+    if dd[0] < 0:
+        rec = next((dates[j].isoformat() for j in range(dd[2], n) if closes[j] >= closes[dd[1]]), None)
+        out["maxDD"] = {"v": dd[0], "peak": dates[dd[1]].isoformat(), "trough": dates[dd[2]].isoformat(), "recovered": rec}
+    yearly, prev_close = [], None
+    for j in range(n):
+        if j == n - 1 or dates[j + 1].year != dates[j].year:
+            base = prev_close
+            if base is None:                              # first (partial) year: from its first day
+                base = closes[next(i for i in range(n) if dates[i].year == dates[j].year)]
+            yearly.append({"y": dates[j].year, "r": closes[j] / base - 1 if base else None,
+                           "part": prev_close is None or j == n - 1})
+            prev_close = closes[j]
+    out["yearly"] = yearly
     return out
 
 

@@ -1130,105 +1130,204 @@ PRICES_FILE = (_TMP / "kse_prices.json") if VAULT else (ROOT / "data" / "prices.
 _PRICES = None
 
 
+PRICES_ARCHIVE_ENC = PRICES_ENC.with_name("prices_archive.enc")   # older years: sealed once, rewritten only on change
+PRICES_ARCHIVE_FILE = PRICES_FILE.with_name(PRICES_FILE.stem + "_archive.json")
+_ARCHIVE_SIG = None
+
+
+def _archive_cut():
+    """Days before 1 January two years ago live in the archive file."""
+    return f"{_pkt_now().year - 2}-01-01"
+
+
+def _sig(obj):
+    import hashlib
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
 def _load_prices():
-    global _PRICES
+    global _PRICES, _ARCHIVE_SIG
     if _PRICES is None:
+        arch = {}
         try:
             if VAULT:
                 import vault
-                _PRICES = vault.open_sealed(PRICES_ENC.read_text(encoding="utf-8"), os.environ["PORTAL_PASSWORD"]) \
-                    if PRICES_ENC.exists() else {}
+                pw = os.environ["PORTAL_PASSWORD"]
+                _PRICES = vault.open_sealed(PRICES_ENC.read_text(encoding="utf-8"), pw) if PRICES_ENC.exists() else {}
+                if PRICES_ARCHIVE_ENC.exists():
+                    arch = vault.open_sealed(PRICES_ARCHIVE_ENC.read_text(encoding="utf-8"), pw)
             else:
                 _PRICES = json.loads(PRICES_FILE.read_text(encoding="utf-8"))
-        except Exception:
-            _PRICES = {}
+                if PRICES_ARCHIVE_FILE.exists():
+                    arch = json.loads(PRICES_ARCHIVE_FILE.read_text(encoding="utf-8"))
+        except Exception as e:
+            log.warning("Price store unreadable (%s) - starting afresh", e)
+            _PRICES, arch = {}, {}
         _PRICES.setdefault("stocks", {})
         _PRICES.setdefault("index", {})
         _PRICES.setdefault("tried", {})
+        _ARCHIVE_SIG = _sig(arch) if arch else None
+        for sym, rows in (arch.get("stocks") or {}).items():
+            _PRICES["stocks"].setdefault(sym, {}).update(rows)
+        for d, v in (arch.get("index") or {}).items():
+            _PRICES["index"].setdefault(d, v)
     return _PRICES
 
 
+def _split_prices():
+    cut = _archive_cut()
+    recent = {k: v for k, v in _PRICES.items() if k not in ("stocks", "index")}
+    recent["stocks"], recent["index"] = {}, {}
+    arch = {"stocks": {}, "index": {}}
+    for sym, rows in _PRICES["stocks"].items():
+        for d, v in rows.items():
+            (arch if d < cut else recent)["stocks"].setdefault(sym, {})[d] = v
+    for d, v in _PRICES["index"].items():
+        (arch if d < cut else recent)["index"][d] = v
+    return recent, arch
+
+
 def _save_prices():
-    if _PRICES is not None and VAULT:
-        import vault
-        PRICES_ENC.parent.mkdir(parents=True, exist_ok=True)
-        PRICES_ENC.write_text(vault.seal(_PRICES, os.environ["PORTAL_PASSWORD"]), encoding="utf-8")
+    global _ARCHIVE_SIG
+    if _PRICES is None:
         return
-    if _PRICES is not None:
-        PRICES_FILE.parent.mkdir(parents=True, exist_ok=True)
-        tmp = PRICES_FILE.with_suffix(".tmp")
-        tmp.write_text(json.dumps(_PRICES, separators=(",", ":")), encoding="utf-8")
-        os.replace(tmp, PRICES_FILE)
+    recent, arch = _split_prices()
+    changed = bool(arch["stocks"] or arch["index"]) and _sig(arch) != _ARCHIVE_SIG
+    if VAULT:
+        import vault
+        pw = os.environ["PORTAL_PASSWORD"]
+        PRICES_ENC.parent.mkdir(parents=True, exist_ok=True)
+        PRICES_ENC.write_text(vault.seal(recent, pw), encoding="utf-8")
+        if changed:
+            PRICES_ARCHIVE_ENC.write_text(vault.seal(arch, pw), encoding="utf-8")
+            _ARCHIVE_SIG = _sig(arch)
+        return
+    PRICES_FILE.parent.mkdir(parents=True, exist_ok=True)
+    for path, obj, go in ((PRICES_FILE, recent, True), (PRICES_ARCHIVE_FILE, arch, changed)):
+        if go:
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(obj, separators=(",", ":")), encoding="utf-8")
+            os.replace(tmp, path)
+    if changed:
+        _ARCHIVE_SIG = _sig(arch)
+
+
+def _summary_text(data: bytes):
+    """PSX closing files: gzip until mid-2018, ZIP since. Both hold one '|'-separated text file."""
+    import gzip
+    import zipfile
+    if data[:2] == b"\x1f\x8b":
+        return [gzip.decompress(data).decode("latin-1", errors="replace")]
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        return [z.read(n).decode("latin-1", errors="replace") for n in z.namelist()]
 
 
 def parse_market_summary(data: bytes, wanted):
-    """PSX 'Market Summary (Closing)' file (a ZIP holding a '|'-separated text file).
-    Returns {symbol: (close, volume)} for the wanted symbols. Each row is checked: open, high,
-    low and close must be consistent (low <= open, close <= high)."""
-    import zipfile
+    """PSX 'Market Summary (Closing)' file. Layout (same since 2014):
+    date|symbol|sector code|name|open|high|low|close|volume|previous close (LDCP)|...
+    Returns {symbol: (close, volume, open, high, low, ldcp, name)} for the wanted symbols. Each row is checked:
+    open, high, low and close must be consistent. PSX lowers the LDCP on the day a share goes ex-bonus,
+    ex-rights or splits (MARI 16-Sep-2024: LDCP 378.09 against a real close of 3,536.83), which is how
+    capital changes are found."""
     out = {}
-    with zipfile.ZipFile(io.BytesIO(data)) as z:
-        for name in z.namelist():
-            text = z.read(name).decode("latin-1", errors="replace")
-            for line in text.splitlines():
-                f = [x.strip() for x in line.split("|")]
-                if len(f) < 6:
-                    continue
-                sym = next((x for x in f[:3] if x in wanted), None)
-                if not sym or sym in out:
-                    continue
-                # numbers that follow the company name: open, high, low, close, volume, previous close
-                name_i = max((i for i, x in enumerate(f) if re.search(r"[A-Za-z]{3,}", x) and x != sym), default=None)
-                nums = []
-                for x in f[(name_i + 1) if name_i is not None else 1:]:
-                    v = to_num(x) if re.fullmatch(r"-?[\d,]*\.?\d+", x or "") else None
-                    if v is not None:
-                        nums.append(v)
-                if len(nums) < 5:
-                    continue
-                o, h, l, c, vol = nums[:5]
-                if not (l <= c <= h and l <= o <= h and c > 0):
-                    continue
-                out[sym] = (c, vol, o, h, l)
+    for text in _summary_text(data):
+        for line in text.splitlines():
+            f = [x.strip() for x in line.split("|")]
+            if len(f) < 9 or f[1] not in wanted or f[1] in out:
+                continue
+            nums = [to_num(x) if re.fullmatch(r"-?[\d,]*\.?\d+", x or "") else None for x in f[4:10]]
+            if len(nums) < 5 or None in nums[:5]:
+                continue
+            o, h, l, c, vol = nums[:5]
+            ldcp = nums[5] if len(nums) > 5 else None
+            if not (l <= c <= h and l <= o <= h and c > 0):
+                continue
+            out[f[1]] = (c, vol, o, h, l, ldcp, f[3])
     return out
 
 
-PRICE_FMT = "ok2"          # files read with open/high/low as well as close and volume
+PRICE_FMT = "ok3"          # files read with open/high/low, close, volume and capital-change factor
+HISTORY_START = dt.date(2013, 10, 1)   # PSX's daily closing files start around the beginning of 2014
 
 
-def update_price_history(http, symbols, days=740, budget=None):
-    """Fetch missing daily closing files (official PSX downloads) and store daily bars per symbol
-    as [close, volume, open, high, low]."""
+def _cap_factor(sym, d, ldcp, name, P):
+    """Price factor on an ex-bonus / ex-rights / split day: PSX's adjusted previous close over the real one.
+    Ex-dividend days are left alone (charts show actual traded prices apart from share-count changes)."""
+    if not ldcp:
+        return None
+    rows = P["stocks"].get(sym) or {}
+    prev = max((k for k in rows if k < d), default=None)
+    if not prev:
+        return None
+    pc = rows[prev][0]
+    if not pc:
+        return None
+    f = ldcp / pc
+    flagged = bool(re.search(r"X[BR]|SPLIT", name or "", re.I))
+    if abs(f - 1) < 0.005 or (not flagged and abs(f - 1) < 0.2):
+        return None
+    if f <= 0.02 or f > 1.2:                         # nonsense: keep actual prices
+        return None
+    return round(f, 6)
+
+
+def update_price_history(http, symbols, days=None, budget=None):
+    """Fetch missing daily closing files (official PSX downloads, back to early 2014) and store daily bars
+    per symbol as [close, volume, open, high, low] (+ capital-change factor on ex-bonus/rights/split days).
+    Newest days are fetched first, so a partial run still leaves the recent years complete."""
     P = _load_prices()
-    today = dt.datetime.now(dt.timezone(dt.timedelta(hours=5)))
+    today = _pkt_now()
+    start = HISTORY_START if days is None else (today - dt.timedelta(days=days)).date()
     wanted = set(symbols)
-    fetched = 0
-    for back in range(days, -1, -1):
-        d = (today - dt.timedelta(days=back)).date()
-        if d.weekday() >= 5:
-            continue
-        if back == 0 and today.hour < 17:
-            continue                                   # today's file appears after the close
-        key = d.isoformat()
-        t = P["tried"].get(key)
-        if t == PRICE_FMT or (t in ("missing", "empty") and back > 3):
-            continue
-        if budget is not None and fetched >= budget:
-            break
+    fetched, pending = 0, []
+    d = today.date()
+    while d >= start:
+        back = (today.date() - d).days
+        if d.weekday() < 5 and not (back == 0 and today.hour < 17):
+            key = d.isoformat()
+            t = P["tried"].get(key)
+            if not (t == PRICE_FMT or (t in ("missing", "empty") and back > 3)):
+                pending.append(key)
+        d -= dt.timedelta(days=1)
+    more = budget is not None and len(pending) > budget
+    if budget is not None:
+        pending = pending[:budget]
+    got = {}
+    for key in pending:
         try:
             data = http.get(f"{BASE}/download/mkt_summary/{key}.Z", binary=True, tries=2, timeout=40)
             rows = parse_market_summary(data, wanted)
-            for sym, (c, v, o, h, l) in rows.items():
+            got[key] = rows
+            for sym, (c, v, o, h, l, ldcp, name) in rows.items():
                 P["stocks"].setdefault(sym, {})[key] = [c, v, o, h, l]
             P["tried"][key] = PRICE_FMT if rows else "empty"
             fetched += 1
         except Exception as e:
             P["tried"][key] = "missing"                # holiday or not published
             log.debug("summary %s: %s", key, e)
-        if fetched and fetched % 25 == 0:
-            _save_prices()
+        if fetched and fetched % 200 == 0:
+            log.info("Price history: %d of %d daily files read", fetched, len(pending))
+    # capital-change factors need the day before as well, so work them out once everything is in. The oldest
+    # day read in a partial run has no day before it yet: keep its raw values for the next run.
+    edge = P.pop("edge", None) or {}
+    for key, rows in edge.items():
+        got.setdefault(key, {k: tuple(v) for k, v in rows.items()})
+    if more and got:
+        oldest = min(got)
+        P["edge"] = {oldest: {k: list(v) for k, v in got[oldest].items()}}
+    n_adj = 0
+    for key, rows in got.items():
+        for sym, (c, v, o, h, l, ldcp, name) in rows.items():
+            f = _cap_factor(sym, key, ldcp, name, P)
+            if f and key in P["stocks"].get(sym, {}):
+                P["stocks"][sym][key] = P["stocks"][sym][key][:5] + [f]
+                n_adj += 1
+                log.info("  %s %s: bonus/rights/split, prices before scaled by %.4f", sym, key, f)
     _save_prices()
-    log.info("Price history: %d daily files fetched this run", fetched)
+    days_held = len({d for rows in P["stocks"].values() for d in rows})
+    first = min((d for rows in P["stocks"].values() for d in rows), default=None)
+    log.info("Price history: %d daily files fetched this run, %d capital changes; %d sessions held since %s%s",
+             fetched, n_adj, days_held, first, " (more to fetch next run)" if more else "")
 
 
 # --------------------------------------------------------------------------- intraday (live) snapshots
@@ -1445,38 +1544,70 @@ def record_index_level(cons):
     _save_prices()
 
 
-def price_history_for(sym):
+def price_history_for(sym, adjust=True):
+    """Daily bars, oldest first. Prices before a bonus issue, rights issue or split are scaled by PSX's own
+    factor (and volumes the other way) so the chart has no false crash on the ex-date."""
     P = _load_prices()
-    rows = P["stocks"].get(sym) or {}
-    return [{"d": d, "c": v[0], "v": v[1], "o": v[2] if len(v) > 4 else None, "h": v[3] if len(v) > 4 else None,
-             "l": v[4] if len(v) > 4 else None} for d, v in sorted(rows.items())]
+    rows = sorted((P["stocks"].get(sym) or {}).items())
+    out = [{"d": d, "c": v[0], "v": v[1], "o": v[2] if len(v) > 4 else None, "h": v[3] if len(v) > 4 else None,
+            "l": v[4] if len(v) > 4 else None} for d, v in rows]
+    if adjust:
+        k = 1.0
+        for i in range(len(rows) - 1, -1, -1):
+            if k != 1.0:
+                r = out[i]
+                for f in ("c", "o", "h", "l"):
+                    if r[f] is not None:
+                        r[f] = r[f] * k
+                if r["v"]:
+                    r["v"] = r["v"] / k
+            v = rows[i][1]
+            if len(v) > 5 and v[5]:
+                k *= v[5]
+    return out
 
 
 def index_history(cons=None):
-    """KSE-100 daily closes. Real recorded closes where we have them; before that, rebuilt from the
-    constituents' closing prices weighted by their free-float shares (the way the index is built),
-    scaled to meet the real level. Rebuilt days are flagged with "r": True."""
+    """KSE-100 daily closes. Real recorded closes where we have them; before that, rebuilt from today's
+    members' bonus/split-adjusted closing prices weighted by their free-float shares (the way the index is
+    built). Each day's move uses only companies that traded on both days, and the series is chained back
+    from the earliest real close, so a company listing later causes no jump. Rebuilt days carry "r": True.
+    Going back years this tracks today's members, not the index's membership at the time."""
     P = _load_prices()
     real = {d: v for d, v in P["index"].items() if v}
     ff = {c["symbol"]: c.get("free_float_m") for c in (cons or []) if c.get("free_float_m")}
     rebuilt = {}
     if len(ff) >= 80:
-        dates = sorted({d for sym in ff for d in (P["stocks"].get(sym) or {})})
-        for d in dates:
-            tot, have = 0.0, 0
+        adj = {sym: {r["d"]: r["c"] for r in price_history_for(sym)} for sym in ff}
+        dates = sorted({d for m in adj.values() for d in m})
+        tot_ff = sum(ff.values())
+        moves = {}
+        for p_d, d in zip(dates, dates[1:]):
+            a = b = w = 0.0
             for sym, f in ff.items():
-                row = (P["stocks"].get(sym) or {}).get(d)
-                if row:
-                    tot += f * row[0]
-                    have += 1
-            if have >= 0.9 * len(ff):
-                rebuilt[d] = tot * len(ff) / have
-        anchors = [d for d in sorted(real) if d in rebuilt]
-        if anchors:
-            k = real[anchors[-1]] / rebuilt[anchors[-1]]
-            rebuilt = {d: v * k for d, v in rebuilt.items()}
-        else:
-            rebuilt = {}
+                x, y = adj[sym].get(p_d), adj[sym].get(d)
+                if x and y:
+                    a += f * x
+                    b += f * y
+                    w += f
+            if a and w >= 0.5 * tot_ff:              # at least half the free-float weight traded both days
+                moves[d] = b / a
+        anchor = min((d for d in real if d in set(dates)), default=None)
+        if anchor:
+            lvl = real[anchor]
+            i = dates.index(anchor)
+            for j in range(i, 0, -1):                 # walk back from the first real close
+                m = moves.get(dates[j])
+                if not m:
+                    break
+                lvl = lvl / m
+                rebuilt[dates[j - 1]] = lvl
+            lvl = real[anchor]
+            for j in range(i + 1, len(dates)):        # fill any later gaps in the real record
+                d = dates[j]
+                lvl = real.get(d) or (lvl * moves[d] if moves.get(d) else lvl)
+                if d not in real:
+                    rebuilt[d] = lvl
     days = sorted(set(real) | set(rebuilt))
     return [{"d": d, "c": round(real.get(d) or rebuilt[d], 2), "v": 0, "r": d not in real} for d in days]
 
@@ -1669,7 +1800,7 @@ def main(argv=None):
                                                              "at": _pkt_now().isoformat(timespec="minutes")}
                 state["priceAsOf"] = _pkt_now().isoformat(timespec="minutes")
                 record_index_level(cons)
-                update_price_history(http, [c["symbol"] for c in cons])
+                update_price_history(http, [c["symbol"] for c in cons], budget=1800)
                 index_eod = index_history(cons)
                 itech = an.technicals(index_eod, noun="index", cur="") if len(index_eod) >= 30 else None
                 write_chart("KSE100", itech)

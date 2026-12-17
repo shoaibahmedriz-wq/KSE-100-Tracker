@@ -177,7 +177,8 @@ table.parts td{padding:6px 8px;border-bottom:1px solid var(--line)} table.parts{
 .divbar i{position:absolute;top:0;height:100%;border-radius:5px} .divbar:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--ink-2);opacity:.4}
 .livebadge{font-size:12.5px;color:var(--ink-2)} .livebadge.on{color:var(--up);font-weight:600}
 .ctip{position:absolute;display:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 6px 16px rgba(0,0,0,.12);pointer-events:none;min-width:200px}
-.rng{display:flex;gap:6px} .rng .chip2{padding:3px 10px;font-size:12px}
+.rng{display:flex;gap:6px;flex-wrap:wrap}
+.ybars{display:flex;align-items:flex-end;gap:6px;overflow-x:auto;padding:4px 0 2px}.yb{display:flex;flex-direction:column;align-items:center;min-width:34px;font-size:11px}.yb i{display:block;width:18px;border-radius:4px 4px 0 0}.yb b{color:var(--ink-2);font-weight:500;margin-top:3px}.yv{font-size:10.5px;font-variant-numeric:tabular-nums;margin-bottom:2px} .rng .chip2{padding:3px 10px;font-size:12px}
 .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:var(--surface-2);color:var(--ink-2);margin-left:4px;font-weight:600}
 .tag.up{background:var(--up-bg,#e8f5ec);color:var(--up)} .tag.down{background:var(--down-bg,#fdecec);color:var(--down)} .tag.warn{background:#fff4d6;color:#8a6100}
 .fl-up{animation:flup 1.6s ease-out} .fl-dn{animation:fldn 1.6s ease-out} .fl{animation:flnt 1.2s ease-out}
@@ -1570,6 +1571,8 @@ function aiContext(q, found){
   const cos=asFindCos(q).slice(0,2);
   for(const r of cos){ const d=S.cache[r.sym], Q=d&&d.quarterly;
     if(Q) L.push(`${r.sym} quarterly profit: ${Q.periods.slice(-4).map((x,i,a)=>`${Q.months?.[Q.periods.length-a.length+i]||x} ${money(Q.pat[Q.periods.length-a.length+i])}`).join(", ")}.`);
+    const hh=P&&d&&d.tech&&d.tech.history; if(hh&&hh.returns&&/\b(year|years|long|history|histor|since|all.time|ath|record|decade|5y|10y|cagr|perform)/.test(lq)){ const R=hh.returns;
+      L.push(`${r.sym} price record since ${hh.since.slice(0,4)}: ${["3Y","5Y","10Y","All"].filter(k=>R[k]).map(k=>`${k} ${pctS(R[k].value)} (${pctS(R[k].cagr)}/yr)`).join(", ")}; all-time high ${fmt(hh.ath.v,2)} on ${hh.ath.d}, now ${pctS(hh.fromATH)} from it.`); }
     if(P&&r.price!=null&&d&&d.fund&&d.fund.ttmEps>0) L.push(`${r.sym} price Rs ${fmt(r.price,2)}, P/E ${fmt(r.price/d.fund.ttmEps,1)}${r.div?.yield?`, yield ${fmt(r.div.yield*100,1)}%`:""}.`); }
   const sec=asFindSector(q);
   if(!cos.length&&!found&&(sec||/\b(which|best|strongest|weakest|top|worst|stocks?|compan|shares?|invest)\b/.test(lq))){
@@ -2564,19 +2567,31 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) pollLive
 function candleChart(el, c, days, live){
   if(!el) return;
   let n=c.d.length, k=Math.max(0,n-days);
-  const D=c.d.slice(k), O=(c.o||[]).slice(k), Hh=(c.h||[]).slice(k), Lw=(c.l||[]).slice(k), C=c.c.slice(k), V=(c.v||[]).slice(k), M50=(c.s50||[]).slice(k), M200=(c.s200||[]).slice(k);
+  let D=c.d.slice(k), O=(c.o||[]).slice(k), Hh=(c.h||[]).slice(k), Lw=(c.l||[]).slice(k), C=c.c.slice(k), V=(c.v||[]).slice(k), M50=(c.s50||[]).slice(k), M200=(c.s200||[]).slice(k);
   if(live && live.d>D[D.length-1]){ D.push(live.d); O.push(live.o); Hh.push(live.h); Lw.push(live.l); C.push(live.c); V.push(live.v); M50.push(null); M200.push(null); }
+  // long ranges: one candle per week (over ~2.5 years) or per month (over ~6 years), so candles stay readable
+  const per = D.length>1500?"month":D.length>620?"week":"day";
+  if(per!=="day"){
+    const key=d=>{ if(per==="month") return d.slice(0,7); const t=new Date(d+"T00:00:00Z"); t.setUTCDate(t.getUTCDate()-((t.getUTCDay()+6)%7)); return t.toISOString().slice(0,10); };
+    const g={D:[],O:[],H:[],L:[],C:[],V:[],A:[],B:[]}; let cur=null;
+    D.forEach((d,i)=>{ const kk=key(d);
+      if(kk!==cur){ cur=kk; g.D.push(d); g.O.push(O[i]??C[i]); g.H.push(Hh[i]??C[i]); g.L.push(Lw[i]??C[i]); g.C.push(C[i]); g.V.push(V[i]||0); g.A.push(M50[i]); g.B.push(M200[i]); return; }
+      const j=g.D.length-1; g.D[j]=d; g.H[j]=Math.max(g.H[j],Hh[i]??C[i]); g.L[j]=Math.min(g.L[j],Lw[i]??C[i]); g.C[j]=C[i]; g.V[j]+=V[i]||0; g.A[j]=M50[i]; g.B[j]=M200[i]; });
+    D=g.D; O=g.O; Hh=g.H; Lw=g.L; C=g.C; V=g.V; M50=g.A; M200=g.B;
+  }
   n=D.length; if(!n){el.innerHTML="";return;}
+  const per0=k>0?c.c[k-1]:null, spanChg=C.length>1?C[C.length-1]/(per0||(O[0]??C[0]))-1:null;
   const W=Math.max(360,Math.min(1400,el.clientWidth||700)), H=360, L=58, R=12, T=10, PH=250, VH=70, gap=12;
   const hasOHLC = O.some(v=>v!=null);
   const vals=[...C, ...(hasOHLC?[...Hh,...Lw].filter(v=>v!=null):[]), ...M50.filter(v=>v!=null), ...M200.filter(v=>v!=null)];
-  let mn=Math.min(...vals), mx=Math.max(...vals); const pad=(mx-mn)*0.05||1; mn-=pad; mx+=pad;
+  let mn=Math.min(...vals), mx=Math.max(...vals); const pad=(mx-mn)*0.05||1; mn=Math.max(0,mn-pad); mx+=pad;
   const vmax=Math.max(1,...V.map(v=>v||0));
   const bw=(W-L-R)/n, X=i=>L+bw*(i+.5), Y=v=>T+(mx-v)/(mx-mn)*PH, VY=v=>T+PH+gap+VH-(v||0)/vmax*VH;
   const up=i=> (hasOHLC&&O[i]!=null ? C[i]>=O[i] : i===0||C[i]>=C[i-1]);
   const ticks=5, yt=[...Array(ticks+1)].map((_,i)=>mn+(mx-mn)*i/ticks);
-  const months=[]; for(let i=1;i<n;i++) if(D[i].slice(5,7)!==D[i-1].slice(5,7)) months.push(i);
-  const every=Math.ceil(months.length/8)||1;
+  const byYear = (D[n-1].slice(0,4)-D[0].slice(0,4))>=3;
+  const months=[]; for(let i=1;i<n;i++) if(byYear? D[i].slice(0,4)!==D[i-1].slice(0,4) : D[i].slice(5,7)!==D[i-1].slice(5,7)) months.push(i);
+  const every=Math.ceil(months.length/(byYear?13:8))||1;
   const line=(arr,col)=>{let p="";arr.forEach((v,i)=>{if(v!=null)p+=(p?"L":"M")+X(i).toFixed(1)+","+Y(v).toFixed(1);});return p?`<path d="${p}" fill="none" stroke="${col}" stroke-width="1.5" opacity=".85"/>`:"";};
   let body="";
   for(let i=0;i<n;i++){
@@ -2588,9 +2603,10 @@ function candleChart(el, c, days, live){
     body+=`<rect x="${x-w/2}" y="${VY(V[i])}" width="${w}" height="${T+PH+gap+VH-VY(V[i])}" fill="${col}" opacity=".45"/>`;
   }
   if(!hasOHLC) body+=line(C,"var(--series)");
+  const capt=$("#candleCap"); if(capt) capt.innerHTML=`${per==="day"?"Daily":per==="week"?"Weekly":"Monthly"} candles · ${dateTxt(c.d[k])} – ${dateTxt(D[n-1])}${spanChg!=null?` · ${chg(spanChg)} over this period`:""}`;
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">
     ${yt.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="var(--ink-2)">${fmt(v,v<100?1:0)}</text>`).join("")}
-    ${months.filter((_,j)=>j%every===0).map(i=>`<text x="${X(i)}" y="${H-4}" font-size="11" text-anchor="middle" fill="var(--ink-2)">${MON3[+D[i].slice(5,7)-1]} '${D[i].slice(2,4)}</text>`).join("")}
+    ${months.filter((_,j)=>j%every===0).map(i=>`<text x="${X(i)}" y="${H-4}" font-size="11" text-anchor="middle" fill="var(--ink-2)">${byYear?D[i].slice(0,4):`${MON3[+D[i].slice(5,7)-1]} '${D[i].slice(2,4)}`}</text>`).join("")}
     <text x="${L-6}" y="${T+PH+gap+10}" font-size="10" text-anchor="end" fill="var(--ink-2)">${fmtVol(vmax)}</text>
     ${body}${line(M50,"var(--unc)")}${line(M200,"var(--con)")}
     <line id="cx" y1="${T}" y2="${T+PH+gap+VH}" stroke="var(--ink-2)" stroke-dasharray="3,3" opacity="0"/>
@@ -2599,7 +2615,8 @@ function candleChart(el, c, days, live){
   el.querySelector("#chit").onmousemove=e=>{ const r=svg.getBoundingClientRect(), x=(e.clientX-r.left)*W/r.width, i=Math.max(0,Math.min(n-1,Math.floor((x-L)/bw)));
     cx.setAttribute("x1",X(i)); cx.setAttribute("x2",X(i)); cx.setAttribute("opacity",1);
     const ch=i>0?C[i]/C[i-1]-1:null;
-    tip.innerHTML=`<b>${dateTxt(D[i])}${live&&D[i]===live.d?" (today, live)":""}</b><br>${hasOHLC&&O[i]!=null?`Open ${fmt(O[i],2)} · High ${fmt(Hh[i],2)} · Low ${fmt(Lw[i],2)}<br>`:""}Close <b>${fmt(C[i],2)}</b> ${ch!=null?chg(ch):""}<br>Volume ${fmtVol(V[i])}`;
+    const lab=per==="month"?`${MON3[+D[i].slice(5,7)-1]} ${D[i].slice(0,4)} (month)`:per==="week"?`Week to ${dateTxt(D[i])}`:dateTxt(D[i]);
+    tip.innerHTML=`<b>${lab}${live&&D[i]===live.d?" (today, live)":""}</b><br>${hasOHLC&&O[i]!=null?`Open ${fmt(O[i],2)} · High ${fmt(Hh[i],2)} · Low ${fmt(Lw[i],2)}<br>`:""}Close <b>${fmt(C[i],2)}</b> ${ch!=null?chg(ch):""}<br>Volume ${fmtVol(V[i])}`;
     tip.style.display="block"; const px=(X(i)/W)*r.width; tip.style.left=Math.min(r.width-230,Math.max(0,px+12))+"px"; tip.style.top="8px"; };
   el.querySelector("#chit").onmouseleave=()=>{tip.style.display="none"; cx.setAttribute("opacity",0);};
 }
@@ -2645,11 +2662,12 @@ function priceActionCard(d){
     t.dayRange?K("Last session", `${fmt(t.dayRange.l,2)} – ${fmt(t.dayRange.h,2)}`, t.dayRange.pos!=null?`closed ${t.dayRange.pos>0.66?"near the high":t.dayRange.pos<0.34?"near the low":"mid-range"}${t.avgRange20?` · typical range ${fmt(t.avgRange20*100,1)}%`:""}`:""):"",
   ].join("");
   const spikes=(t.volSpikes||[]).map(x=>`<li><div class="nm"><b>${dateTxt(x.d)}</b><span>${fmtVol(x.v)} shares · ${fmt(x.x,1)}× normal</span></div>${chg(x.chg)}</li>`).join("");
-  const ranges=[["1M",22],["3M",66],["6M",130],["1Y",260],["2Y",520]];
-  return `<div class="card" style="margin-bottom:14px"><div class="hd">Price & volume <small>daily candles from PSX closing files${live?" · today's bar is live":""}</small>
+  const ranges=rangeList(t.history);
+  return `<div class="card" style="margin-bottom:14px"><div class="hd">Price & volume <small>PSX closing files${t.history?.since?` since ${dateTxt(t.history.since)}`:""} · adjusted for bonus shares, rights and splits${live?" · today's bar is live":""}</small>
       <span class="rng" style="margin-left:auto">${ranges.map(([k,n])=>`<button class="chip2 ${(S.rng||130)===n?"on":""}" data-rng="${n}">${k}</button>`).join("")}</span></div>
     <div class="bd"><div class="legend"><span style="--c:var(--up)">Up day</span><span style="--c:var(--down)">Down day</span><span style="--c:var(--unc)">50-day average</span><span style="--c:var(--con)">200-day average</span><span style="--c:var(--ink-2)">Volume</span></div>
-      <div class="chart" id="candle" style="position:relative"></div></div></div>
+      <div class="chart" id="candle" style="position:relative"></div><div class="small muted" id="candleCap" style="margin-top:4px"></div></div></div>
+    ${historyCard(t.history, "share")}
     <div class="card" style="margin-bottom:14px"><div class="hd">Today <small id="todayHdr">${live?todayText(live):"updates every minute or two while the market is open"}</small></div><div class="bd"><div id="intra"></div></div></div>
     <div class="card" style="margin-bottom:14px"><div class="hd">Volume and price action <small>from daily closing data</small></div><div class="bd"><div class="kpis">${kpis}</div>
       ${spikes?`<div class="sec" style="margin-top:14px">Unusual volume in the last 3 months <span class="muted small">(at least 2× the previous 20-day average)</span></div><ul class="list">${spikes}</ul>`:""}</div></div>`;
@@ -3034,10 +3052,10 @@ function todayMarket(){
 
 function market(){
   const ix=S.data.index||{}, t=ix.tech, br=ix.breadth||{};
-  $("#app").innerHTML = `<h1>KSE-100 market</h1>${todayMarket()}<p class="lead">${t?`Closing data to ${dateTxt(t.asOf)}. Index history before the recorded closes is rebuilt from the 100 stocks' closing prices weighted by free-float shares, so it can differ slightly from PSX's official figures.`:"The index history builds up daily from the day the private copy was set up; the chart appears after 30 trading sessions."}</p>
+  $("#app").innerHTML = `<h1>KSE-100 market</h1>${todayMarket()}<p class="lead">${t?`Closing data to ${dateTxt(t.asOf)}. Index history before the recorded closes is rebuilt from today's 100 stocks' closing prices (adjusted for bonus issues and splits) weighted by free-float shares. It can differ from PSX's official figures, more so in earlier years when the index's members were different.`:"The index history builds up daily from the day the private copy was set up; the chart appears after 30 trading sessions."}</p>
     ${t?`<div class="card" style="margin-bottom:14px"><div class="bd"><div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline"><span class="idx-level">${fmt(ix.liveLevel??t.close,0)}</span><span class="badge ${t.trend==="Uptrend"?"ok":t.trend==="Downtrend"?"warn":""}">${esc(t.trend||"")}</span></div>${retChips(t)}
-      <div class="legend"><span style="--c:var(--series)">Index</span><span style="--c:var(--unc)">50-day average</span><span style="--c:var(--con)">200-day average</span></div><div class="chart" id="idxChart"></div>
-      <div class="sec">What the chart shows</div><ul class="points">${(t.summary||[]).slice(1,6).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`:""}
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="legend" style="margin:0"><span style="--c:var(--series)">Index</span><span style="--c:var(--unc)">50-day average</span><span style="--c:var(--con)">200-day average</span></div><span class="rng" id="idxRng" style="margin-left:auto"></span></div><div class="chart" id="idxChart"></div>
+      <div class="sec">What the chart shows</div><ul class="points">${(t.summary||[]).slice(1,6).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>${historyCard(t.history,"index")}`:""}
     <div class="cols">
       <div class="card"><div class="hd">Breadth <small>latest session</small></div><div class="bd">
         <div class="bar"><i style="width:${br.total?br.up/br.total*100:0}%;background:var(--up)"></i><i style="width:${br.total?br.flat/br.total*100:0}%;background:var(--line)"></i><i style="width:${br.total?br.down/br.total*100:0}%;background:var(--down)"></i></div>
@@ -3234,9 +3252,39 @@ function techCard(d){
   </div>${DISCLAIMER}</div>`;
 }
 
+
+// chart ranges offered: only those the stored history can fill
+function rangeList(h){
+  const yrs=h&&h.since?(Date.now()-new Date(h.since))/3.156e10:2;
+  return [["1M",22],["3M",66],["6M",130],["1Y",260],["2Y",520],["3Y",780],["5Y",1300],["10Y",2600]].filter(([k,n])=>n<=520||yrs>=n/260*0.95)
+    .concat(yrs>2.2?[["All",99999]]:[]);
+}
+// long-term record from the full PSX history
+function historyCard(h, noun){
+  if(!h||!h.returns) return "";
+  const R=h.returns, cell=(lab,x)=>x?`<div class="kpi"><b>${lab}</b><span>${chg(x.value)}</span><i>${x.cagr!=null?`${pctS(x.cagr)} a year · `:""}since ${dateTxt(x.since)}</i></div>`:"";
+  const yrs=(h.yearly||[]).filter(y=>y.r!=null), mx=Math.max(0.05,...yrs.map(y=>Math.abs(y.r)));
+  const bars=yrs.map(y=>`<div class="yb" title="${y.y}${y.part?" (part year)":""}: ${pctS(y.r)}"><span class="yv" style="color:var(--${y.r>=0?"up":"down"})">${y.r>=0?"+":""}${fmt(y.r*100,0)}%</span><i style="height:${Math.max(2,Math.abs(y.r)/mx*60)}px;background:var(--${y.r>=0?"up":"down"});opacity:${y.part?.55:.9}"></i><b>${String(y.y).slice(2)}${y.part?"*":""}</b></div>`).join("");
+  const dd=h.maxDD;
+  return `<div class="card" style="margin-bottom:14px"><div class="hd">Long-term record <small>${h.sessions.toLocaleString()} trading days since ${dateTxt(h.since)}</small></div><div class="bd">
+    <div class="kpis">${cell("3 years",R["3Y"])}${cell("5 years",R["5Y"])}${cell("10 years",R["10Y"])}${cell("Since "+h.since.slice(0,4),R.All)}
+      <div class="kpi"><b>All-time high</b><span>${fmt(h.ath.v,2)}</span><i>${dateTxt(h.ath.d)} · now ${chg(h.fromATH)}</i></div>
+      <div class="kpi"><b>All-time low</b><span>${fmt(h.atl.v,2)}</span><i>${dateTxt(h.atl.d)}</i></div>
+      ${dd?`<div class="kpi"><b>Deepest fall</b><span>${chg(dd.v)}</span><i>${dateTxt(dd.peak)} → ${dateTxt(dd.trough)} · ${dd.recovered?`recovered ${dateTxt(dd.recovered)}`:"not yet recovered"}</i></div>`:""}</div>
+    ${bars?`<div class="sec" style="margin-top:14px">Year by year <span class="muted small">calendar-year ${noun} price change${yrs.some(y=>y.part)?" · * part year":""}</span></div><div class="ybars">${bars}</div>`:""}
+    <p class="small muted" style="margin:8px 0 0">Price change only (dividends not added). Earlier prices are scaled for bonus issues, rights and splits using PSX's own adjusted previous close, so the record compares like with like.</p></div></div>`;
+}
 async function loadChart(sym, el, name){
   if(!el) return;
-  try{ const c = await getJSON(`charts/${sym}.json`); drawLines(el, c, name); }
+  try{
+    const c = await getJSON(`charts/${sym}.json`);
+    const bar=$("#idxRng"), h=(S.data.index||{}).tech?.history;
+    const draw=()=>{ const n=S.irng||520, k=Math.max(0,c.c.length-n), sl=a=>(a||[]).slice(k);
+      drawLines(el, {d:sl(c.d), c:sl(c.c), s50:sl(c.s50), s200:sl(c.s200), rsi:sl(c.rsi)}, name); };
+    if(bar){ bar.innerHTML=rangeList(h).map(([k,n])=>`<button class="chip2 ${(S.irng||520)===n?"on":""}" data-irng="${n}">${k}</button>`).join("");
+      bar.querySelectorAll("[data-irng]").forEach(b=>b.onclick=()=>{S.irng=+b.dataset.irng; bar.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); draw();}); }
+    draw();
+  }
   catch(e){ el.innerHTML='<div class="muted small">Price chart not available yet.</div>'; }
 }
 
@@ -3250,8 +3298,10 @@ function drawLines(el, c, name){
   const ticks=niceTicks(mn,mx,4);
   let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(name)} with 50 and 200 day averages">`;
   ticks.forEach(t=>{svg+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" font-size="10" text-anchor="end" fill="var(--ink-2)">${fmt(t,t>=1000?0:0)}</text>`;});
-  const months=[]; c.d.forEach((d,i)=>{ if(i===0||d.slice(5,7)!==c.d[i-1].slice(5,7)) months.push(i); });
-  months.filter((_,j)=>months.length<=8||j%2===0).forEach(i=>{ svg+=`<text x="${x(i)}" y="${H-8}" font-size="10" text-anchor="middle" fill="var(--ink-2)">${new Date(c.d[i]).toLocaleDateString("en-GB",{month:"short",year:"2-digit"})}</text>`; });
+  const byYear=(c.d[n-1].slice(0,4)-c.d[0].slice(0,4))>=3;
+  const months=[]; c.d.forEach((d,i)=>{ if(i===0||(byYear?d.slice(0,4)!==c.d[i-1].slice(0,4):d.slice(5,7)!==c.d[i-1].slice(5,7))) months.push(i); });
+  const ev=Math.ceil(months.length/(byYear?13:9))||1;
+  months.filter((_,j)=>j%ev===0).forEach(i=>{ svg+=`<text x="${x(i)}" y="${H-8}" font-size="10" text-anchor="middle" fill="var(--ink-2)">${byYear?c.d[i].slice(0,4):new Date(c.d[i]).toLocaleDateString("en-GB",{month:"short",year:"2-digit"})}</text>`; });
   svg+=`<path d="${path(c.s200)}" fill="none" stroke="var(--con)" stroke-width="1.5"/><path d="${path(c.s50)}" fill="none" stroke="var(--unc)" stroke-width="1.5"/><path d="${path(c.c)}" fill="none" stroke="var(--series)" stroke-width="2"/>`;
   svg+=`<line id="xh" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--ink-2)" stroke-dasharray="3 3" visibility="hidden"/><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" id="hit"/></svg><div class="tip"></div>`;
   el.innerHTML=svg;
