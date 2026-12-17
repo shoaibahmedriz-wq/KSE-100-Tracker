@@ -85,6 +85,8 @@ table.parts td{padding:6px 8px;border-bottom:1px solid var(--line)} table.parts{
 [data-lv]{border-radius:4px;transition:color .3s}
 #idxIntra,#intra{min-height:200px} #candle{min-height:360px}
 .dstat td{text-align:left!important;vertical-align:top} .dstat td:nth-child(2){white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:9px 16px;border-radius:10px;font-size:13px;z-index:80;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);animation:rise .25s ease-out;transition:opacity .6s}
+.toast.gone{opacity:0}
 .livebadge.stale{background:#fff4e0;color:#8a5300;border-color:#f0c27a}
 .lockbtn{margin-left:8px;border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
 .unlock-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50}
@@ -537,6 +539,27 @@ async function load(){
   let pw=null; try{ pw=localStorage.getItem(VAULT_KEY); }catch(e){}
   if(pw && !(await unlock(pw, true))) { try{localStorage.removeItem(VAULT_KEY);}catch(e){} }
 }
+// new results published while the page is open: load them and redraw in place, no reload needed
+async function refreshData(){
+  if(!S.pub) return;
+  try{
+    const r=await fetch("data/summary.json?v="+Date.now()); if(!r.ok) return;
+    const fresh=await r.json(); if(!fresh || fresh.generated===S.pub.generated) return;
+    S.pub=normData(fresh);
+    if(S.pw){ const files=await openVault(S.pw); S.vault=files; S.data=normData(files["summary.json"])||S.pub; if(S.live) applyLive(); }
+    else S.data=S.pub;
+    S.cache={};
+    const busy=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||$(".pal-bg")||$(".unlock-bg");
+    if(!busy){ const y=scrollY; lockUI(); route(); requestAnimationFrame(()=>scrollTo(0,y)); } else lockUI();
+    toast(`New results loaded · updated ${dtTime(S.data.generated)}`);
+  }catch(e){}
+}
+function toast(msg){
+  const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t);
+  setTimeout(()=>t.classList.add("gone"),4000); setTimeout(()=>t.remove(),4800);
+}
+setInterval(refreshData, 10*60*1000);
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ refreshData(); if(S.pw) { pollLive(true); loadMkt(); } loadNews(); } });
 window.addEventListener("hashchange", ()=>{ hidePeek(); route(); });
 document.addEventListener("keydown", e=>{
   if(e.key==="/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); openPalette(); }

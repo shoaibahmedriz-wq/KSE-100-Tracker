@@ -1,0 +1,146 @@
+"""Keeps every part of the portal updating by itself, without relying on GitHub's schedules (which are
+sometimes skipped or delayed).
+
+Runs for ~5.5 hours, then starts a fresh copy of itself, so it is always running:
+  - news headlines and world markets: refreshed every 10 minutes, all day
+  - live prices: makes sure the minute-by-minute price job is running during market hours
+  - results: starts the results check if the hourly one is overdue
+GitHub's own schedules stay in place as a backup that restarts this keeper if the chain is ever broken.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parent.parent
+REPO = os.environ["GITHUB_REPOSITORY"]
+RUN_ID = os.environ.get("GITHUB_RUN_ID", "")
+API = f"https://api.github.com/repos/{REPO}"
+H = {"Authorization": f"Bearer {os.environ['GH_TOKEN']}", "Accept": "application/vnd.github+json"}
+LIFETIME_MIN = int(os.environ.get("KEEPER_MINUTES", "330"))
+PKT = dt.timezone(dt.timedelta(hours=5))
+
+
+def log(msg):
+    print(dt.datetime.now(PKT).strftime("%H:%M"), msg, flush=True)
+
+
+def runs(wf, n=10):
+    r = requests.get(f"{API}/actions/workflows/{wf}/runs", headers=H, params={"per_page": n}, timeout=30)
+    r.raise_for_status()
+    return r.json().get("workflow_runs") or []
+
+
+def active(wf):
+    return [x for x in runs(wf) if x["status"] != "completed" and str(x["id"]) != RUN_ID]
+
+
+def dispatch(wf):
+    r = requests.post(f"{API}/actions/workflows/{wf}/dispatches", headers=H, json={"ref": "main"}, timeout=30)
+    log(f"started {wf}" if r.status_code == 204 else f"could not start {wf}: HTTP {r.status_code} {r.text[:150]}")
+
+
+def when(x):
+    return dt.datetime.fromisoformat(x["created_at"].replace("Z", "+00:00"))
+
+
+def market_hours(now):
+    t = now.hour * 60 + now.minute
+    return now.weekday() < 5 and 9 * 60 + 5 <= t <= 16 * 60 + 30
+
+
+def check_live(now):
+    if market_hours(now) and not active("live.yml"):
+        log("live price job not running during market hours")
+        dispatch("live.yml")
+
+
+def check_results(now):
+    """The results check normally runs hourly 9 AM - 9 PM on weekdays and once at weekends."""
+    if active("update.yml"):
+        return
+    done = [x for x in runs("update.yml", 15) if x["status"] == "completed"]
+    last = max((when(x) for x in done), default=None)
+    age = (dt.datetime.now(dt.timezone.utc) - last).total_seconds() / 60 if last else 1e9
+    t = now.hour * 60 + now.minute
+    busy_day = now.weekday() < 5 and 9 * 60 <= t <= 21 * 60 + 30
+    if age > (80 if busy_day else 12 * 60):
+        log(f"results check overdue (last {age:.0f} min ago)")
+        dispatch("update.yml")
+
+
+def publish_news():
+    sys.path.insert(0, str(ROOT / "scraper"))
+    import markets
+    import news
+    import vault
+    work = ROOT / ".newsbranch"
+    work.mkdir(exist_ok=True)
+    nd = news.collect(ROOT / "docs" / "data" / "summary.json")
+    (work / "news.json").write_text(json.dumps(nd, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    files = ["news.json"]
+    pw = os.environ.get("PORTAL_PASSWORD")
+    if pw:
+        md = markets.collect()
+        (work / "markets.enc").write_text(vault.seal(md, pw), encoding="utf-8")
+        files.append("markets.enc")
+    git = lambda *a: subprocess.run(["git", *a], cwd=work, capture_output=True, text=True)
+    if not (work / ".git").exists():
+        git("init", "-q")
+    git("checkout", "-q", "--orphan", f"t{int(time.time())}")
+    git("add", *files)
+    git("-c", "user.name=kse100-bot", "-c", "user.email=kse100-bot@users.noreply.github.com", "commit", "-q", "-m", "news")
+    r = git("push", "-q", "-f", f"https://x-access-token:{os.environ['GH_TOKEN']}@github.com/{REPO}.git", "HEAD:refs/heads/news")
+    log(f"news {len(nd['items'])} headlines" + (f", markets {len(md['rows'])} prices" if pw else "") + (" - publish FAILED " + r.stderr[:150] if r.returncode else ""))
+
+
+def main():
+    # a copy that was just started by the previous keeper waits for it to hand over;
+    # a second copy (e.g. a backup schedule firing while a keeper runs) stops
+    me = dt.datetime.now(dt.timezone.utc)
+    try:
+        r = requests.get(f"{API}/actions/runs/{RUN_ID}", headers=H, timeout=30)
+        me = when(r.json())
+    except Exception:
+        pass
+    for _ in range(8):
+        older = [x for x in active("keeper.yml") if (when(x), x["id"]) < (me, int(RUN_ID or 0))]
+        if not older:                  # nobody started before this one is still running
+            break
+        time.sleep(20)
+    else:
+        log("another keeper is already running - nothing to do")
+        return 0
+    start = time.time()
+    last_news = last_check = 0.0
+    log("keeper started")
+    while (time.time() - start) / 60 < LIFETIME_MIN:
+        now = dt.datetime.now(PKT)
+        if time.time() - last_check >= 300:
+            last_check = time.time()
+            for f in (check_live, check_results):
+                try:
+                    f(now)
+                except Exception as e:
+                    log(f"{f.__name__} failed: {e}")
+        if time.time() - last_news >= 600:
+            last_news = time.time()
+            try:
+                publish_news()
+            except Exception as e:
+                log(f"news/markets failed: {e}")
+        time.sleep(30)
+    dispatch("keeper.yml")            # hand over to a fresh copy
+    log("keeper handed over")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

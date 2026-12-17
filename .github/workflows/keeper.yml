@@ -1,0 +1,32 @@
+name: Keeper (keeps prices, news, markets and results updating)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 * * * *"      # backup only: restarts the keeper if its chain was ever broken (a running keeper makes this exit at once)
+
+permissions:
+  contents: write             # publishes news.json / markets.enc to the 'news' branch
+  actions: write              # starts the live price job, the results check and its own next copy
+
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            scraper
+            docs/data/summary.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests cryptography
+      - name: Keep everything updating
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD || secrets.SHOAIB }}
+        run: python scraper/keeper.py

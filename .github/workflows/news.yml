@@ -2,7 +2,7 @@ name: News and world markets (every 15 minutes)
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "43 * * * *"      # backup only - the keeper refreshes news and markets every 10 minutes
   workflow_dispatch:
 
 permissions:
