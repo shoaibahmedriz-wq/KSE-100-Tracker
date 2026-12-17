@@ -1,28 +1,15 @@
-"""One-off: find a source of official daily KSE-100 closes."""
-import sys, datetime as dt, requests
+"""One-off: does PSX's own daily download set include the KSE-100 index level?"""
+import sys, re
 sys.path.insert(0, "scraper")
-import markets as m
-s = requests.Session(); s.headers.update({"User-Agent": "Mozilla/5.0"})
-for sym in ["^KSE", "^KSE100", "KSE100.KA", "^KSE-100", "KSE.KA", "^KSE100.KA"]:
-    for host in ("query1", "query2"):
-        try:
-            r = s.get(f"https://{host}.finance.yahoo.com/v8/finance/chart/{requests.utils.quote(sym)}",
-                      params={"range": "max", "interval": "1d"}, timeout=30)
-            j = r.json()["chart"]
-            res = (j.get("result") or [None])[0]
-            if not res:
-                print(sym, host, r.status_code, j.get("error")); continue
-            ts, cl = res.get("timestamp") or [], res["indicators"]["quote"][0].get("close") or []
-            pts = [(dt.datetime.utcfromtimestamp(t).date(), c) for t, c in zip(ts, cl) if c]
-            print(sym, host, "points", len(pts), "first", pts[:2], "last", pts[-3:], "max", max(pts, key=lambda p: p[1]) if pts else None)
-            yrs = {}
-            for d, c in pts: yrs[d.year] = c
-            print("   year-end:", {y: round(c) for y, c in yrs.items()})
-            break
-        except Exception as e:
-            print(sym, host, "ERR", e)
-for url in ["https://stooq.com/q/d/l/?s=^kse&i=d", "https://stooq.com/q/d/l/?s=kse100&i=d"]:
+import kse100_tracker as k
+h = k.Http()
+for d in ("2017-05-24", "2024-12-02"):
+    t = "\n".join(k._summary_text(h.get(f"{k.BASE}/download/mkt_summary/{d}.Z", binary=True)))
+    print(d, [l for l in t.splitlines() if re.search(r"KSE|INDEX|KMI|ALLSHR", l, re.I)][:8])
+for path in ("indices", "index_summary", "indhist", "index", "kse100", "mkt_summary_indices"):
     try:
-        r = s.get(url, timeout=30); print(url, r.status_code, r.text[:200].replace("\n", " | "), "lines", r.text.count("\n"))
+        b = h.get(f"{k.BASE}/download/{path}/2024-12-02.Z", binary=True, tries=1, timeout=30)
+        print(path, "OK", len(b), b[:40])
+        print("\n".join(k._summary_text(b))[:1500])
     except Exception as e:
-        print(url, "ERR", e)
+        print(path, "x", str(e)[-30:])
