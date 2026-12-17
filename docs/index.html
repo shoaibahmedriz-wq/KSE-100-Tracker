@@ -549,6 +549,34 @@ body.news-open.as-open #asPane{right:402px} @media (max-width:1559px){ body.news
 .asmode{cursor:pointer} .asmode.ai{background:linear-gradient(135deg,#da2862,#862878);color:#fff;border-color:transparent}
 .asprog{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 4px} .asprog i{display:block;height:100%;background:linear-gradient(90deg,#da2862,#862878);transition:width .4s}
 .asteps{margin:4px 0 4px 18px;padding:0} .asteps li{margin:2px 0}
+
+/* ---------- chat: readable layout ---------- */
+#asPane{width:560px;height:min(760px,calc(100vh - 110px))}
+body.as-big #asPane{width:min(940px,calc(100vw - 48px));height:calc(100vh - 110px);right:24px}
+body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 430px))}
+.asmsgs{padding:16px 18px 20px;gap:14px}
+.asmsgs>*{flex-shrink:0}
+.asmsg{font-size:14.5px;line-height:1.62;max-width:100%}
+.asmsg.me{max-width:80%;padding:9px 14px;border-radius:16px 16px 4px 16px;font-weight:500}
+.asmsg.bot{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.asmsg.bot p{margin:0 0 10px} .asmsg.bot p:last-child{margin-bottom:0}
+.asmsg.bot .ash{font-size:15px;margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+.asmsg.bot .aslist{margin:6px 0 10px;padding-left:20px} .asmsg.bot .aslist li{margin:6px 0;line-height:1.55}
+.asmsg.bot .aslist li::marker{color:#b02868}
+.asmsg.bot b{font-weight:650}
+.asmsg.asdata::before{content:"📊 From the portal's data";display:block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-2);margin-bottom:8px}
+.asmsg.asaiv{border:1px solid color-mix(in srgb,#b02868 35%,var(--line));border-left:4px solid #b02868;background:linear-gradient(135deg,color-mix(in srgb,#da2862 6%,var(--surface)),var(--surface) 60%)}
+.asmsg.asaiv>.asby:first-child{display:inline-block;margin:0 0 8px!important;padding:2px 10px;border-radius:12px;background:linear-gradient(135deg,#da2862,#862878);color:#fff;font-weight:700;font-size:11px;letter-spacing:.02em}
+.asby{font-size:11.5px;margin-top:10px}
+.astbl{font-size:13px;border:1px solid var(--line);border-radius:10px;margin:8px 0;border-collapse:separate;border-spacing:0}
+.astbl th,.astbl td{padding:7px 10px} .astbl tbody tr:nth-child(even) td{background:var(--surface-2)} .astbl tr:last-child td{border-bottom:0}
+.asdet{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px} .asdet summary{font-size:12.5px;padding:2px 0}
+.asmsg.bot .asbig{font-size:18px}
+.aschips{gap:6px;margin-top:10px} .aschips button{font-size:12.5px;padding:5px 11px}
+.asform{padding:12px 14px} .asform input{font-size:15px;padding:11px 14px}
+.ashd{padding:12px 16px} .ashd b{font-size:16px}
+.asbtns button{font-size:17px;padding:5px 7px}
+@media (max-width:600px){ #asPane{width:calc(100vw - 12px)} .asmsg{font-size:14px} .asmsgs{padding:12px} .ashd b{font-size:15px;white-space:nowrap} .asmode{font-size:10px;padding:1px 6px} #asClr,#asBig{display:none} .ashd>div:first-child{display:flex;align-items:center;gap:4px;min-width:0} }
 .asset[hidden]{display:none!important}
 .asset{max-height:62%;overflow:auto}
 .asmsg.bot{overflow-x:auto}
@@ -1491,7 +1519,7 @@ async function localAI(onProgress){
     }catch(e){ engine=await webllm.CreateMLCEngine(model, {initProgressCallback:onProgress}); }   // fall back to the page itself
     LAI.engine=engine;
     try{ LAI.busy=true; await engine.chat.completions.create({messages:[{role:"user",content:"Hi"}], max_tokens:1}); }catch(e){} finally{ LAI.busy=false; }   // warm-up
-    LAI.ready=true; try{ localStorage.setItem("kse100.localReady",model); }catch(e){}
+    LAI.ready=true; try{ localStorage.setItem("kse100.localReady",model); }catch(e){} try{ asModeTag(); }catch(e){}
     return engine;
   })();
   try{ return await LAI.loading; }catch(e){ LAI.err=e.message; LAI.loading=null; throw e; }
@@ -1718,8 +1746,9 @@ async function asLocal(q){
 }
 function asHelpHtml(){
   const ex=["How did OGDC do?","Compare HBL and MCB","Why did NBP's profit fall?","Lucky Cement dividend","Top gainers today","Most active stocks","Biggest profit increases in banks","Highest dividend yield","Gold price","How are Asian markets?","Dollar rate","News about IMF","How is the market today?","Open UBL financials","Switch to dark theme","Show the market page"];
-  return `<div>Ask about any KSE-100 company, sector, today's market, news or world markets. Try:</div><div class="aschips">${ex.map(e=>`<button data-ask="${esc(e)}">${esc(e)}</button>`).join("")}</div>
-    <div class="small muted" style="margin-top:8px">🎤 Tap the mic and speak. 🔊 turns spoken answers on. ⚙ Settings: voice language and optional smart answers (your own Claude key) for any free-form question.</div>`;
+  return `<div>Ask about any KSE-100 company, sector, today's market, news or world markets. Try:</div><div class="aschips">${ex.slice(0,6).map(e=>`<button data-ask="${esc(e)}">${esc(e)}</button>`).join("")}</div>
+    <details class="asdet"><summary>More examples</summary><div class="aschips">${ex.slice(6).map(e=>`<button data-ask="${esc(e)}">${esc(e)}</button>`).join("")}</div></details>
+    <div class="small muted" style="margin-top:8px">🎤 Tap the mic and speak · 🔊 reads answers aloud · ⤢ larger reading view · ⚙ voice language and AI model.</div>`;
 }
 
 /* ---------- smart answers (Claude, with your own API key) ---------- */
@@ -1810,7 +1839,8 @@ function asListen(){
 function asAdd(who, a){
   const box=$("#asMsgs"); if(!box) return null;
   const el=document.createElement("div"); el.className="asmsg "+who;
-  el.innerHTML= who==="me" ? esc(a) : a.html; box.appendChild(el); box.scrollTop=box.scrollHeight;
+  el.innerHTML= who==="me" ? esc(a) : a.html; box.appendChild(el);
+  if(who==="me"){ AS.qEl=el; box.scrollTop=Math.max(0, el.offsetTop-12); } else if(AS.qEl){ const top=AS.qEl.offsetTop-12; if(box.scrollTop<top) box.scrollTop=top; } else box.scrollTop=box.scrollHeight;
   AS.msgs.push({who, html: who==="me"?esc(a):a.html});
   return el;
 }
@@ -1826,7 +1856,7 @@ async function asAnswerAI(q, found){
   const mode=aiMode();
   if(mode==="claude" && asKey()){
     const el=asAdd("bot", {html:'<span class="astyping"><i></i><i></i><i></i></span>'});
-    try{ const txt=await asClaude(q, t=>{ el.innerHTML=mdLite(t)+'<div class="asby">✨ AI is writing…</div>'; $("#asMsgs").scrollTop=1e9; });
+    try{ const txt=await asClaude(q, t=>{ el.innerHTML=mdLite(t)+'<div class="asby">✨ AI is writing…</div>'; });
       el.innerHTML=mdLite(txt)+`<div class="asby">✨ AI answer · ${esc(asModelName())}</div>`+(found?`<details class="asdet"><summary>Figures used</summary>${found.html}</details>`:""); asSpeak(txt.replace(/[#*|`_-]+/g," ")); return true; }
     catch(e){ el.innerHTML=esc(e.message); return false; }
   }
@@ -1834,12 +1864,12 @@ async function asAnswerAI(q, found){
   const g=await gpuOK();
   if(!g.ok){ if(!AS.gpuWarned){ AS.gpuWarned=true; asAdd("bot", say(`<span class="small muted">Free AI can't run in this browser: ${esc(g.why)} Showing built-in answers instead.</span>`)); } return false; }
   if(!localConsent()){ AS.pending=q; if(!AS.cardShown){ AS.cardShown=true; asAdd("bot", say(aiCard())); } return false; }
-  if(found){ asAdd("bot", found); }                     // instant answer from the portal's data
-  const el=asAdd("bot", {html:'<div class="asby" style="margin:0 0 4px">✨ Analyst view</div><span class="astyping"><i></i><i></i><i></i></span>'}); el.classList.add("asaiv");
+  const el=asAdd("bot", {html:'<div class="asby" style="margin:0 0 4px">✨ Analyst view</div><span class="astyping"><i></i><i></i><i></i></span><span class="small muted" style="margin-left:6px">thinking…</span>'}); el.classList.add("asaiv");   // verdict first
+  if(found){ const f=asAdd("bot", found); f.classList.add("asdata"); }        // the portal's figures, instantly, underneath
   const prog=p=>{ const pc=Math.round((p.progress||0)*100), cached=/cache/i.test(p.text||""); aiBadge(`AI ${pc}%`,"ld");
     el.innerHTML=`<div class="small"><b>${LAI.ready?"":cached||localStorage.getItem("kse100.localReady")?"Starting the AI model…":"Downloading the AI model (one time)…"}</b></div><div class="asprog"><i style="width:${pc}%"></i></div><div class="small muted">${pc}% · ${esc((p.text||"").replace(/\[.*?\]/g,"").slice(0,90))}</div>`; $("#asMsgs").scrollTop=1e9; };
   try{
-    const txt=await asLocalAI(q, found?htmlText(found.html):"", t=>{ el.innerHTML='<div class="asby" style="margin:0 0 4px">✨ Analyst view</div>'+mdLite(t); $("#asMsgs").scrollTop=1e9; }, prog);
+    const txt=await asLocalAI(q, found?htmlText(found.html):"", t=>{ el.innerHTML='<div class="asby" style="margin:0 0 4px">✨ Analyst view</div>'+mdLite(t); }, prog);
     aiBadge("✨","ok"); el.innerHTML='<div class="asby" style="margin:0 0 4px">✨ Analyst view</div>'+mdLite(txt)+`<div class="asby">Free AI on this computer · ${esc((LAI.model||"").replace(/-q4f(16|32)_1-MLC/,"").replace(/-/g," "))}${LAI.tps?` · ${fmt(LAI.tps,0)} words/s`:""}</div>`;
     AS.msgs[AS.msgs.length-1].html=el.innerHTML; asSpeak(txt); return true;
   }catch(e){ el.innerHTML=`<span class="small">The AI analyst view isn't available right now (${esc(e.message)}).</span>`; if(found) asSpeak(found.speech); return true; }
@@ -1913,7 +1943,7 @@ function asInit(){
   const fab=document.createElement("button"); fab.id="asFab"; fab.title="Ask Forward Edge (press A)"; fab.innerHTML=`<span>💬</span><b>Ask</b>`; document.body.appendChild(fab);
   const p=document.createElement("section"); p.id="asPane"; p.setAttribute("aria-label","Ask Forward Edge");
   p.innerHTML=`<div class="ashd"><div><b>Ask Forward Edge</b><span id="asMode" class="asmode"></span></div><div class="asbtns">
-      <button id="asSpk" title="Speak answers aloud">${AS.speak?"🔊":"🔈"}</button><button id="asCfg" title="Settings">⚙</button><button id="asClr" title="Clear chat">🧹</button><button id="asX" title="Close">✕</button></div></div>
+      <button id="asBig" title="Larger reading view">⤢</button><button id="asSpk" title="Speak answers aloud">${AS.speak?"🔊":"🔈"}</button><button id="asCfg" title="Settings">⚙</button><button id="asClr" title="Clear chat">🧹</button><button id="asX" title="Close">✕</button></div></div>
     <div id="asSet" class="asset" hidden></div>
     <div id="asMsgs" class="asmsgs" aria-live="polite"></div>
     <form id="asForm" class="asform"><button type="button" id="asMic" title="${SR?"Speak your question":"Voice input not supported in this browser"}" ${SR?"":"disabled"}>🎤</button>
@@ -1922,6 +1952,9 @@ function asInit(){
   fab.onclick=()=>asToggle(); $("#asX").onclick=()=>asToggle(false);
   $("#asForm").onsubmit=e=>{ e.preventDefault(); asAsk($("#asIn").value); };
   $("#asMic").onclick=asListen; $("#asCfg").onclick=asSettings;
+  const big=on=>{ document.body.classList.toggle("as-big",on); $("#asBig").textContent=on?"⤡":"⤢"; $("#asBig").title=on?"Smaller view":"Larger reading view"; try{localStorage.setItem("kse100.asBig",on?"1":"0");}catch(e){} };
+  try{ if(localStorage.getItem("kse100.asBig")==="1") big(true); }catch(e){}
+  $("#asBig").onclick=()=>big(!document.body.classList.contains("as-big"));
   $("#asClr").onclick=()=>{ $("#asMsgs").innerHTML=""; AS.msgs=[]; AS.hist=[]; asAdd("bot", say(asHelpHtml())); };
   $("#asSpk").onclick=()=>{ AS.speak=!AS.speak; try{localStorage.setItem("kse100.asSpeak",AS.speak?"1":"0");}catch(e){} $("#asSpk").textContent=AS.speak?"🔊":"🔈"; if(!AS.speak&&window.speechSynthesis) speechSynthesis.cancel(); };
   p.addEventListener("click", e=>{ const c=e.target.closest("[data-ask]"); if(c){ e.preventDefault(); asAsk(c.dataset.ask); }
