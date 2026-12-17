@@ -160,7 +160,7 @@ def parse_cnn(page, base="https://edition.cnn.com"):
 
 def summary_of(desc, title):
     """The publisher's own short summary from its feed: first one or two sentences, at most ~230 characters."""
-    d = re.sub(r"\s+", " ", re.sub(r"(Continue reading|Read more|The post .* appeared first on .*|\[\u2026\]|\[\.\.\.\])", "", desc or "")).strip()
+    d = re.sub(r"\s+", " ", re.sub(r"(…\s*)?(Continue reading|Read more|Read full story|The post .* appeared first on .*|\[\u2026\]|\[\.\.\.\])\s*(»|›|→)?", "", desc or "", flags=re.I)).strip(" …")
     if not d or d.lower().startswith(title.lower()[:40].lower()) and len(d) <= len(title) + 5:
         return ""
     sents = re.split(r"(?<=[.!?])\s+", d)
