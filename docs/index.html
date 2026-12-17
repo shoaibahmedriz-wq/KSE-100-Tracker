@@ -484,7 +484,15 @@ body.news-open.as-open #asPane{right:402px} @media (max-width:1559px){ body.news
 #asMic{border:1px solid var(--line);background:var(--surface);border-radius:12px;width:42px;font-size:17px;cursor:pointer}
 #asMic.on{background:#da2862;border-color:#da2862;animation:asmic 1.2s infinite} #asMic:disabled{opacity:.4;cursor:not-allowed}
 @keyframes asmic{0%{box-shadow:0 0 0 0 rgba(218,40,98,.5)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+.asdet{margin-top:8px} .asdet summary{cursor:pointer;font-size:12px;color:var(--ink-2);font-weight:600}
+.asmsg.bot .aslist li{margin:4px 0;line-height:1.5}
+.asai{border:1px solid color-mix(in srgb,#b02868 40%,var(--line));border-radius:12px;padding:10px 12px;background:linear-gradient(120deg,color-mix(in srgb,#da2862 9%,var(--surface)),color-mix(in srgb,#862878 7%,var(--surface)));display:flex;flex-direction:column;gap:8px}
+.asai .btn{align-self:flex-start;background:linear-gradient(135deg,#da2862,#862878);border:0}
+.asmode{cursor:pointer} .asmode.ai{background:linear-gradient(135deg,#da2862,#862878);color:#fff;border-color:transparent}
+.asteps{margin:4px 0 4px 18px;padding:0} .asteps li{margin:2px 0}
 .asset[hidden]{display:none!important}
+.asset{max-height:62%;overflow:auto}
 .asmsg.bot{overflow-x:auto}
 .astbl td .muted{display:block;font-size:11px;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .astbl td:first-child,.astbl td:has(.aslink){white-space:normal;text-align:left!important}
@@ -1213,6 +1221,7 @@ setInterval(()=>{ if(themeMode()==="mood") applyTheme(); }, 60000);
 const AS = { open:false, msgs:[], hist:[], busy:false, rec:null, listening:false,
   speak: (()=>{ try{ return localStorage.getItem("kse100.asSpeak")==="1"; }catch(e){ return false; } })(),
   lang: (()=>{ try{ return localStorage.getItem("kse100.asLang")||"en-US"; }catch(e){ return "en-US"; } })() };
+const asModelName = () => ({"claude-sonnet-5-5":"Claude Sonnet 5.5","claude-opus-5-5":"Claude Opus 5.5","claude-haiku-5-5":"Claude Haiku 5.5"})[(()=>{try{return localStorage.getItem("kse100.asModel")}catch(e){return null}})()||"claude-sonnet-5-5"]||"Claude";
 const asKey = () => { try{ return localStorage.getItem("kse100.claudeKey")||""; }catch(e){ return ""; } };
 const asSmart = () => { try{ return !!asKey() && localStorage.getItem("kse100.asSmart")!=="0"; }catch(e){ return false; } };
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1249,6 +1258,87 @@ const chgSpan = v => `<span class="${chgCls(v)}">${pctS(v)}</span>`;
 const say = (html, speech, extra={}) => ({html, speech: speech||html.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim(), ...extra});
 function needPrices(){ return say(`Prices are private. Click <b>🔒 Show prices</b> (or say "show prices") and enter your password first.`, "Prices are private. Please unlock prices first."); }
 const spokenMoney = v => v==null?"not available":money(v).replace("Rs ","").replace("bn"," billion rupees").replace(/m$/," million rupees");
+
+/* ---------- analyst-style written answers ---------- */
+const pctW = v => v==null ? "" : `${fmt(Math.abs(v)*100, Math.abs(v)<0.1?1:0)}%`;
+const gS = v => v==null?"–":v>=2?`${fmt(1+v,1)}×`:pctS(v);
+const upDown = v => v==null ? "" : v>=0 ? "up" : "down";
+function verdictOf(t){ return t==null?"a quarter with incomplete figures":t>=0.45?"a strong quarter":t>=0.15?"a good quarter":t>-0.15?"a flat quarter":t>-0.45?"a weak quarter":"a very weak quarter"; }
+function profitPhrase(now, ly){
+  if(now==null||ly==null) return now!=null?`profit after tax of ${money(now)}`:"no profit figure yet";
+  if(ly<0&&now>0) return `a swing back to profit of ${money(now)} (from a loss of ${money(-ly)})`;
+  if(ly>0&&now<0) return `a loss of ${money(-now)} (from a profit of ${money(ly)})`;
+  if(ly<0&&now<0) return `a loss of ${money(-now)}, ${now>ly?"narrower":"wider"} than ${money(-ly)} a year earlier`;
+  const g=(now-ly)/Math.abs(ly);
+  return `profit after tax ${upDown(g)} ${g>=2?fmt(1+g,1)+"×":pctW(g)} to ${money(now)} (from ${money(ly)})`;
+}
+function coStory(r, d){
+  const p=r.psx||{}, u=r.unc||{}, P=PRIVATE(), C=S.data.companies||[];
+  const sales=p.sales??u.rev, salesLY=p.salesLY??u.revLY, t=sentOf(p.pat??u.pat, p.patLY??u.patLY);
+  const q=p.latest||u.period||"the latest quarter", fq=fqLabel(q, r.fyEnd);
+  const S1=[], S2=[], watch=[];
+  S1.push(`<b>${esc(r.name)}</b> had <b>${verdictOf(t)}</b> in ${esc(q)}${fq&&fq!==q?` (${esc(fq)})`:""}: ${profitPhrase(p.pat??u.pat, p.patLY??u.patLY)}${sales!=null&&salesLY?`, on sales ${upDown(gpct(sales,salesLY))} ${pctW(gpct(sales,salesLY))} to ${money(sales)}`:""}.`);
+  const nm=sales&&p.pat!=null?p.pat/sales:null, nmLY=salesLY&&p.patLY!=null?p.patLY/salesLY:null;
+  if(nm!=null&&nmLY!=null&&Math.abs(nm-nmLY)>0.01) S1.push(`Its net margin ${nm>nmLY?"widened":"narrowed"} from ${fmt(nmLY*100,1)}% to ${fmt(nm*100,1)}%${nm>nmLY?", so more of each rupee of sales turned into profit":", so costs or taxes took a bigger share of sales"}.`);
+  if(p.patPQ!=null&&p.pat!=null&&p.patPQ>0){ const qq=(p.pat-p.patPQ)/Math.abs(p.patPQ);
+    if(Math.abs(qq)>=0.15){ S1.push(`Against the previous quarter (${esc(p.prevLabel||"")}), profit was ${upDown(qq)} ${pctW(qq)} from ${money(p.patPQ)}.`); if(qq<-0.3) watch.push(`the sharp fall from the previous quarter (check whether that quarter had one-off gains)`); } }
+  if(r.driverText) S2.push(esc(r.driverText));
+  const said=(r.reasonText||[])[0]; if(said) S2.push(`The company says: “${esc(cleanQuote(said).slice(0,260))}${cleanQuote(said).length>260?"…":""}”`);
+  if(r.oneOff){ S2.push(`⚑ <b>One-off item:</b> ${esc((r.oneOffNote||"").slice(0,200))}`); watch.push("how much of the result came from the one-off item"); }
+  // sector and index context
+  const peers=C.filter(x=>x.sector===r.sector&&x.psx&&x.psx.pat!=null&&x.psx.patLY>0&&x.psx.latest===p.latest);
+  const sec=((S.data.index||{}).sectors||[]).find(s=>s.sector===r.sector);
+  if(sec&&sec.patGrowth!=null&&p.patLY>0&&p.pat!=null){ const g=(p.pat-p.patLY)/p.patLY, diff=g-sec.patGrowth;
+    S2.push(`Its sector (${esc(r.sector)}) grew combined profit ${pctS(sec.patGrowth)}, so ${esc(r.sym)} ${Math.abs(diff)<0.05?"moved in line with its peers":diff>0?"<b>beat its sector</b>":"<b>lagged its sector</b>"}${r.sectorRank?` and ranks #${r.sectorRank} of ${r.sectorOf} in it`:""}.`); }
+  if(r.rank) S2.push(`On financial performance it ranks <b>#${r.rank} of ${r.rankOf}</b> in the index (score ${fmt(r.score,0)}/100${r.score>=70?", in the top tier":r.score<35?", in the bottom tier":""}).`);
+  // valuation, dividends, price
+  const v=r.div, e=d&&d.fund?d.fund.ttmEps:null;
+  if(P&&r.price!=null){ const pe=e>0?r.price/e:null;
+    S2.push(`The share is at <b>Rs ${fmt(r.price,2)}</b> (${pctS(r.dayChg)} today)${pe?`, or <b>${fmt(pe,1)}×</b> its last 12 months' earnings`:""}${v&&v.yield?`, with a <b>${fmt(v.yield*100,1)}%</b> dividend yield`:""}.`);
+    if(paceX(r)>=2) S2.push(`Trading is busy: volume is running at ${fmt(paceX(r),1)}× its normal pace today.`); }
+  else if(v&&v.ttm) S2.push(`It has paid <b>Rs ${fmt(v.ttm,2)}</b> a share in dividends over the last 12 months${v.cycle?` (${v.cycle.toLowerCase()})`:""}${v.payout?`, about ${fmt(v.payout*100,0)}% of its earnings`:""}.`);
+  if(p.pat<0) watch.push("whether losses keep shrinking next quarter");
+  if(v&&v.payout>1) watch.push("dividends running above earnings, which may not last");
+  return `<p>${S1.join(" ")}</p>${S2.length?`<ul class="aslist">${S2.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}${watch.length?`<p><b>Worth watching:</b> ${watch.join("; ")}.</p>`:""}`;
+}
+function compareStory(rs){
+  const ok=rs.filter(r=>r.psx&&r.psx.pat!=null), g=r=>r.psx.patLY>0?(r.psx.pat-r.psx.patLY)/r.psx.patLY:null;
+  const big=[...ok].sort((a,b)=>b.psx.pat-a.psx.pat)[0], fast=[...ok].filter(r=>g(r)!=null).sort((a,b)=>g(b)-g(a))[0];
+  const marg=r=>r.psx.sales?r.psx.pat/r.psx.sales:null, best=[...ok].filter(r=>marg(r)!=null).sort((a,b)=>marg(b)-marg(a))[0];
+  const ranked=[...ok].filter(r=>r.rank).sort((a,b)=>a.rank-b.rank)[0];
+  const L=[];
+  if(big) L.push(`<b>${esc(big.sym)}</b> is the biggest earner here, with ${money(big.psx.pat)} profit in ${esc(big.psx.latest)}.`);
+  if(fast&&g(fast)!=null) L.push(`<b>${esc(fast.sym)}</b> grew fastest: profit ${pctS(g(fast))} on a year earlier${ok.filter(r=>r!==fast&&g(r)!=null).map(r=>`, against ${pctS(g(r))} for ${esc(r.sym)}`).join("")}.`);
+  if(best&&ok.length>1) L.push(`<b>${esc(best.sym)}</b> keeps the most of its sales as profit (net margin ${fmt(marg(best)*100,1)}%).`);
+  if(ranked) L.push(`On the portal's overall performance score, <b>${esc(ranked.sym)}</b> leads (#${ranked.rank}, score ${fmt(ranked.score,0)}).`);
+  if(PRIVATE()){ const y=[...ok].filter(r=>r.div&&r.div.yield).sort((a,b)=>b.div.yield-a.div.yield)[0]; if(y) L.push(`For income, <b>${esc(y.sym)}</b> has the highest dividend yield (${fmt(y.div.yield*100,1)}%).`); }
+  return `<p>${L.join(" ")}</p>`;
+}
+function marketStory(){
+  const C=S.data.companies||[], ix=S.data.index||{}, lv=ix.live||{}, se=ix.season||{}, P=PRIVATE(), ms=moodScore(), L=[];
+  if(P&&lv.level){ const pc=lv.change!=null?lv.change/(lv.level-lv.change):null, rows=C.filter(r=>r.dayChg!=null), up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length;
+    L.push(`The <b>KSE-100 is at ${fmt(lv.level,0)}</b>, ${lv.change>=0?"up":"down"} ${fmt(Math.abs(lv.change||0),0)} points (${pctS(pc)}) as of ${esc((S.data.priceAsOf||"").slice(11,16))}. Breadth is ${up>dn*1.5?"strong":up<dn/1.5?"weak":"mixed"}: ${up} stocks up and ${dn} down.`);
+    const lead=[...C].filter(r=>r.idxPts!=null).sort((a,b)=>b.idxPts-a.idxPts), drag=[...lead].reverse();
+    if(lead.length) L.push(`Biggest lifts to the index: ${lead.slice(0,3).map(r=>`${esc(r.sym)} (+${fmt(r.idxPts,0)} pts)`).join(", ")}. Biggest drags: ${drag.slice(0,3).filter(r=>r.idxPts<0).map(r=>`${esc(r.sym)} (${fmt(r.idxPts,0)} pts)`).join(", ")||"none"}.`); }
+  else if(!P) L.push(`(Unlock prices to include today's index move.)`);
+  if(ix.tech) L.push(`The index trend is <b>${esc((ix.tech.trend||"").toLowerCase())}</b>; it is ${pctS(ix.tech.returns?.["1M"]?.value)} over a month and ${pctS(ix.tech.returns?.YTD?.value)} this year.`);
+  const secs=((ix.sectors||[]).filter(s=>s.patGrowth!=null&&s.count>=2)).sort((a,b)=>b.patGrowth-a.patGrowth);
+  L.push(`In the ${esc(se.quarter)} results season, <b>${se.up} of ${se.up+se.down}</b> companies grew profit and combined profit rose ${pctS(se.patGrowth)} to ${money(se.pat)}.${secs.length?` Strongest sectors: ${secs.slice(0,2).map(s=>`${esc(s.sector)} (${gS(s.patGrowth)})`).join(", ")}; weakest: ${secs.slice(-2).reverse().map(s=>`${esc(s.sector)} (${gS(s.patGrowth)})`).join(", ")}.`:""}`);
+  L.push(`Overall mood: <b>${moodWord(ms.t)}</b> (based on ${ms.src}).`);
+  if(P&&MKT.data){ const pick=s=>MKT.data.rows.find(r=>r.s===s); const o=pick("BZ=F"), g=pick("GC=F"), d=pick("PKR=X");
+    const bits=[o&&`Brent $${fmt(o.price,2)} (${pctS(o.chg)})`, g&&`gold $${fmt(g.price,0)} (${pctS(g.chg)})`, d&&`dollar Rs ${fmt(d.price,2)}`].filter(Boolean); if(bits.length) L.push(`Abroad: ${bits.join(", ")}.`); }
+  return `<p>${L.join("</p><p>")}</p>`;
+}
+function sectorStory(sector){
+  const C=S.data.companies||[], se=(S.data.index||{}).season||{}, x=((S.data.index||{}).sectors||[]).find(s=>s.sector===sector);
+  const rs=C.filter(r=>r.sector===sector&&r.psx&&r.psx.pat!=null&&r.psx.latest===se.quarter), g=r=>r.psx.patLY>0?(r.psx.pat-r.psx.patLY)/r.psx.patLY:null;
+  const up=rs.filter(r=>r.psx.pat>r.psx.patLY), dn=rs.filter(r=>r.psx.pat<r.psx.patLY), big=[...rs].sort((a,b)=>b.psx.pat-a.psx.pat), fast=[...rs].filter(r=>g(r)!=null).sort((a,b)=>g(b)-g(a));
+  const L=[`<b>${esc(sector)}</b>: combined profit ${x?pctS(x.patGrowth):"–"} in ${esc(se.quarter)} on a year earlier, with <b>${up.length} of ${rs.length}</b> companies growing profit.`];
+  if(big[0]) L.push(`The biggest earner is ${esc(big[0].sym)} (${money(big[0].psx.pat)}, ${esc(profitChgText(big[0].psx.pat,big[0].psx.patLY))}).`);
+  if(fast[0]) L.push(`Fastest growth: ${esc(fast[0].sym)} (${pctS(g(fast[0]))}); weakest: ${esc(fast[fast.length-1].sym)} (${pctS(g(fast[fast.length-1]))}).`);
+  if(PRIVATE()){ const t=rs.filter(r=>r.dayChg!=null); if(t.length){ const av=t.reduce((a,r)=>a+r.dayChg,0)/t.length; L.push(`Today the sector's shares are ${upDown(av)} ${pctW(av)} on average.`); } }
+  return `<p>${L.join(" ")}</p>`;
+}
 
 /* ---------- the built-in engine ---------- */
 async function asLocal(q){
@@ -1307,6 +1397,7 @@ async function asLocal(q){
   // index / market
   if(/\b(kse|index|kse-?100|market (today|now|mood|doing|status)|how is the market|how'?s the market|market overall|breadth)\b/.test(lq) && !asFindCos(q).length){
     const lv=(S.data.index||{}).live||{}, rows=C.filter(r=>r.dayChg!=null), up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length, ms=moodScore();
+    { const m=marketStory(); return say(m, m.replace(/<\/p><p>/g," ").replace(/<[^>]+>/g,"")); }
     let h="", sp="";
     if(P&&lv.level){ const pc=lv.change!=null?lv.change/(lv.level-lv.change):null; h+=`<div class="asbig">KSE-100 <b>${fmt(lv.level,0)}</b> ${lv.change!=null?`<span class="${chgCls(lv.change)}">${lv.change>=0?"+":""}${fmt(lv.change,0)} pts (${pctS(pc)})</span>`:""}</div><div>${up} stocks up, ${dn} down · prices at ${esc((S.data.priceAsOf||"").slice(11,16))} (PSX ~5 min delayed)</div>`;
       sp=`The KSE-100 is at ${fmt(lv.level,0)}, ${lv.change>=0?"up":"down"} ${fmt(Math.abs(lv.change),0)} points. ${up} stocks are up and ${dn} down.`; }
@@ -1382,7 +1473,7 @@ async function asLocal(q){
       ["Rank", ...rs.map(r=>r.rank?`#${r.rank} (${fmt(r.score,0)})`:"–")],
       ["Dividend 12m", ...rs.map(r=>r.div?.ttm?"Rs "+fmt(r.div.ttm,2):"–")],
       ...(P?[["Price", ...rs.map(r=>r.price!=null?fmt(r.price,2):"–")],["Today", ...rs.map(r=>chgSpan(r.dayChg))],["Div. yield", ...rs.map(r=>r.div?.yield?fmt(r.div.yield*100,1)+"%":"–")]]:[])].map(r=>[`<b>${r[0]}</b>`,...r.slice(1)]));
-    return say(t, rs.map(r=>`${r.sym}: profit ${spokenMoney(r.psx?.pat)}, ${profitChgText(r.psx?.pat,r.psx?.patLY)}`).join(". "));
+    const cs=compareStory(rs); return say(cs+`<details class="asdet" open><summary>Side by side</summary>${t}</details>`, cs.replace(/<[^>]+>/g,""));
   }
   if(cos.length===1){
     const r=cos[0]; let d=null; try{ d=await getCo(r.sym); }catch(e){}
@@ -1415,13 +1506,12 @@ async function asLocal(q){
       ["Rank", r.rank?`#${r.rank} of ${r.rankOf} · score ${fmt(r.score,0)}`:"–"],
       ["Dividend (12m)", r.div?.ttm?`Rs ${fmt(r.div.ttm,2)}${r.div.cycle?" · "+esc(r.div.cycle):""}`:"–"],
       ...(P&&r.price!=null?[["Price", `Rs ${fmt(r.price,2)} ${chgSpan(r.dayChg)}`]]:[])];
-    return say(`<div class="ash">${coLink(r)} <span class="small muted">· ${esc(r.sector||"")}</span></div>${asTable(["",""],lines)}${r.driverText?`<div class="small" style="margin-top:6px">${esc(r.driverText)}</div>`:""}<div style="margin-top:6px"><a href="#/c/${esc(r.sym)}/fin" class="aslink">Financials →</a> · <a href="#/c/${esc(r.sym)}/why" class="aslink">Why it changed →</a></div>`,
-      `${r.name}: in ${p.latest}, profit was ${spokenMoney(p.pat)}, ${profitChgText(p.pat,p.patLY)} on a year earlier. ${r.rank?`It is ranked ${r.rank} of ${r.rankOf}.`:""}${P&&r.price!=null?` The share price is ${fmt(r.price,2)} rupees.`:""}`);
+    return say(`<div class="ash">${coLink(r)} <span class="small muted">· ${esc(r.sector||"")}</span></div>${coStory(r,d)}<details class="asdet"><summary>Key figures</summary>${asTable(["",""],lines)}</details><div style="margin-top:6px"><a href="#/c/${esc(r.sym)}/fin" class="aslink">Financials →</a> · <a href="#/c/${esc(r.sym)}/why" class="aslink">Why it changed →</a></div>`,
+      coStory(r,d).replace(/<li>/g," ").replace(/<[^>]+>/g,"").replace(/\s+/g," ").slice(0,700));
   }
   if(sector){
     const x=((S.data.index||{}).sectors||[]).find(s=>s.sector===sector), rs=C.filter(r=>r.sector===sector).sort((a,b)=>(b.psx?.pat||0)-(a.psx?.pat||0));
-    return say(`<div class="ash">${esc(sector)} — ${rs.length} companies</div><div>Combined profit ${x?chgSpan(x.patGrowth):"–"} vs a year earlier.</div>${asTable(["Company","Profit","Change",...(P?["Today"]:[])], rs.slice(0,10).map(r=>[coLink(r), money(r.psx?.pat), esc(profitChgText(r.psx?.pat,r.psx?.patLY)), ...(P?[chgSpan(r.dayChg)]:[])]))}`,
-      `${sector} has ${rs.length} companies. Combined profit is ${x&&x.patGrowth>=0?"up":"down"} ${x?fmt(Math.abs(x.patGrowth)*100,0):""} percent. The biggest is ${rs[0]?.name}.`);
+    const st=sectorStory(sector); return say(`${st}<details class="asdet"><summary>All ${rs.length} companies</summary>${asTable(["Company","Profit","Change",...(P?["Today"]:[])], rs.map(r=>[coLink(r), money(r.psx?.pat), esc(profitChgText(r.psx?.pat,r.psx?.patLY)), ...(P?[chgSpan(r.dayChg)]:[])]))}</details>`, st.replace(/<[^>]+>/g,"") || `${sector} has ${rs.length} companies. Combined profit is ${x&&x.patGrowth>=0?"up":"down"} ${x?fmt(Math.abs(x.patGrowth)*100,0):""} percent. The biggest is ${rs[0]?.name}.`);
   }
   return null;
 }
@@ -1458,18 +1548,20 @@ function asContext(q){
   if(S.watch&&S.watch.size) L.push("User's watch list: "+[...S.watch].join(", "));
   return L.join("\n");
 }
-const AS_SYSTEM = `You are the assistant inside "Forward Edge", a private KSE-100 (Pakistan Stock Exchange) strategic intelligence portal used by its owner.
-Answer only from the PORTAL DATA given in the user message; if the data does not contain the answer, say so plainly and suggest what in the portal might help. Never invent figures.
-Money figures in the data are in Rs million unless stated (write them as Rs 1.2bn / Rs 350m). Say which quarter or date a figure is for. Prices are delayed (~5 min for PSX, ~15 min for world markets).
-Be concise and direct: lead with the answer, then a few supporting facts. Use short bullet lists or a small markdown table when comparing. No preamble.
-You may give analysis and point out risks and strengths, but do not tell the user to buy or sell; if asked for a recommendation, give the facts on both sides and note that the decision is theirs.`;
+const AS_SYSTEM = `You are the AI analyst inside "Forward Edge", a private strategic-intelligence portal on Pakistan's KSE-100 index, used by its owner (an investor).
+Answer like a sharp equity analyst talking to a client: lead with a one-line verdict, then explain WHY with the specific figures, then give context (sector peers, the index, the trend over recent quarters, valuation/dividends when prices are available), then a short "What to watch" when useful.
+Ground every statement in the PORTAL DATA in the user message; quote exact numbers, periods and dates. If something is not in the data, say so plainly — never invent figures or news. You may reason and connect facts (e.g. oil prices and E&P earnings, interest rates and banks, rupee and importers), clearly labelled as analysis.
+Money figures in the data are in Rs million unless stated: write them as Rs 1.2bn / Rs 350m. PSX prices are ~5 min delayed; world prices ~15 min.
+Write in clear prose with short paragraphs; use a few bullets or one small markdown table only when it truly helps (comparisons, lists). Keep it under ~250 words unless the user asks for more detail. No preamble, no restating the question.
+Do not tell the user to buy or sell. If asked what to do, set out the case for and against from the data and say the decision is theirs. Reply in the language the user writes in (English or Urdu).`;
 async function asClaude(q, onText){
   for(const r of asFindCos(q).slice(0,4)) if(!S.cache[r.sym]) { try{ await getCo(r.sym); }catch(e){} }
   if(PRIVATE()&&!MKT.data) { try{ await loadMkt(); }catch(e){} }
   if(!NEWS.data) { try{ await loadNews(); }catch(e){} }
-  const msgs=[...AS.hist.slice(-6), {role:"user", content:`PORTAL DATA:\n${asContext(q)}\n\nQUESTION: ${q}`}];
+  let found=""; try{ const a=await asLocal(q); if(a&&a.html) found=a.html.replace(/<\/(p|li|tr|div)>/g,"\n").replace(/<[^>]+>/g," ").replace(/[ \t]+/g," ").replace(/\n\s*\n+/g,"\n").trim().slice(0,4000); }catch(e){}
+  const msgs=[...AS.hist.slice(-6), {role:"user", content:`PORTAL DATA:\n${asContext(q)}${found?`\n\nPORTAL'S OWN QUICK FINDINGS FOR THIS QUESTION:\n${found}`:""}\n\nQUESTION: ${q}`}];
   const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"x-api-key":asKey(),"anthropic-version":"2023-06-01","content-type":"application/json","anthropic-dangerous-direct-browser-access":"true"},
-    body:JSON.stringify({model:localStorage.getItem("kse100.asModel")||"claude-sonnet-5-5",max_tokens:1200,stream:true,system:AS_SYSTEM,messages:msgs})});
+    body:JSON.stringify({model:localStorage.getItem("kse100.asModel")||"claude-sonnet-5-5",max_tokens:1600,stream:true,system:AS_SYSTEM,messages:msgs})});
   if(!res.ok){ let m=""; try{ m=(await res.json()).error?.message||""; }catch(e){} throw new Error(res.status===401?"The Claude API key was not accepted — check it in ⚙ Settings.":res.status===429?"Claude is busy or your API limit was reached — try again shortly.":`Claude could not answer (${res.status}) ${m}`); }
   const rd=res.body.getReader(), dec=new TextDecoder(); let buf="", out="";
   for(;;){ const {done,value}=await rd.read(); if(done) break; buf+=dec.decode(value,{stream:true});
@@ -1531,19 +1623,21 @@ async function asAsk(q, byVoice){
     if(isCmd||!asSmart()) a=await asLocal(q);
     if(!a && asSmart()){
       const el=asAdd("bot", {html:'<span class="astyping"><i></i><i></i><i></i></span>'});
-      try{ const txt=await asClaude(q, t=>{ el.innerHTML=mdLite(t)+'<div class="asby">✨ Smart answer</div>'; $("#asMsgs").scrollTop=1e9; });
-        el.innerHTML=mdLite(txt)+'<div class="asby">✨ Smart answer from portal data</div>'; AS.msgs[AS.msgs.length-1].html=el.innerHTML; asSpeak(txt.replace(/[#*|`_-]+/g," ")); }
+      try{ const txt=await asClaude(q, t=>{ el.innerHTML=mdLite(t)+'<div class="asby">✨ AI is writing…</div>'; $("#asMsgs").scrollTop=1e9; });
+        el.innerHTML=mdLite(txt)+`<div class="asby">✨ AI answer from the portal's data · ${esc(asModelName())}</div>`; AS.msgs[AS.msgs.length-1].html=el.innerHTML; asSpeak(txt.replace(/[#*|`_-]+/g," ")); }
       catch(e){ el.innerHTML=esc(e.message)+'<div class="asby">Falling back to built-in answers</div>'; const b=await asLocal(q); if(b){ asAdd("bot", b); asSpeak(b.speech); } }
       return;
     }
-    if(!a) a=say(`I couldn't match that to the portal's data. ${asKey()?"":"Turn on <b>smart answers</b> in ⚙ Settings (with your Claude API key) to ask anything in your own words. "}Here are things I can answer:`+asHelpHtml(), "Sorry, I couldn't match that. Try asking about a company, a sector, the market, news or world prices.");
+    if(!a) a=say(`I couldn't match that to the portal's data. ${asKey()?"":`<b>Turn on AI answers</b> to ask anything in your own words — <a href="#" class="aslink" data-asset>set it up</a>. `}Here are things I can answer:`+asHelpHtml(), "Sorry, I couldn't match that. Try asking about a company, a sector, the market, news or world prices.");
     asAdd("bot", a); asSpeak(a.speech);
   } finally { AS.busy=false; }
 }
 function asToggle(open){
   AS.open = open===undefined ? !AS.open : open;
   document.body.classList.toggle("as-open", AS.open);
-  if(AS.open){ if(!$("#asMsgs").children.length) asAdd("bot", say(`<b>Hi! I'm your Forward Edge assistant.</b> ${asHelpHtml()}`)); setTimeout(()=>$("#asIn")?.focus(),150); }
+  if(AS.open){ if(!$("#asMsgs").children.length){ asAdd("bot", say(`<b>Hi! I'm your Forward Edge assistant.</b> ${asHelpHtml()}`));
+      if(!asKey()) asAdd("bot", say(`<div class="asai"><b>✨ Turn on AI answers</b><div>Ask anything in your own words — "Which banks look strongest and why?", "What does cheaper oil mean for OMCs?", "Summarise today's market" — and get an analyst-style answer built from all the portal's data. It takes a minute with your own Claude API key.</div><button class="btn primary" data-asset>Set up AI answers</button></div>`)); }
+    setTimeout(()=>$("#asIn")?.focus(),150); }
   else { window.speechSynthesis&&speechSynthesis.cancel(); AS.rec&&AS.listening&&AS.rec.stop(); }
 }
 function asSettings(){
@@ -1553,16 +1647,19 @@ function asSettings(){
   box.innerHTML=`<div class="ash">Settings</div>
     <label>Voice language <select id="asLang">${[["en-US","English (US)"],["en-GB","English (UK)"],["en-IN","English (South Asia)"],["ur-PK","Urdu (Pakistan)"]].map(([v,n])=>`<option value="${v}" ${AS.lang===v?"selected":""}>${n}</option>`).join("")}</select></label>
     <label class="row"><input type="checkbox" id="asVoiceReply" ${AS.voiceReply!==false?"checked":""}> Speak the answer when I ask by voice</label>
-    <div class="ash" style="margin-top:10px">Smart answers <span class="small muted">(optional)</span></div>
-    <div class="small muted">Answers any question in your own words using Claude, with the portal's data. Needs your own Claude API key (from console.anthropic.com); it is kept only in this browser on this device and sent only to Anthropic. Each smart answer uses API credit (roughly a few US cents).</div>
+    <div class="ash" style="margin-top:10px">✨ AI answers</div>
+    <div class="small muted">AI answers any question in your own words, like an analyst, using everything on the portal. It needs your own Claude API key:</div>
+    <ol class="small asteps"><li>Go to <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com → API keys</a> and sign in (or sign up).</li><li>Add a little credit under Billing if asked.</li><li>Click <b>Create key</b>, copy it, and paste it below.</li></ol>
+    <div class="small muted">The key stays only in this browser on this device and is sent only to Anthropic. Each AI answer uses a little credit (a few US cents).</div>
+    <label>AI model <select id="asModel">${[["claude-sonnet-5-5","Claude Sonnet 5.5 — fast, recommended"],["claude-opus-5-5","Claude Opus 5.5 — deepest analysis, slower"],["claude-haiku-5-5","Claude Haiku 5.5 — quickest, cheapest"]].map(([v,n])=>`<option value="${v}" ${(localStorage.getItem("kse100.asModel")||"claude-sonnet-5-5")===v?"selected":""}>${n}</option>`).join("")}</select></label>
     <input type="password" id="asKeyIn" placeholder="${k?"Key saved — paste a new one to replace":"Paste your Claude API key (sk-ant-…)"}" autocomplete="off">
-    <label class="row"><input type="checkbox" id="asSmartOn" ${asSmart()||!k?"checked":""}> Use smart answers for questions</label>
+    <label class="row"><input type="checkbox" id="asSmartOn" ${asSmart()||!k?"checked":""}> Use AI for my questions</label>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">${k?'<button class="btn" id="asKeyDel">Remove key</button>':""}<button class="btn primary" id="asSetSave">Save</button></div>`;
-  $("#asSetSave").onclick=()=>{ try{ const nk=$("#asKeyIn").value.trim(); if(nk) localStorage.setItem("kse100.claudeKey",nk); localStorage.setItem("kse100.asSmart",$("#asSmartOn").checked?"1":"0"); AS.lang=$("#asLang").value; localStorage.setItem("kse100.asLang",AS.lang); AS.voiceReply=$("#asVoiceReply").checked; localStorage.setItem("kse100.asVoiceReply",AS.voiceReply?"1":"0"); }catch(e){}
-    box.hidden=true; asAdd("bot", say(asSmart()?"✨ Smart answers are on.":"Settings saved. Built-in answers are on.")); asModeTag(); };
+  $("#asSetSave").onclick=()=>{ try{ const nk=$("#asKeyIn").value.trim(); if(nk) localStorage.setItem("kse100.claudeKey",nk); localStorage.setItem("kse100.asSmart",$("#asSmartOn").checked?"1":"0"); localStorage.setItem("kse100.asModel",$("#asModel").value); AS.lang=$("#asLang").value; localStorage.setItem("kse100.asLang",AS.lang); AS.voiceReply=$("#asVoiceReply").checked; localStorage.setItem("kse100.asVoiceReply",AS.voiceReply?"1":"0"); }catch(e){}
+    box.hidden=true; asAdd("bot", say(asSmart()?"✨ <b>AI answers are on.</b> Ask me anything about the market, companies, news or world prices — in your own words.":"Settings saved. Built-in answers are on.")); asModeTag(); };
   if($("#asKeyDel")) $("#asKeyDel").onclick=()=>{ try{ localStorage.removeItem("kse100.claudeKey"); }catch(e){} box.hidden=true; asAdd("bot", say("Claude key removed. Built-in answers are on.")); asModeTag(); };
 }
-function asModeTag(){ const t=$("#asMode"); if(t) t.textContent=asSmart()?"✨ Smart":"Built-in"; }
+function asModeTag(){ const t=$("#asMode"); if(t){ t.textContent=asSmart()?"✨ AI on":"Built-in · turn on AI"; t.classList.toggle("ai",asSmart()); t.onclick=()=>{ if($("#asSet").hidden) asSettings(); }; } }
 function asInit(){
   try{ AS.voiceReply=localStorage.getItem("kse100.asVoiceReply")!=="0"; }catch(e){ AS.voiceReply=true; }
   const fab=document.createElement("button"); fab.id="asFab"; fab.title="Ask Forward Edge (press A)"; fab.innerHTML=`<span>💬</span><b>Ask</b>`; document.body.appendChild(fab);
@@ -1581,6 +1678,7 @@ function asInit(){
   $("#asSpk").onclick=()=>{ AS.speak=!AS.speak; try{localStorage.setItem("kse100.asSpeak",AS.speak?"1":"0");}catch(e){} $("#asSpk").textContent=AS.speak?"🔊":"🔈"; if(!AS.speak&&window.speechSynthesis) speechSynthesis.cancel(); };
   p.addEventListener("click", e=>{ const c=e.target.closest("[data-ask]"); if(c){ e.preventDefault(); asAsk(c.dataset.ask); }
     const n=e.target.closest('[data-asact="news"]'); if(n){ e.preventDefault(); setNews(true); }
+    if(e.target.closest("[data-asset]")){ e.preventDefault(); if($("#asSet").hidden) asSettings(); setTimeout(()=>$("#asKeyIn")?.focus(),100); }
     const l=e.target.closest("a.aslink"); if(l&&innerWidth<900) asToggle(false); });
   document.addEventListener("keydown", e=>{ if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
     if(e.key.toLowerCase()==="a"&&!e.ctrlKey&&!e.metaKey&&!e.altKey){ e.preventDefault(); asToggle(); }
