@@ -1286,24 +1286,45 @@ def update_price_history(http, symbols, days=None, budget=None):
         if d.weekday() < 5 and not (back == 0 and today.hour < 17):
             key = d.isoformat()
             t = P["tried"].get(key)
-            if not (t == PRICE_FMT or (t in ("missing", "empty") and back > 3)):
+            # "gone" = PSX answered 404 (holiday / never published). Plain "missing" (older runs could not tell a
+            # 404 from a dropped connection) is asked once more.
+            if not (t == PRICE_FMT or (t in ("gone", "empty") and back > 3)):
                 pending.append(key)
         d -= dt.timedelta(days=1)
     more = budget is not None and len(pending) > budget
     if budget is not None:
         pending = pending[:budget]
-    got = {}
+    got, net_fail = {}, 0
     for key in pending:
+        if net_fail >= 8:                              # PSX is dropping requests: stop, carry on next run
+            log.warning("Price history: PSX stopped answering - %d days left for the next run",
+                        len(pending) - pending.index(key))
+            more = True
+            break
         try:
-            data = http.get(f"{BASE}/download/mkt_summary/{key}.Z", binary=True, tries=2, timeout=40)
+            data = http.get(f"{BASE}/download/mkt_summary/{key}.Z", binary=True, tries=2, timeout=25)
             rows = parse_market_summary(data, wanted)
             got[key] = rows
             for sym, (c, v, o, h, l, ldcp, name) in rows.items():
                 P["stocks"].setdefault(sym, {})[key] = [c, v, o, h, l]
             P["tried"][key] = PRICE_FMT if rows else "empty"
+            P.get("fails", {}).pop(key, None)
             fetched += 1
+            net_fail = 0
         except Exception as e:
-            P["tried"][key] = "missing"                # holiday or not published
+            fails = P.setdefault("fails", {})
+            if "HTTP 404" in str(e) or not str(e).startswith("GET "):
+                P["tried"][key] = "gone"               # holiday / not published / unreadable file
+                fails.pop(key, None)
+                net_fail = 0
+            else:                                      # connection trouble: ask again next run (3 runs at most)
+                fails[key] = fails.get(key, 0) + 1
+                if fails[key] >= 3:
+                    P["tried"][key] = "gone"
+                    fails.pop(key)
+                else:
+                    P["tried"].pop(key, None)
+                net_fail += 1
             log.debug("summary %s: %s", key, e)
         if fetched and fetched % 200 == 0:
             log.info("Price history: %d of %d daily files read", fetched, len(pending))
