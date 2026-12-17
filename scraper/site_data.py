@@ -1157,9 +1157,19 @@ def dividend_summary(st, fy_end, fv, eps_ttm, price=None, stated_text=None):
     if stated and not any(e.get("new") and abs(e["dps"] - stated["dps"]) < 1e-6 for e in raw):
         raw.append(stated)
     same = lambda a, b: abs(a - b) < 1e-6
-    # 1) one final per year (statement figure preferred)
+    # 0) a group's statements also list its subsidiaries' dividends (e.g. POL's list CAPGAS's). The company's own
+    #    dividends repeat across its statements and reports; a subsidiary's appear once. When two versions of a
+    #    year's interims or final disagree, keep the one that recurs.
+    from collections import Counter
+    seen_n = Counter((e["fy"], e["kind"], round(e["dps"], 4)) for e in raw)
+    for fy in {e["fy"] for e in raw}:
+        N = [e for e in raw if e["fy"] == fy and e["kind"] == "interim" and e.get("n") and not e.get("new")]
+        L = [e for e in raw if e["fy"] == fy and e["kind"] == "interim" and not e.get("n")]
+        if N and L and not any(same(a["dps"], b["dps"]) for a in N for b in L) and len(L) > len(N):
+            raw = [e for e in raw if not any(e is x for x in N)]
+    # 1) one final per year (the most repeated amount, statement figure preferred)
     finals = {}
-    for e in sorted(raw, key=lambda e: (not e.get("stmt"), e.get("undated", False))):
+    for e in sorted(raw, key=lambda e: (-seen_n[(e["fy"], e["kind"], round(e["dps"], 4))], not e.get("stmt"), e.get("undated", False))):
         if e["kind"] == "final":
             finals.setdefault(e["fy"], e)
     # 2) numbered interims: one per year and number

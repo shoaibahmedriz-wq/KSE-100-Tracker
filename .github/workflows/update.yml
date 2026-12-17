@@ -13,6 +13,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: write
 
 concurrency:
   group: kse100-portal
@@ -77,6 +78,16 @@ jobs:
         run: python scraper/kse100_tracker.py --site-only
         continue-on-error: true
 
+      - name: Keep the live price feed running during market hours
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          h=$((10#$(TZ=Asia/Karachi date +%H%M))); d=$(TZ=Asia/Karachi date +%u)
+          if [ "$d" -le 5 ] && [ "$h" -ge 905 ] && [ "$h" -le 1630 ]; then
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/live.yml/runs?per_page=5" -q '[.workflow_runs[]|select(.status!="completed")]|length')
+            if [ "$n" = "0" ]; then gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/live.yml/dispatches" -f ref=main && echo "Live feed was not running - restarted"; else echo "Live feed is running"; fi
+          else echo "Market closed"; fi
       - name: Keep the snapshots for the next run
         if: steps.scrape.outcome == 'success'
         continue-on-error: true

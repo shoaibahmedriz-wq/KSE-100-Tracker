@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write         # publishes news.json to the 'news' branch (replaced each time, no history kept)
+  actions: write          # restarts the live price feed if a scheduled start was skipped
 
 concurrency:
   group: kse100-news
@@ -26,6 +27,16 @@ jobs:
             scraper/vault.py
             docs/data/summary.json
           sparse-checkout-cone-mode: false
+      - name: Keep the live price feed running during market hours
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          h=$((10#$(TZ=Asia/Karachi date +%H%M))); d=$(TZ=Asia/Karachi date +%u)
+          if [ "$d" -le 5 ] && [ "$h" -ge 905 ] && [ "$h" -le 1630 ]; then
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/live.yml/runs?per_page=5" -q '[.workflow_runs[]|select(.status!="completed")]|length')
+            if [ "$n" = "0" ]; then gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/live.yml/dispatches" -f ref=main && echo "Live feed was not running - restarted"; else echo "Live feed is running"; fi
+          else echo "Market closed"; fi
       - name: Collect headlines
         run: |
           pip install -q requests cryptography

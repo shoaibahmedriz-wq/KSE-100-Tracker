@@ -388,6 +388,9 @@ def scrape_company(http: Http, sym: str):
     return res
 
 
+PRIOR_LEFT = int(os.environ.get("PRIOR_REPORTS_PER_RUN", "40"))   # earlier reports read per run (spreads the one-off catch-up)
+
+
 def classify_docs(docs):
     """Latest results announcement and latest quarterly/annual report."""
     def kind(d):
@@ -1295,18 +1298,46 @@ def live_loop(max_minutes=340, every=60):
     import vault
     pw = os.environ["PORTAL_PASSWORD"]
     root = Path(__file__).resolve().parent.parent
-    work = root / ".livebranch"
-    work.mkdir(exist_ok=True)
-    git = lambda *a, cwd=work: subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True)
-    if not (work / ".git").exists():
-        git("init", "-q")
-        url = git("remote", "get-url", "origin", cwd=root).stdout.strip()
-        git("remote", "add", "origin", url)
-        for line in git("config", "--get-regexp", r"^http\..*\.extraheader$", cwd=root).stdout.splitlines():
-            k, v = line.split(" ", 1)
-            git("config", k, v)                      # same credentials as the checkout
-        git("config", "user.name", "kse100-bot")
-        git("config", "user.email", "kse100-bot@users.noreply.github.com")
+    import threading
+
+    def branch_repo(dirname):
+        work = root / dirname
+        work.mkdir(exist_ok=True)
+        git = lambda *a, cwd=work: subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True)
+        if not (work / ".git").exists():
+            git("init", "-q")
+            url = git("remote", "get-url", "origin", cwd=root).stdout.strip()
+            git("remote", "add", "origin", url)
+            for line in git("config", "--get-regexp", r"^http\..*\.extraheader$", cwd=root).stdout.splitlines():
+                k, v = line.split(" ", 1)
+                git("config", k, v)                      # same credentials as the checkout
+            git("config", "user.name", "kse100-bot")
+            git("config", "user.email", "kse100-bot@users.noreply.github.com")
+        return work, git
+
+    work, git = branch_repo(".livebranch")
+    nwork, ngit = branch_repo(".newsbranch")
+
+    def news_and_markets():
+        """Headlines and world prices for the sidebars, every ~10 minutes while the market is open."""
+        try:
+            import markets
+            import news
+            (nwork / "news.json").write_text(json.dumps(news.collect(root / "docs" / "data" / "summary.json"),
+                                                        ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            (nwork / "markets.enc").write_text(vault.seal(markets.collect(), pw), encoding="utf-8")
+            ngit("checkout", "-q", "--orphan", "tmp")
+            ngit("add", "news.json", "markets.enc")
+            ngit("commit", "-q", "-m", "news")
+            r = ngit("push", "-q", "-f", "origin", "HEAD:refs/heads/news")
+            ngit("branch", "-q", "-D", "news-old")
+            ngit("branch", "-q", "-m", "news-old")
+            if r.returncode:
+                log.info("News publish failed: %s", r.stderr[:200])
+        except Exception as e:
+            log.info("News/markets update failed: %s", e)
+
+    side, side_at = None, 0.0
     http = Http()
     start, n_ok = time.time(), 0
     while time.time() - start < max_minutes * 60:
@@ -1315,6 +1346,10 @@ def live_loop(max_minutes=340, every=60):
             log.info("Outside market hours - live loop stops")
             break
         t0 = time.time()
+        if time.time() - side_at > 600 and not (side and side.is_alive()):
+            side_at = time.time()
+            side = threading.Thread(target=news_and_markets, daemon=True)
+            side.start()
         try:
             cons = get_constituents(http)
         except Exception as e:
@@ -1536,6 +1571,27 @@ def process_company(http, c, st, full=False, index_eod=None):
             hist[annual["url"]]["role"] = "annual-for-dividends"
         except Exception as e:
             log.info("%s: annual report not read (%s)", sym, e)
+
+    # 1c) the earlier quarterly reports of the last ~15 months (once each, a few per run): they give a year of
+    #     group (consolidated) history, the interim dividends declared earlier in the year, and older explanations
+    global PRIOR_LEFT
+    is_rep = lambda d: re.search(r"(quarterly|half[\s-]?yearly|interim)\s+(report|accounts)|transmission\s+of\s+(quarterly|half|nine|first|second|third)", d["title"], re.I)
+    cutoff = dt.date.today() - dt.timedelta(days=460)
+    prior = sorted((d for d in fin_docs if d is not latest_rep and d is not annual and is_rep(d) and d["date"] and d["date"] >= cutoff),
+                   key=lambda d: d["date"], reverse=True)[:3]
+    for d in prior:
+        h = hist.get(d["url"])
+        if PRIOR_LEFT <= 0:
+            break
+        if h is not None and (h.get("attempts", 1) >= 3 or h.get("div_v", 0) >= dividends.VERSION):
+            continue
+        PRIOR_LEFT -= 1
+        try:
+            data = http.get(d["url"], binary=True, timeout=240)
+            record_retry(d, parse_report_pdf(data), "report")
+            hist[d["url"]]["role"] = "earlier-report"
+        except Exception as e:
+            log.info("%s: earlier report not read (%s)", sym, e)
 
     # 2) results announcement newer than the report (report not out yet): usually scanned -> OCR
     rep_date = latest_rep["date"] if latest_rep else None

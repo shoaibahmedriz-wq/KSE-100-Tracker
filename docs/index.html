@@ -84,6 +84,8 @@ table.parts td{padding:6px 8px;border-bottom:1px solid var(--line)} table.parts{
 @keyframes flnt{0%{opacity:.55}100%{opacity:1}}
 [data-lv]{border-radius:4px;transition:color .3s}
 #idxIntra,#intra{min-height:200px} #candle{min-height:360px}
+.dstat td{text-align:left!important;vertical-align:top} .dstat td:nth-child(2){white-space:nowrap}
+.livebadge.stale{background:#fff4e0;color:#8a5300;border-color:#f0c27a}
 .lockbtn{margin-left:8px;border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
 .unlock-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50}
 .unlock{width:min(380px,92vw);padding:20px}
@@ -1074,7 +1076,9 @@ function liveBadge(){
   const t=at.slice(11,16), d=at.slice(0,10), today=pktNow().toISOString().slice(0,10);
   const ageMin = d===today ? Math.round((pktNow()-new Date(at.slice(0,16)+":00"))/60000) : null;
   const on = marketOpen() && d===today && ageMin!=null && ageMin<=4;
-  return `<span class="livebadge ${on?"on":""}" title="Prices are read from PSX every minute while the market is open and this page checks for them every ~75 seconds. PSX's public data is itself delayed by about 5 minutes.">${on?'<i class="pulse"></i>Live':"Prices"} ${d===today?t:dateTxt(d)+" "+t}</span>`;
+  const h=pktNow().getHours()*60+pktNow().getMinutes(), inSession=marketOpen() && h>=9*60+40 && h<=15*60+45;
+  const stale = inSession && !on && (ageMin==null || ageMin>12);
+  return `<span class="livebadge ${on?"on":""} ${stale?"stale":""}" title="${stale?"The live feed has not updated for a while during market hours. It restarts by itself within about 30 minutes; prices shown are from the time given. ":""}Prices are read from PSX every minute while the market is open and this page checks for them every ~75 seconds. PSX's public data is itself delayed by about 5 minutes.">${on?'<i class="pulse"></i>Live':stale?"⚠ Prices from":"Prices"} ${d===today?t:dateTxt(d)+" "+t}</span>`;
 }
 // live feed: a small sealed file on the repository's 'live' branch, replaced every minute during market hours.
 // Read through GitHub's API (not cached like the website), roughly every 75 seconds.
@@ -1678,8 +1682,28 @@ function marketPublic(){
 }
 
 /* ---------------- help ---------------- */
+function dataStatus(){
+  const now=Date.now(), row=(name, iso, every, note, warnAfterMin)=>{
+    const t=iso?new Date(iso.length===16?iso+":00+05:00":iso):null, m=t?Math.round((now-t)/60000):null;
+    const bad=m==null||(warnAfterMin&&m>warnAfterMin);
+    return `<tr><td><b>${name}</b><div class="small muted">${every}</div></td><td>${t?`${ago(t.toISOString())}<div class="small muted">${t.toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})}</div>`:"–"}</td>
+      <td><span class="badge ${bad?"warn":"ok"}">${bad?"check":"ok"}</span></td><td class="small">${note}</td></tr>`; };
+  const C=S.data.companies||[], se=(S.data.index||{}).season||{};
+  const rep=C.filter(r=>r.psx&&r.psx.latest===se.quarter).length, ranked=C.filter(r=>r.rank!=null).length, divs=C.filter(r=>r.div&&r.div.ttm).length;
+  const N=NEWS.data, M=MKT.data;
+  const newsNote = !N ? "not loaded" : `${N.items.length} headlines from ${new Set(N.sources.filter(x=>x.ok&&x.items).map(x=>x.name)).size} sources` + (N.sources.some(x=>!x.ok) ? " · not reachable now: "+esc(N.sources.filter(x=>!x.ok).map(x=>x.name).join(", ")) : "");
+  const mktNote = !M ? "open the 🌐 Markets panel to load" : `${M.rows.length} prices` + (M.errors&&M.errors.length ? " · missing: "+esc(M.errors.map(e=>e.split(":")[0]).join(", ")) : "");
+  const mk=marketOpen()&&pktNow().getHours()*60+pktNow().getMinutes()>=9*60+40&&pktNow().getHours()*60+pktNow().getMinutes()<=15*60+45;
+  return `<div class="card" style="margin-bottom:18px"><div class="hd">Data status <small>how fresh each part of the portal is</small></div><div class="bd" style="overflow-x:auto"><table class="fin dstat" style="min-width:640px"><tbody>
+    ${row("Results and reports", S.data.generated, "checked about every hour", `${rep} of ${C.length} companies have reported ${esc(se.quarter||"")}; ${ranked} ranked; ${divs} with dividends found`, 180)}
+    ${PRIVATE()?row("Live prices", S.data.priceAsOf, "every minute in market hours (PSX data ~5 min delayed)", mk?"market open now":"market closed — last prices of the session", mk?12:null):""}
+    ${row("News headlines", NEWS.data&&NEWS.data.generated, "every ~10 min in market hours, ~30 min otherwise", newsNote, 90)}
+    ${PRIVATE()?row("World markets", MKT.data&&MKT.data.generated, "every ~10 min in market hours, ~30 min otherwise", mktNote, 90):""}
+    </tbody></table>
+    <p class="small muted" style="margin:10px 0 0">What cannot be fixed from here: PSX's free price data is about 5 minutes behind the trading screen; a few companies (power, holding and insurance firms) have no sales figure on PSX; group (consolidated) history builds up as each company's earlier reports are read, a few each hour.</p></div></div>`;
+}
 function help(){
-  $("#app").innerHTML = `<h1>How to read this portal</h1><div class="card"><div class="bd"><dl class="help">
+  $("#app").innerHTML = `<h1>How to read this portal</h1>${dataStatus()}<div class="card"><div class="bd"><dl class="help">
     <dt>Quarter</dt><dd>Three months, written as the actual months (e.g. Jul–Sep 2026). Companies' own fiscal-quarter names are also shown on company pages (for a June year-end, Jul–Sep 2026 is Q1 FY27).</dd>
     <dt>Company only / Group</dt><dd>Company only (unconsolidated) is the listed company on its own. Group (consolidated) includes its subsidiaries.</dd>
     <dt>Profit change</dt><dd>Compared with the same three months a year earlier. "vs previous quarter" compares with the three months just before.</dd>
