@@ -1,8 +1,0 @@
-name: One-off logo colour check
-on: workflow_dispatch
-jobs:
-  c:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - run: pip install -q requests pillow && python tools/logo_colours.py "https://cdn.prod.website-files.com/62135fdbd85a60c2f528095e/62135fdbd85a60af3a2809a4_NCL%20Symbol.png" "https://global-uploads.webflow.com/62135fdbd85a60c2f528095e/628e3b10057fb54af5865abf_NCL-OpenGI2.png"
