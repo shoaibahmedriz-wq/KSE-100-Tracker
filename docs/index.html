@@ -178,6 +178,7 @@ table.parts td{padding:6px 8px;border-bottom:1px solid var(--line)} table.parts{
 .livebadge{font-size:12.5px;color:var(--ink-2)} .livebadge.on{color:var(--up);font-weight:600}
 .ctip{position:absolute;display:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 6px 16px rgba(0,0,0,.12);pointer-events:none;min-width:200px}
 .rng{display:flex;gap:6px;flex-wrap:wrap}
+.lctl{display:flex;flex-wrap:wrap;gap:8px 14px;margin:0 0 10px}.lctl .rng .chip2{font-size:12px;padding:3px 9px}
 .ybars{display:flex;align-items:flex-end;gap:6px;overflow-x:auto;padding:4px 0 2px}.yb{display:flex;flex-direction:column;align-items:center;min-width:34px;font-size:11px}.yb i{display:block;width:18px;border-radius:4px 4px 0 0}.yb b{color:var(--ink-2);font-weight:500;margin-top:3px}.yv{font-size:10.5px;font-variant-numeric:tabular-nums;margin-bottom:2px} .rng .chip2{padding:3px 10px;font-size:12px}
 .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:var(--surface-2);color:var(--ink-2);margin-left:4px;font-weight:600}
 .tag.up{background:var(--up-bg,#e8f5ec);color:var(--up)} .tag.down{background:var(--down-bg,#fdecec);color:var(--down)} .tag.warn{background:#fff4d6;color:#8a6100}
@@ -2542,12 +2543,12 @@ function liveRefresh(){
   if(h.startsWith("#/market")){
     patchBlocks(todayMarket(), ["lmMood","lmHead","lmBreadth","lmHeat","lmLists"]);
     const I=intraday(), lv=(S.data.index||{}).live;
-    if($("#idxIntra")&&I&&I.idx&&I.idx.some(v=>v!=null)) intradayChart($("#idxIntra"), I.t, I.idx, null, lv&&lv.level!=null&&lv.change!=null?lv.level-lv.change:null, "KSE-100 index today");
+    if($("#idxIntra")&&I&&I.idx&&I.idx.some(v=>v!=null)) intradayChart($("#idxIntra"), I.t, I.idx, null, lv&&lv.level!=null&&lv.change!=null?lv.level-lv.change:null, "KSE-100 index", null);
   } else if(/^#\/c\/[^/]+\/tech/.test(h) && S.curChart){
     const d=S.curChart.d, row=(S.data.companies||[]).find(r=>r.sym===d.sym)||{}, live=liveBar(d.sym,row);
     if($("#todayHdr")&&live) setLive($("#todayHdr"), todayText(live), 0);
     if($("#candle")) candleChart($("#candle"), S.curChart.c, S.rng||130, live);
-    const I=intraday(); if(I&&I.px&&I.px[d.sym]&&$("#intra")) intradayChart($("#intra"), I.t, I.px[d.sym], I.vol[d.sym], S.curChart.prev, `${d.sym} share price today (Rs)`);
+    const I=intraday(); if(I&&I.px&&I.px[d.sym]&&$("#intra")) intradayChart($("#intra"), I.t, I.px[d.sym], I.vol[d.sym], S.curChart.prev, `${d.sym} share price (Rs)`, d.sym);
   }
 }
 const todayText = live => `${esc(dateTxt(live.d))} · open ${fmt(live.o,2)} · high ${fmt(live.h,2)} · low ${fmt(live.l,2)} · last <b>${fmt(live.c,2)}</b>`;
@@ -2570,7 +2571,7 @@ function candleChart(el, c, days, live){
   let D=c.d.slice(k), O=(c.o||[]).slice(k), Hh=(c.h||[]).slice(k), Lw=(c.l||[]).slice(k), C=c.c.slice(k), V=(c.v||[]).slice(k), M50=(c.s50||[]).slice(k), M200=(c.s200||[]).slice(k);
   if(live && live.d>D[D.length-1]){ D.push(live.d); O.push(live.o); Hh.push(live.h); Lw.push(live.l); C.push(live.c); V.push(live.v); M50.push(null); M200.push(null); }
   // long ranges: one candle per week (over ~2.5 years) or per month (over ~6 years), so candles stay readable
-  const per = D.length>1500?"month":D.length>620?"week":"day";
+  const per = CP.dper==="day"||CP.dper==="week"||CP.dper==="month" ? CP.dper : (D.length>1500?"month":D.length>620?"week":"day");
   if(per!=="day"){
     const key=d=>{ if(per==="month") return d.slice(0,7); const t=new Date(d+"T00:00:00Z"); t.setUTCDate(t.getUTCDate()-((t.getUTCDay()+6)%7)); return t.toISOString().slice(0,10); };
     const g={D:[],O:[],H:[],L:[],C:[],V:[],A:[],B:[]}; let cur=null;
@@ -2596,14 +2597,14 @@ function candleChart(el, c, days, live){
   let body="";
   for(let i=0;i<n;i++){
     const col=up(i)?"var(--up)":"var(--down)", x=X(i), w=Math.max(1,bw*.7);
-    if(hasOHLC && O[i]!=null && Hh[i]!=null){
-      const y1=Y(Math.max(O[i],C[i])), y2=Y(Math.min(O[i],C[i]));
-      body+=`<line x1="${x}" x2="${x}" y1="${Y(Hh[i])}" y2="${Y(Lw[i])}" stroke="${col}" stroke-width="1"/><rect x="${x-w/2}" y="${y1}" width="${w}" height="${Math.max(1,y2-y1)}" fill="${col}"/>`;
-    }
     body+=`<rect x="${x-w/2}" y="${VY(V[i])}" width="${w}" height="${T+PH+gap+VH-VY(V[i])}" fill="${col}" opacity=".45"/>`;
   }
-  if(!hasOHLC) body+=line(C,"var(--series)");
-  const capt=$("#candleCap"); if(capt) capt.innerHTML=`${per==="day"?"Daily":per==="week"?"Weekly":"Monthly"} candles · ${dateTxt(c.d[k])} – ${dateTxt(D[n-1])}${spanChg!=null?` · ${chg(spanChg)} over this period`:""}`;
+  const typ = hasOHLC ? CP.dtype : (CP.dtype==="area"?"area":"line");
+  let BB=D.map((d,i)=>({o:O[i]??(i?C[i-1]:C[i]), h:Hh[i]??C[i], l:Lw[i]??C[i], c:C[i]}));
+  if(typ==="ha") BB=heikin(BB);
+  Y.base=T+PH;
+  body+=priceMarks(BB, typ, X, Y, bw, "var(--up)", "var(--down)");
+  const capt=$("#candleCap"); if(capt) capt.innerHTML=`${per==="day"?"Daily":per==="week"?"Weekly":"Monthly"} ${({candles:"candles",bars:"OHLC bars",ha:"Heikin-Ashi candles",line:"closes",area:"closes"})[CP.dtype]||"candles"} · ${dateTxt(c.d[k])} – ${dateTxt(D[n-1])}${spanChg!=null?` · ${chg(spanChg)} over this period`:""}`;
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">
     ${yt.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="var(--ink-2)">${fmt(v,v<100?1:0)}</text>`).join("")}
     ${months.filter((_,j)=>j%every===0).map(i=>`<text x="${X(i)}" y="${H-4}" font-size="11" text-anchor="middle" fill="var(--ink-2)">${byYear?D[i].slice(0,4):`${MON3[+D[i].slice(5,7)-1]} '${D[i].slice(2,4)}`}</text>`).join("")}
@@ -2620,26 +2621,101 @@ function candleChart(el, c, days, live){
     tip.style.display="block"; const px=(X(i)/W)*r.width; tip.style.left=Math.min(r.width-230,Math.max(0,px+12))+"px"; tip.style.top="8px"; };
   el.querySelector("#chit").onmouseleave=()=>{tip.style.display="none"; cx.setAttribute("opacity",0);};
 }
-// today's moves: price line and volume traded in each interval
-function intradayChart(el, t, px, vol, ref, label){
+// ---------- chart preferences (kept between visits) ----------
+const CP = (()=>{ let v={}; try{ v=JSON.parse(localStorage.getItem("fe.chart")||"{}"); }catch(e){} return Object.assign({ltf:5, lper:"1D", ltype:"candles", dtype:"candles", dper:"auto"}, v); })();
+const cpSave = ()=>{ try{ localStorage.setItem("fe.chart", JSON.stringify(CP)); }catch(e){} };
+const CHART_TYPES=[["candles","Candles"],["bars","OHLC bars"],["ha","Heikin-Ashi"],["line","Line"],["area","Area"]];
+const chipRow = (name, opts, cur) => `<span class="rng" data-cgrp="${name}">${opts.map(([v,l])=>`<button class="chip2 ${String(cur)===String(v)?"on":""}" data-cv="${v}">${l}</button>`).join("")}</span>`;
+function wireChips(root, onPick){
+  (root||document).querySelectorAll("[data-cgrp]").forEach(g=>g.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{
+    g.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); onPick(g.dataset.cgrp, b.dataset.cv); }));
+}
+// Heikin-Ashi bars from ordinary ones
+function heikin(B){ const out=[]; B.forEach((b,i)=>{ const c=(b.o+b.h+b.l+b.c)/4, o=i?(out[i-1].o+out[i-1].c)/2:(b.o+b.c)/2;
+  out.push({...b, o, c, h:Math.max(b.h,o,c), l:Math.min(b.l,o,c)}); }); return out; }
+// draw price marks of any type; X(i), Y(v), width w
+const isUp=(B,i)=> B[i].c>B[i].o ? true : B[i].c<B[i].o ? false : (i? B[i].c>=B[i-1].c : true);
+function priceMarks(B, type, X, Y, w, upCol, dnCol){
+  let s="";
+  if(type==="line"||type==="area"){
+    const pts=B.map((b,i)=>`${X(i).toFixed(1)},${Y(b.c).toFixed(1)}`);
+    if(!pts.length) return "";
+    const last=B[B.length-1], col=B.length>1&&last.c<B[0].o?dnCol:upCol;
+    if(type==="area") s+=`<path d="M${pts[0].split(",")[0]},${Y.base} L${pts.join(" L")} L${pts[pts.length-1].split(",")[0]},${Y.base} Z" fill="${col}" opacity=".13"/>`;
+    return s+`<path d="M${pts.join(" L")}" fill="none" stroke="${col}" stroke-width="2"/>`;
+  }
+  B.forEach((b,i)=>{ const col=isUp(B,i)?upCol:dnCol, x=X(i);
+    if(type==="bars"){ const t=Math.max(2,w*.45);
+      s+=`<line x1="${x}" x2="${x}" y1="${Y(b.h)}" y2="${Y(b.l)}" stroke="${col}" stroke-width="1.6"/><line x1="${x-t}" x2="${x}" y1="${Y(b.o)}" y2="${Y(b.o)}" stroke="${col}" stroke-width="1.6"/><line x1="${x}" x2="${x+t}" y1="${Y(b.c)}" y2="${Y(b.c)}" stroke="${col}" stroke-width="1.6"/>`;
+    } else { const y1=Y(Math.max(b.o,b.c)), y2=Y(Math.min(b.o,b.c)), ww=Math.max(1,w*.72);
+      s+=`<line x1="${x}" x2="${x}" y1="${Y(b.h)}" y2="${Y(b.l)}" stroke="${col}" stroke-width="1"/><rect x="${x-ww/2}" y="${y1}" width="${ww}" height="${Math.max(1,y2-y1)}" fill="${col}" rx="${ww>6?1:0}"/>`; }
+  });
+  return s;
+}
+// all intraday sessions held (last 3), with today's live feed on top
+function intraSessions(sym){
+  const V=(S.vault&&S.vault["intraday.json"])||{}, days=Object.keys(V).sort().map(k=>({date:k,...V[k]}));
+  const L=S.liveIntra; if(L&&L.date){ const i=days.findIndex(x=>x.date===L.date); if(i>=0) days[i]={...L}; else days.push({...L}); }
+  return days.map(x=>({date:x.date, t:x.t||[], px: sym? (x.px||{})[sym]||[] : x.idx||[], vol: sym? (x.vol||{})[sym]||null : null}))
+             .filter(x=>x.px.some(v=>v!=null));
+}
+// group minute snapshots into OHLC bars of tf minutes; volume = shares traded inside the bar
+function intraBars(sess, tf){
+  const out=[];
+  for(const d of sess){ let cur=null, prevV=null;
+    d.t.forEach((t,i)=>{ const p=d.px[i]; const cv=d.vol?d.vol[i]:null; if(p==null) return;
+      const m=+t.slice(0,2)*60+ +t.slice(3,5), bk=Math.floor(m/tf)*tf, dv=cv!=null&&prevV!=null?Math.max(0,cv-prevV):0; if(cv!=null) prevV=cv;
+      if(!cur||cur.bk!==bk){ cur={date:d.date, bk, t:`${String(Math.floor(bk/60)).padStart(2,"0")}:${String(bk%60).padStart(2,"0")}`, o:p, h:p, l:p, c:p, v:dv}; out.push(cur); }
+      else { cur.h=Math.max(cur.h,p); cur.l=Math.min(cur.l,p); cur.c=p; cur.v+=dv; } }); }
+  return out;
+}
+// live chart with timeframe, period and chart-type controls (KSE-100 when sym is null)
+function intradayChart(el, _t, _px, _vol, ref, label, sym){
   if(!el) return;
-  const pts=t.map((x,i)=>[x,px[i],vol?vol[i]:null]).filter(p=>p[1]!=null);
-  if(pts.length<2){ el.innerHTML=`<div class="muted small">Today's chart starts after the first two price updates of the session.</div>`; return; }
-  const W=Math.max(320,Math.min(1400,el.clientWidth||640)), H=200, L=58, R=12, T=10, PH=130, VH=40;
-  const mins=s=>+s.slice(0,2)*60+ +s.slice(3,5), t0=9*60+30, t1=Math.max(15*60+30, mins(pts[pts.length-1][0]));
-  const vals=pts.map(p=>p[1]).concat(ref!=null?[ref]:[]); let mn=Math.min(...vals), mx=Math.max(...vals); const pad=(mx-mn)*.08||Math.abs(mx)*.002||1; mn-=pad; mx+=pad;
-  const X=s=>L+(Math.max(t0,Math.min(t1,mins(s)))-t0)/(t1-t0)*(W-L-R), Y=v=>T+(mx-v)/(mx-mn)*PH;
-  const dv=pts.map((p,i)=>i&&p[2]!=null&&pts[i-1][2]!=null?Math.max(0,p[2]-pts[i-1][2]):0), vmax=Math.max(1,...dv);
-  const last=pts[pts.length-1][1], col=ref==null||last>=ref?"var(--up)":"var(--down)";
-  const path=pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join("");
-  const hours=[10,11,12,13,14,15].map(h=>`${String(h).padStart(2,"0")}:00`);
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">
-    ${[mn+(mx-mn)*.1,(mn+mx)/2,mx-(mx-mn)*.1].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="var(--ink-2)">${fmt(v,v<100?2:0)}</text>`).join("")}
-    ${ref!=null?`<line x1="${L}" x2="${W-R}" y1="${Y(ref)}" y2="${Y(ref)}" stroke="var(--ink-2)" stroke-dasharray="4,4"/><text x="${W-R}" y="${Y(ref)-4}" font-size="10" text-anchor="end" fill="var(--ink-2)">previous close ${fmt(ref,ref<100?2:0)}</text>`:""}
-    ${hours.map(h=>`<text x="${X(h)}" y="${H-4}" font-size="10" text-anchor="middle" fill="var(--ink-2)">${h}</text>`).join("")}
-    ${vol?pts.map((p,i)=>`<rect x="${X(p[0])-2}" y="${T+PH+18+VH-dv[i]/vmax*VH}" width="4" height="${dv[i]/vmax*VH}" fill="var(--ink-2)" opacity=".35"/>`).join(""):""}
-    <path d="${path}" fill="none" stroke="${col}" stroke-width="2"/><circle cx="${X(pts[pts.length-1][0])}" cy="${Y(last)}" r="3.5" fill="${col}"/></svg>
-    <div class="small muted">${esc(label||"")} · last update ${esc(pts[pts.length-1][0])}${vol?" · grey bars: shares traded in each interval":""}</div>`;
+  sym = sym!==undefined ? sym : (el.id==="intra" && S.curChart ? S.curChart.d.sym : null);
+  const all=intraSessions(sym), sess=CP.lper==="3D"?all.slice(-3):all.slice(-1);
+  const hasVol = sess.some(d=>d.vol);
+  const ctrls=`<div class="lctl">${chipRow("ltf",[[1,"1m"],[5,"5m"],[15,"15m"],[30,"30m"],[60,"1h"]],CP.ltf)}${chipRow("lper",[["1D","Today"],["3D","3 days"]],CP.lper)}${chipRow("ltype",CHART_TYPES,CP.ltype)}</div>`;
+  const redraw=()=>intradayChart(el,null,null,null,ref,label,sym);
+  let B=intraBars(sess, +CP.ltf||5);
+  if(B.length<2){ el.innerHTML=ctrls+`<div class="muted small" style="padding:18px 0">The live chart starts after the first two price updates of the session.</div>`;
+    wireChips(el,(g,v)=>{CP[g]=v; cpSave(); redraw();}); return; }
+  const raw=B; if(CP.ltype==="ha") B=heikin(B);
+  const W=Math.max(320,Math.min(1400,el.clientWidth||640)), H=hasVol?268:220, L=60, R=12, T=12, PH=180, VH=hasVol?44:0, gap=hasVol?12:0;
+  const n=B.length, multi=new Set(B.map(b=>b.date)).size>1, showRef=ref!=null&&!multi;
+  const vals=B.flatMap(b=>[b.h,b.l]).concat(showRef?[ref]:[]); let mn=Math.min(...vals), mx=Math.max(...vals);
+  const pad=(mx-mn)*.08||Math.abs(mx)*.002||1; mn-=pad; mx+=pad;
+  const tf=+CP.ltf||5, st=Math.floor(570/tf)*tf, mOf=b=>+b.t.slice(0,2)*60+ +b.t.slice(3,5);
+  const slots = multi ? n : Math.max(Math.ceil((Math.max(930, mOf(B[n-1])+tf)-st)/tf), mOf(B[n-1])/tf-st/tf+1);
+  const pos = multi ? B.map((_,i)=>i) : B.map(b=>(mOf(b)-st)/tf);
+  const bw=(W-L-R)/slots, X=i=>L+bw*(pos[i]+.5), Y=v=>T+(mx-v)/(mx-mn)*PH; Y.base=T+PH;
+  const vmax=Math.max(1,...raw.map(b=>b.v)), VY=v=>T+PH+gap+VH-v/vmax*VH;
+  const first=B[0], last=B[B.length-1], base=showRef?ref:first.o, col=last.c>=base?"var(--up)":"var(--down)";
+  const ticks=[mn+(mx-mn)*.1, mn+(mx-mn)*.37, mn+(mx-mn)*.63, mx-(mx-mn)*.1];
+  let xl=""; B.forEach((b,i)=>{ const dayStart=i===0||b.date!==B[i-1].date;
+    if(multi&&dayStart){ xl+=`${i?`<line x1="${X(i)-bw/2}" x2="${X(i)-bw/2}" y1="${T}" y2="${T+PH+gap+VH}" stroke="var(--line)" stroke-dasharray="3,3"/>`:""}<text x="${X(i)-bw/2+4}" y="${T+11}" font-size="10" fill="var(--ink-2)">${dateTxt(b.date)}</text>`; }
+    const m=+b.t.slice(0,2)*60+ +b.t.slice(3,5), prevM=i&&B[i-1].date===b.date?+B[i-1].t.slice(0,2)*60+ +B[i-1].t.slice(3,5):-1;
+    const step=multi?120:60; if(prevM>=0 && Math.floor(m/step)!==Math.floor(prevM/step)){ const hh=Math.floor(m/step)*step;
+      xl+=`<text x="${X(i)}" y="${H-4}" font-size="10" text-anchor="middle" fill="var(--ink-2)">${String(Math.floor(hh/60)).padStart(2,"0")}:00</text>`; } });
+  const vbars=hasVol?raw.map((b,i)=>`<rect x="${X(i)-Math.max(1,bw*.36)}" y="${VY(b.v)}" width="${Math.max(1.5,bw*.72)}" height="${T+PH+gap+VH-VY(b.v)}" fill="${isUp(raw,i)?"var(--up)":"var(--down)"}" opacity=".4"/>`).join(""):"";
+  el.innerHTML=ctrls+`<div style="position:relative"><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">
+    ${ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="var(--ink-2)">${fmt(v,v<100?2:0)}</text>`).join("")}
+    ${showRef?`<line x1="${L}" x2="${W-R}" y1="${Y(ref)}" y2="${Y(ref)}" stroke="var(--ink-2)" stroke-dasharray="4,4"/><text x="${W-R}" y="${Y(ref)-4}" font-size="10" text-anchor="end" fill="var(--ink-2)">previous close ${fmt(ref,ref<100?2:0)}</text>`:""}
+    ${xl}${vbars}${priceMarks(B, CP.ltype, X, Y, bw, "var(--up)", "var(--down)")}
+    <circle cx="${X(n-1)}" cy="${Y(last.c)}" r="3.5" fill="${col}"/>
+    <line id="lcx" y1="${T}" y2="${T+PH+gap+VH}" stroke="var(--ink-2)" stroke-dasharray="3,3" opacity="0"/><line id="lcy" x1="${L}" x2="${W-R}" stroke="var(--ink-2)" stroke-dasharray="3,3" opacity="0"/>
+    <rect x="${L}" y="${T}" width="${W-L-R}" height="${PH+gap+VH}" fill="transparent" id="lhit"/></svg><div class="ctip" id="ltip"></div></div>
+    <div class="small muted">${esc(label||"")} · ${(+CP.ltf||5)<60?`${CP.ltf}-minute`:"1-hour"} ${CP.ltype==="line"||CP.ltype==="area"?"closes":"bars"} built from PSX price updates (about every minute) · last update ${esc(last.t.length?raw[raw.length-1].t:"")}${hasVol?" · bars below: shares traded":""}</div>`;
+  wireChips(el,(g,v)=>{CP[g]=g==="ltf"?+v:v; cpSave(); redraw();});
+  const svg=el.querySelector("svg"), tip=el.querySelector("#ltip"), cx=el.querySelector("#lcx"), cy=el.querySelector("#lcy");
+  el.querySelector("#lhit").onmousemove=e=>{ const r=svg.getBoundingClientRect(), x=(e.clientX-r.left)*W/r.width, y=(e.clientY-r.top)*H/r.height, slot=(x-L)/bw-.5; let i=0, best=1e9; pos.forEach((p,j)=>{ const d=Math.abs(p-slot); if(d<best){best=d;i=j;} });
+    const b=raw[i]; cx.setAttribute("x1",X(i)); cx.setAttribute("x2",X(i)); cx.setAttribute("opacity",1);
+    if(y<=T+PH){ cy.setAttribute("y1",y); cy.setAttribute("y2",y); cy.setAttribute("opacity",.6);} else cy.setAttribute("opacity",0);
+    const endM=+b.t.slice(0,2)*60+ +b.t.slice(3,5)+(+CP.ltf||5), endT=`${String(Math.floor(endM/60)).padStart(2,"0")}:${String(endM%60).padStart(2,"0")}`;
+    const vsRef=showRef?b.c/ref-1:null;
+    tip.innerHTML=`<b>${multi?dateTxt(b.date)+" · ":""}${b.t}–${endT}</b><br>Open ${fmt(b.o,2)} · High ${fmt(b.h,2)}<br>Low ${fmt(b.l,2)} · Close <b>${fmt(b.c,2)}</b> ${chg(b.c/b.o-1)}${vsRef!=null?`<br>vs previous close ${chg(vsRef)}`:""}${hasVol?`<br>Volume ${fmtVol(b.v)}`:""}${y<=T+PH?`<br><span class="muted">Cursor ${fmt(mx-(y-T)/PH*(mx-mn),2)}</span>`:""}`;
+    tip.style.display="block"; const px=(X(i)/W)*r.width; tip.style.left=Math.min(r.width-230,Math.max(0,px+12))+"px"; tip.style.top="8px"; };
+  el.querySelector("#lhit").onmouseleave=()=>{tip.style.display="none"; cx.setAttribute("opacity",0); cy.setAttribute("opacity",0);};
 }
 function liveBar(sym, row){
   const I=intraday(); if(!I||!I.px||!I.px[sym]) return null;
@@ -2665,10 +2741,11 @@ function priceActionCard(d){
   const ranges=rangeList(t.history);
   return `<div class="card" style="margin-bottom:14px"><div class="hd">Price & volume <small>PSX closing files${t.history?.since?` since ${dateTxt(t.history.since)}`:""} · adjusted for bonus shares, rights and splits${live?" · today's bar is live":""}</small>
       <span class="rng" style="margin-left:auto">${ranges.map(([k,n])=>`<button class="chip2 ${(S.rng||130)===n?"on":""}" data-rng="${n}">${k}</button>`).join("")}</span></div>
-    <div class="bd"><div class="legend"><span style="--c:var(--up)">Up day</span><span style="--c:var(--down)">Down day</span><span style="--c:var(--unc)">50-day average</span><span style="--c:var(--con)">200-day average</span><span style="--c:var(--ink-2)">Volume</span></div>
+    <div class="bd"><div class="lctl">${chipRow("dper",[["auto","Auto"],["day","Daily"],["week","Weekly"],["month","Monthly"]],CP.dper)}${chipRow("dtype",CHART_TYPES,CP.dtype)}</div>
+      <div class="legend"><span style="--c:var(--up)">Up day</span><span style="--c:var(--down)">Down day</span><span style="--c:var(--unc)">50-day average</span><span style="--c:var(--con)">200-day average</span><span style="--c:var(--ink-2)">Volume</span></div>
       <div class="chart" id="candle" style="position:relative"></div><div class="small muted" id="candleCap" style="margin-top:4px"></div></div></div>
     ${historyCard(t.history, "share")}
-    <div class="card" style="margin-bottom:14px"><div class="hd">Today <small id="todayHdr">${live?todayText(live):"updates every minute or two while the market is open"}</small></div><div class="bd"><div id="intra"></div></div></div>
+    <div class="card" style="margin-bottom:14px"><div class="hd">Live chart <small id="todayHdr">${live?todayText(live):"updates every minute or two while the market is open"}</small></div><div class="bd"><div id="intra"></div></div></div>
     <div class="card" style="margin-bottom:14px"><div class="hd">Volume and price action <small>from daily closing data</small></div><div class="bd"><div class="kpis">${kpis}</div>
       ${spikes?`<div class="sec" style="margin-top:14px">Unusual volume in the last 3 months <span class="muted small">(at least 2× the previous 20-day average)</span></div><ul class="list">${spikes}</ul>`:""}</div></div>`;
 }
@@ -2678,11 +2755,12 @@ async function mountPriceAction(d){
   const row=(S.data.companies||[]).find(r=>r.sym===d.sym)||{}, live=liveBar(d.sym,row);
   const draw=()=>candleChart(el, c, S.rng||130, live);
   draw();
+  wireChips(el.closest(".card"),(g,v)=>{CP[g]=v; cpSave(); draw();});
   document.querySelectorAll("[data-rng]").forEach(b=>b.onclick=()=>{S.rng=+b.dataset.rng; document.querySelectorAll("[data-rng]").forEach(x=>x.classList.toggle("on",x===b)); draw();});
   const I=intraday();
   const prevClose = (()=>{ for(let i=c.d.length-1;i>=0;i--) if(!I||c.d[i]<I.date) return c.c[i]; return null; })();
   S.curChart = {d, c, prev: prevClose};
-  if(I&&I.px&&I.px[d.sym]) intradayChart($("#intra"), I.t, I.px[d.sym], I.vol[d.sym], prevClose, `${d.sym} share price today (Rs)`);
+  if(I&&I.px&&I.px[d.sym]) intradayChart($("#intra"), I.t, I.px[d.sym], I.vol[d.sym], prevClose, `${d.sym} share price (Rs)`, d.sym);
   else $("#intra").innerHTML='<div class="muted small">No price updates yet today. During market hours this fills in every ~5 minutes.</div>';
 }
 /* ---------------- overview ---------------- */
@@ -3071,7 +3149,7 @@ function market(){
   if(t) loadChart("KSE100", $("#idxChart"), "Index");
   document.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
   const I=intraday(), lv=(S.data.index||{}).live;
-  if($("#idxIntra")) { if(I&&I.idx&&I.idx.some(v=>v!=null)) intradayChart($("#idxIntra"), I.t, I.idx, null, lv&&lv.level!=null&&lv.change!=null?lv.level-lv.change:null, "KSE-100 index today");
+  if($("#idxIntra")) { if(I&&I.idx&&I.idx.some(v=>v!=null)) intradayChart($("#idxIntra"), I.t, I.idx, null, lv&&lv.level!=null&&lv.change!=null?lv.level-lv.change:null, "KSE-100 index", null);
     else $("#idxIntra").innerHTML='<div class="muted small">No index updates yet today. During market hours this fills in every ~5 minutes.</div>'; }
   document.querySelectorAll("#app [data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
 }
