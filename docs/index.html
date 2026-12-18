@@ -2496,9 +2496,9 @@ async function pollLive(force){
   if(S.livePolling) return; S.livePolling=true;
   try{
     // 1) the newest finished 30-second slot file: a new name each time, so GitHub's file cache can't serve it stale,
-    //    and no API allowance is used. Only slots that started 12+ seconds ago are asked for (published by then).
+    //    and no API allowance is used. Only slots that started 15+ seconds ago are asked for (published by then).
     const base=LIVE_URL.replace("https://api.github.com/repos/","https://raw.githubusercontent.com/").replace("/contents/live.enc?ref=live","/live/m/");
-    const p2=n=>String(n).padStart(2,"0"), now=pktNow().getTime()-12000;
+    const p2=n=>String(n).padStart(2,"0"), now=pktNow().getTime()-15000;
     let r=null;
     for(let k=0;k<3 && !(r&&r.ok);k++){
       const t=new Date(Math.floor(now/30000)*30000-k*30000);
