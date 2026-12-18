@@ -58,9 +58,8 @@ jobs:
         run: |
           pip install -q cryptography requests
           python scraper/deliver.py check
-          if [ "${{ github.event.inputs.mode }}" = "test" ]; then echo "due=yes" >> $GITHUB_OUTPUT; fi
       - name: Build the snapshot and send
-        if: steps.chk.outputs.due == 'yes'
+        if: steps.chk.outputs.due == 'yes' || github.event.inputs.mode == 'test'
         run: |
           pip install -q playwright
           python -m playwright install --with-deps chromium >/dev/null 2>&1
