@@ -57,7 +57,8 @@ jobs:
         id: chk
         run: |
           pip install -q cryptography requests
-          if [ "${{ github.event.inputs.mode }}" = "test" ]; then echo "due=yes" >> $GITHUB_OUTPUT; python scraper/deliver.py check >/dev/null; else python scraper/deliver.py check; fi
+          python scraper/deliver.py check
+          if [ "${{ github.event.inputs.mode }}" = "test" ]; then echo "due=yes" >> $GITHUB_OUTPUT; fi
       - name: Build the snapshot and send
         if: steps.chk.outputs.due == 'yes'
         run: |
