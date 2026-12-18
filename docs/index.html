@@ -660,7 +660,7 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 #dlvBox .dadd{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:4px 0} #dlvBox .chip2{border:1px solid var(--ln,#cbd5e1);background:transparent;color:inherit;border-radius:16px;padding:5px 11px;cursor:pointer;font:600 12px system-ui,sans-serif} #dlvBox .chip2:hover{border-color:#da2862;color:#da2862}
 #dlvBox .ck{display:inline-flex;gap:5px;align-items:center;margin-right:10px} #dlvBox .ck i{font-style:normal;font-size:11px;font-weight:700}
 #dlvBox .dp{display:flex;align-items:center;gap:10px;padding:5px 2px;border-bottom:1px solid var(--ln,#eef2f7)} #dlvBox .dp span{flex:1;font-size:12px;opacity:.75}
-#dlvBox .dft .btn{white-space:nowrap} #dlvBox .dadv{margin-top:10px;font-size:12px} #dlvBox .dadv summary{cursor:pointer;opacity:.7}
+#dlvBox .dft{flex-wrap:wrap} #dlvBox .dft .btn{white-space:nowrap} #dlvBox .dadv{margin-top:10px;font-size:12px} #dlvBox .dadv summary{cursor:pointer;opacity:.7}
 #dlvBox .pu{color:#0f7b3f} #dlvBox .pd{color:#c0392b} #dlvBox .mut{opacity:.7}
 #dlvBox .dft{display:flex;justify-content:flex-end;align-items:center;gap:12px;border-top:1px solid var(--ln,#e2e8f0);padding-top:10px} #dlvBox .dlog{margin:0;padding-left:18px;font-size:12px}
 #snapBg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:90;overflow:auto;padding:22px 12px;animation:fadeIn .15s}
@@ -2848,11 +2848,12 @@ async function openSnapshot(){
   if(!S.data) return;
   $("#snapBg")?.remove();
   const bg=document.createElement("div"); bg.id="snapBg"; document.body.appendChild(bg);
-  const draw=()=>{ const y=bg.scrollTop; bg.innerHTML=`<div id="snapBar"><button class="pri" id="snapPdf" title="Download a one-page A4 PDF with logo, title and sources">⬇ Save PDF</button><button id="snapPrint" title="Print on one A4 page">🖨 Print</button><button id="snapCopy" title="Copy as text">📋 Copy</button><button id="snapRead" title="Read the key points aloud">🔊 Read</button><button id="snapAsk" title="Ask the AI assistant for an analyst view">🤖 Analyst view</button><button id="snapSend" title="Email or WhatsApp this snapshot automatically on a schedule">📤 Auto-send</button><button id="snapRef" title="Refresh with the newest data">↻ Refresh</button><button id="snapX" title="Close (Esc)">✕ Close</button></div>${snapshotHTML()}`; bg.scrollTop=y; wire(); };
+  const draw=()=>{ const y=bg.scrollTop; bg.innerHTML=`<div id="snapBar"><button class="pri" id="snapPdf" title="Download a one-page A4 PDF with logo, title and sources">⬇ Save PDF</button><button id="snapPrint" title="Print on one A4 page">🖨 Print</button><button id="snapCopy" title="Copy as text">📋 Copy</button><button id="snapRead" title="Read the key points aloud">🔊 Read</button><button id="snapAsk" title="Ask the AI assistant for an analyst view">🤖 Analyst view</button><button id="snapShare" title="Send now from this device — WhatsApp, Gmail, Outlook… with the PDF attached">📲 Share</button><button id="snapSend" title="Email or WhatsApp this snapshot automatically on a schedule">📤 Auto-send</button><button id="snapRef" title="Refresh with the newest data">↻ Refresh</button><button id="snapX" title="Close (Esc)">✕ Close</button></div>${snapshotHTML()}`; bg.scrollTop=y; wire(); };
   const wire=()=>{
     bg.onclick=e=>{ if(e.target===bg) closeSnapshot(); if(e.target.closest("[data-snapgo]")) closeSnapshot(); };
     $("#snapX").onclick=closeSnapshot;
     $("#snapPdf").onclick=e=>snapPdf(e.currentTarget);
+    $("#snapShare").onclick=async e=>{ const b=e.currentTarget, o=b.textContent; b.textContent="Preparing…"; try{ const r=await snapShareNow(); b.textContent=r==="downloaded"?"✓ PDF downloaded":o; }catch(x){ b.textContent="Share failed"; } setTimeout(()=>b.textContent=o,3000); };
     $("#snapRef").onclick=async()=>{ $("#snapRef").textContent="Refreshing…"; await Promise.all([pollLive(true),loadMkt(),loadNews()].map(p=>Promise.resolve(p).catch(()=>{}))); draw(); };
     $("#snapCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(snapText()); $("#snapCopy").textContent="✓ Copied"; }catch(e){ $("#snapCopy").textContent="Copy failed"; } };
     $("#snapPrint").onclick=()=>window.print();
@@ -2867,7 +2868,23 @@ async function openSnapshot(){
 const DLV = {repo:"shoaibahmedriz-wq/KSE-100-Tracker", path:"data/delivery.enc", cfg:null, sha:null, state:null};
 const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const dlvId = () => Math.random().toString(36).slice(2,8);
-function ghTok(){ try{ return localStorage.getItem("fe.ghToken")||""; }catch(e){ return ""; } }
+function ghTok(){ try{ return localStorage.getItem("fe.ghToken")||DLV.syncTok||""; }catch(e){ return DLV.syncTok||""; } }
+// the connection is stored once, encrypted with the portal password, so every device is connected after unlocking
+async function dlvSyncLoad(){ if(DLV.syncTok!==undefined) return; DLV.syncTok="";
+  try{ const r=await fetch(`https://raw.githubusercontent.com/${DLV.repo}/main/data/ops.enc?t=${Date.now()}`,{cache:"no-store"}); if(r.ok) DLV.syncTok=(await openVaultBox(await r.json(), S.pw)).gh||""; }catch(e){} }
+async function dlvSyncSave(tok){
+  const g=await ghApi("contents/data/ops.enc?ref=main"), sha=g.ok?(await g.json()).sha:null;
+  await ghApi("contents/data/ops.enc", {method:"PUT", body:JSON.stringify({message:"Portal connection (encrypted)", content:btoa(await sealBox({gh:tok}, S.pw)), branch:"main", ...(sha?{sha}:{})})});
+  DLV.syncTok=tok; }
+// send right now from this device: the share sheet (WhatsApp, Gmail, Outlook…) with the PDF attached
+async function snapShareNow(){
+  const had=!!$("#snapBg"); if(!had){ await openSnapshot(); await new Promise(r=>setTimeout(r,1200)); }
+  const pdf=await snapPdfBuild(), name=snapFileName(), blob=pdf.output("blob"), file=new File([blob], name, {type:"application/pdf"});
+  if(!had) closeSnapshot();
+  const text=`Forward Edge — ${snapPhase().t}`;
+  if(navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file], title:text, text}); return "shared"; }catch(e){ if(e.name==="AbortError") return "cancelled"; } }
+  pdf.save(name); return "downloaded";
+}
 function ghApi(path, opt={}){ return fetch(`https://api.github.com/repos/${DLV.repo}/${path}`, {...opt, cache:"no-store", headers:{Accept:"application/vnd.github+json", ...(ghTok()?{Authorization:`Bearer ${ghTok()}`}:{}), ...(opt.headers||{})}}); }
 const u8b64 = u => { let s=""; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); };
 async function sealBox(obj, pw){                       // same format as scraper/vault.py (AES-256-GCM, PBKDF2-SHA256, gzip)
@@ -2931,8 +2948,8 @@ function dlvHTML(){
     <div class="dt">To</div>${ppl||'<div class="mut small">No one yet.</div>'}
     <div class="dadd"><input id="dlvN" placeholder="Name" style="width:110px"><input id="dlvM" type="email" placeholder="Email" style="flex:1;min-width:150px"><input id="dlvP" placeholder="WhatsApp 03xx…" style="width:130px"><button class="chip2" id="dlvPAdd">+ Add</button></div>
     ${last?`<div class="small mut" style="margin-top:8px">Last delivery: ${esc(last.at)} · ${esc(last.name||"")} — ${esc(last.msg||"")}</div>`:""}
-    <div class="dft"><span id="dlvMsg" class="small"></span><button class="btn" id="dlvTest" title="Send one right now">▶ Send test now</button><button class="btn primary" id="dlvSave">Save</button></div>
-    <details class="dadv"><summary>Connection to GitHub ${tok?"✓":"(needed to save from here)"}</summary>
+    <div class="dft"><span id="dlvMsg" class="small"></span><button class="btn" id="dlvShare" title="Open WhatsApp, Gmail or Outlook on this device with the PDF attached">📲 Share from this device</button><button class="btn" id="dlvTest" title="Email / WhatsApp everyone on the list right now">▶ Send now to list</button><button class="btn primary" id="dlvSave">Save</button></div>
+    <details class="dadv"><summary>Connection to GitHub ${tok?"✓ connected":"— one-time, then it works on every device"}</summary>
       <div class="dadd"><input type="password" id="dlvTok" placeholder="${tok?"Token saved on this device — paste a new one to replace":"GitHub token (github_pat_…)"}" autocomplete="off" style="flex:1"><button class="chip2" id="dlvTokSave">Save token</button></div>
       <div class="small mut">Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a> for KSE-100-Tracker only, with Contents and Actions set to Read and write. Without it, ask the assistant to change the schedule for you.</div></details></div>`;
 }
@@ -2956,24 +2973,26 @@ async function openDelivery(){
   const wire=()=>{
     bg.onclick=e=>{ if(e.target===bg) bg.remove(); };
     $("#dlvX").onclick=()=>bg.remove();
-    $("#dlvTokSave").onclick=async()=>{ const v=$("#dlvTok").value.trim(); if(!v) return; try{ localStorage.setItem("fe.ghToken",v); }catch(e){} try{ await dlvLoad(); draw(); msg("Token saved — connected.",true); }catch(e){ draw(); msg(e.message,false); } };
+    $("#dlvTokSave").onclick=async()=>{ const v=$("#dlvTok").value.trim(); if(!v) return; try{ localStorage.setItem("fe.ghToken",v); }catch(e){} try{ await dlvLoad(); await dlvSyncSave(v); draw(); msg("Connected — on every device from now on.",true); }catch(e){ draw(); msg(e.message,false); } };
     const addT=t=>{ dlvRead(); if(!t||DLV.cfg.schedules.some(x=>x.time===t)) return; DLV.cfg.schedules.push({id:dlvId(), on:true, time:t, days:[1,2,3,4,5]}); dlvRead(); draw(); };
     bg.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addT(b.dataset.add));
     $("#dlvTAdd").onclick=()=>addT($("#dlvT").value);
     $("#dlvPAdd").onclick=()=>{ dlvRead(); const n=$("#dlvN").value.trim(), m=$("#dlvM").value.trim(), ph=$("#dlvP").value.trim(); if(!m&&!ph){ msg("Add an email or a WhatsApp number.",false); return; }
       DLV.cfg.contacts.push({id:dlvId(), name:n||m.split("@")[0]||ph, email:m, phone:ph}); draw(); msg("Added — press Save.",true); };
     bg.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ dlvRead(); const k=b.dataset.del, i=+k.slice(1); if(k[0]==="c") DLV.cfg.contacts.splice(i,1); else DLV.cfg.schedules.splice(i,1); draw(); });
-    $("#dlvTest").onclick=async()=>{ if(!ghTok()){ msg("Needs the GitHub connection (below) — or ask the assistant to send a test.",false); return; }
+    $("#dlvShare").onclick=async()=>{ msg("Preparing PDF…"); try{ const r=await snapShareNow(); msg(r==="shared"?"Sent from this device.":r==="cancelled"?"Cancelled.":"PDF downloaded — attach it in WhatsApp or email.",r!=="cancelled"); }catch(e){ msg("Could not prepare the PDF.",false); } };
+    $("#dlvTest").onclick=async()=>{ if(!ghTok()){ msg("Use “Share from this device”, or connect GitHub (below) to send to the list.",false); $("#dlvBox details").open=true; return; }
       dlvRead(); const bad=dlvCheck(); if(bad.length){ msg(bad[0],false); return; }
-      try{ msg("Saving…"); await dlvSave(); await dlvTest((DLV.cfg.schedules[0]||{}).id||"any"); msg("Test started — arrives in about 3 minutes.",true); }catch(e){ msg(e.message,false); } };
+      try{ msg("Saving…"); await dlvSave(); await dlvTest((DLV.cfg.schedules[0]||{}).id||"any"); msg("Sending to everyone on the list — arrives in about 3 minutes.",true); }catch(e){ msg(e.message,false); } };
     $("#dlvSave").onclick=async()=>{ dlvRead(); const bad=dlvCheck(); if(bad.length){ msg(bad[0],false); return; }
       if(!ghTok()){ msg("Open “Connection to GitHub” below to save from here — or ask the assistant.",false); $("#dlvBox details").open=true; return; }
       try{ msg("Saving…"); await dlvSave(); msg("Saved. Deliveries run on GitHub — your computer can be off.",true); }catch(e){ msg(e.message,false); } };
   };
   bg.innerHTML=`<div id="dlvBox"><div class="mut">Loading…</div></div>`;
   await dlvLoadState();
+  await dlvSyncLoad();
   try{ await dlvLoad(); }catch(e){ DLV.cfg=DLV.cfg||dlvDefault(); draw(); msg(e.message,false); return; }
-  draw(); if(!ghTok()) msg("Changes save once “Connection to GitHub” is set — or just ask the assistant.");
+  draw(); if(!ghTok()) msg("One-time: connect GitHub (below) to save changes and send to the list from here.");
 }
 // used by the scheduled sender (headless browser on GitHub): build the snapshot and return the PDF + a short summary
 window.feReady = () => !!(S.data && S.vault && S.pw);
