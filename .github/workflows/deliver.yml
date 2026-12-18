@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "scheduled, test or keygen"
+        description: "Type test to send a snapshot now"
         required: false
         default: scheduled
       slot:
@@ -74,7 +74,7 @@ jobs:
         run: |
           pip install -q playwright
           python -m playwright install --with-deps chromium >/dev/null 2>&1
-          if [ "${{ github.event.inputs.mode }}" = "test" ]; then python scraper/deliver.py send --test "${{ github.event.inputs.slot }}"; else python scraper/deliver.py send; fi
+          if [ "${{ github.event.inputs.mode }}" = "test" ]; then python scraper/deliver.py send --test "${{ github.event.inputs.slot || 'any' }}"; else python scraper/deliver.py send; fi
       - name: Save the delivery log
         if: always()
         env:
