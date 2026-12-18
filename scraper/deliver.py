@@ -131,13 +131,21 @@ def channels():
             "whatsapp": bool(os.environ.get("WA_TOKEN") and os.environ.get("WA_PHONE_ID"))}
 
 
+def slot_hm(t, now):
+    """'close' = after the PSX close: 4:15 PM, or 4:45 PM on Fridays (the market closes at 4:30 PM then)."""
+    if t == "close":
+        return (16, 45) if now.isoweekday() == 5 else (16, 15)
+    h, m = map(int, t.split(":"))
+    return h, m
+
+
 def due(cfg, st, now):
     out, today = [], now.date().isoformat()
     for s in cfg.get("schedules", []):
         if not s.get("on") or now.isoweekday() not in (s.get("days") or []):
             continue
         try:
-            h, m = map(int, s["time"].split(":"))
+            h, m = slot_hm(s["time"], now)
         except Exception:
             continue
         at = now.replace(hour=h, minute=m, second=0, microsecond=0)
@@ -267,7 +275,7 @@ def cmd_send(test_id=None):
     stamp = now.strftime("%d %b %H:%M")
     for s in slots:
         name = s.get("name") or "Schedule"
-        if not test_id and s.get("tradingOnly") and int(s["time"][:2]) * 60 + int(s["time"][3:]) >= 9 * 60 + 45 and not snap.get("traded"):
+        if not test_id and s.get("tradingOnly") and (lambda hm: hm[0] * 60 + hm[1])(slot_hm(s["time"], now)) >= 9 * 60 + 45 and not snap.get("traded"):
             st.setdefault("sent", {})[s["id"]] = now.date().isoformat() + " skipped"
             st.setdefault("log", []).append({"at": stamp, "name": name, "msg": "skipped — PSX did not trade today"})
             print(f"{name}: skipped (no trading today)")

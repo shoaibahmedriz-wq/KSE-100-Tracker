@@ -651,6 +651,16 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 #dlvBox input[type=text],#dlvBox input:not([type]),#dlvBox input[type=email],#dlvBox input[type=password],#dlvBox input[type=time]{padding:6px 8px;border:1px solid var(--ln,#cbd5e1);border-radius:6px;background:transparent;color:inherit;font:inherit;min-width:0}
 #dlvBox .dct{width:100%;border-collapse:collapse;margin-bottom:6px} #dlvBox .dct th{text-align:left;font-size:11px;opacity:.7;padding:2px 4px} #dlvBox .dct td{padding:2px 4px} #dlvBox .dct input{width:100%}
 #dlvBox .dsc{border:1px solid var(--ln,#e2e8f0);border-radius:8px;padding:6px 10px;margin-bottom:8px} #dlvBox .lnk{border:0;background:none;color:#862878;cursor:pointer;font-weight:600;font-size:12px}
+#dlvBox .dt{font-weight:800;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin:12px 0 5px;opacity:.75}
+#dlvBox .drow{display:flex;align-items:center;gap:12px;padding:7px 10px;border:1px solid var(--ln,#e2e8f0);border-radius:8px;margin-bottom:5px}
+#dlvBox .dtm{flex:1;display:flex;flex-direction:column;line-height:1.2} #dlvBox .dtm b{font-size:15px} #dlvBox .dtm span{font-size:11px;opacity:.65}
+#dlvBox select{padding:5px 6px;border:1px solid var(--ln,#cbd5e1);border-radius:6px;background:transparent;color:inherit;font:inherit}
+#dlvBox .sw{position:relative;width:34px;height:20px;flex:none} #dlvBox .sw input{opacity:0;width:0;height:0} #dlvBox .sw span{position:absolute;inset:0;background:#cbd5e1;border-radius:20px;cursor:pointer;transition:.15s}
+#dlvBox .sw span:before{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s} #dlvBox .sw input:checked+span{background:#da2862} #dlvBox .sw input:checked+span:before{transform:translateX(14px)}
+#dlvBox .dadd{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:4px 0} #dlvBox .chip2{border:1px solid var(--ln,#cbd5e1);background:transparent;color:inherit;border-radius:16px;padding:5px 11px;cursor:pointer;font:600 12px system-ui,sans-serif} #dlvBox .chip2:hover{border-color:#da2862;color:#da2862}
+#dlvBox .ck{display:inline-flex;gap:5px;align-items:center;margin-right:10px} #dlvBox .ck i{font-style:normal;font-size:11px;font-weight:700}
+#dlvBox .dp{display:flex;align-items:center;gap:10px;padding:5px 2px;border-bottom:1px solid var(--ln,#eef2f7)} #dlvBox .dp span{flex:1;font-size:12px;opacity:.75}
+#dlvBox .dft .btn{white-space:nowrap} #dlvBox .dadv{margin-top:10px;font-size:12px} #dlvBox .dadv summary{cursor:pointer;opacity:.7}
 #dlvBox .pu{color:#0f7b3f} #dlvBox .pd{color:#c0392b} #dlvBox .mut{opacity:.7}
 #dlvBox .dft{display:flex;justify-content:flex-end;align-items:center;gap:12px;border-top:1px solid var(--ln,#e2e8f0);padding-top:10px} #dlvBox .dlog{margin:0;padding-left:18px;font-size:12px}
 #snapBg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:90;overflow:auto;padding:22px 12px;animation:fadeIn .15s}
@@ -2899,40 +2909,43 @@ async function dlvLoadState(){
 async function dlvTest(id){
   const r=await ghApi("actions/workflows/deliver.yml/dispatches", {method:"POST", body:JSON.stringify({ref:"main", inputs:{mode:"test", slot:id}})});
   if(!r.ok) throw new Error(r.status===403||r.status===404?"The token needs Actions: read and write":"Could not start ("+r.status+")"); }
+const DAYSETS = [["1,2,3,4,5","Mon–Fri"],["1,2,3,4,5,6,7","Every day"],["1,2,3,4","Mon–Thu"],["5","Fridays"],["6,7","Weekends"]];
+const t12 = t => { if(t==="close") return "After close"; const [h,m]=t.split(":").map(Number); return `${(h%12)||12}:${String(m).padStart(2,"0")} ${h<12?"AM":"PM"}`; };
+const tLabel = t => t==="close"?"4:15 PM · Fridays 4:45 PM":(+t.slice(0,2)*60+ +t.slice(3)<570?"Before the open":+t.slice(0,2)*60+ +t.slice(3)<930?"During trading":"After the close");
 function dlvHTML(){
-  const c=DLV.cfg, st=DLV.state||{}, ch=st.channels||{};
-  const tok=ghTok();
-  const contacts=c.contacts.map((p,i)=>`<tr data-i="${i}"><td><input data-k="name" value="${esc(p.name||"")}" placeholder="Name"></td><td><input data-k="email" type="email" value="${esc(p.email||"")}" placeholder="name@example.com"></td><td><input data-k="phone" value="${esc(p.phone||"")}" placeholder="03001234567"></td><td><button class="x" data-del="c${i}" title="Remove">✕</button></td></tr>`).join("");
-  const sch=c.schedules.map((s,i)=>`<div class="dsc" data-s="${i}">
-      <div class="dr"><label class="tg2"><input type="checkbox" data-k="on" ${s.on?"checked":""}> On</label><input data-k="name" value="${esc(s.name||"")}" placeholder="Name" style="flex:1"><label>at <input type="time" data-k="time" value="${esc(s.time||"16:15")}"> PKT</label><button class="x" data-del="s${i}" title="Remove schedule">✕</button></div>
-      <div class="dr"><span class="dl">Days</span>${DAYS.map((d,k)=>`<label class="dd"><input type="checkbox" data-day="${k+1}" ${(s.days||[]).includes(k+1)?"checked":""}>${d}</label>`).join("")}<button class="lnk" data-pre="wk">Mon–Fri</button><button class="lnk" data-pre="all">Every day</button></div>
-      <div class="dr"><label><input type="checkbox" data-k="tradingOnly" ${s.tradingOnly?"checked":""}> Skip PSX holidays (sends only if the market traded that day)</label></div>
-      <div class="dr"><span class="dl">Send by</span><label><input type="checkbox" data-k="email" ${s.email?"checked":""}> ✉️ Email (PDF attached)</label><label><input type="checkbox" data-k="wa" ${s.wa?"checked":""}> 💬 WhatsApp (PDF)</label></div>
-      <div class="dr"><span class="dl">To</span><label><input type="radio" name="to${i}" value="all" ${s.to==="all"?"checked":""}> All contacts</label>${c.contacts.map(p=>`<label><input type="checkbox" data-to="${esc(p.id)}" ${Array.isArray(s.to)&&s.to.includes(p.id)?"checked":""} ${s.to==="all"?"disabled":""}>${esc(p.name||p.email||p.phone||"?")}</label>`).join("")}<label><input type="radio" name="to${i}" value="some" ${s.to!=="all"?"checked":""}> Only ticked</label></div>
-      <div class="dr"><button class="btn" data-test="${esc(s.id)}">▶ Send now (test)</button><span class="mut small">${st.sent&&st.sent[s.id]?`Last sent ${esc(st.sent[s.id])}`:"Not sent yet"}</span></div></div>`).join("");
-  const log=(st.log||[]).slice(-6).reverse().map(l=>`<li><b>${esc(l.at)}</b> · ${esc(l.name||"")} — ${esc(l.msg||"")}</li>`).join("");
+  const c=DLV.cfg, st=DLV.state||{}, ch=st.channels||{}, tok=ghTok();
+  const sc=[...c.schedules].map((s,i)=>({s,i})).sort((a,b)=>(a.s.time==="close"?"16:15":a.s.time).localeCompare(b.s.time==="close"?"16:15":b.s.time));
+  const anyE=c.schedules.some(s=>s.email), anyW=c.schedules.some(s=>s.wa);
+  const days=s=>{ const k=(s.days||[]).join(","); return DAYSETS.some(d=>d[0]===k)?k:"1,2,3,4,5"; };
+  const rows=sc.map(({s,i})=>`<div class="drow" data-s="${i}"><label class="sw"><input type="checkbox" data-k="on" ${s.on?"checked":""}><span></span></label>
+      <div class="dtm"><b>${t12(s.time)}</b><span>${tLabel(s.time)}</span></div>
+      <select data-k="days">${DAYSETS.map(([v,n])=>`<option value="${v}" ${days(s)===v?"selected":""}>${n}</option>`).join("")}</select>
+      <button class="x" data-del="s${i}" title="Remove">✕</button></div>`).join("");
+  const ppl=c.contacts.map((p,i)=>`<div class="dp"><b>${esc(p.name||"—")}</b><span>${[p.email&&"✉️ "+esc(p.email), p.phone&&"💬 "+esc(p.phone)].filter(Boolean).join(" · ")||"no email or number"}</span><button class="x" data-del="c${i}" title="Remove">✕</button></div>`).join("");
+  const last=(st.log||[]).slice(-1)[0];
   return `<div id="dlvBox"><div class="dh"><b>📤 Auto-send snapshot</b><button class="x" id="dlvX">✕</button></div>
-    <p class="small mut">The one-page snapshot PDF is built and sent from GitHub's servers on your schedule, so it works when your computer is off. Contacts and the schedule are saved encrypted with your portal password — the public repository only holds scrambled text.</p>
-    <div class="dsec"><div class="dt">1 · Connection</div>
-      <div class="dr"><input type="password" id="dlvTok" placeholder="${tok?"GitHub token saved on this device — paste a new one to replace":"GitHub token (github_pat_…)"}" autocomplete="off" style="flex:1"><button class="btn" id="dlvTokSave">Save token</button></div>
-      <div class="small mut">One-time: create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a> for <b>KSE-100-Tracker only</b> with <b>Contents</b> and <b>Actions</b> set to <i>Read and write</i>. It stays in this browser only.</div>
-      <div class="dr small">Sender: ✉️ Email ${ch.email?'<b class="pu">ready</b>':'<b class="pd">not set up</b>'} · 💬 WhatsApp ${ch.whatsapp?'<b class="pu">ready</b>':'<b class="pd">not set up</b>'} <span class="mut">(one-time setup with GitHub secrets)</span></div></div>
-    <div class="dsec"><div class="dt">2 · Contacts</div><table class="dct"><thead><tr><th>Name</th><th>Email</th><th>WhatsApp number</th><th></th></tr></thead><tbody>${contacts||'<tr><td colspan="4" class="mut small">No contacts yet.</td></tr>'}</tbody></table><button class="btn" id="dlvAddC">+ Add contact</button></div>
-    <div class="dsec"><div class="dt">3 · Schedules</div>${sch||'<div class="mut small">No schedules.</div>'}<button class="btn" id="dlvAddS">+ Add schedule</button></div>
-    ${log?`<div class="dsec"><div class="dt">Recent deliveries</div><ul class="dlog">${log}</ul></div>`:""}
-    <div class="dft"><span id="dlvMsg" class="small"></span><button class="btn primary" id="dlvSave">Save</button></div></div>`;
+    <div class="small mut" style="margin-bottom:8px">Sends the one-page PDF on your schedule — even when your computer is off. PSX holidays are skipped.</div>
+    <div class="dt">When</div>${rows||'<div class="mut small">No times yet.</div>'}
+    <div class="dadd">${[["09:15","+ Pre-open 9:15"],["12:30","+ Midday 12:30"],["close","+ After close"]].filter(([t])=>!c.schedules.some(s=>s.time===t)).map(([t,n])=>`<button class="chip2" data-add="${t}">${n}</button>`).join("")}<span class="mut small">or</span><input type="time" id="dlvT"><button class="chip2" id="dlvTAdd">+ Add</button></div>
+    <div class="dt">Send by</div><div class="dadd"><label class="ck"><input type="checkbox" id="dlvE" ${anyE||!c.schedules.length?"checked":""}> ✉️ Email ${ch.email?'<i class="pu">ready</i>':'<i class="pd">not set up</i>'}</label><label class="ck"><input type="checkbox" id="dlvW" ${anyW?"checked":""}> 💬 WhatsApp ${ch.whatsapp?'<i class="pu">ready</i>':'<i class="pd">not set up yet</i>'}</label></div>
+    <div class="dt">To</div>${ppl||'<div class="mut small">No one yet.</div>'}
+    <div class="dadd"><input id="dlvN" placeholder="Name" style="width:110px"><input id="dlvM" type="email" placeholder="Email" style="flex:1;min-width:150px"><input id="dlvP" placeholder="WhatsApp 03xx…" style="width:130px"><button class="chip2" id="dlvPAdd">+ Add</button></div>
+    ${last?`<div class="small mut" style="margin-top:8px">Last delivery: ${esc(last.at)} · ${esc(last.name||"")} — ${esc(last.msg||"")}</div>`:""}
+    <div class="dft"><span id="dlvMsg" class="small"></span><button class="btn" id="dlvTest" title="Send one right now">▶ Send test now</button><button class="btn primary" id="dlvSave">Save</button></div>
+    <details class="dadv"><summary>Connection to GitHub ${tok?"✓":"(needed to save from here)"}</summary>
+      <div class="dadd"><input type="password" id="dlvTok" placeholder="${tok?"Token saved on this device — paste a new one to replace":"GitHub token (github_pat_…)"}" autocomplete="off" style="flex:1"><button class="chip2" id="dlvTokSave">Save token</button></div>
+      <div class="small mut">Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a> for KSE-100-Tracker only, with Contents and Actions set to Read and write. Without it, ask the assistant to change the schedule for you.</div></details></div>`;
 }
 function dlvRead(){                                  // form -> DLV.cfg
   const box=$("#dlvBox"); if(!box) return;
-  box.querySelectorAll(".dct tbody tr[data-i]").forEach(tr=>{ const p=DLV.cfg.contacts[+tr.dataset.i]; tr.querySelectorAll("input[data-k]").forEach(x=>p[x.dataset.k]=x.value.trim()); });
-  box.querySelectorAll(".dsc").forEach(el=>{ const s=DLV.cfg.schedules[+el.dataset.s];
-    el.querySelectorAll("input[data-k]").forEach(x=>s[x.dataset.k]=x.type==="checkbox"?x.checked:x.value.trim());
-    s.days=[...el.querySelectorAll("input[data-day]:checked")].map(x=>+x.dataset.day);
-    const all=el.querySelector(`input[value="all"]`).checked; s.to=all?"all":[...el.querySelectorAll("input[data-to]:checked")].map(x=>x.dataset.to); });
+  const e=$("#dlvE").checked, w=$("#dlvW").checked;
+  box.querySelectorAll(".drow").forEach(el=>{ const s=DLV.cfg.schedules[+el.dataset.s];
+    s.on=el.querySelector('[data-k="on"]').checked; s.days=el.querySelector('[data-k="days"]').value.split(",").map(Number); });
+  DLV.cfg.schedules.forEach(s=>{ s.email=e; s.wa=w; s.tradingOnly=true; s.to="all"; s.name=s.time==="close"?"After the close":tLabel(s.time); });
 }
 function dlvCheck(){
-  const bad=[]; DLV.cfg.contacts.forEach(p=>{ if(p.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) bad.push(`${p.name||"contact"}: email looks wrong`); if(p.phone&&p.phone.replace(/\D/g,"").length<10) bad.push(`${p.name||"contact"}: number looks too short`); if(!p.email&&!p.phone) bad.push(`${p.name||"a contact"} has no email or number`); });
-  DLV.cfg.schedules.forEach(s=>{ if(!/^\d\d:\d\d$/.test(s.time||"")) bad.push(`${s.name}: time missing`); if(s.on&&!s.days.length) bad.push(`${s.name}: no days ticked`); if(s.on&&!s.email&&!s.wa) bad.push(`${s.name}: choose email or WhatsApp`); });
+  const bad=[]; DLV.cfg.contacts.forEach(p=>{ if(p.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) bad.push(`${p.name||"contact"}: email looks wrong`); if(p.phone&&p.phone.replace(/\D/g,"").length<10) bad.push(`${p.name||"contact"}: number looks too short`); });
+  if(DLV.cfg.schedules.some(s=>s.on)&&!DLV.cfg.schedules.some(s=>s.email||s.wa)) bad.push("Tick Email or WhatsApp");
   return bad;
 }
 async function openDelivery(){
@@ -2944,21 +2957,23 @@ async function openDelivery(){
     bg.onclick=e=>{ if(e.target===bg) bg.remove(); };
     $("#dlvX").onclick=()=>bg.remove();
     $("#dlvTokSave").onclick=async()=>{ const v=$("#dlvTok").value.trim(); if(!v) return; try{ localStorage.setItem("fe.ghToken",v); }catch(e){} try{ await dlvLoad(); draw(); msg("Token saved — connected.",true); }catch(e){ draw(); msg(e.message,false); } };
-    $("#dlvAddC").onclick=()=>{ dlvRead(); DLV.cfg.contacts.push({id:dlvId(), name:"", email:"", phone:""}); draw(); };
-    $("#dlvAddS").onclick=()=>{ dlvRead(); DLV.cfg.schedules.push({id:dlvId(), on:true, name:"Mid-session", time:"12:30", days:[1,2,3,4,5], tradingOnly:true, email:true, wa:false, to:"all"}); draw(); };
-    bg.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ dlvRead(); const k=b.dataset.del, i=+k.slice(1); if(k[0]==="c"){ const id=DLV.cfg.contacts[i].id; DLV.cfg.contacts.splice(i,1); DLV.cfg.schedules.forEach(s=>{ if(Array.isArray(s.to)) s.to=s.to.filter(x=>x!==id); }); } else DLV.cfg.schedules.splice(i,1); draw(); });
-    bg.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{ const el=b.closest(".dsc"); el.querySelectorAll("input[data-day]").forEach(x=>x.checked=b.dataset.pre==="all"||+x.dataset.day<=5); });
-    bg.querySelectorAll(".dsc input[type=radio]").forEach(r=>r.onchange=()=>{ const el=r.closest(".dsc"); el.querySelectorAll("input[data-to]").forEach(x=>x.disabled=r.value==="all"&&r.checked); });
-    bg.querySelectorAll("[data-test]").forEach(b=>b.onclick=async()=>{ dlvRead(); const bad=dlvCheck(); if(bad.length){ msg(bad[0],false); return; }
-      try{ msg("Saving…"); await dlvSave(); await dlvTest(b.dataset.test); msg("Saved. Test started — it arrives in about 3–5 minutes.",true); }catch(e){ msg(e.message,false); } });
+    const addT=t=>{ dlvRead(); if(!t||DLV.cfg.schedules.some(x=>x.time===t)) return; DLV.cfg.schedules.push({id:dlvId(), on:true, time:t, days:[1,2,3,4,5]}); dlvRead(); draw(); };
+    bg.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addT(b.dataset.add));
+    $("#dlvTAdd").onclick=()=>addT($("#dlvT").value);
+    $("#dlvPAdd").onclick=()=>{ dlvRead(); const n=$("#dlvN").value.trim(), m=$("#dlvM").value.trim(), ph=$("#dlvP").value.trim(); if(!m&&!ph){ msg("Add an email or a WhatsApp number.",false); return; }
+      DLV.cfg.contacts.push({id:dlvId(), name:n||m.split("@")[0]||ph, email:m, phone:ph}); draw(); msg("Added — press Save.",true); };
+    bg.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ dlvRead(); const k=b.dataset.del, i=+k.slice(1); if(k[0]==="c") DLV.cfg.contacts.splice(i,1); else DLV.cfg.schedules.splice(i,1); draw(); });
+    $("#dlvTest").onclick=async()=>{ if(!ghTok()){ msg("Needs the GitHub connection (below) — or ask the assistant to send a test.",false); return; }
+      dlvRead(); const bad=dlvCheck(); if(bad.length){ msg(bad[0],false); return; }
+      try{ msg("Saving…"); await dlvSave(); await dlvTest((DLV.cfg.schedules[0]||{}).id||"any"); msg("Test started — arrives in about 3 minutes.",true); }catch(e){ msg(e.message,false); } };
     $("#dlvSave").onclick=async()=>{ dlvRead(); const bad=dlvCheck(); if(bad.length){ msg(bad[0],false); return; }
-      if(!ghTok()){ msg("Add the GitHub token first (step 1).",false); return; }
+      if(!ghTok()){ msg("Open “Connection to GitHub” below to save from here — or ask the assistant.",false); $("#dlvBox details").open=true; return; }
       try{ msg("Saving…"); await dlvSave(); msg("Saved. Deliveries run on GitHub — your computer can be off.",true); }catch(e){ msg(e.message,false); } };
   };
   bg.innerHTML=`<div id="dlvBox"><div class="mut">Loading…</div></div>`;
   await dlvLoadState();
   try{ await dlvLoad(); }catch(e){ DLV.cfg=DLV.cfg||dlvDefault(); draw(); msg(e.message,false); return; }
-  draw(); if(!ghTok()) msg("Viewing saved settings. To change them here, add a GitHub token (step 1) — or just ask the assistant.");
+  draw(); if(!ghTok()) msg("Changes save once “Connection to GitHub” is set — or just ask the assistant.");
 }
 // used by the scheduled sender (headless browser on GitHub): build the snapshot and return the PDF + a short summary
 window.feReady = () => !!(S.data && S.vault && S.pw);
