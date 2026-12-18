@@ -31,7 +31,7 @@ CFG_FILE = ROOT / "data" / "delivery.enc"
 STATE_FILE = Path(os.environ.get("DELIVERY_STATE", "state/state.json"))
 SITE = os.environ.get("SITE_URL", "https://shoaibahmedriz-wq.github.io/KSE-100-Tracker/")
 PKT = dt.timezone(dt.timedelta(hours=5))
-WINDOW_MIN = 180          # GitHub can start scheduled runs late; a slot stays sendable for 3 hours after its time
+WINDOW_MIN = 20           # the sender checks every minute; a time missed by more than 20 minutes is not sent late
 
 
 def now_pkt():
@@ -252,6 +252,7 @@ def cmd_check():
             f.write(f"due={'yes' if d else 'no'}\n")
     st["channels"] = channels()
     save_state(st)
+    return bool(d)
 
 
 def cmd_send(test_id=None):
@@ -318,7 +319,7 @@ def cmd_send(test_id=None):
 if __name__ == "__main__":
     a = sys.argv[1:]
     if not a or a[0] == "check":
-        cmd_check()
+        sys.exit(0 if cmd_check() or "--exit" not in a else 3)
     elif a[0] == "keygen":
         cmd_keygen()
     elif a[0] == "send":

@@ -1,31 +1,33 @@
 name: Send market snapshot (email / WhatsApp)
 
-# Sends the one-page snapshot to the contacts and schedules set in the portal ("📤 Auto-send").
-# Runs on GitHub's servers every 10 minutes, so it works when your computer is off.
+# Sends the one-page snapshot to the contacts and times set in the portal ("📤 Auto-send").
+# A sender stays running on GitHub and checks every minute (GitHub's own timers can be 30+ minutes late),
+# so deliveries go out on time while your computer is off. Each run lasts ~5h45m and starts the next one.
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "7,37 * * * *"      # backup: restarts the sender if it ever stops
   workflow_dispatch:
     inputs:
       mode:
         description: "Type test to send a snapshot now"
         required: false
-        default: scheduled
+        default: loop
       slot:
         description: "schedule id for a test send"
         required: false
 
 permissions:
-  contents: write         # keeps the delivery log on the 'delivery' branch (no contact details)
+  contents: write         # reads the settings, keeps the delivery log on the 'delivery' branch (no contact details)
+  actions: write          # starts the next sender before this one ends
 
 concurrency:
-  group: kse100-deliver
+  group: kse100-deliver-${{ github.event.inputs.mode == 'test' && 'test' || 'loop' }}
   cancel-in-progress: false
 
 jobs:
   send:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 355
     env:
       TZ: Asia/Karachi
       PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD || secrets.SHOAIB }}
@@ -39,6 +41,7 @@ jobs:
       WA_TEMPLATE: ${{ secrets.WA_TEMPLATE }}
       WA_LANG: ${{ secrets.WA_LANG }}
       DELIVERY_STATE: state/state.json
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -59,28 +62,41 @@ jobs:
           git diff --cached --quiet && exit 0
           git -c user.name=kse100-bot -c user.email=kse100-bot@users.noreply.github.com commit -qm "Delivery key (private half sealed with the portal password)"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
-      - name: Load the delivery log
+      - name: Set up
+        if: github.event.inputs.mode != 'keygen'
         run: |
           mkdir -p state
           git fetch -q --depth 1 origin delivery 2>/dev/null && git show FETCH_HEAD:state.json > state/state.json 2>/dev/null || echo '{}' > state/state.json
-          cp state/state.json /tmp/state_before.json
-      - name: Anything due?
-        id: chk
-        run: |
-          pip install -q cryptography requests
-          python scraper/deliver.py check
-      - name: Build the snapshot and send
-        if: steps.chk.outputs.due == 'yes' || github.event.inputs.mode == 'test'
-        run: |
-          pip install -q playwright
+          pip install -q cryptography requests playwright
           python -m playwright install --with-deps chromium >/dev/null 2>&1
-          if [ "${{ github.event.inputs.mode }}" = "test" ]; then python scraper/deliver.py send --test "${{ github.event.inputs.slot || 'any' }}"; else python scraper/deliver.py send; fi
-      - name: Save the delivery log
-        if: always()
-        env:
-          TOKEN: ${{ github.token }}
+      - name: Send now (test)
+        if: github.event.inputs.mode == 'test'
+        run: python scraper/deliver.py send --test "${{ github.event.inputs.slot || 'any' }}"
+      - name: Sender (checks every minute)
+        if: github.event.inputs.mode != 'test' && github.event.inputs.mode != 'keygen'
         run: |
-          cmp -s state/state.json /tmp/state_before.json && { echo "No change"; exit 0; }
+          save_log() {
+            cmp -s state/state.json /tmp/pushed.json && return 0
+            (cd state && rm -rf .git && git init -q -b delivery && git add state.json &&
+             git -c user.name=kse100-bot -c user.email=kse100-bot@users.noreply.github.com commit -qm "delivery log" &&
+             git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/delivery) && cp state/state.json /tmp/pushed.json
+          }
+          cp state/state.json /tmp/pushed.json
+          end=$((SECONDS + 20400))      # about 5h40m, then the next sender takes over
+          while [ $SECONDS -lt $end ]; do
+            # pick up settings changed in the portal
+            git fetch -q --depth 1 origin main 2>/dev/null && git checkout -q FETCH_HEAD -- data/delivery.enc data/delivery_key.enc 2>/dev/null || true
+            if python scraper/deliver.py check --exit > /tmp/check.txt 2>&1; then
+              cat /tmp/check.txt
+              python scraper/deliver.py send || echo "send failed - will retry next minute"
+            fi
+            save_log
+            sleep 55
+          done
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/deliver.yml/dispatches" -f ref=main -f "inputs[mode]=loop" && echo "Next sender started"
+      - name: Save the delivery log (test)
+        if: always() && github.event.inputs.mode == 'test'
+        run: |
           cd state && git init -q -b delivery && git add state.json
-          git -c user.name=kse100-bot -c user.email=kse100-bot@users.noreply.github.com commit -qm "delivery log"
-          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/delivery
+          git -c user.name=kse100-bot -c user.email=kse100-bot@users.noreply.github.com commit -qm "delivery log" || exit 0
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/delivery
