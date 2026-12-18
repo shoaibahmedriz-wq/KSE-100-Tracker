@@ -3098,7 +3098,7 @@ function todayMarket(){
   const lv=(S.data.index||{}).live||{}, val=r=>(r.volume||0)*(r.price||0);
   const liquid=rows.filter(r=>val(r)>=1e7);                                 // at least Rs 10m traded
   const up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length, flat=rows.length-up-dn;
-  const turnover=rows.reduce((t,r)=>t+val(r),0);
+  const turnover=rows.reduce((t,r)=>t+val(r),0), sharesVol=rows.reduce((t,r)=>t+(r.volume||0),0);
   const pushUp=rows.filter(r=>r.idxPts>0).sort((a,c)=>c.idxPts-a.idxPts).slice(0,5), pushDn=rows.filter(r=>r.idxPts<0).sort((a,c)=>a.idxPts-c.idxPts).slice(0,5);
   const gain=liquid.slice().sort((a,c)=>c.dayChg-a.dayChg).filter(r=>r.dayChg>0).slice(0,6), lose=liquid.slice().sort((a,c)=>a.dayChg-c.dayChg).filter(r=>r.dayChg<0).slice(0,6);
   const active=rows.slice().sort((a,c)=>val(c)-val(a)).slice(0,8);
@@ -3116,6 +3116,7 @@ function todayMarket(){
       <div id="lmHead" style="display:flex;flex-wrap:wrap;gap:10px 26px;align-items:baseline;margin-bottom:10px">
         ${lv.level?`<span class="idx-level">${fmt(lv.level,2)}</span><span style="font-size:18px;color:var(--${lv.change>=0?"up":"down"})"><b>${lv.change>=0?"+":""}${fmt(lv.change,2)}</b> pts ${chg(pct)}</span>`:""}
         ${lv.high?`<span class="muted">Day range <b>${fmt(lv.low,0)} – ${fmt(lv.high,0)}</b></span>`:""}
+        <span class="muted">Volume <b>${fmtVol(sharesVol)}</b> shares</span>
         <span class="muted">Value traded <b>${money(turnover/1e6)}</b> <span class="small">(KSE-100 stocks)</span></span></div>
       <div id="lmBreadth" style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="bar" style="flex:1;max-width:420px"><i style="width:${up/rows.length*100}%;background:var(--up)"></i><i style="width:${flat/rows.length*100}%;background:var(--line)"></i><i style="width:${dn/rows.length*100}%;background:var(--down)"></i></div>
         <span class="small"><b style="color:var(--up)">${up} up</b> · ${flat} unchanged · <b style="color:var(--down)">${dn} down</b></span></div>
