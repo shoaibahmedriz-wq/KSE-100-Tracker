@@ -679,10 +679,10 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .rep .breadth{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:6px 0 4px} .rep .breadth i{display:block}
 .rep .rf{padding:6px 20px 8px;border-top:1px solid var(--ln);font-size:8.5px;line-height:1.35;color:var(--n2);background:#f8fafc}
 .rep .lock{padding:12px;background:#f1f5f9;border-radius:6px}
-.rep .narr{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:0;border:1px solid var(--ln);border-top:3px solid #da2862;border-radius:6px;margin-bottom:10px;background:#fff}
+.rep .narr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border:1px solid var(--ln);border-top:3px solid #da2862;border-radius:6px;margin-bottom:10px;background:#fff}
 .rep .narr .nc{padding:7px 11px;border-right:1px solid var(--ln)} .rep .narr .nc:last-child{border-right:0}
 .rep .narr .nc:nth-child(1){background:#fdf2f6} .rep .narr h2{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#862878;margin:0 0 4px;font-weight:800}
-.rep .narr ul{margin:0;padding-left:14px} .rep .narr li{margin:0 0 3px;line-height:1.38}
+.rep .narr .nh2{font-size:13.5px;font-weight:800;color:#14213d;line-height:1.25;margin:0 0 4px} .rep .narr ul{margin:0;padding:0;list-style:none} .rep .narr li{margin:0 0 2px;line-height:1.35;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:760px){ .rep .narr{grid-template-columns:1fr} .rep .narr .nc{border-right:0;border-bottom:1px solid var(--ln)} }
 .rep .half6 .g4{grid-template-columns:1fr 1fr;gap:8px 12px}
 .rep .stance{display:grid;grid-template-columns:150px 1fr 220px;gap:12px;align-items:center;border:1px solid var(--ln);border-left:5px solid #64748b;border-radius:6px;padding:7px 12px;margin-bottom:7px;background:#f8fafc}
@@ -2503,7 +2503,7 @@ function snapNews(){
 }
 function snapSpeech(){
   const cols=[...document.querySelectorAll(".rep .narr .nc")];
-  if(cols.length){ const txt=c=>[...c.querySelectorAll("li")].map(li=>li.innerText.trim()).join(" "); return `${snapPhase().t}. What's happening now: ${txt(cols[0])} ${cols[2]?"What to expect next: "+txt(cols[cols.length-1]):""}`.replace(/[▲▼●◀▶]/g,"").replace(/−/g,"minus "); }
+  if(cols.length){ const txt=c=>[c.querySelector(".nh2"),...c.querySelectorAll("li")].filter(Boolean).map(li=>li.innerText.trim()).join(". ").replace(/▲/g," up ").replace(/▼/g," down ")+"."; return `${snapPhase().t}. What's happening now: ${txt(cols[0])} ${cols[2]?"What to expect next: "+txt(cols[cols.length-1]):""}`.replace(/[▲▼●◀▶]/g,"").replace(/−/g,"minus "); }
   return snapSpeechBasic(); }
 function snapSpeechBasic(){
   const ph=snapPhase(), lv=(S.data.index||{}).live||{}, rows=(S.data.companies||[]).filter(r=>r.dayChg!=null), P=PRIVATE()&&S.pw, L=[ph.t+"."];
@@ -2600,63 +2600,64 @@ function snapStrategy(P, C, tc, rows, pc, M, N){
     <div class="stance ${stance[1]}"><div><span class="sl">Overall stance</span><span class="st">${stance[0]}</span></div><div>${esc(stance[2])}${why?`<div class="sub" style="margin-top:2px">Based on: ${why}</div>`:""}</div>${lv.length?`<div class="lv"><span class="sl">Key index levels</span>${lv.join("<br>")}</div>`:""}</div>
     ${rowsH?`<table class="fx"><colgroup><col style="width:17%"><col style="width:38%"><col style="width:45%"></colgroup><thead><tr><th class="l">Signal</th><th class="l">Why it matters for the PSX</th><th class="l">How to position</th></tr></thead><tbody>${rowsH}</tbody></table>`:'<div class="mut">No strong signals right now — markets are quiet.</div>'}</div>`;
 }
-// "What's happening now / what has happened / what to expect next" — a read of the current moment
+// at-a-glance read of the moment: a one-line verdict + up to 3 short lines per column
 function snapNarrative(ph, P, C, tc, rows, lv, pc, M, N, secs, lifts, drags){
-  const now=[], past=[], next=[], n=pktNow(), mins=n.getHours()*60+n.getMinutes(), today=n.toISOString().slice(0,10);
-  const fri=n.getDay()===5, closeM=fri?16*60+30:15*60+30, hm=m=>{ const h=Math.floor(m/60), mm=m%60; return `${h>12?h-12:h}:${String(mm).padStart(2,"0")} ${h>=12?"PM":"AM"}`; };
+  const n=pktNow(), mins=n.getHours()*60+n.getMinutes(), fri=n.getDay()===5, closeM=fri?16*60+30:15*60+30;
+  const hm=m=>{ const h=Math.floor(m/60), mm=m%60; return `${h>12?h-12:h}:${String(mm).padStart(2,"0")} ${h>=12?"PM":"AM"}`; };
   const up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length, br=up+dn?up/(up+dn):0.5;
-  const pick=s=>M.find(r=>r.s===s), level=lv.level||tc.close;
-  // today's intraday path
+  const pick=s=>M.find(r=>r.s===s), level=lv.level||tc.close, k=v=>fmt(v,0), arrow=v=>v>=0?"▲":"▼";
   const ses=intraSessions(null).slice(-1)[0], live=ses&&ses.date===pktNow().toISOString().slice(0,10)?ses:null;
   let path=null;
   if(live){ const p=live.t.map((t,i)=>[t,live.px[i]]).filter(x=>x[1]!=null);
-    if(p.length>=3){ const hi=p.reduce((a,b)=>b[1]>a[1]?b:a), lo=p.reduce((a,b)=>b[1]<a[1]?b:a), last=p[p.length-1];
-      const tm=t=>+t.slice(0,2)*60+ +t.slice(3,5), back=p.filter(x=>tm(x[0])<=tm(last[0])-30).pop()||p[0];
-      // the live reading is newer than the minute record: use it for the current level and PSX's own day range
-      const L=lv.level||last[1], H=Math.max(hi[1], lv.high||0), Lo=Math.min(lo[1], lv.low||Infinity);
-      path={open:p[0], hi:[H>hi[1]?null:hi[0],H], lo:[Lo<lo[1]?null:lo[0],Lo], last:[last[0],L], mom:L/back[1]-1, pos:H>Lo?(L-Lo)/(H-Lo):0.5}; } }
+    if(p.length>=3){ const tm=t=>+t.slice(0,2)*60+ +t.slice(3,5), last=p[p.length-1], back=p.filter(x=>tm(x[0])<=tm(last[0])-30).pop()||p[0];
+      const L=lv.level||last[1], H=Math.max(...p.map(x=>x[1]), lv.high||0), Lo=Math.min(...p.map(x=>x[1]), lv.low||Infinity);
+      path={open:p[0][1], hi:H, lo:Lo, mom:L/back[1]-1, pos:H>Lo?(L-Lo)/(H-Lo):0.5}; } }
   const avgSum=rows.reduce((t,r)=>t+(r.avgVol20||0),0), volSum=rows.reduce((t,r)=>t+(r.volume||0),0), pace=avgSum&&ph.k==="live"?volSum/avgSum/Math.max(0.1,sessionFrac()):null;
-  const openW=M.filter(r=>r.open&&r.chg!=null&&/Asia|Gulf|US & Europe/.test(r.g)&&r.s!=="^VIX");
-  const hiNews=N.local.filter(o=>o.rel==="High"&&Date.now()-new Date(o.x.at)<4*3600e3);
-  // ---------- NOW ----------
+  const openW=M.filter(r=>r.open&&r.chg!=null&&/Asia|Gulf|US & Europe/.test(r.g)&&r.s!=="^VIX"), wu=openW.filter(r=>r.chg>0).length;
+  const tone=a=>a.length<2?null:(a.filter(r=>r.chg>0).length>a.length*0.65?"positive":a.filter(r=>r.chg>0).length<a.length*0.35?"negative":"mixed");
+  const ref=lv.level!=null&&lv.change!=null?lv.level-lv.change:null, R=tc.returns||{};
+  const out={now:{h:"",p:[]}, past:{h:"",p:[]}, next:{h:"",p:[]}};
+  // ----- NOW
   if(P&&ph.k==="live"&&level){
-    now.push(`The <b>KSE-100 is at ${fmt(level,0)}</b>, ${pc!=null?`${pc>=0?"up":"down"} <b>${rp(pc).replace(/^[+−]/,"")}</b> (${lv.change>=0?"+":""}${fmt(lv.change,0)} pts)`:"little changed"}${path?`, ${path.pos>0.8?"trading near the day's high":path.pos<0.2?"trading near the day's low":"in the middle of today's range"} (${fmt(path.lo[1],0)}–${fmt(path.hi[1],0)})`:""}.`);
-    if(path&&Math.abs(path.mom)>0.0008) now.push(`Momentum over the last 30 minutes is <b class="${rc(path.mom)}">${path.mom>0?"positive":"negative"}</b> (${rp(path.mom)}) — ${path.mom>0?"buyers are in control right now":"sellers are pressing right now"}.`);
-    else if(path) now.push(`The index has been <b>flat over the last 30 minutes</b> — the market is consolidating.`);
-    now.push(`Breadth is <b>${br>0.6?"broadly positive":br<0.4?"broadly negative":"mixed"}</b>: ${up} stocks up, ${dn} down${pace!=null?`; trading is running at <b>${fmt(pace,1)}×</b> a normal day's pace${pace>1.3?" — heavier than usual, conviction behind the move":pace<0.7?" — light, so the move lacks conviction":""}`:""}.`);
-    if(lifts[0]||secs[0]) now.push(`${lifts[0]?`<b>${esc(lifts[0].sym)}</b> is adding the most points (+${fmt(lifts[0].idxPts,0)})`:""}${lifts[0]&&secs[0]?"; ":""}${secs[0]?`<b>${esc(secs[0].k.replace(/ Companies$/,""))}</b> is the strongest sector (${rp(secs[0].v)})`:""}${drags[0]?`, while <b>${esc(drags[0].sym)}</b> is the biggest drag (${fmt(drags[0].idxPts,0)} pts)`:""}.`);
+    const mood = path ? (pc>=0&&path.pos>0.7?"Firm — near the day's high":pc<0&&path.pos<0.3?"Under pressure — near the day's low":Math.abs(path.mom)<0.0008?"Consolidating":path.mom>0?"Rising":"Slipping") : (pc>=0?"Higher":"Lower");
+    out.now.h=mood;
+    out.now.p.push(`<b>${k(level)}</b> <span class="${rc(pc)}">${arrow(pc)} ${rp(pc).replace(/^[+−]/,"")} (${lv.change>=0?"+":""}${k(lv.change)})</span>`);
+    out.now.p.push(`Breadth <b class="${br>0.6?"pu":br<0.4?"pd":""}">${up}▲ ${dn}▼</b>${pace!=null?` · volume <b>${fmt(pace,1)}×</b> ${pace>1.3?"heavy":pace<0.7?"light":"normal"}`:""}`);
+    const lead=lifts[0]?`<b>${esc(lifts[0].sym)}</b> <span class="pu">+${k(lifts[0].idxPts)}</span>`:"", drag=drags[0]?`<b>${esc(drags[0].sym)}</b> <span class="pd">${k(drags[0].idxPts)}</span>`:"";
+    if(lead||drag) out.now.p.push(`${lead}${lead&&drag?" · ":""}${drag} pts`);
   } else if(P&&level){
-    now.push(`The PSX is <b>closed</b>${ph.k==="pre"?` — the session opens at ${fri?"9:15":"9:30"} AM`:ph.k==="weekend"?" for the weekend":" for the day"}. The KSE-100 stands at <b>${fmt(level,0)}</b>${tc.dayChange!=null?` after a ${rp(tc.dayChange)} session`:""}.`);
+    out.now.h=ph.k==="pre"?`Closed — opens ${fri?"9:15":"9:30"} AM`:ph.k==="weekend"?"Closed for the weekend":"Closed for the day";
+    out.now.p.push(`KSE-100 <b>${k(level)}</b>${tc.dayChange!=null?` <span class="${rc(tc.dayChange)}">${arrow(tc.dayChange)} ${rp(tc.dayChange).replace(/^[+−]/,"")}</span>`:""}`);
   }
-  if(P&&openW.length){ const g=openW.slice(0,4).map(r=>`${esc(r.n.replace(/ \(.*\)$/,""))} <span class="${rc(r.chg)}">${rp(r.chg)}</span>`).join(", ");
-    const au=openW.filter(r=>r.chg>0).length; now.push(`Markets trading now: ${g}${openW.length>2?` — global tone is <b>${au>openW.length*0.65?"positive":au<openW.length*0.35?"negative":"mixed"}</b>`:""}.`); }
-  if(hiNews[0]) now.push(`Breaking for the PSX: “${esc(hiNews[0].x.t)}” (${esc(hiNews[0].x.s)}, ${ago(hiNews[0].x.at)}).`);
-  // ---------- WHAT HAS HAPPENED ----------
-  if(P&&path&&ph.k!=="pre"){ const ref=lv.level!=null&&lv.change!=null?lv.level-lv.change:null;
-    past.push(`Today the index opened at <b>${fmt(path.open[1],0)}</b>${ref?` (${rp(path.open[1]/ref-1)} vs the previous close)`:""}, reached a high of ${fmt(path.hi[1],0)}${path.hi[0]?` at ${hm(+path.hi[0].slice(0,2)*60+ +path.hi[0].slice(3,5))}`:""} and a low of ${fmt(path.lo[1],0)}${path.lo[0]?` at ${hm(+path.lo[0].slice(0,2)*60+ +path.lo[0].slice(3,5))}`:""}${path.pos>0.6?" — it has recovered from its low":path.pos<0.4?" — it has eased from its high":""}.`); }
-  if(P&&tc.dayChange!=null&&(ph.k==="pre"||ph.k==="weekend"||!path)) past.push(`Last session (${dateTxt(tc.asOf)}): the KSE-100 closed at ${fmt(tc.close,0)}, <span class="${rc(tc.dayChange)}">${rp(tc.dayChange)}</span>.`);
-  const R=tc.returns||{}; if(P&&R["1W"]) past.push(`Recent trend: <span class="${rc(R["1W"].value)}">${rp(R["1W"].value)}</span> over a week, <span class="${rc(R["1M"]?.value)}">${rp(R["1M"]?.value)}</span> over a month and <span class="${rc(R.YTD?.value)}">${rp(R.YTD?.value)}</span> this year; the trend reads <b>${esc((tc.trend||"").toLowerCase())}</b>.`);
-  const us=pick("^GSPC"); if(P&&us&&!us.open&&us.chg!=null) past.push(`Overnight, Wall Street ${us.chg>=0?"rose":"fell"} (S&amp;P 500 <span class="${rc(us.chg)}">${rp(us.chg)}</span>)${pick("^VIX")?.chg!=null?` and the VIX fear gauge moved ${rp(pick("^VIX").chg)}`:""}.`);
-  const day=N.local.filter(o=>o.rel==="High"&&Date.now()-new Date(o.x.at)<24*3600e3);
-  if(day.length) past.push(`${day.length} high-relevance stor${day.length>1?"ies":"y"} in the last 24 hours, led by “${esc(day[0].x.t)}”.`);
-  // ---------- WHAT TO EXPECT NEXT ----------
-  if(ph.k==="live"){ const left=closeM-mins;
-    if(left>0) next.push(`<b>${Math.floor(left/60)?Math.floor(left/60)+"h ":""}${left%60}m of trading left</b> — the market closes at ${hm(closeM)}${fri&&mins<12*60?" (Friday: break from 12:00 to 2:30 PM)":""}.`);
-    if(P&&path){ const R1=tc.resistance?.value, S1=tc.support?.value;
-      if(path.pos>0.75&&path.mom>=0&&br>0.55) next.push(`Momentum favours a <b>firm close</b>. A move above today's high (${fmt(path.hi[1],0)}) would open the way toward ${R1?`resistance at <b>${fmt(R1,0)}</b>`:"fresh highs"}.`);
-      else if(path.pos<0.25&&path.mom<=0&&br<0.45) next.push(`Selling pressure may <b>persist into the close</b>. Watch today's low (${fmt(path.lo[1],0)})${S1?` and support at <b>${fmt(S1,0)}</b>`:""} — a break below would signal more downside.`);
-      else next.push(`Expect <b>range trading</b> between ${fmt(path.lo[1],0)} and ${fmt(path.hi[1],0)} unless news or a large stock breaks it; a close ${level>=(lv.level-(lv.change||0))?"above":"below"} the previous close would set the tone for tomorrow.`); }
-    next.push(mins<13*60?"European markets open at about 1:00 PM PKT — a weak or strong Europe can shift sentiment in the afternoon.":"US markets open at about 7:30 PM PKT; tonight's Wall Street session will shape tomorrow's open.");
-  } else if(ph.k==="pre"){
-    const asia=M.filter(r=>r.g==="Asia"&&r.chg!=null), au=asia.filter(r=>r.chg>0).length;
-    next.push(`The PSX opens at <b>${fri?"9:15":"9:30"} AM</b>${asia.length?`; Asian markets are ${au>asia.length*0.65?"mostly higher — a supportive cue for a positive start":au<asia.length*0.35?"mostly lower — the open may be cautious":"mixed — expect a stock-specific start"}`:""}.`);
-  } else if(ph.k==="wrap"){
-    next.push("Tonight's US session (opens about 7:30 PM PKT) and tomorrow morning's Asian markets will set the tone for the next PSX open.");
-  } else next.push("Monday's open will take its cue from how global markets and the news develop over the weekend.");
-  if(P&&tc.close){ const lvls=[tc.support&&`support ${fmt(tc.support.value,0)}`, tc.resistance&&`resistance ${fmt(tc.resistance.value,0)}`, tc.sma200&&`200-day average ${fmt(tc.sma200,0)}`].filter(Boolean);
-    if(lvls.length) next.push(`Levels that matter next: ${lvls.join(" · ")}${tc.rsi14!=null&&(tc.rsi14>68||tc.rsi14<32)?`; RSI ${fmt(tc.rsi14,0)} says the index is ${tc.rsi14>68?"stretched — pullbacks are likely on any bad news":"oversold — relief bounces are likely"}`:""}.`); }
-  const se=(S.data.index||{}).season; if(se&&se.quarter){ const done=se.up+se.down, left=Math.max(0,(S.data.companies||[]).length-done); if(left>0) next.push(`Results season (${esc(se.quarter)}): <b>${left} companies</b> are still to report — results can move individual shares sharply.`); }
-  return {now, past, next};
+  if(P&&openW.length>1) out.now.p.push(`World markets <b class="${tone(openW)==="positive"?"pu":tone(openW)==="negative"?"pd":""}">${tone(openW)}</b> (${wu}/${openW.length} up)`);
+  const brk=N.local.find(o=>o.rel==="High"&&Date.now()-new Date(o.x.at)<3*3600e3);
+  if(brk&&out.now.p.length<3) out.now.p.push(`📰 ${esc(brk.x.t.length>60?brk.x.t.slice(0,58).replace(/\s\S*$/,"")+"…":brk.x.t)}`);
+  // ----- WHAT HAS HAPPENED
+  if(P&&path&&ph.k!=="pre"){
+    out.past.h = path.pos>0.6?"Recovered from the day's low":path.pos<0.4?"Faded from the day's high":"Choppy session";
+    out.past.p.push(`Open <b>${k(path.open)}</b>${ref?` (${rp(path.open/ref-1)})`:""} · range <b>${k(path.lo)}–${k(path.hi)}</b>`);
+  } else if(P&&tc.close){
+    out.past.h = `Last close ${k(tc.close)} ${tc.dayChange!=null?(tc.dayChange>=0?"▲ ":"▼ ")+rp(tc.dayChange).replace(/^[+−]/,""):""}`;
+  }
+  if(P&&R["1W"]) out.past.p.push(`1W <span class="${rc(R["1W"].value)}">${rp(R["1W"].value)}</span> · 1M <span class="${rc(R["1M"]?.value)}">${rp(R["1M"]?.value)}</span> · YTD <span class="${rc(R.YTD?.value)}">${rp(R.YTD?.value)}</span>`);
+  const us=pick("^GSPC"), vix=pick("^VIX");
+  if(P&&us&&us.chg!=null&&!us.open) out.past.p.push(`Wall St overnight <span class="${rc(us.chg)}">${rp(us.chg)}</span>${vix&&vix.chg!=null?` · VIX <span class="${rc(-vix.chg)}">${rp(vix.chg)}</span>`:""}`);
+  if(!out.past.h) out.past.h="Recent context";
+  // ----- WHAT TO EXPECT NEXT
+  const S1=tc.support?.value, R1=tc.resistance?.value;
+  if(ph.k==="live"&&P&&path){
+    if(path.pos>0.75&&path.mom>=0&&br>0.55) out.next.h=`Firm close likely · above ${k(path.hi)} opens ${R1?k(R1):"new highs"}`;
+    else if(path.pos<0.25&&path.mom<=0&&br<0.45) out.next.h=`Weak close likely unless ${k(path.lo)} holds`;
+    else out.next.h=`Range ${k(path.lo)}–${k(path.hi)} until a breakout`;
+    const left=closeM-mins; if(left>0) out.next.p.push(`<b>${Math.floor(left/60)?Math.floor(left/60)+"h ":""}${left%60}m left</b> · close ${hm(closeM)}`);
+  } else if(ph.k==="pre"){ const asia=M.filter(r=>r.g==="Asia"&&r.chg!=null), t=tone(asia);
+    out.next.h=t==="positive"?"Asia up — supportive open":t==="negative"?"Asia down — cautious open":"Stock-specific open likely";
+    out.next.p.push(`PSX opens <b>${fri?"9:15":"9:30"} AM</b>`);
+  } else out.next.h=ph.k==="weekend"?"Monday takes its cue from global news":"US session tonight sets the tone";
+  if(P&&(S1||R1)) out.next.p.push(`Support <b>${S1?k(S1):"–"}</b> · Resistance <b>${R1?k(R1):"–"}</b>`);
+  if(P&&tc.rsi14!=null&&(tc.rsi14>68||tc.rsi14<32)) out.next.p.push(`RSI <b>${fmt(tc.rsi14,0)}</b> — ${tc.rsi14>68?"overbought, pullback risk":"oversold, bounce likely"}`);
+  else if(ph.k==="live") out.next.p.push(mins<13*60?"Europe opens ~1:00 PM PKT":"US opens ~7:30 PM PKT");
+  return out;
 }
 function snapshotHTML(){
   const ph=snapPhase(), P=PRIVATE()&&S.pw, C=S.data.companies||[], ix=S.data.index||{}, lv=ix.live||{}, tc=ix.tech||{};
@@ -2714,7 +2715,7 @@ function snapshotHTML(){
   const srcs=[...new Set((NEWS.data?.sources||[]).filter(x=>x.ok&&x.items).map(x=>x.name))].slice(0,9).join(", ");
   return `<article class="rep" id="snap"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>KSE-100 strategic intelligence</span></div>
       <div class="tt"><h1>Market snapshot</h1><div>${esc(ph.t)}<span class="pill ${marketOpen()?"on":"off"}">${marketOpen()?"Market open":"Market closed"}</span></div><div>${esc(dstr)} · ${esc(tstr)} PKT</div></div></header>
-    <div class="rb">${(()=>{ const X=snapNarrative(ph,P,C,tc,rows,lv,pc,M,N,secs,lifts,drags), col=(t,ic,a)=>a.length?`<div class="nc"><h2>${ic} ${t}</h2><ul>${a.slice(0,5).map(k=>`<li>${k}</li>`).join("")}</ul></div>`:"";
+    <div class="rb">${(()=>{ const X=snapNarrative(ph,P,C,tc,rows,lv,pc,M,N,secs,lifts,drags), col=(t,ic,o)=>o.h||o.p.length?`<div class="nc"><h2>${ic} ${t}</h2>${o.h?`<div class="nh2">${o.h}</div>`:""}<ul>${o.p.slice(0,3).map(k=>`<li>${k}</li>`).join("")}</ul></div>`:"";
       return `<div class="narr">${col("What's happening now","●",X.now)}${col("What has happened","◀",X.past)}${col("What to expect next","▶",X.next)}</div>`; })()}${kpis}<div class="g2">${s1}<div>${s2}${s3}</div></div>${s7}${s4||s6?`<div class="g2"><div>${s4}</div><div class="half6">${s6}</div></div>`:""}${s5}</div>
     <footer class="rf"><b>Sources:</b> PSX (prices${P&&S.data.priceAsOf?` as of ${esc(S.data.priceAsOf.slice(11,16))}`:""}, index and closing data) · Yahoo Finance (world prices, ~15 min delayed) · ${esc(srcs||"local and international news outlets")}. Volume and value are KSE-100 totals; impact notes are automated readings of headlines.
       <b>Disclaimer:</b> prepared by Forward Edge for personal information only — not investment advice or a recommendation to buy or sell any security.</footer></article>`;
