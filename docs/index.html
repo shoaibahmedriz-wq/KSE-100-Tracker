@@ -2869,11 +2869,23 @@ async function sealBox(obj, pw){                       // same format as scraper
   return JSON.stringify({v:1, kdf:"PBKDF2-SHA256", iter, salt:u8b64(salt), iv:u8b64(iv), data:u8b64(ct)});
 }
 const dlvDefault = () => ({contacts:[], schedules:[{id:dlvId(), on:true, name:"After the close", time:"16:15", days:[1,2,3,4,5], tradingOnly:true, email:true, wa:false, to:"all"}]});
+async function openPkBox(box){                      // settings saved with the public key (by the assistant): unwrap with the sealed private key
+  const kr=await fetch(`https://raw.githubusercontent.com/${DLV.repo}/main/data/delivery_key.enc?t=${Date.now()}`,{cache:"no-store"});
+  const pem=(await openVaultBox(await kr.json(), S.pw)).pem.replace(/-----[^-]+-----|\s/g,"");
+  const pk=await crypto.subtle.importKey("pkcs8", b64(pem), {name:"RSA-OAEP", hash:"SHA-256"}, false, ["decrypt"]);
+  const raw=await crypto.subtle.decrypt({name:"RSA-OAEP"}, pk, b64(box.ek));
+  const k=await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+  const plain=await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(box.iv)}, k, b64(box.data));
+  return JSON.parse(await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+}
 async function dlvLoad(){
-  const r=await ghApi(`contents/${DLV.path}?ref=main`);
-  if(r.status===404){ DLV.cfg=dlvDefault(); DLV.sha=null; return; }
-  if(!r.ok) throw new Error(r.status===401?"GitHub token not accepted":"GitHub error "+r.status);
-  const j=await r.json(); DLV.sha=j.sha; DLV.cfg=await openVaultBox(JSON.parse(atob(j.content.replace(/\n/g,""))), S.pw);
+  let text=null;
+  if(ghTok()){ const r=await ghApi(`contents/${DLV.path}?ref=main`);
+    if(r.status===404){ DLV.cfg=dlvDefault(); DLV.sha=null; return; }
+    if(!r.ok) throw new Error(r.status===401?"GitHub token not accepted":"GitHub error "+r.status);
+    const j=await r.json(); DLV.sha=j.sha; text=atob(j.content.replace(/\n/g,"")); }
+  else { const r=await fetch(`https://raw.githubusercontent.com/${DLV.repo}/main/${DLV.path}?t=${Date.now()}`,{cache:"no-store"}); if(!r.ok){ DLV.cfg=dlvDefault(); return; } text=await r.text(); }
+  const box=JSON.parse(text); DLV.cfg=box.v==="pk1"?await openPkBox(box):await openVaultBox(box, S.pw);
   DLV.cfg.contacts=DLV.cfg.contacts||[]; DLV.cfg.schedules=DLV.cfg.schedules||[];
 }
 async function dlvSave(){
@@ -2945,8 +2957,8 @@ async function openDelivery(){
   };
   bg.innerHTML=`<div id="dlvBox"><div class="mut">Loading…</div></div>`;
   await dlvLoadState();
-  if(ghTok()){ try{ await dlvLoad(); }catch(e){ DLV.cfg=DLV.cfg||dlvDefault(); draw(); msg(e.message,false); return; } } else DLV.cfg=DLV.cfg||dlvDefault();
-  draw(); if(!ghTok()) msg("Step 1: add a GitHub token so the portal can save your schedule.");
+  try{ await dlvLoad(); }catch(e){ DLV.cfg=DLV.cfg||dlvDefault(); draw(); msg(e.message,false); return; }
+  draw(); if(!ghTok()) msg("Viewing saved settings. To change them here, add a GitHub token (step 1) — or just ask the assistant.");
 }
 // used by the scheduled sender (headless browser on GitHub): build the snapshot and return the PDF + a short summary
 window.feReady = () => !!(S.data && S.vault && S.pw);

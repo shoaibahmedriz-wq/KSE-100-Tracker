@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "scheduled or test"
+        description: "scheduled, test or keygen"
         required: false
         default: scheduled
       slot:
@@ -47,7 +47,18 @@ jobs:
             scraper/deliver.py
             scraper/vault.py
             data/delivery.enc
+            data/delivery_key.enc
+            data/delivery_pub.pem
           sparse-checkout-cone-mode: false
+      - name: Create the delivery key (once)
+        if: github.event.inputs.mode == 'keygen'
+        run: |
+          pip install -q cryptography
+          python scraper/deliver.py keygen
+          git add data/delivery_key.enc data/delivery_pub.pem
+          git diff --cached --quiet && exit 0
+          git -c user.name=kse100-bot -c user.email=kse100-bot@users.noreply.github.com commit -qm "Delivery key (private half sealed with the portal password)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
       - name: Load the delivery log
         run: |
           mkdir -p state

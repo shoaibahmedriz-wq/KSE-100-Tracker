@@ -56,9 +56,59 @@ def norm_phone(p):
     return d
 
 
+KEY_FILE = ROOT / "data" / "delivery_key.enc"     # private key, sealed with the portal password
+PUB_FILE = ROOT / "data" / "delivery_pub.pem"     # public key: lets settings be saved without knowing the password
+
+
+def _private_key():
+    from cryptography.hazmat.primitives import serialization
+    pem = vault.open_sealed(KEY_FILE.read_text(), os.environ["PORTAL_PASSWORD"])["pem"].encode()
+    return serialization.load_pem_private_key(pem, password=None)
+
+
+def open_pk(box):
+    """Settings written with the public key: RSA-OAEP(SHA-256) wraps an AES-256-GCM key over gzip JSON."""
+    import gzip
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric import padding
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    d = base64.b64decode
+    k = _private_key().decrypt(d(box["ek"]), padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+    return json.loads(gzip.decompress(AESGCM(k).decrypt(d(box["iv"]), d(box["data"]), None)))
+
+
+def seal_pk(obj, pub_pem: bytes) -> str:
+    import gzip
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import padding
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    pub = serialization.load_pem_public_key(pub_pem)
+    k, iv = os.urandom(32), os.urandom(12)
+    ct = AESGCM(k).encrypt(iv, gzip.compress(json.dumps(obj, ensure_ascii=False).encode()), None)
+    ek = pub.encrypt(k, padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+    e = lambda b: base64.b64encode(b).decode()
+    return json.dumps({"v": "pk1", "ek": e(ek), "iv": e(iv), "data": e(ct)})
+
+
+def cmd_keygen():
+    if KEY_FILE.exists() and PUB_FILE.exists():
+        print("Delivery key already exists.")
+        return
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
+    pem = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()).decode()
+    KEY_FILE.write_text(vault.seal({"pem": pem}, os.environ["PORTAL_PASSWORD"]))
+    PUB_FILE.write_bytes(key.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+    print("Delivery key created.")
+
+
 def load_cfg():
     if not CFG_FILE.exists():
         return {"contacts": [], "schedules": []}
+    box = json.loads(CFG_FILE.read_text())
+    if box.get("v") == "pk1":
+        return open_pk(box)
     return vault.open_sealed(CFG_FILE.read_text(), os.environ["PORTAL_PASSWORD"])
 
 
@@ -260,5 +310,7 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if not a or a[0] == "check":
         cmd_check()
+    elif a[0] == "keygen":
+        cmd_keygen()
     elif a[0] == "send":
         cmd_send(a[a.index("--test") + 1] if "--test" in a and len(a) > a.index("--test") + 1 and a[a.index("--test") + 1] else None)
