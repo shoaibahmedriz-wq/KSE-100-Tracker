@@ -2601,12 +2601,13 @@ function snapStrategy(P, C, tc, rows, pc, M, N){
     <div class="stance ${stance[1]}"><div><span class="sl">Overall stance</span><span class="st">${stance[0]}</span></div><div>${esc(stance[2])}${why?`<div class="sub" style="margin-top:2px">Based on: ${why}</div>`:""}</div>${lv.length?`<div class="lv"><span class="sl">Key index levels</span>${lv.join("<br>")}</div>`:""}</div>
     ${rowsH?`<table class="fx"><colgroup><col style="width:17%"><col style="width:38%"><col style="width:45%"></colgroup><thead><tr><th class="l">Signal</th><th class="l">Why it matters for the PSX</th><th class="l">How to position</th></tr></thead><tbody>${rowsH}</tbody></table>`:'<div class="mut">No strong signals right now — markets are quiet.</div>'}</div>`;
 }
-// at-a-glance read of the moment, in analyst language: a verdict + 2-3 short sentences per column
+// at-a-glance read of the moment: a clear headline + up to three short, plain sentences per column
 function snapNarrative(ph, P, C, tc, rows, lv, pc, M, N, secs, lifts, drags){
   const n=pktNow(), mins=n.getHours()*60+n.getMinutes(), fri=n.getDay()===5, closeM=fri?16*60+30:15*60+30;
   const hm=m=>{ const h=Math.floor(m/60), mm=m%60; return `${h>12?h-12:h}:${String(mm).padStart(2,"0")} ${h>=12?"PM":"AM"}`; };
   const up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length, br=up+dn?up/(up+dn):0.5;
-  const pick=s=>M.find(r=>r.s===s), level=lv.level||tc.close, k=v=>fmt(v,0), ap=v=>rp(Math.abs(v)).replace(/^[+−]/,"");
+  const pick=s=>M.find(r=>r.s===s), level=lv.level||tc.close, k=v=>fmt(v,0);
+  const p1=v=>`${fmt(Math.abs(v)*100, Math.abs(v)<0.01?2:1)}%`, ud=v=>v>=0?"up":"down", c=(v,t)=>`<span class="${rc(v)}">${t}</span>`;
   const ses=intraSessions(null).slice(-1)[0], live=ses&&ses.date===pktNow().toISOString().slice(0,10)?ses:null;
   let path=null;
   if(live){ const p=live.t.map((t,i)=>[t,live.px[i]]).filter(x=>x[1]!=null);
@@ -2616,48 +2617,46 @@ function snapNarrative(ph, P, C, tc, rows, lv, pc, M, N, secs, lifts, drags){
   const avgSum=rows.reduce((t,r)=>t+(r.avgVol20||0),0), volSum=rows.reduce((t,r)=>t+(r.volume||0),0), pace=avgSum&&ph.k==="live"?volSum/avgSum/Math.max(0.1,sessionFrac()):null;
   const tone=a=>a.length<2?null:(a.filter(r=>r.chg>0).length>a.length*0.65?"positive":a.filter(r=>r.chg>0).length<a.length*0.35?"negative":"mixed");
   const openW=M.filter(r=>r.open&&r.chg!=null&&/Asia|Gulf|US & Europe/.test(r.g)&&r.s!=="^VIX"), asia=M.filter(r=>r.g==="Asia"&&r.chg!=null);
-  const ref=lv.level!=null&&lv.change!=null?lv.level-lv.change:null, R=tc.returns||{}, S1=tc.support?.value, R1=tc.resistance?.value;
-  const B=t=>`<b>${t}</b>`, cls=v=>`<span class="${rc(v)}">`, out={now:{h:"",p:[]}, past:{h:"",p:[]}, next:{h:"",p:[]}};
-  // ----- NOW
+  const ref=lv.level!=null&&lv.change!=null?lv.level-lv.change:null, R=tc.returns||{}, S1=tc.support?.value, R1=tc.resistance?.value, B=t=>`<b>${t}</b>`;
+  const out={now:{h:"",p:[]}, past:{h:"",p:[]}, next:{h:"",p:[]}};
+  // ----- WHAT'S HAPPENING NOW
   if(P&&ph.k==="live"&&level){
-    const where = path ? (path.pos>0.75?"holding near intraday highs":path.pos<0.25?"pinned near intraday lows":"midway through its intraday range") : "";
-    out.now.h = path ? (pc>=0&&path.pos>0.7?"Bid near highs":pc<0&&path.pos<0.3?"Pressured near lows":Math.abs(path.mom)<0.0008?"Consolidating":path.mom>0?"Grinding higher":"Drifting lower") : (pc>=0?"Trading higher":"Trading lower");
-    out.now.p.push(`KSE-100 ${B(k(level))} ${cls(pc)}${pc>=0?"▲":"▼"}${ap(pc)} (${lv.change>=0?"+":""}${k(lv.change)})</span>${where?`, ${where.replace("holding ","").replace("pinned ","").replace("midway through its intraday range","mid-range")}`:""}.`);
-    const vw=pace==null?"":pace>1.3?`on heavy volume (${fmt(pace,1)}×)`:pace<0.7?`on thin volume (${fmt(pace,1)}×)`:`on normal volume`;
-    const bw=br>0.6?"positive":br<0.4?"negative":"mixed";
-    const dr=drags[0]?`${B(esc(drags[0].sym))} <span class="pd">${k(drags[0].idxPts)}</span>`:"", ld=lifts[0]?`${B(esc(lifts[0].sym))} <span class="pu">+${k(lifts[0].idxPts)}</span>`:"";
-    out.now.p.push(`Breadth ${bw} (${up}▲/${dn}▼) ${vw}.`);
-    if(dr||ld) out.now.p.push(`${pc<0?(dr?`${dr} pts drags`+(ld?`, ${ld} offsets`:""):`${ld} pts supports`):(ld?`${ld} pts leads`+(dr?`, ${dr} drags`:""):`${dr} pts drags`)}.`);
-    if(openW.length>1) out.now.p.push(`Region ${B(tone(openW))} (${openW.filter(r=>r.chg>0).length}/${openW.length} up).`);
+    const where=path?(path.pos>0.75?"near today's high":path.pos<0.25?"near today's low":"in the middle of today's range"):"";
+    out.now.h = path ? (pc>=0&&path.pos>0.7?"Buyers in control near today's high":pc<0&&path.pos<0.3?"Under pressure near today's low":Math.abs(path.mom)<0.0008?"Market moving sideways":path.mom>0?"Edging higher":"Drifting lower") : (pc>=0?"Market higher":"Market lower");
+    out.now.p.push(`KSE-100 at ${B(k(level))}, ${c(pc,`${ud(pc)} ${p1(pc)}`)} (${lv.change>=0?"+":""}${k(lv.change)} points)${where?`, ${where}`:""}.`);
+    out.now.p.push(`${br>0.6?"Most stocks are rising":br<0.4?"More stocks are falling than rising":"Stocks are evenly split"} (${up} up, ${dn} down)${pace==null?"":pace>1.3?" on heavy trading":pace<0.7?" on light trading":""}.`);
+    const big = pc<0 ? (drags[0]&&`${B(esc(drags[0].sym))} is the biggest drag (${c(-1,`${k(drags[0].idxPts)} points`)})`) : (lifts[0]&&`${B(esc(lifts[0].sym))} is adding the most (${c(1,`+${k(lifts[0].idxPts)} points`)})`);
+    if(big) out.now.p.push(big+".");
+    else if(openW.length>1) out.now.p.push(`Other markets are ${tone(openW)} today.`);
   } else if(P&&level){
-    out.now.h = ph.k==="pre"?`Pre-open — trading starts ${fri?"9:15":"9:30"} AM`:ph.k==="weekend"?"Market closed for the weekend":"Market closed for the day";
-    out.now.p.push(`KSE-100 ${B(k(level))}${tc.dayChange!=null?` ${cls(tc.dayChange)}${tc.dayChange>=0?"▲":"▼"}${ap(tc.dayChange)}</span> last session`:""}.`);
-    if(ph.k==="pre"&&asia.length) out.now.p.push(`Asia ${B(tone(asia))} (${asia.filter(r=>r.chg>0).length}/${asia.length} up).`);
+    out.now.h = ph.k==="pre"?`Market opens at ${fri?"9:15":"9:30"} AM`:ph.k==="weekend"?"Market closed for the weekend":"Market closed for the day";
+    out.now.p.push(`KSE-100 at ${B(k(level))}${tc.dayChange!=null?`, ${c(tc.dayChange,`${ud(tc.dayChange)} ${p1(tc.dayChange)}`)} in the last session`:""}.`);
+    if(asia.length) out.now.p.push(`Asian markets are ${tone(asia)} ${ph.k==="pre"?"this morning":"today"}.`);
   }
   // ----- WHAT HAS HAPPENED
   if(P&&path&&ph.k!=="pre"){
-    const o=ref?path.open/ref-1:0;
-    out.past.h = path.pos>0.6?"Recovered off lows":path.pos<0.4?"Gains faded":"Choppy trade";
-    out.past.p.push(`Opened ${Math.abs(o)<0.0005?"flat":o>0?"higher":"lower"} at ${B(k(path.open))}; range ${k(path.lo)}–${k(path.hi)}.`);
+    const o=ref?path.open/ref-1:0, op=Math.abs(o)<0.0005?"a flat open":o>0?"a higher open":"a lower open";
+    out.past.h = path.pos>0.6?`Recovered after ${op}`:path.pos<0.4?`Gains faded after ${op}`:`Mixed trading after ${op}`;
+    out.past.p.push(`Opened at ${B(k(path.open))}; today's range is ${k(path.lo)} to ${k(path.hi)}.`);
   } else if(P&&tc.close){
-    out.past.h = `Closed ${tc.dayChange>=0?"higher":"lower"} at ${k(tc.close)}`;
+    out.past.h = `Last session closed ${tc.dayChange>=0?"higher":"lower"}`;
   }
-  if(P&&R["1W"]) out.past.p.push(`WoW ${cls(R["1W"].value)}${rp(R["1W"].value)}</span> · MoM ${cls(R["1M"]?.value)}${rp(R["1M"]?.value)}</span> · YTD ${cls(R.YTD?.value)}${rp(R.YTD?.value)}</span>; trend ${esc((tc.trend||"").toLowerCase().replace(/ \/ .*$/,""))}.`);
-  const us=pick("^GSPC"), vix=pick("^VIX");
-  if(P&&us&&us.chg!=null&&!us.open) out.past.p.push(`US overnight ${cls(us.chg)}${rp(us.chg)}</span>${vix&&vix.chg!=null?`, VIX ${rp(vix.chg)}`:""}.`);
-  if(!out.past.h) out.past.h="Recent context";
+  if(P&&R["1W"]) out.past.p.push(`The index is ${c(R["1W"].value,`${ud(R["1W"].value)} ${p1(R["1W"].value)}`)} this week and ${c(R.YTD?.value,`${ud(R.YTD?.value)} ${p1(R.YTD?.value||0)}`)} this year.`);
+  const us=pick("^GSPC");
+  if(P&&us&&us.chg!=null&&!us.open) out.past.p.push(`Wall Street ${us.chg>=0?"rose":"fell"} ${c(us.chg,p1(us.chg))} overnight.`);
+  if(!out.past.h) out.past.h="Recent picture";
   // ----- WHAT TO EXPECT NEXT
   if(ph.k==="live"&&P&&path){
-    if(path.pos>0.75&&path.mom>=0&&br>0.55){ out.next.h="Firm close likely"; out.next.p.push(`Above ${B(k(path.hi))} targets ${R1?B(k(R1)):"fresh highs"}.`); }
-    else if(path.pos<0.25&&path.mom<=0&&br<0.45){ out.next.h="Weak close likely"; out.next.p.push(`${B(k(path.lo))} must hold${S1?`; next support ${B(k(S1))}`:""}.`); }
-    else { out.next.h="Range-bound"; out.next.p.push(`${B(k(path.lo))}–${B(k(path.hi))} until a catalyst${S1&&R1?`; S ${k(S1)} · R ${k(R1)}`:""}.`); }
+    if(path.pos>0.75&&path.mom>=0&&br>0.55){ out.next.h="Likely to close firm"; out.next.p.push(`A move above ${B(k(path.hi))} could take it toward ${R1?B(k(R1)):"new highs"}.`); }
+    else if(path.pos<0.25&&path.mom<=0&&br<0.45){ out.next.h="Likely to close weak"; out.next.p.push(`${B(k(path.lo))} needs to hold${S1?`; the next support is ${B(k(S1))}`:""}.`); }
+    else { out.next.h="Likely to stay in a range"; out.next.p.push(`Expect trading between ${B(k(path.lo))} and ${B(k(path.hi))} unless news moves it.`); }
   } else if(ph.k==="pre"){ const t=tone(asia);
-    out.next.h = t==="positive"?"Positive open expected":t==="negative"?"Cautious open expected":"Stock-specific open expected";
-    out.next.p.push(`${S1&&R1?`Support ${B(k(S1))} · Resistance ${B(k(R1))}.`:""}`);
-  } else { out.next.h = ph.k==="weekend"?"Monday hinges on weekend news":"Global session to set the tone";
-    out.next.p.push(`${ph.k==="weekend"?"Watch weekend news.":"US opens ~7:30 PM PKT."}${S1&&R1?` Support ${B(k(S1))} · Resistance ${B(k(R1))}.`:""}`); }
-  if(P&&tc.rsi14!=null&&(tc.rsi14>68||tc.rsi14<32)) out.next.p.push(`RSI ${B(fmt(tc.rsi14,0))}: ${tc.rsi14>68?"overbought, don't chase":"oversold, bounce possible"}.`);
-  if(ph.k==="live"){ const left=closeM-mins; if(left>0) out.next.p.push(`${Math.floor(left/60)?Math.floor(left/60)+"h ":""}${left%60}m left (close ${hm(closeM)}).`); }
+    out.next.h = t==="positive"?"A positive open is likely":t==="negative"?"A cautious open is likely":"A mixed open is likely";
+    if(S1&&R1) out.next.p.push(`Support at ${B(k(S1))}, resistance at ${B(k(R1))}.`);
+  } else { out.next.h = ph.k==="weekend"?"Monday depends on weekend news":"Tonight's US session sets the tone";
+    if(S1&&R1) out.next.p.push(`Support at ${B(k(S1))}, resistance at ${B(k(R1))}.`); }
+  if(P&&tc.rsi14!=null&&(tc.rsi14>68||tc.rsi14<32)) out.next.p.push(tc.rsi14>68?`The index looks overbought (RSI ${fmt(tc.rsi14,0)}), so a pullback is possible.`:`The index looks oversold (RSI ${fmt(tc.rsi14,0)}), so a bounce is possible.`);
+  if(ph.k==="live"){ const left=closeM-mins; if(left>0) out.next.p.push(`Market closes at ${hm(closeM)}.`); }
   return out;
 }
 function snapshotHTML(){
