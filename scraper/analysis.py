@@ -144,8 +144,11 @@ def technicals(eod, index_eod=None, noun="share price", cur="Rs "):
            "prevClose": round(closes[-2], 2) if len(closes) > 1 else None}
     out["dayChange"] = (last / closes[-2] - 1) if len(closes) > 1 else None
     rets = {}
+    # like PSX's data portal: windows count back from today's date (the last close is usually yesterday's)
+    today = (dt.datetime.utcnow() + dt.timedelta(hours=5)).date()
+    ref = today if last_d <= today <= last_d + dt.timedelta(days=4) else last_d
     for key, days in (("1W", 7), ("1M", 30), ("3M", 91), ("6M", 182), ("1Y", 365)):
-        r, since = _ret(closes, dates, days, last_d)
+        r, since = _ret(closes, dates, days, ref)
         rets[key] = {"value": r, "since": since}
     ytd_start = None
     for i in range(len(dates) - 1, -1, -1):

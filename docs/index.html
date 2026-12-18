@@ -3240,8 +3240,8 @@ function techCard(d){
       ${k("200-day average", t.sma200?"Rs "+fmt(t.sma200,2):"–", "")}
       ${k("RSI (14-day)", t.rsi14!=null?fmt(t.rsi14,0):"–", t.rsi14>=70?"overbought zone (≥70)":t.rsi14<=30?"oversold zone (≤30)":"neutral range (30–70)")}
       ${k("MACD vs signal", t.macd?.hist!=null?(t.macd.hist>0?"Above":"Below"):"–", t.macdCross?.date?`crossed ${dateTxt(t.macdCross.date)}`:"")}
-      ${k("52-week high", "Rs "+fmt(t.high52.value,2), `${dateTxt(t.high52.date)} · price ${fmt(Math.abs(t.high52.fromHigh)*100,1)}% below`)}
-      ${k("52-week low", "Rs "+fmt(t.low52.value,2), `${dateTxt(t.low52.date)} · price ${fmt(t.low52.fromLow*100,1)}% above`)}
+      ${k("52-week high (close)", "Rs "+fmt(t.high52.value,2), `${dateTxt(t.high52.date)} · price ${fmt(Math.abs(t.high52.fromHigh)*100,1)}% below`)}
+      ${k("52-week low (close)", "Rs "+fmt(t.low52.value,2), `${dateTxt(t.low52.date)} · price ${fmt(t.low52.fromLow*100,1)}% above`)}
       ${k("Nearest support", t.support?"Rs "+fmt(t.support.value,2):"–", t.support?`swing low on ${dateTxt(t.support.date)}`:"")}
       ${k("Nearest resistance", t.resistance?"Rs "+fmt(t.resistance.value,2):"–", t.resistance?`swing high on ${dateTxt(t.resistance.date)}`:"")}
       ${k("Volatility", t.vol30!=null?fmt(t.vol30*100,0)+"% a year":"–", "based on the last 30 sessions")}
@@ -3268,8 +3268,8 @@ function historyCard(h, noun){
   const dd=h.maxDD;
   return `<div class="card" style="margin-bottom:14px"><div class="hd">Long-term record <small>${h.sessions.toLocaleString()} trading days since ${dateTxt(h.since)}</small></div><div class="bd">
     <div class="kpis">${cell("3 years",R["3Y"])}${cell("5 years",R["5Y"])}${cell("10 years",R["10Y"])}${cell("Since "+h.since.slice(0,4),R.All)}
-      <div class="kpi"><b>All-time high</b><span>${fmt(h.ath.v,2)}</span><i>${dateTxt(h.ath.d)} · now ${chg(h.fromATH)}</i></div>
-      <div class="kpi"><b>All-time low</b><span>${fmt(h.atl.v,2)}</span><i>${dateTxt(h.atl.d)}</i></div>
+      <div class="kpi"><b>Highest close</b><span>${fmt(h.ath.v,2)}</span><i>${dateTxt(h.ath.d)} · now ${chg(h.fromATH)}</i></div>
+      <div class="kpi"><b>Lowest close</b><span>${fmt(h.atl.v,2)}</span><i>${dateTxt(h.atl.d)}</i></div>
       ${dd?`<div class="kpi"><b>Deepest fall</b><span>${chg(dd.v)}</span><i>${dateTxt(dd.peak)} → ${dateTxt(dd.trough)} · ${dd.recovered?`recovered ${dateTxt(dd.recovered)}`:"not yet recovered"}</i></div>`:""}</div>
     ${bars?`<div class="sec" style="margin-top:14px">Year by year <span class="muted small">calendar-year ${noun} price change${yrs.some(y=>y.part)?" · * part year":""}</span></div><div class="ybars">${bars}</div>`:""}
     <p class="small muted" style="margin:8px 0 0">Price change only (dividends not added). Earlier prices are scaled for bonus issues, rights and splits using PSX's own adjusted previous close, so the record compares like with like.</p></div></div>`;
