@@ -3808,20 +3808,15 @@ function todayMarket(){
 function market(){
   const ix=S.data.index||{}, t=ix.tech, br=ix.breadth||{};
   $("#app").innerHTML = `<h1>KSE-100 market</h1>${todayMarket()}<p class="lead">${t?`Closing data to ${dateTxt(t.asOf)}. ${t.history?.since?`Index history: PSX's official daily closes since ${dateTxt(t.history.since)}.`:""}`:"The index history builds up daily from the day the private copy was set up; the chart appears after 30 trading sessions."}</p>
-    ${t?`<div class="card" style="margin-bottom:14px"><div class="bd"><div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline"><span class="idx-level">${fmt(ix.liveLevel??t.close,0)}</span><span class="badge ${t.trend==="Uptrend"?"ok":t.trend==="Downtrend"?"warn":""}">${esc(t.trend||"")}</span></div>${retChips(t)}
+    ${t?`<div class="card" style="margin-bottom:14px"><div class="bd"><div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline"><b style="font-size:16px">Daily chart and trend</b><span class="badge ${t.trend==="Uptrend"?"ok":t.trend==="Downtrend"?"warn":""}">${esc(t.trend||"")}</span></div>${retChips(t)}
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="legend" style="margin:0"><span style="--c:var(--series)">Index</span><span style="--c:var(--unc)">50-day average</span><span style="--c:var(--con)">200-day average</span><span style="--c:var(--ink-2)">Volume (KSE-100 stocks)</span></div><span class="rng" id="idxRng" style="margin-left:auto"></span></div><div class="chart" id="idxChart"></div>
       <div class="sec">What the chart shows</div><ul class="points">${(t.summary||[]).slice(1,6).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>${historyCard(t.history,"index")}`:""}
-    <div class="cols">
-      <div class="card"><div class="hd">Breadth <small>latest session</small></div><div class="bd">
-        <div class="bar"><i style="width:${br.total?br.up/br.total*100:0}%;background:var(--up)"></i><i style="width:${br.total?br.flat/br.total*100:0}%;background:var(--line)"></i><i style="width:${br.total?br.down/br.total*100:0}%;background:var(--down)"></i></div>
-        <p>${br.up??"–"} rose · ${br.down??"–"} fell · ${br.flat??"–"} unchanged</p>
-        <p class="small muted">${ix.aboveSma200??"–"} of ${ix.withSma200??"–"} stocks above their 200-day average</p></div></div>
-      <div class="card"><div class="hd">Moved the index most <small>latest session</small></div><div class="bd"><ul class="list">
-        ${[...(ix.topUp||[]),...(ix.topDown||[])].map(m=>`<li data-go="${esc(m.sym)}"><div class="nm"><b>${esc(m.sym)}</b><span>${esc(m.name||"")}</span></div><span style="color:var(--${m.points>0?"up":"down"})">${m.points>0?"+":""}${fmt(m.points,1)} pts</span></li>`).join("")||'<li class="muted">No data</li>'}</ul></div></div>
+    <div>
       <div class="card"><div class="hd">Valuation</div><div class="bd"><div class="kpis">
         <div class="kpi"><b>Index P/E</b><span>${ix.pe?fmt(ix.pe,1)+"x":"–"}</span><i>last 12 months' earnings</i></div>
         <div class="kpi"><b>Median stock P/E</b><span>${ix.peMedian?fmt(ix.peMedian,1)+"x":"–"}</span></div>
-        <div class="kpi"><b>Earnings yield</b><span>${ix.pe?fmt(100/ix.pe,1)+"%":"–"}</span></div></div></div></div>
+        <div class="kpi"><b>Earnings yield</b><span>${ix.pe?fmt(100/ix.pe,1)+"%":"–"}</span></div>
+        <div class="kpi"><b>Above 200-day average</b><span>${ix.aboveSma200??"–"} of ${ix.withSma200??"–"}</span><i>stocks in a long-term uptrend</i></div></div></div></div>
     </div>`;
   if(t) loadChart("KSE100", $("#idxChart"), "Index");
   document.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
