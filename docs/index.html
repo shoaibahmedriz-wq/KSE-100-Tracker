@@ -1402,7 +1402,7 @@ function drawMkt(){
   if(!S.pw){ P.innerHTML=head+`<div class="lockmsg">World prices are kept with your other private price data.<br><br><button class="btn primary" id="mktUnlock">🔒 Show prices</button></div>`; return; }
   if(!D){ P.innerHTML=head+`<div class="lockmsg">Loading… (the first update appears within 15 minutes)</div>`; return; }
   const rows=D.rows.slice(), lv=(S.data.index||{}).live;
-  if(lv&&lv.level){ MKT._kse={g:"Pakistan",n:"KSE-100",s:"KSE",u:"PSX, every 30 s",d:0,price:lv.level,chg:lv.change!=null?lv.change/(lv.level-lv.change):null,open:marketOpen(),spark:null}; rows.unshift(MKT._kse); }
+  if(lv&&lv.level){ MKT._kse={g:"Pakistan",n:"KSE-100",s:"KSE",u:"PSX, every 30 s",d:0,price:lv.level,chg:lv.change!=null?lv.change/(lv.level-lv.change):null,open:psxOpen(),spark:null}; rows.unshift(MKT._kse); }
   const groups=[...new Set(rows.map(r=>r.g))];
   const fmtV=r=>{ const v=r.price, d=r.d??2; return r.u==="%"?fmt(v,d)+"%":fmt(v, v>=1000&&d>1?1:d); };
   const sl=$("#mktPane .ml"), y=sl?sl.scrollTop:0;
@@ -1445,7 +1445,7 @@ const themeMode = () => { try{ return localStorage.getItem("kse100.theme")||"sys
 // market mood -1 … +1: today's trading when the market is open (private view), otherwise the results season
 function moodScore(){
   const rows=(S.data&&S.data.companies)||[], lv=((S.data||{}).index||{}).live||{};
-  const live=PRIVATE()&&marketOpen()&&rows.some(r=>r.dayChg!=null);
+  const live=PRIVATE()&&psxOpen()&&rows.some(r=>r.dayChg!=null);
   if(live){ const up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length, br=up+dn?up/(up+dn):0.5;
     const ich=lv.level&&lv.change!=null?lv.change/(lv.level-lv.change):null;
     return {t:Math.max(-1,Math.min(1,(br-0.5)*2*0.5+(ich==null?0:Math.max(-1,Math.min(1,ich/0.015))*0.5))), src:"today's trading"}; }
@@ -2539,11 +2539,30 @@ mktHover = function(r){
 
 
 /* ---------- market snapshot: one click, any time of day ---------- */
+// official PSX regular-market timings (Pakistan time). Mon–Thu: pre-open 9:15, open 9:32–3:30 PM.
+// Friday: pre-open 9:00, open 9:17–12:00, prayer break, pre-open 2:15 PM, open 2:32–4:30 PM.
+function psxState(){
+  const n=pktNow(), wd=n.getDay(), m=n.getHours()*60+n.getMinutes(), hm=x=>`${(Math.floor(x/60)%12)||12}:${String(x%60).padStart(2,"0")} ${x<720?"AM":"PM"}`;
+  if(wd===0||wd===6) return {k:"weekend", pill:"Market closed", note:"Weekend"};
+  const fri=wd===5, S2=fri?[[9*60,9*60+17,12*60],[14*60+15,14*60+32,16*60+30]]:[[9*60+15,9*60+32,15*60+30]];
+  const at=(S.data&&S.data.priceAsOf)||"", today=n.toISOString().slice(0,10);
+  if(m>=10*60+15 && at && at.slice(0,10)!==today) return {k:"holiday", pill:"Market closed", note:"No trading today (PSX holiday)"};
+  for(const [p,o,c] of S2){
+    if(m>=p&&m<o) return {k:"pre", pill:"Pre-open", note:`Opens at ${hm(o)}`};
+    if(m>=o&&m<c) return {k:"open", pill:"Market open", note:`Closes at ${hm(c)}${fri&&c===720?" for Friday prayers":""}`};
+  }
+  if(fri&&m>=12*60&&m<14*60+15) return {k:"break", pill:"Friday break", note:"Trading resumes at 2:32 PM"};
+  if(m<S2[0][0]) return {k:"before", pill:"Market closed", note:`Pre-open at ${hm(S2[0][0])}`};
+  return {k:"closed", pill:"Market closed", note:`Closed at ${hm(S2[S2.length-1][2])}`};
+}
+const psxOpen = () => { const k=psxState().k; return k==="open"||k==="break"; };
 function snapPhase(){
-  const n=pktNow(), wd=n.getDay(), m=n.getHours()*60+n.getMinutes();
-  if(wd===0||wd===6) return {k:"weekend", t:"Weekend market brief", s:"Where things stand going into next week"};
-  if(marketOpen()) return {k:"live", t:"Live market snapshot", s:"KSE-100 trading now"};
-  if(m<9*60+30) return {k:"pre", t:"Pre-open brief", s:"What to know before the PSX opens"};
+  const st=psxState();
+  if(st.k==="weekend") return {k:"weekend", t:"Weekend market brief", s:"Where things stand going into next week"};
+  if(st.k==="open") return {k:"live", t:"Live market snapshot", s:"KSE-100 trading now"};
+  if(st.k==="break") return {k:"live", t:"Midday snapshot", s:"Friday prayer break — trading resumes at 2:32 PM"};
+  if(st.k==="pre"||st.k==="before") return {k:"pre", t:"Pre-open brief", s:"What to know before the PSX opens"};
+  if(st.k==="holiday") return {k:"wrap", t:"Market closed today", s:"PSX holiday — figures are from the last session"};
   return {k:"wrap", t:"Closing wrap", s:"How today's session ended, and what's moving overnight"};
 }
 function snapNews(){
@@ -2715,7 +2734,7 @@ function snapNarrative(ph, P, C, tc, rows, lv, pc, M, N, secs, lifts, drags){
     if(big) out.now.p.push(big+".");
     else if(openW.length>1) out.now.p.push(`Other markets are ${tone(openW)} today.`);
   } else if(P&&level){
-    out.now.h = ph.k==="pre"?`Market opens at ${fri?"9:15":"9:30"} AM`:ph.k==="weekend"?"Market closed for the weekend":"Market closed for the day";
+    out.now.h = ph.k==="pre"?`Market opens at ${fri?"9:17":"9:32"} AM`:ph.k==="weekend"?"Market closed for the weekend":"Market closed for the day";
     out.now.p.push(`KSE-100 at ${B(k(level))}${tc.dayChange!=null?`, ${c(tc.dayChange,`${ud(tc.dayChange)} ${p1(tc.dayChange)}`)} in the last session`:""}.`);
     if(asia.length) out.now.p.push(`Asian markets are ${tone(asia)} ${ph.k==="pre"?"this morning":"today"}.`);
   }
@@ -2800,7 +2819,7 @@ function snapshotHTML(){
   const s7=snapStrategy(P, C, tc, rows, pc, M, N);
   const srcs=[...new Set((NEWS.data?.sources||[]).filter(x=>x.ok&&x.items).map(x=>x.name))].slice(0,9).join(", ");
   return `<article class="rep" id="snap"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>KSE-100 strategic intelligence</span></div>
-      <div class="tt"><h1>Market snapshot</h1><div>${esc(ph.t)}<span class="pill ${marketOpen()?"on":"off"}">${marketOpen()?"Market open":"Market closed"}</span></div><div>${esc(dstr)} · ${esc(tstr)} PKT</div></div></header>
+      <div class="tt"><h1>Market snapshot</h1><div>${esc(ph.t)}<span class="pill ${psxState().k==="open"?"on":"off"}" title="${esc(psxState().note)}">${esc(psxState().pill)} · ${esc(psxState().note)}</span></div><div>${esc(dstr)} · ${esc(tstr)} PKT</div></div></header>
     <div class="rb">${(()=>{ const X=snapNarrative(ph,P,C,tc,rows,lv,pc,M,N,secs,lifts,drags), col=(t,ic,o)=>o.h||o.p.length?`<div class="nc"><h2>${ic} ${t}</h2>${o.h?`<div class="nh2">${o.h}</div>`:""}<p class="np">${o.p.slice(0,3).join(" ")}</p></div>`:"";
       return `<div class="narr">${col("What has happened","◀",X.past)}${col("What's happening now","●",X.now)}${col("What to expect next","▶",X.next)}</div>`; })()}${kpis}<div class="g2">${s1}<div>${s2}${s3}</div></div>${s7}${s4||s6?`<div class="g2"><div>${s4}</div><div class="half6">${s6}</div></div>`:""}${s5}</div>
     <footer class="rf"><b>Sources:</b> PSX (prices${P&&S.data.priceAsOf?` as of ${esc(S.data.priceAsOf.slice(11,16))}`:""}, index and closing data) · Yahoo Finance (world prices, ~15 min delayed) · ${esc(srcs||"local and international news outlets")}. Volume and value are KSE-100 totals; impact notes are automated readings of headlines.
@@ -3072,8 +3091,8 @@ function liveBadge(){
   const at=S.data.priceAsOf; if(!PRIVATE()||!at) return "";
   const t=at.slice(11,16), d=at.slice(0,10), today=pktNow().toISOString().slice(0,10);
   const ageMin = d===today ? Math.round((pktNow()-new Date(at.slice(0,16)+":00"))/60000) : null;
-  const on = marketOpen() && d===today && ageMin!=null && ageMin<=4;
-  const h=pktNow().getHours()*60+pktNow().getMinutes(), inSession=marketOpen() && h>=9*60+40 && h<=15*60+45;
+  const on = psxOpen() && d===today && ageMin!=null && ageMin<=4;
+  const h=pktNow().getHours()*60+pktNow().getMinutes(), inSession=psxState().k==="open" && h>=9*60+40;
   const stale = inSession && !on && (ageMin==null || ageMin>12);
   return `<span class="livebadge ${on?"on":""} ${stale?"stale":""}" title="${stale?"The live feed has not updated for a while during market hours. It restarts by itself within about 30 minutes; prices shown are from the time given. ":""}Prices are read from PSX every 30 seconds while the market is open, and this page picks them up within about 15 seconds.">${on?'<i class="pulse"></i>Live':stale?"⚠ Prices from":"Prices"} ${d===today?t:dateTxt(d)+" "+t}</span>`;
 }
@@ -3805,7 +3824,7 @@ function dataStatus(){
   const N=NEWS.data, M=MKT.data;
   const newsNote = !N ? "not loaded" : `${N.items.length} headlines from ${new Set(N.sources.filter(x=>x.ok&&x.items).map(x=>x.name)).size} sources` + (N.sources.some(x=>!x.ok) ? " · not reachable now: "+esc(N.sources.filter(x=>!x.ok).map(x=>x.name).join(", ")) : "");
   const mktNote = !M ? "open the 🌐 Markets panel to load" : `${M.rows.length} prices` + (M.errors&&M.errors.length ? " · missing: "+esc(M.errors.map(e=>e.split(":")[0]).join(", ")) : "");
-  const mk=marketOpen()&&pktNow().getHours()*60+pktNow().getMinutes()>=9*60+40&&pktNow().getHours()*60+pktNow().getMinutes()<=15*60+45;
+  const mk=psxState().k==="open"&&pktNow().getHours()*60+pktNow().getMinutes()>=9*60+40;
   return `<div class="card" style="margin-bottom:18px"><div class="hd">Data status <small>how fresh each part of the portal is</small></div><div class="bd" style="overflow-x:auto"><table class="fin dstat" style="min-width:640px"><tbody>
     ${row("Results and reports", S.data.generated, "checked about every hour", `${rep} of ${C.length} companies have reported ${esc(se.quarter||"")}; ${ranked} ranked; ${divs} with dividends found`, 180)}
     ${PRIVATE()?row("Live prices", S.data.priceAsOf, "every 30 seconds in market hours", mk?"market open now":"market closed — last prices of the session", mk?12:null):""}
