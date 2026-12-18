@@ -1544,24 +1544,30 @@ def strip_market_data(state):
 
 
 def record_index_level(cons):
-    """KSE-100 level from the PSX page ticker: stores the previous session's close."""
+    """KSE-100 close from the PSX page's index ticker (level and change vs the previous close).
+    - Before the open (change 0) or during the session, level - change is the previous session's final close:
+      it overwrites whatever was stored for that day (an early reading taken before PSX finalised the close).
+    - After 16:00 on a trading day the level is today's final close."""
     lv = next((c.get("_index") for c in cons if c.get("_index")), None)
     for c in cons:
         c.pop("_index", None)
     if not lv or lv.get("level") is None:
         return
-    if lv.get("level") is None:
-        return
     P = _load_prices()
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=5)))
-    prev = lv["level"] - (lv.get("change") or 0)
-    # previous trading day
-    d = now.date() - dt.timedelta(days=1)
-    while d.weekday() >= 5:
-        d -= dt.timedelta(days=1)
-    P["index"].setdefault(d.isoformat(), round(prev, 2))
-    if (now.hour, now.minute) >= (15, 35) and now.weekday() < 5:
-        P["index"][now.date().isoformat()] = round(lv["level"], 2)
+    if now.weekday() >= 5:                              # weekend: the page's change refers to an unknown day
+        return
+    level, chg = lv["level"], lv.get("change") or 0
+    prev_day = now.date() - dt.timedelta(days=1)
+    while prev_day.weekday() >= 5:
+        prev_day -= dt.timedelta(days=1)
+    hm = (now.hour, now.minute)
+    if hm < (9, 30):                                    # before the open the page shows the last final close
+        P["index"][prev_day.isoformat()] = round(level, 2)
+    elif hm < (16, 0):
+        P["index"].setdefault(prev_day.isoformat(), round(level - chg, 2))
+    else:                                               # after the close: today's final level (re-read each run)
+        P["index"][now.date().isoformat()] = round(level, 2)
     _save_prices()
 
 
@@ -1612,6 +1618,7 @@ def merge_official_index():
             P["index"][d] = round(float(v), 2)
             n += 1
     P["indexOfficialSince"] = min(seed)
+    P["indexOfficialUntil"] = max(seed)
     _save_prices()
     if OFFICIAL_SEED.exists():
         OFFICIAL_SEED.unlink()
@@ -1627,6 +1634,14 @@ def index_history(cons=None):
     Going back years this tracks today's members, not the index's membership at the time."""
     P = _load_prices()
     real = {d: v for d, v in P["index"].items() if v}
+    # a recorded day with no PSX closing file was a holiday (or a mislabelled day): drop it
+    trade_days = {d for t, v in P.get("tried", {}).items() for d in [t] if v == PRICE_FMT}
+    today = _pkt_now().date().isoformat()
+    if trade_days:
+        first = min(trade_days)
+        official_to = P.get("indexOfficialUntil") or ""
+        real = {d: v for d, v in real.items() if d in trade_days or d >= today or d < first
+                or d <= official_to or P["tried"].get(d) is None}
     ff = {c["symbol"]: c.get("free_float_m") for c in (cons or []) if c.get("free_float_m")}
     rebuilt = {}
     if len(ff) >= 80:
