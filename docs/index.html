@@ -52,6 +52,12 @@ body{margin:0}
 #splash .sp-ticks span:nth-child(10){height:74%;animation-delay:-1.4s}#splash .sp-ticks span:nth-child(11){height:70%;animation-delay:-.4s}#splash .sp-ticks span:nth-child(12){height:86%;animation-delay:-1s}
 @keyframes spTick{from{transform:scaleY(.82);transform-origin:bottom}to{transform:scaleY(1.06);transform-origin:bottom}}
 @media (prefers-reduced-motion: reduce){ #splash *{animation:none!important} #splash .sp-line,#splash .sp-head{stroke-dashoffset:0} }
+.ptg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px} .pth{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin:0 0 2px} .pth.u,.ptl .u{color:var(--up)} .pth.d,.ptl .d{color:var(--down)}
+.list li.ptl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1px 10px;padding:8px 2px}
+.ptl .pn{display:flex;align-items:baseline;gap:6px;min-width:0} .ptl .pn b{flex:none} .ptl .pf{font-size:12px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ptl .pp{grid-row:1/3;grid-column:2;font-size:15px;white-space:nowrap;text-align:right} .ptl .pp small{font-size:11px;font-weight:600;opacity:.8}
+.ptl .ps{font-size:12px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ptl .ps span{font-weight:700}
+@media (max-width:560px){ .ptg{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -3764,7 +3770,9 @@ function todayMarket(){
   const rng=r=>{const q=dayRangePos(r.sym,r.price); return q?(q.pos>=0.8?" · near today's high":q.pos<=0.2?" · near today's low":""):"";};
   const li=(r,extra)=>`<li data-go="${esc(r.sym)}"><div class="nm">${nm(r)}<span>${extra(r)}</span></div>${right(r)}</li>`;
   const valTxt=r=>`${money(val(r)/1e6)} traded${paceX(r)!=null?` · ${fmt(paceX(r),1)}× normal pace`:""}`;
-  const ptsLi=r=>`<li data-go="${esc(r.sym)}"><div class="nm">${nm(r)}<span>${chg(r.dayChg)} · ${money(val(r)/1e6)} traded</span></div><b style="color:var(--${r.idxPts>0?"up":"down"});white-space:nowrap">${r.idxPts>0?"+":""}${fmt(r.idxPts,1)} pts</b></li>`;
+  const ptsLi=r=>{ const u=r.idxPts>0, d=r.dayChg;
+    return `<li class="ptl" data-go="${esc(r.sym)}"><div class="pn"><b>${esc(r.sym)}</b><span class="pf" title="${esc(r.name||"")}">${esc(r.name||"")}</span></div><b class="pp ${u?"u":"d"}">${u?"+":"−"}${fmt(Math.abs(r.idxPts),1)}<small> pts</small></b>
+      <div class="ps"><span class="${d>=0?"u":"d"}">${d>=0?"▲":"▼"} ${fmt(Math.abs(d||0)*100,1)}%</span> · ${money(val(r)/1e6)} traded</div></li>`; };
   const card=(title,sub,body)=>`<div class="card"><div class="hd">${title} <small>${sub}</small></div><div class="bd">${body}</div></div>`;
   const pct=lv.level&&lv.change!=null?lv.change/(lv.level-lv.change):null;
   return `<div class="card" style="margin-bottom:14px"><div class="hd">KSE-100 today <small>PSX prices read every 30 seconds · updates by itself</small></div><div class="bd">
@@ -3779,7 +3787,7 @@ function todayMarket(){
       <div id="idxIntra"></div></div></div>
     ${marketHeat()}
     <div class="cols2" id="lmLists" style="margin-bottom:14px">
-      ${card("Moving the index","points each stock added or took away today",`<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 18px"><ul class="list">${pushUp.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul><ul class="list">${pushDn.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul></div>`)}
+      ${card("Moving the index","points each stock added or took away today",`<div class="ptg"><div><div class="pth u">▲ Added points</div><ul class="list">${pushUp.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul></div><div><div class="pth d">▼ Took points away</div><ul class="list">${pushDn.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul></div></div>`)}
       ${card("Unusual volume","trading at 2× or more its normal pace, at least Rs 20m traded",`<ul class="list rich">${spikes.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||`<li class="muted">${sessionFrac()<0.15?"Shown after the first hour of trading":"Nothing unusual so far today"}</li>`}</ul>`)}
       ${card("Biggest gainers","stocks with at least Rs 10m traded",`<ul class="list rich">${gain.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||'<li class="muted">None</li>'}</ul>`)}
       ${card("Biggest losers","stocks with at least Rs 10m traded",`<ul class="list rich">${lose.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||'<li class="muted">None</li>'}</ul>`)}
