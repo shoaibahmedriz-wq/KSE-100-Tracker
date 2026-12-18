@@ -30,7 +30,6 @@ WATCH = [
     ("Commodities", "Gold", "GC=F", "$ per ounce", 1),
     ("Commodities", "Silver", "SI=F", "$ per ounce", 2),
     ("Commodities", "Copper", "HG=F", "$ per pound", 3),
-    ("Commodities", "Coal (Rotterdam)", "MTF=F", "$ per tonne", 2),
     ("Commodities", "Cotton", "CT=F", "US cents per pound", 2),
     ("Commodities", "Wheat", "ZW=F", "US cents per bushel", 1),
     ("Commodities", "Palm oil (proxy: soybean oil)", "ZL=F", "US cents per pound", 2),
@@ -99,18 +98,77 @@ def quote(session, sym):
     return None, last
 
 
+WB_PAGE = "https://www.worldbank.org/en/research/commodity-markets"
+STALE_DAYS = 8          # a price not updated for this long (e.g. a delisted contract) is left out, never shown as live
+
+
+_COAL = {"t": 0, "row": None}
+
+
+def coal_richards_bay(session):
+    """Cached for 6 hours inside long-running jobs (the source changes once a month)."""
+    if _COAL["row"] and time.time() - _COAL["t"] < 6 * 3600:
+        return dict(_COAL["row"])
+    row = _coal_richards_bay(session)
+    _COAL.update(t=time.time(), row=row)
+    return dict(row)
+
+
+def _coal_richards_bay(session):
+    """Richards Bay (API4, FOB South Africa) thermal coal - the benchmark for Pakistan's imported coal.
+    Free daily API4 prices are not published, so this uses the World Bank's monthly average ("Pink Sheet",
+    series "Coal, South African"), updated in the first days of each month."""
+    import io
+    import re
+    page = session.get(WB_PAGE, timeout=30, headers={"Accept": "text/html"}).text
+    url = next(iter(re.findall(r'https://thedocs\.worldbank\.org[^"\']+?CMO-Historical-Data-Monthly\.xlsx', page)), None)
+    if not url:
+        raise RuntimeError("World Bank monthly data link not found")
+    import openpyxl
+    data = session.get(url, timeout=60, headers={"Accept": "*/*"}).content
+    ws = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)["Monthly Prices"]
+    rows = list(ws.iter_rows(values_only=True))
+    hdr = next(i for i, r in enumerate(rows) if r and any(isinstance(c, str) and "South Afric" in c for c in r))
+    ci = next(i for i, c in enumerate(rows[hdr]) if isinstance(c, str) and "South Afric" in c)
+    pts = []
+    for r in rows[hdr + 1:]:
+        m = re.fullmatch(r"(\d{4})M(\d{2})", str(r[0] or ""))
+        if m and isinstance(r[ci], (int, float)):
+            pts.append((int(m[1]), int(m[2]), float(r[ci])))
+    if len(pts) < 2:
+        raise RuntimeError("no Richards Bay coal data")
+    (y, mo, price), (_, _, prev) = pts[-1], pts[-2]
+    label = dt.date(y, mo, 1).strftime("%b %Y")
+    yago = next((v for yy, mm, v in pts if yy == y - 1 and mm == mo), None)
+    return {"g": "Commodities", "n": f"Coal, Richards Bay (monthly avg, {label})", "s": "COAL-RB", "u": "$ per tonne", "d": 1,
+            "price": round(price, 2), "prev": round(prev, 2), "chg": price / prev - 1, "open": False, "freq": "monthly",
+            "period": label, "yoy": (price / yago - 1) if yago else None,
+            "at": int(dt.datetime(y, mo, 28, tzinfo=dt.timezone.utc).timestamp()),
+            "spark": [round(v, 2) for _, _, v in pts[-13:]], "src": "World Bank Pink Sheet (Coal, South African — FOB Richards Bay)"}
+
+
 def collect():
     s = requests.Session()
     s.headers.update(UA)
     with ThreadPoolExecutor(6) as ex:
         got = list(ex.map(lambda w: (w, *quote(s, w[2])), WATCH))
+        coal = ex.submit(coal_richards_bay, s)
     rows, errors = [], []
     for (grp, label, sym, unit, dec), q, err in got:
         if q is None or q.get("price") is None:
             errors.append(f"{sym}: {err}")
             continue
+        if q.get("at") and time.time() - q["at"] > STALE_DAYS * 86400:
+            errors.append(f"{sym}: stale (last price {dt.datetime.fromtimestamp(q['at'], dt.timezone.utc):%d %b %Y}) - left out")
+            continue
         rows.append({"g": grp, "n": label, "s": sym, "u": unit, "d": dec, **q,
                      "chg": (q["price"] / q["prev"] - 1) if q.get("prev") else None})
+    try:
+        cr = coal.result()
+        at = next((i for i, r in enumerate(rows) if r["g"] == "Commodities"), len(rows))
+        rows.insert(at + sum(1 for r in rows if r["g"] == "Commodities"), cr)
+    except Exception as e:
+        errors.append(f"COAL-RB: {str(e)[:120]}")
     by = {r["s"]: r for r in rows}
     # gold per tola in rupees (international price converted; local bullion rates differ a little)
     if "GC=F" in by and "PKR=X" in by:

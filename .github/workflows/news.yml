@@ -39,7 +39,7 @@ jobs:
           else echo "Market closed"; fi
       - name: Collect headlines
         run: |
-          pip install -q requests cryptography
+          pip install -q requests cryptography openpyxl
           python scraper/news.py pub/news.json --summary docs/data/summary.json
       - name: World markets (sealed with the portal password)
         continue-on-error: true
