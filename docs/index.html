@@ -2728,24 +2728,29 @@ async function snapPdf(btn){
   try{
     if(!window.html2canvas) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
     if(!(window.jspdf&&window.jspdf.jsPDF)) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
-    // render a copy of the report at a fixed width, behind the overlay at the page origin
-    const PW=860, src=$("#snap"); window.scrollTo(0,0);
-    host=document.createElement("div"); host.style.cssText=`position:absolute;left:0;top:0;width:${PW}px;background:#fff;z-index:-1`;
-    const clone=src.cloneNode(true); clone.removeAttribute("id"); clone.classList.add("pdf"); clone.style.cssText=`max-width:none;width:${PW}px;margin:0;box-shadow:none;border-radius:0`;
+    // render a copy of the report behind the overlay; pick the width whose shape is closest to A4 (297/210)
+    const src=$("#snap"); window.scrollTo(0,0);
+    host=document.createElement("div"); host.style.cssText="position:absolute;left:0;top:0;background:#fff;z-index:-1";
+    const clone=src.cloneNode(true); clone.removeAttribute("id"); clone.classList.add("pdf");
     host.appendChild(clone); document.body.appendChild(host);
-    const canvas=await html2canvas(clone,{scale:2.2, useCORS:true, backgroundColor:"#ffffff", windowWidth:PW, scrollX:0, scrollY:0});
-    // one A4 page: scale the whole report to fit, centred, with a footer line
+    const FOOT=26, A4=297/210; let PW=860;
+    for(const w of [860,900,940,980,1020,1060,1100,1150,1200]){
+      clone.style.cssText=`max-width:none;width:${w}px;margin:0;box-shadow:none;border-radius:0`; host.style.width=w+"px"; PW=w;
+      if((clone.scrollHeight+FOOT)/w<=A4) break; }
+    const canvas=await html2canvas(clone,{scale:2.4, useCORS:true, backgroundColor:"#ffffff", windowWidth:PW, scrollX:0, scrollY:0});
+    // full-bleed page: 210 mm wide, as tall as the report (≈ A4), plus a footer strip — no white margins
     const ph=snapPhase(), stamp=pktNow().toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
-    const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true}), W=210, H=297, m=6, foot=6;
-    const iw=W-2*m, ih=H-2*m-foot, r=Math.min(iw/canvas.width, ih/canvas.height), w=canvas.width*r, h=canvas.height*r, x0=(W-w)/2, y0=m;
-    pdf.addImage(canvas.toDataURL("image/jpeg",0.95),"JPEG",x0,y0,w,h,undefined,"FAST");
-    const base=clone.getBoundingClientRect(), k=w/base.width;           // mm per CSS pixel on the page
+    const W=210, k=W/clone.getBoundingClientRect().width, h=canvas.height*(W/canvas.width), foot=FOOT*k, H=Math.max(h+foot, 0);
+    const pdf=new window.jspdf.jsPDF({unit:"mm",format:[W,H],orientation:"portrait",compress:true});
+    pdf.addImage(canvas.toDataURL("image/jpeg",0.95),"JPEG",0,0,W,h,undefined,"FAST");
+    const base=clone.getBoundingClientRect();
     clone.querySelectorAll("a[href]").forEach(a=>{ const href=a.href, b=a.getBoundingClientRect(); if(!/^https?:/.test(href)||!b.width) return;
-      pdf.link(x0+(b.left-base.left)*k, y0+(b.top-base.top)*k, b.width*k, b.height*k, {url:href}); });
-    pdf.setDrawColor(218,40,98); pdf.setLineWidth(0.3); pdf.line(m,H-m-4.2,W-m,H-m-4.2);
-    pdf.setFontSize(7); pdf.setTextColor(100,116,139);
-    pdf.text(`Forward Edge · KSE-100 strategic intelligence · Market snapshot · ${ph.t} · ${stamp} PKT`, m, H-m-1);
-    pdf.text("For information only — not investment advice", W-m, H-m-1, {align:"right"});
+      pdf.link((b.left-base.left)*k, (b.top-base.top)*k, b.width*k, b.height*k, {url:href}); });
+    // footer strip in the brand navy, matching the header
+    pdf.setFillColor(20,33,61); pdf.rect(0,h,W,H-h,"F"); pdf.setFillColor(218,40,98); pdf.rect(0,h,W,0.8,"F");
+    pdf.setFontSize(7); pdf.setTextColor(226,232,240);
+    pdf.text(`Forward Edge · KSE-100 strategic intelligence · Market snapshot · ${ph.t} · ${stamp} PKT`, 6, h+(H-h)/2+1.6);
+    pdf.text("For information only — not investment advice", W-6, h+(H-h)/2+1.6, {align:"right"});
     pdf.setProperties({title:`Forward Edge — Market snapshot — ${stamp}`, subject:ph.t, author:"Forward Edge", creator:"Forward Edge · KSE-100 strategic intelligence"});
     pdf.save(snapFileName());
     btn.textContent="✓ PDF saved";
