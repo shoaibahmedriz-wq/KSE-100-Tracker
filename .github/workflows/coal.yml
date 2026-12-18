@@ -57,5 +57,6 @@ jobs:
           json.dump(doc, open(p, "w"), indent=2)
           print(f"Richards Bay API4 set to ${price:.2f} for {d} ({src})")
           PY
+          if git diff --quiet; then echo "Same price already recorded - nothing to change"; exit 0; fi
           git -c user.name=kse100-bot -c user.email=kse100-bot@users.noreply.github.com commit -qam "Coal price (Richards Bay API4): ${{ github.event.inputs.price }}"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
