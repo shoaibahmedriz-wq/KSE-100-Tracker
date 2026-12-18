@@ -202,6 +202,11 @@ def cmd_send(test_id=None):
         slots = [s for s in cfg.get("schedules", []) if s.get("id") == test_id] or cfg.get("schedules", [])[:1]
     else:
         slots = due(cfg, st, now)
+    if not slots and test_id:
+        snap = build_snapshot()
+        print(f"Test build only (no schedules yet): {snap['title']}, {len(snap['pdf_bytes']) // 1024} KB, prices as of {snap.get('asOf')}")
+        save_state(st)
+        return
     if not slots:
         print("Nothing due.")
         save_state(st)
