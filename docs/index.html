@@ -679,6 +679,16 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .rep .breadth{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:6px 0 4px} .rep .breadth i{display:block}
 .rep .rf{padding:6px 20px 8px;border-top:1px solid var(--ln);font-size:8.5px;line-height:1.35;color:var(--n2);background:#f8fafc}
 .rep .lock{padding:12px;background:#f1f5f9;border-radius:6px}
+.rep .half6 .g4{grid-template-columns:1fr 1fr;gap:8px 12px}
+.rep .stance{display:grid;grid-template-columns:150px 1fr 220px;gap:12px;align-items:center;border:1px solid var(--ln);border-left:5px solid #64748b;border-radius:6px;padding:7px 12px;margin-bottom:7px;background:#f8fafc}
+.rep .stance.g{border-left-color:#0f7b3f;background:#f0f9f4} .rep .stance.b{border-left-color:#c0392b;background:#fdf3f2}
+.rep .stance .st{font-size:15px;font-weight:800;display:block;line-height:1.2} .rep .stance.g .st{color:#0f7b3f} .rep .stance.b .st{color:#c0392b}
+.rep .stance .sl{display:block;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--n2);font-weight:700}
+.rep .stance .lv{font-size:10.5px;line-height:1.45;border-left:1px solid var(--ln);padding-left:10px}
+.rep .strat td{vertical-align:top;line-height:1.35} .rep .strat .act{font-weight:600;margin-bottom:3px}
+.rep .pl{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;width:58px} .rep .pl.g{color:#0f7b3f} .rep .pl.b{color:#c0392b}
+.rep .sc2{display:inline-block;font-size:10px;font-weight:700;border-radius:4px;padding:0 5px;margin:1px 3px 1px 0;white-space:nowrap} .rep .sc2.g{background:#e7f5ee;color:#0b5e30} .rep .sc2.b{background:#fbeceb;color:#9b2c21} .rep .sc2 i{font-style:normal;font-weight:500;opacity:.85}
+@media (max-width:760px){ .rep .stance{grid-template-columns:1fr} .rep .stance .lv{border-left:0;padding-left:0} }
 
 .rep .keep{break-inside:avoid;page-break-inside:avoid} .rep table.fx{table-layout:fixed} .rep table.fx td{overflow-wrap:anywhere}
 @media (max-width:760px){ .rep .kpis{grid-template-columns:repeat(3,1fr)} .rep .g2,.rep .g3{grid-template-columns:1fr} .rep .rh{flex-wrap:wrap} .rep .rh .tt{margin-left:0;text-align:left} .rep .bars .r{grid-template-columns:110px 1fr 52px} }
@@ -2522,6 +2532,65 @@ function snapIdxChart(){
     <div class="cap">KSE-100 during ${dateTxt(ses.date)}${ref!=null?" · dashed line: previous close":""}</div>`;
 }
 function snapText(){ const el=$("#snap"); return el? el.innerText.replace(/\n{3,}/g,"\n\n") : ""; }
+// strategy playbook: what a move in each global signal means for the PSX, and how to position
+const STRAT = {
+  "^VIX": {up:{why:"Global fear is rising — investors cut risk, and frontier markets like Pakistan often see foreign selling.", act:"Lean defensive: dividend payers, fertilizers and power; trim high-beta tech and cyclicals.", fav:["FFC","EFERT","HUBC","MEBL"], cau:["TRG","SYS","LUCK","OGDC"]},
+           dn:{why:"Fear is easing — appetite for riskier, higher-return markets improves.", act:"Risk-on tilt: liquid, high-beta and foreign-favoured large caps tend to lead.", fav:["SYS","TRG","LUCK","OGDC","MCB"], cau:[]}},
+  "MTF=F": {up:{why:"Coal is cement's main fuel, so dearer coal squeezes cement margins in the coming quarters.", act:"Be selective in cement — prefer makers with cheaper local or alternative fuel; watch for price hikes.", fav:[], cau:["LUCK","DGKC","MLCF","FCCL","CHCC","KOHC"]},
+            dn:{why:"Cheaper coal widens cement makers' margins.", act:"Supportive for cement earnings — a sector to favour on dips.", fav:["LUCK","DGKC","MLCF","FCCL","CHCC"], cau:[]}},
+  "BZ=F":  {up:{why:"Higher oil lifts oil & gas producers' revenue and fuel marketers' inventory gains, but swells Pakistan's import bill.", act:"Favour E&Ps and OMCs; watch the rupee and inflation, which can weigh on the wider market.", fav:["OGDC","PPL","MARI","POL","PSO"], cau:["INDU","HCAR","LUCK"]},
+            dn:{why:"Cheaper oil trims E&P revenue but eases the import bill, inflation and pressure on the rupee — good for interest-rate expectations.", act:"Rotate from E&Ps toward rate-sensitive cyclicals (cement, autos) and consumer names.", fav:["LUCK","INDU","HCAR","MCB"], cau:["OGDC","PPL","MARI","POL"]}},
+  "PKR=X": {up:{why:"A weaker rupee raises import costs and inflation but lifts exporters' rupee earnings.", act:"Favour exporters and dollar earners; be careful with import-heavy autos, pharma and fuel marketers.", fav:["SYS","TRG","ILP","NML"], cau:["INDU","HCAR","SEARL","PSO"]},
+            dn:{why:"A stronger rupee cuts import costs and inflation.", act:"Importers and consumer names gain; exporters earn a little less in rupees.", fav:["INDU","HCAR","SEARL","PSO"], cau:["SYS","TRG","ILP"]}},
+  "^GSPC": {up:{why:"Wall Street gains set a risk-on tone and support foreign flows into emerging markets.", act:"Supportive for foreign-held, liquid large caps.", fav:["SYS","MCB","UBL","OGDC","LUCK"], cau:[]},
+            dn:{why:"Wall Street weakness can trigger global risk-off and foreign selling.", act:"Defensive tilt; watch foreign investors' net selling.", fav:["FFC","HUBC"], cau:["SYS","TRG"]}},
+  "CT=F":  {up:{why:"Cotton is the textile sector's main raw material.", act:"Textile margins come under pressure unless passed on in export prices.", fav:[], cau:["NML","ILP","GATM","NCL"]},
+            dn:{why:"Cheaper cotton lowers textile mills' input costs.", act:"Supportive for textile margins.", fav:["NML","ILP","GATM","NCL"], cau:[]}},
+  "NG=F":  {up:{why:"Higher gas and LNG prices raise costs for fertilizer and power producers.", act:"Watch fertilizer margins and power-sector receivables.", fav:[], cau:["EFERT","FFC","FATIMA"]},
+            dn:{why:"Cheaper gas and LNG ease fertilizer and power input costs.", act:"Supportive for fertilizer margins.", fav:["EFERT","FFC","FATIMA"], cau:[]}},
+  "^TNX":  {up:{why:"Higher US bond yields tend to pull money out of emerging markets.", act:"Expect softer foreign interest; favour domestic-driven stories.", fav:["FFC","MEBL"], cau:["SYS","MCB","UBL"]},
+            dn:{why:"Lower US yields support flows into emerging markets.", act:"Supportive for foreign buying of large caps.", fav:["SYS","MCB","UBL"], cau:[]}},
+  "DX-Y.NYB":{up:{why:"A strong dollar pressures emerging-market currencies, including the rupee.", act:"Favour dollar earners over importers.", fav:["SYS","TRG","OGDC"], cau:["INDU","PSO"]},
+            dn:{why:"A weaker dollar eases pressure on the rupee and other emerging currencies.", act:"Relief for importers and the wider market.", fav:["INDU","PSO"], cau:[]}},
+  "GC=F":  {up:{why:"Gold rising signals investors seeking safety.", act:"A mild risk-off signal — no need to act on its own.", fav:[], cau:[]},
+            dn:{why:"Gold slipping suggests calmer markets.", act:"Mildly supportive of risk appetite.", fav:[], cau:[]}},
+};
+const STRAT_MIN = {"^VIX":0.03, "MTF=F":0.012, "BZ=F":0.01, "CL=F":0.01, "PKR=X":0.002, "^GSPC":0.007, "CT=F":0.012, "NG=F":0.02, "^TNX":0.015, "DX-Y.NYB":0.004, "GC=F":0.01};
+function snapStrategy(P, C, tc, rows, pc, M, N){
+  const pick=s=>M.find(r=>r.s===s), has=s=>C.some(r=>r.sym===s);
+  const chip=(s,good)=>{ const r=C.find(x=>x.sym===s); const ch=P&&r&&r.dayChg!=null?` ${rp(r.dayChg)}`:""; return `<a href="#/c/${esc(s)}" data-snapgo class="sc2 ${good?"g":"b"}">${esc(s)}<i>${ch}</i></a>`; };
+  const pos=(fav,cau)=>`${fav.filter(has).length?`<div><span class="pl g">▲ Favour</span>${fav.filter(has).slice(0,5).map(s=>chip(s,true)).join("")}</div>`:""}${cau.filter(has).length?`<div><span class="pl b">▼ Caution</span>${cau.filter(has).slice(0,5).map(s=>chip(s,false)).join("")}</div>`:""}`;
+  // ---- overall stance
+  const F=[]; let sc=0; const add=(v,t)=>{ sc+=v; F.push([v,t]); };
+  const up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length;
+  if(P&&pc!=null&&Math.abs(pc)>0.002) add(pc>0?0.7:-0.7, `index ${pc>0?"up":"down"} ${rp(pc)} today`);
+  if(P&&up+dn>20){ const br=up/(up+dn); if(br>0.6) add(0.6,`broad buying (${up} up / ${dn} down)`); else if(br<0.4) add(-0.6,`broad selling (${up} up / ${dn} down)`); }
+  if(P&&tc.close&&tc.sma200) add(tc.close>=tc.sma200?0.8:-0.8, `index ${tc.close>=tc.sma200?"above":"below"} its 200-day average`);
+  if(P&&tc.trend) add(/up/i.test(tc.trend)?0.6:/down/i.test(tc.trend)?-0.6:0, `trend ${tc.trend.toLowerCase()}`);
+  if(P&&tc.rsi14!=null&&(tc.rsi14>70||tc.rsi14<30)) add(tc.rsi14>70?-0.4:0.4, `RSI ${fmt(tc.rsi14,0)} (${tc.rsi14>70?"overbought":"oversold"})`);
+  const vix=pick("^VIX"), spx=pick("^GSPC"), oil=pick("BZ=F"), asia=M.filter(r=>r.g==="Asia"&&r.chg!=null);
+  if(vix&&vix.chg!=null&&Math.abs(vix.chg)>0.05) add(vix.chg<0?0.5:-0.5, `global fear ${vix.chg<0?"easing":"rising"} (VIX ${rp(vix.chg)})`);
+  if(spx&&spx.chg!=null&&Math.abs(spx.chg)>0.007) add(spx.chg>0?0.4:-0.4, `Wall Street ${spx.chg>0?"higher":"lower"}`);
+  if(asia.length>4){ const au=asia.filter(r=>r.chg>0).length/asia.length; if(au>0.7) add(0.3,"Asia broadly higher"); else if(au<0.3) add(-0.3,"Asia broadly lower"); }
+  if(oil&&oil.chg!=null&&Math.abs(oil.chg)>0.02) add(oil.chg<0?0.3:-0.3, `oil ${oil.chg<0?"lower (eases import bill)":"higher (import bill)"}`);
+  const stance = sc>=1.5?["Constructive","g","Conditions favour adding exposure on dips, led by the sectors flagged below."]:sc<=-1.5?["Defensive","b","Protect capital: favour dividend payers and defensives, keep position sizes smaller and wait for confirmation."]:["Neutral — be selective","n","Mixed signals: pick stocks on their own merits and follow the sector cues below rather than the whole market."];
+  const why=F.filter(f=>f[0]).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0])).slice(0,4).map(f=>`<span class="${f[0]>0?"pu":"pd"}">${f[0]>0?"+":"−"}</span> ${esc(f[1])}`).join(" · ");
+  const lv=[]; const L=(n,v)=>{ if(v&&tc.close) lv.push(`<span style="display:inline-block;width:64px">${n}</span><b>${fmt(v,0)}</b> <span class="mut">${rp(v/tc.close-1)}</span>`); };
+  if(P){ L("Support",tc.support?.value); L("Resistance",tc.resistance?.value); L("50-day",tc.sma50); L("200-day",tc.sma200); }
+  // ---- signals
+  const S=[];
+  M.filter(r=>STRAT[r.s]&&r.chg!=null&&Math.abs(r.chg)>=(STRAT_MIN[r.s]||0.01)).sort((a,b)=>Math.abs(b.chg)/(STRAT_MIN[b.s]||0.01)-Math.abs(a.chg)/(STRAT_MIN[a.s]||0.01)).slice(0,4).forEach(r=>{
+    const d=STRAT[r.s][r.chg>0?"up":"dn"], nm={"^VIX":"VIX (fear gauge)","MTF=F":"Coal","BZ=F":"Brent crude","PKR=X":"USD/PKR","^GSPC":"S&amp;P 500","CT=F":"Cotton","NG=F":"Natural gas","^TNX":"US 10-year yield","DX-Y.NYB":"Dollar index","GC=F":"Gold"}[r.s]||esc(r.n);
+    S.push({sig:`<b>${nm}</b><div class="${rc(r.chg)}">${rp(r.chg)}</div>`, why:d.why, act:d.act, pos:pos(d.fav,d.cau)}); });
+  const themes={}; [...N.local,...N.world].forEach(o=>o.hits.filter(h=>h.dir&&h.rule.k!=="psx").forEach(h=>{ const k=h.rule.k+h.dir; (themes[k]=themes[k]||{h,n:0,t:o.x.t}).n++; }));
+  Object.values(themes).sort((a,b)=>b.n-a.n).slice(0,2).forEach(({h,n,t})=>{ const side=h.rule[h.dir];
+    S.push({sig:`<b>News: ${esc(TOPIC[h.rule.k]||h.rule.k)} ${h.dir==="up"?"rising":"falling"}</b><div class="sub">${n} headline${n>1?"s":""}</div>`, why:side.eff, act:`Headline: “${esc(t.length>80?t.slice(0,78)+"…":t)}”`, pos:pos(side.pos||[],side.neg||[])}); });
+  if(P&&tc.rsi14!=null&&(tc.rsi14>70||tc.rsi14<30)) S.push({sig:`<b>Index RSI ${fmt(tc.rsi14,0)}</b><div class="sub">${tc.rsi14>70?"overbought":"oversold"}</div>`, why:tc.rsi14>70?"After strong gains the index is stretched; pauses or pullbacks are common from here.":"After heavy selling the index is stretched to the downside; relief bounces are common.", act:tc.rsi14>70?"Avoid chasing; book partial profits in extended names and buy on dips toward support.":"Look for quality names near support; wait for a higher close to confirm.", pos:""});
+  const rowsH=S.slice(0,6).map(x=>`<tr><td class="l">${x.sig}</td><td class="l">${esc(x.why)}</td><td class="l"><div class="act">${x.act}</div>${x.pos}</td></tr>`).join("");
+  return `<div class="rs strat"><h2>4 · Strategy &amp; what to watch <small>automated read of today's signals — not advice</small></h2>
+    <div class="stance ${stance[1]}"><div><span class="sl">Overall stance</span><span class="st">${stance[0]}</span></div><div>${esc(stance[2])}${why?`<div class="sub" style="margin-top:2px">Based on: ${why}</div>`:""}</div>${lv.length?`<div class="lv"><span class="sl">Key index levels</span>${lv.join("<br>")}</div>`:""}</div>
+    ${rowsH?`<table class="fx"><colgroup><col style="width:17%"><col style="width:38%"><col style="width:45%"></colgroup><thead><tr><th class="l">Signal</th><th class="l">Why it matters for the PSX</th><th class="l">How to position</th></tr></thead><tbody>${rowsH}</tbody></table>`:'<div class="mut">No strong signals right now — markets are quiet.</div>'}</div>`;
+}
 function snapshotHTML(){
   const ph=snapPhase(), P=PRIVATE()&&S.pw, C=S.data.companies||[], ix=S.data.index||{}, lv=ix.live||{}, tc=ix.tech||{};
   const now=pktNow(), dstr=now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}), tstr=now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
@@ -2564,9 +2633,9 @@ function snapshotHTML(){
   const s2=P&&pts.length?`<div class="rs"><h2>2 · Index drivers <small>points ${sessWord}</small></h2><div class="g2">${contrib(lifts.slice(0,5),false)}${contrib(drags.slice(0,5),true)}</div></div>`:"";
   const s3=P&&liq.length?`<div class="rs"><h2>3 · Top movers <small>Rs 5m+ traded</small></h2><div class="g3">${mini("Gainers",liq.slice(0,4),r=>rpc(r.dayChg))}${mini("Losers",liq.slice(-4).reverse(),r=>rpc(r.dayChg))}${mini("Active (Rs)",[...rows].sort((a,b)=>(b.volume||0)*(b.price||0)-(a.volume||0)*(a.price||0)).slice(0,4),r=>`${money((r.volume||0)*(r.price||0)/1e6).replace("Rs ","")}${r.volX>=2?` <span class="tag hi">${fmt(r.volX,1)}×</span>`:""}`)}</div></div>`:"";
   const sv=secs.length>10?[...secs.slice(0,5),...secs.slice(-5)]:secs, mx=Math.max(0.005,...sv.map(x=>Math.abs(x.v)));
-  const s4=P&&secs.length?`<div class="rs"><h2>4 · Sectors <small>${secs.length>10?"best 5 and worst 5, ":""}weighted move</small></h2><div class="bars">${sv.map(x=>`<div class="r"><span>${esc(x.k.replace(/ Companies$| \/ .*$/,""))} <span class="sub">${x.up}/${x.n}</span></span><span class="t"><i style="${x.v>=0?`left:50%;width:${Math.abs(x.v)/mx*50}%;background:#0f7b3f`:`right:50%;width:${Math.abs(x.v)/mx*50}%;background:#c0392b`}"></i></span><span style="text-align:right">${rpc(x.v)}</span></div>`).join("")}</div></div>`:"";
+  const s4=P&&secs.length?`<div class="rs"><h2>5 · Sectors <small>${secs.length>10?"best 5 and worst 5, ":""}weighted move</small></h2><div class="bars">${sv.map(x=>`<div class="r"><span>${esc(x.k.replace(/ Companies$| \/ .*$/,""))} <span class="sub">${x.up}/${x.n}</span></span><span class="t"><i style="${x.v>=0?`left:50%;width:${Math.abs(x.v)/mx*50}%;background:#0f7b3f`:`right:50%;width:${Math.abs(x.v)/mx*50}%;background:#c0392b`}"></i></span><span style="text-align:right">${rpc(x.v)}</span></div>`).join("")}</div></div>`:"";
   const nrow=o=>{ const im=snapImpact(o); return `<tr><td class="l"><a href="${esc(o.x.u)}" target="_blank" rel="noopener" title="${esc(o.x.t)}">${esc(o.x.t.length>92?o.x.t.slice(0,90).replace(/\s\S*$/,"")+"…":o.x.t)}</a> <span class="br">· ${esc(o.x.s)}, ${ago(o.x.at)}</span></td><td class="l">${im.tag}</td><td class="l">${im.stocks||'<span class="mut">–</span>'}</td></tr>`; };
-  const s5=`<div class="rs nl"><h2>5 · News &amp; market impact <small>last 36 hours, most relevant first</small></h2>
+  const s5=`<div class="rs nl"><h2>7 · News &amp; market impact <small>last 36 hours, most relevant first</small></h2>
       <table class="fx"><colgroup><col style="width:66%"><col style="width:15%"><col style="width:19%"></colgroup><thead><tr><th class="l">🇵🇰 Pakistan &amp; market-moving</th><th class="l">Theme</th><th class="l">Stocks</th></tr></thead><tbody>${N.local.slice(0,5).map(nrow).join("")||'<tr><td class="l mut" colspan="3">No headlines loaded yet.</td></tr>'}
       ${N.world.length?`<tr><th class="l" colspan="3" style="padding-top:6px">🌍 Global</th></tr>${N.world.slice(0,3).map(nrow).join("")}`:""}</tbody></table></div>`;
   const fv=r=>r.u==="%"?fmt(r.price,2)+"%":fmt(r.price, r.price>=1000?0:(r.d??2));
@@ -2574,21 +2643,11 @@ function snapshotHTML(){
   const gtab=(title,syms)=>{ const rs=syms.map(pick).filter(Boolean); return rs.length?`<table><thead><tr><th class="l">${title}</th><th>Last</th><th>Chg</th></tr></thead><tbody>${rs.map(r=>`<tr><td class="l">${esc(SHORT[r.s]||r.n)}${r.open?' <span class="pu" title="open now">●</span>':""}</td><td>${fv(r)}</td><td>${rpc(r.chg)}</td></tr>`).join("")}</tbody></table>`:""; };
   const s6=P&&M.length?`<div class="rs"><h2>6 · Global markets <small>~15 min delayed · ● open now</small></h2><div class="g4">
       ${gtab("Pakistan",["PKR=X","GOLD-PKR","BZ=F","GC=F"])}${gtab("Asia",["^N225","^HSI","000001.SS","^BSESN"])}${gtab("Gulf &amp; West",["^TASI.SR","^GSPC","^IXIC","^FTSE"])}${gtab("Costs &amp; risk",["MTF=F","CT=F","DX-Y.NYB","^VIX"])}</div></div>`:"";
-  // ---- what to watch
-  const W=[];
-  if(P&&M.length){ M.filter(r=>MKT_DIR[r.s]&&r.chg!=null&&Math.abs(r.chg)>=0.01).sort((a,b)=>Math.abs(b.chg)-Math.abs(a.chg)).slice(0,3).forEach(r=>W.push(`<b>${esc(r.n.replace(/ \(.*\)$/,""))} ${rp(r.chg)}</b> — ${esc(MKT_DIR[r.s][r.chg>0?0:1])}`));
-    const us=pick("^GSPC"); if(us&&us.chg!=null&&Math.abs(us.chg)>0.007) W.push(`<b>Wall Street ${us.chg>0?"higher":"lower"}</b> (S&amp;P 500 ${rp(us.chg)}) — sets the tone for global risk appetite and foreign flows.`); }
-  const themes={}; [...N.local,...N.world].forEach(o=>o.hits.filter(h=>h.dir).forEach(h=>{ const k=h.rule.k+h.dir; (themes[k]=themes[k]||{h,n:0}).n++; }));
-  Object.values(themes).sort((a,b)=>b.n-a.n).slice(0,2).forEach(({h,n})=>W.push(`<b>News theme — ${esc(TOPIC[h.rule.k]||h.rule.k)} ${h.dir==="up"?(h.rule.k==="psx"?"up":"rising"):(h.rule.k==="psx"?"down":"falling")}</b> (${n} headline${n>1?"s":""}): ${esc(h.rule[h.dir].eff.split(" — ")[0])}.`));
-  if(P&&tc.rsi14!=null&&(tc.rsi14>70||tc.rsi14<30)) W.push(`<b>Index RSI ${fmt(tc.rsi14,0)}</b> — ${tc.rsi14>70?"overbought; pauses or pullbacks are common from here":"oversold; relief bounces are common from here"}.`);
-  if(P&&tc.close&&tc.sma200) W.push(`<b>Trend check</b> — the index is ${tc.close>=tc.sma200?"above":"below"} its 200-day average (${fmt(tc.sma200,0)})${tc.sma50?` and ${tc.close>=tc.sma50?"above":"below"} its 50-day (${fmt(tc.sma50,0)})`:""}.`);
-  const se=ix.season; if(se&&se.quarter) W.push(`<b>Results season (${esc(se.quarter)})</b> — ${se.up} of ${se.up+se.down} companies have grown profit; combined profit ${rp(se.patGrowth)}.`);
-  if(ph.k==="pre") W.push("<b>Session timing</b> — pre-open from 9:15 AM, normal trading from 9:30 AM.");
-  const s7=`<div class="rs"><h2>7 · What to watch</h2><ol class="w">${W.slice(0,4).map(w=>`<li>${w}</li>`).join("")||'<li class="mut">Nothing unusual flagged right now.</li>'}</ol></div>`;
+  const s7=snapStrategy(P, C, tc, rows, pc, M, N);
   const srcs=[...new Set((NEWS.data?.sources||[]).filter(x=>x.ok&&x.items).map(x=>x.name))].slice(0,9).join(", ");
   return `<article class="rep" id="snap"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>KSE-100 strategic intelligence</span></div>
       <div class="tt"><h1>Market snapshot</h1><div>${esc(ph.t)}<span class="pill ${marketOpen()?"on":"off"}">${marketOpen()?"Market open":"Market closed"}</span></div><div>${esc(dstr)} · ${esc(tstr)} PKT</div></div></header>
-    <div class="rb">${K.length?`<div class="kt"><h2>Key takeaways</h2><ul>${K.map(k=>`<li>${k}</li>`).join("")}</ul></div>`:""}${kpis}<div class="g2">${s1}<div>${s2}${s3}</div></div>${s4?`<div class="g2"><div>${s4}</div><div>${s7}</div></div>`:s7}${s5}${s6}</div>
+    <div class="rb">${K.length?`<div class="kt"><h2>Key takeaways</h2><ul>${K.map(k=>`<li>${k}</li>`).join("")}</ul></div>`:""}${kpis}<div class="g2">${s1}<div>${s2}${s3}</div></div>${s7}${s4||s6?`<div class="g2"><div>${s4}</div><div class="half6">${s6}</div></div>`:""}${s5}</div>
     <footer class="rf"><b>Sources:</b> PSX (prices${P&&S.data.priceAsOf?` as of ${esc(S.data.priceAsOf.slice(11,16))}`:""}, index and closing data) · Yahoo Finance (world prices, ~15 min delayed) · ${esc(srcs||"local and international news outlets")}. Volume and value are KSE-100 totals; impact notes are automated readings of headlines.
       <b>Disclaimer:</b> prepared by Forward Edge for personal information only — not investment advice or a recommendation to buy or sell any security.</footer></article>`;
 }
