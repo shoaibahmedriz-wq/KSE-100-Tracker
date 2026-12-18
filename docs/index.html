@@ -2665,7 +2665,8 @@ function intraBars(sess, tf){
   for(const d of sess){ let cur=null, prevV=null;
     d.t.forEach((t,i)=>{ const p=d.px[i]; const cv=d.vol?d.vol[i]:null; if(p==null) return;
       const m=+t.slice(0,2)*60+ +t.slice(3,5), bk=Math.floor(m/tf)*tf, dv=cv!=null&&prevV!=null?Math.max(0,cv-prevV):0; if(cv!=null) prevV=cv;
-      if(!cur||cur.bk!==bk){ cur={date:d.date, bk, t:`${String(Math.floor(bk/60)).padStart(2,"0")}:${String(bk%60).padStart(2,"0")}`, o:p, h:p, l:p, c:p, v:dv}; out.push(cur); }
+      if(!cur||cur.bk!==bk){ const o=cur?cur.c:p;   // a bar opens where the previous one closed (same session)
+        cur={date:d.date, bk, t:`${String(Math.floor(bk/60)).padStart(2,"0")}:${String(bk%60).padStart(2,"0")}`, o, h:Math.max(o,p), l:Math.min(o,p), c:p, v:dv}; out.push(cur); }
       else { cur.h=Math.max(cur.h,p); cur.l=Math.min(cur.l,p); cur.c=p; cur.v+=dv; } }); }
   return out;
 }
@@ -2685,17 +2686,22 @@ function intradayChart(el, _t, _px, _vol, ref, label, sym){
   const n=B.length, multi=new Set(B.map(b=>b.date)).size>1, showRef=ref!=null&&!multi;
   const vals=B.flatMap(b=>[b.h,b.l]).concat(showRef?[ref]:[]); let mn=Math.min(...vals), mx=Math.max(...vals);
   const pad=(mx-mn)*.08||Math.abs(mx)*.002||1; mn-=pad; mx+=pad;
-  const tf=+CP.ltf||5, st=Math.floor(570/tf)*tf, mOf=b=>+b.t.slice(0,2)*60+ +b.t.slice(3,5);
-  const slots = multi ? n : Math.max(Math.ceil((Math.max(930, mOf(B[n-1])+tf)-st)/tf), mOf(B[n-1])/tf-st/tf+1);
-  const pos = multi ? B.map((_,i)=>i) : B.map(b=>(mOf(b)-st)/tf);
+  const tf=+CP.ltf||5, mOf=b=>+b.t.slice(0,2)*60+ +b.t.slice(3,5);
+  // the axis follows the real session: starts at the first update (pre-open on some days), and runs to the
+  // normal close - 3:30 PM Monday-Thursday, 4:30 PM on Fridays - or later if updates go on
+  const isFri = new Date(B[0].date+"T12:00:00Z").getUTCDay()===5;
+  const st=Math.floor(Math.min(570, mOf(B[0]))/tf)*tf, en=Math.max(isFri?990:930, mOf(B[n-1])+tf);
+  const slots = multi ? n : Math.ceil((en-st)/tf);
+  const pos = multi ? B.map((_,i)=>i) : B.map(b=>Math.floor((mOf(b)-st)/tf));
   const bw=(W-L-R)/slots, X=i=>L+bw*(pos[i]+.5), Y=v=>T+(mx-v)/(mx-mn)*PH; Y.base=T+PH;
   const vmax=Math.max(1,...raw.map(b=>b.v)), VY=v=>T+PH+gap+VH-v/vmax*VH;
   const first=B[0], last=B[B.length-1], base=showRef?ref:first.o, col=last.c>=base?"var(--up)":"var(--down)";
   const ticks=[mn+(mx-mn)*.1, mn+(mx-mn)*.37, mn+(mx-mn)*.63, mx-(mx-mn)*.1];
   let xl=""; B.forEach((b,i)=>{ const dayStart=i===0||b.date!==B[i-1].date;
-    if(multi&&dayStart){ xl+=`${i?`<line x1="${X(i)-bw/2}" x2="${X(i)-bw/2}" y1="${T}" y2="${T+PH+gap+VH}" stroke="var(--line)" stroke-dasharray="3,3"/>`:""}<text x="${X(i)-bw/2+4}" y="${T+11}" font-size="10" fill="var(--ink-2)">${dateTxt(b.date)}</text>`; }
+    if(multi&&dayStart){ xl+=`${i?`<line x1="${X(i)-bw/2}" x2="${X(i)-bw/2}" y1="${T}" y2="${T+PH+gap+VH}" stroke="var(--line)" stroke-dasharray="3,3"/>`:""}<text x="${Math.min(X(i)-bw/2+4, W-R-70)}" y="${T+11}" font-size="10" fill="var(--ink-2)">${dateTxt(b.date)}</text>`; }
     const m=+b.t.slice(0,2)*60+ +b.t.slice(3,5), prevM=i&&B[i-1].date===b.date?+B[i-1].t.slice(0,2)*60+ +B[i-1].t.slice(3,5):-1;
-    const step=multi?120:60; if(prevM>=0 && Math.floor(m/step)!==Math.floor(prevM/step)){ const hh=Math.floor(m/step)*step;
+    if(!multi && i===0) xl+=`<text x="${X(i)}" y="${H-4}" font-size="10" text-anchor="start" fill="var(--ink-2)">${b.t}</text>`;
+    const step=multi?120:60; if(prevM>=0 && Math.floor(m/step)!==Math.floor(prevM/step) && (multi || X(i)-X(0)>40)){ const hh=Math.floor(m/step)*step;
       xl+=`<text x="${X(i)}" y="${H-4}" font-size="10" text-anchor="middle" fill="var(--ink-2)">${String(Math.floor(hh/60)).padStart(2,"0")}:00</text>`; } });
   const vbars=hasVol?raw.map((b,i)=>`<rect x="${X(i)-Math.max(1,bw*.36)}" y="${VY(b.v)}" width="${Math.max(1.5,bw*.72)}" height="${T+PH+gap+VH-VY(b.v)}" fill="${isUp(raw,i)?"var(--up)":"var(--down)"}" opacity=".4"/>`).join(""):"";
   el.innerHTML=ctrls+`<div style="position:relative"><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">
@@ -2705,7 +2711,7 @@ function intradayChart(el, _t, _px, _vol, ref, label, sym){
     <circle cx="${X(n-1)}" cy="${Y(last.c)}" r="3.5" fill="${col}"/>
     <line id="lcx" y1="${T}" y2="${T+PH+gap+VH}" stroke="var(--ink-2)" stroke-dasharray="3,3" opacity="0"/><line id="lcy" x1="${L}" x2="${W-R}" stroke="var(--ink-2)" stroke-dasharray="3,3" opacity="0"/>
     <rect x="${L}" y="${T}" width="${W-L-R}" height="${PH+gap+VH}" fill="transparent" id="lhit"/></svg><div class="ctip" id="ltip"></div></div>
-    <div class="small muted">${esc(label||"")} · ${(+CP.ltf||5)<60?`${CP.ltf}-minute`:"1-hour"} ${CP.ltype==="line"||CP.ltype==="area"?"closes":"bars"} built from PSX price updates (about every minute) · last update ${esc(last.t.length?raw[raw.length-1].t:"")}${hasVol?" · bars below: shares traded":""}</div>`;
+    <div class="small muted">${esc(label||"")} · ${(+CP.ltf||5)<60?`${CP.ltf}-minute`:"1-hour"} ${CP.ltype==="line"||CP.ltype==="area"?"closes":"bars"} built from PSX price updates (about every minute) · last update ${esc((()=>{ const d=sess[sess.length-1]; for(let j=d.t.length-1;j>=0;j--) if(d.px[j]!=null) return d.t[j]; return ""; })())}${hasVol?" · bars below: shares traded":""}</div>`;
   wireChips(el,(g,v)=>{CP[g]=g==="ltf"?+v:v; cpSave(); redraw();});
   const svg=el.querySelector("svg"), tip=el.querySelector("#ltip"), cx=el.querySelector("#lcx"), cy=el.querySelector("#lcy");
   el.querySelector("#lhit").onmousemove=e=>{ const r=svg.getBoundingClientRect(), x=(e.clientX-r.left)*W/r.width, y=(e.clientY-r.top)*H/r.height, slot=(x-L)/bw-.5; let i=0, best=1e9; pos.forEach((p,j)=>{ const d=Math.abs(p-slot); if(d<best){best=d;i=j;} });
