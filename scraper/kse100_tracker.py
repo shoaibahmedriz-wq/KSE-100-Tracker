@@ -1688,7 +1688,14 @@ def index_history(cons=None):
         # official closes exist: never show an estimated line before them; fill only later gaps
         rebuilt = {d: v for d, v in rebuilt.items() if d > P["indexOfficialSince"]}
     days = sorted(set(real) | set(rebuilt))
-    return [{"d": d, "c": round(real.get(d) or rebuilt[d], 2), "v": 0, "r": d not in real} for d in days]
+    # index volume: shares traded in the day by today's KSE-100 members (from PSX's closing files)
+    members = [c["symbol"] for c in (cons or [])]
+    vol = {}
+    for m_sym in members:
+        for d, bar in (P["stocks"].get(m_sym) or {}).items():
+            if len(bar) > 1 and bar[1]:
+                vol[d] = vol.get(d, 0) + bar[1]
+    return [{"d": d, "c": round(real.get(d) or rebuilt[d], 2), "v": int(vol.get(d, 0)), "r": d not in real} for d in days]
 
 
 def _n_items(p):
