@@ -98,6 +98,7 @@ def cmd_keygen():
     from cryptography.hazmat.primitives.asymmetric import rsa
     key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
     pem = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()).decode()
+    KEY_FILE.parent.mkdir(parents=True, exist_ok=True)
     KEY_FILE.write_text(vault.seal({"pem": pem}, os.environ["PORTAL_PASSWORD"]))
     PUB_FILE.write_bytes(key.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
     print("Delivery key created.")
