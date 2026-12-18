@@ -3777,7 +3777,7 @@ function todayMarket(){
   const ptsLi=r=>{ const u=r.idxPts>0, d=r.dayChg;
     return `<li class="ptl" data-go="${esc(r.sym)}"><div class="pn"><b>${esc(r.sym)}</b><span class="pf" title="${esc(r.name||"")}">${esc(r.name||"")}</span></div><b class="pp ${u?"u":"d"}">${u?"+":"−"}${fmt(Math.abs(r.idxPts),1)}<small> pts</small></b>
       <div class="ps"><span class="${d>=0?"u":"d"}">${d>=0?"▲":"▼"} ${fmt(Math.abs(d||0)*100,1)}%</span> · ${money(val(r)/1e6)} traded</div></li>`; };
-  const card=(title,sub,body)=>`<div class="card"><div class="hd">${title} <small>${sub}</small></div><div class="bd">${body}</div></div>`;
+  const card=(title,sub,body,full)=>`<div class="card"${full?' style="grid-column:1/-1"':""}><div class="hd">${title} <small>${sub}</small></div><div class="bd">${body}</div></div>`;
   const pct=lv.level&&lv.change!=null?lv.change/(lv.level-lv.change):null;
   return `<div class="card" style="margin-bottom:14px"><div class="hd">KSE-100 today <small>PSX prices read every 30 seconds · updates by itself</small></div><div class="bd">
       <div id="lmMood">${dayMood()}</div>
@@ -3795,13 +3795,13 @@ function todayMarket(){
       ${card("Unusual volume","trading at 2× or more its normal pace, at least Rs 20m traded",`<ul class="list rich">${spikes.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||`<li class="muted">${sessionFrac()<0.15?"Shown after the first hour of trading":"Nothing unusual so far today"}</li>`}</ul>`)}
       ${card("Biggest gainers","stocks with at least Rs 10m traded",`<ul class="list rich">${gain.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||'<li class="muted">None</li>'}</ul>`)}
       ${card("Biggest losers","stocks with at least Rs 10m traded",`<ul class="list rich">${lose.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||'<li class="muted">None</li>'}</ul>`)}
-      ${card("Most active","by value traded",`<ul class="list rich">${active.map(r=>li(r,x=>`${fmtVol(x.volume)} shares · ${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")}</ul>`)}
-      ${card("How to read this","",`<ul class="small" style="margin:0 0 0 18px;line-height:1.7">
+      ${card("Most active","by value traded",(()=>{ const L=x=>`<ul class="list rich">${x.map(r=>li(r,y=>`${fmtVol(y.volume)} shares · ${valTxt(y)}${rng(y)} ${readMove(y)}`)).join("")}</ul>`, h=Math.ceil(active.length/2); return `<div class="ptg">${L(active.slice(0,h))}${L(active.slice(h))}</div>`; })(),true)}
+      ${card("How to read this","",`<ul class="small" style="margin:0 0 0 18px;line-height:1.7;columns:2 340px;column-gap:36px">
         <li><b>Normal pace</b>: today's volume compared with what the stock usually trades by this time of day (20-day average). 2× means twice as busy as usual.</li>
         <li><b>Buying interest</b>: price up 1%+ on heavy trading (1.5× normal or more). <b>Selling pressure</b>: price down 1%+ on heavy trading.</li>
         <li><b>Big move on light trading</b>: a 2%+ move with little volume, which is easier to reverse.</li>
         <li><b>Moving the index</b>: index points from each stock's price change × its weight in the KSE-100.</li>
-        <li>Lists skip stocks with tiny turnover so a handful of shares can't look "unusual".</li></ul>`)}
+        <li>Lists skip stocks with tiny turnover so a handful of shares can't look "unusual".</li></ul>`,true)}
     </div>`;
 }
 
