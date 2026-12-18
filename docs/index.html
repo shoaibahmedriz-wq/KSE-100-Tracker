@@ -1318,7 +1318,7 @@ function drawMkt(){
   if(!S.pw){ P.innerHTML=head+`<div class="lockmsg">World prices are kept with your other private price data.<br><br><button class="btn primary" id="mktUnlock">🔒 Show prices</button></div>`; return; }
   if(!D){ P.innerHTML=head+`<div class="lockmsg">Loading… (the first update appears within 15 minutes)</div>`; return; }
   const rows=D.rows.slice(), lv=(S.data.index||{}).live;
-  if(lv&&lv.level){ MKT._kse={g:"Pakistan",n:"KSE-100",s:"KSE",u:"PSX, ~5 min delayed",d:0,price:lv.level,chg:lv.change!=null?lv.change/(lv.level-lv.change):null,open:marketOpen(),spark:null}; rows.unshift(MKT._kse); }
+  if(lv&&lv.level){ MKT._kse={g:"Pakistan",n:"KSE-100",s:"KSE",u:"PSX, every 30 s",d:0,price:lv.level,chg:lv.change!=null?lv.change/(lv.level-lv.change):null,open:marketOpen(),spark:null}; rows.unshift(MKT._kse); }
   const groups=[...new Set(rows.map(r=>r.g))];
   const fmtV=r=>{ const v=r.price, d=r.d??2; return r.u==="%"?fmt(v,d)+"%":fmt(v, v>=1000&&d>1?1:d); };
   const sl=$("#mktPane .ml"), y=sl?sl.scrollTop:0;
@@ -1672,7 +1672,7 @@ async function asLocal(q){
     const lv=(S.data.index||{}).live||{}, rows=C.filter(r=>r.dayChg!=null), up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length, ms=moodScore();
     { const m=marketStory(); return say(m, m.replace(/<\/p><p>/g," ").replace(/<[^>]+>/g,"")); }
     let h="", sp="";
-    if(P&&lv.level){ const pc=lv.change!=null?lv.change/(lv.level-lv.change):null; h+=`<div class="asbig">KSE-100 <b>${fmt(lv.level,0)}</b> ${lv.change!=null?`<span class="${chgCls(lv.change)}">${lv.change>=0?"+":""}${fmt(lv.change,0)} pts (${pctS(pc)})</span>`:""}</div><div>${up} stocks up, ${dn} down · prices at ${esc((S.data.priceAsOf||"").slice(11,16))} (PSX ~5 min delayed)</div>`;
+    if(P&&lv.level){ const pc=lv.change!=null?lv.change/(lv.level-lv.change):null; h+=`<div class="asbig">KSE-100 <b>${fmt(lv.level,0)}</b> ${lv.change!=null?`<span class="${chgCls(lv.change)}">${lv.change>=0?"+":""}${fmt(lv.change,0)} pts (${pctS(pc)})</span>`:""}</div><div>${up} stocks up, ${dn} down · prices at ${esc((S.data.priceAsOf||"").slice(11,16))} (PSX, read every 30 s)</div>`;
       sp=`The KSE-100 is at ${fmt(lv.level,0)}, ${lv.change>=0?"up":"down"} ${fmt(Math.abs(lv.change),0)} points. ${up} stocks are up and ${dn} down.`; }
     else if(!P) h+=`<div class="small muted">Unlock prices to see today's index level.</div>`;
     h+=`<div style="margin-top:6px">Market mood: <b>${moodWord(ms.t)}</b> (from ${ms.src}).</div><div>Results season ${esc(se.quarter||"")}: <b>${se.up}</b> of ${se.up+se.down} grew profit; combined profit ${chgSpan(se.patGrowth)} (${money(se.patLy)} → ${money(se.pat)}).</div>`;
@@ -1753,7 +1753,7 @@ async function asLocal(q){
     const p=r.psx||{}, u=r.unc||{};
     const want=k=>new RegExp(k).test(lq);
     if(want("\\bprice|trading at|share price|quote|how much is")){ if(!P) return needPrices();
-      return say(`<div class="asbig">${coLink(r)}</div><div class="asbig"><b>Rs ${fmt(r.price,2)}</b> ${chgSpan(r.dayChg)}</div><div class="small muted">Volume ${fmtVol(r.volume)}${paceX(r)!=null?` · ${fmt(paceX(r),1)}× normal pace`:""} · at ${esc((S.data.priceAsOf||"").slice(11,16))} (PSX ~5 min delayed)</div>`, `${r.name} is at ${fmt(r.price,2)} rupees, ${r.dayChg>=0?"up":"down"} ${fmt(Math.abs(r.dayChg||0)*100,2)} percent today.`); }
+      return say(`<div class="asbig">${coLink(r)}</div><div class="asbig"><b>Rs ${fmt(r.price,2)}</b> ${chgSpan(r.dayChg)}</div><div class="small muted">Volume ${fmtVol(r.volume)}${paceX(r)!=null?` · ${fmt(paceX(r),1)}× normal pace`:""} · at ${esc((S.data.priceAsOf||"").slice(11,16))} (PSX, read every 30 s)</div>`, `${r.name} is at ${fmt(r.price,2)} rupees, ${r.dayChg>=0?"up":"down"} ${fmt(Math.abs(r.dayChg||0)*100,2)} percent today.`); }
     if(want("dividend|payout|yield")){ const v=r.div;
       if(!v) return say(`No dividend information found yet for ${coLink(r)}.`);
       return say(`<div class="ash">${coLink(r)} — dividends</div>${asTable(["",""],[["Last 12 months","Rs "+fmt(v.ttm,2)+" per share"],["Cycle",esc(v.cycle||"not enough history")],["Latest",v.latest?`Rs ${fmt(v.latest.dps,2)} ${esc(v.latest.kind)} (${esc(v.latest.word||"")})${v.latest.new?" — just declared":""}`:"–"],["Payout ratio",v.payout?fmt(v.payout*100,0)+"% of earnings":"–"],...(P&&v.yield?[["Dividend yield",fmt(v.yield*100,1)+"%"]]:[])])}`, `${r.name} paid ${fmt(v.ttm,2)} rupees per share in dividends over the last 12 months${v.cycle?", "+v.cycle.toLowerCase():""}.`); }
@@ -1799,7 +1799,7 @@ function asHelpHtml(){
 function asContext(q){
   const C=S.data.companies||[], ix=S.data.index||{}, se=ix.season||{}, lv=ix.live||{}, P=PRIVATE();
   const L=[];
-  L.push(`Now (Pakistan time): ${pktNow().toISOString().slice(0,16).replace("T"," ")}. Portal results data updated ${S.data.generated||"?"}.${P?` Prices as of ${S.data.priceAsOf||"?"} (PSX data ~5 min delayed).`:" Prices are locked (not available)."}`);
+  L.push(`Now (Pakistan time): ${pktNow().toISOString().slice(0,16).replace("T"," ")}. Portal results data updated ${S.data.generated||"?"}.${P?` Prices as of ${S.data.priceAsOf||"?"} (PSX data, read every 30 seconds).`:" Prices are locked (not available)."}`);
   if(P&&lv.level) L.push(`KSE-100 index: ${fmt(lv.level,2)}, change ${lv.change!=null?fmt(lv.change,2):"?"} pts, day high ${lv.high??"?"}, low ${lv.low??"?"}.`);
   if(ix.tech) L.push(`KSE-100 trend: ${ix.tech.trend||"?"}; returns ${Object.entries(ix.tech.returns||{}).map(([k,v])=>k+" "+pctS(v&&v.value)).join(", ")}.`);
   L.push(`Results season ${se.quarter} vs ${se.compare}: ${se.reported} reported, ${se.up} profit up, ${se.down} down, combined profit ${money(se.patLy)} -> ${money(se.pat)} (${pctS(se.patGrowth)}), sales ${pctS(se.salesGrowth)}. Market mood: ${moodWord(moodScore().t)}.`);
@@ -1825,7 +1825,7 @@ function asContext(q){
 const AS_SYSTEM = `You are the AI analyst inside "Forward Edge", a private strategic-intelligence portal on Pakistan's KSE-100 index, used by its owner (an investor).
 Answer like a sharp equity analyst talking to a client: lead with a one-line verdict, then explain WHY with the specific figures, then give context (sector peers, the index, the trend over recent quarters, valuation/dividends when prices are available), then a short "What to watch" when useful.
 Ground every statement in the PORTAL DATA in the user message; quote exact numbers, periods and dates. If something is not in the data, say so plainly — never invent figures or news. You may reason and connect facts (e.g. oil prices and E&P earnings, interest rates and banks, rupee and importers), clearly labelled as analysis.
-Money figures in the data are in Rs million unless stated: write them as Rs 1.2bn / Rs 350m. PSX prices are ~5 min delayed; world prices ~15 min.
+Money figures in the data are in Rs million unless stated: write them as Rs 1.2bn / Rs 350m. PSX prices are read every 30 seconds; world prices ~15 min delayed.
 Write in clear prose with short paragraphs; use a few bullets or one small markdown table only when it truly helps (comparisons, lists). Keep it under ~250 words unless the user asks for more detail. No preamble, no restating the question.
 Do not tell the user to buy or sell. If asked what to do, set out the case for and against from the data and say the decision is theirs. Reply in the language the user writes in (English or Urdu).`;
 async function asClaude(q, onText){
@@ -2485,7 +2485,7 @@ function liveBadge(){
   const on = marketOpen() && d===today && ageMin!=null && ageMin<=4;
   const h=pktNow().getHours()*60+pktNow().getMinutes(), inSession=marketOpen() && h>=9*60+40 && h<=15*60+45;
   const stale = inSession && !on && (ageMin==null || ageMin>12);
-  return `<span class="livebadge ${on?"on":""} ${stale?"stale":""}" title="${stale?"The live feed has not updated for a while during market hours. It restarts by itself within about 30 minutes; prices shown are from the time given. ":""}Prices are read from PSX at the start of every minute while the market is open and this page checks for them every 20 seconds. PSX's public data is itself delayed by about 5 minutes.">${on?'<i class="pulse"></i>Live':stale?"⚠ Prices from":"Prices"} ${d===today?t:dateTxt(d)+" "+t}</span>`;
+  return `<span class="livebadge ${on?"on":""} ${stale?"stale":""}" title="${stale?"The live feed has not updated for a while during market hours. It restarts by itself within about 30 minutes; prices shown are from the time given. ":""}Prices are read from PSX every 30 seconds while the market is open, and this page picks them up within about 15 seconds.">${on?'<i class="pulse"></i>Live':stale?"⚠ Prices from":"Prices"} ${d===today?t:dateTxt(d)+" "+t}</span>`;
 }
 // live feed: a small sealed file on the repository's 'live' branch, replaced every minute during market hours.
 // Read through GitHub's API (not cached like the website), roughly every 75 seconds.
@@ -2495,26 +2495,28 @@ async function pollLive(force){
   if(!S.vault||!S.pw||!LIVE_URL||(!force&&(!marketOpen()||document.hidden))) return;
   if(S.livePolling) return; S.livePolling=true;
   try{
+    // 1) the newest finished 30-second slot file: a new name each time, so GitHub's file cache can't serve it stale,
+    //    and no API allowance is used. Only slots that started 12+ seconds ago are asked for (published by then).
+    const base=LIVE_URL.replace("https://api.github.com/repos/","https://raw.githubusercontent.com/").replace("/contents/live.enc?ref=live","/live/m/");
+    const p2=n=>String(n).padStart(2,"0"), now=pktNow().getTime()-12000;
     let r=null;
-    if(!S.apiLimitedUntil || Date.now()>S.apiLimitedUntil){
-      // "no-cache" makes the browser revalidate with the file's ETag: an unchanged file comes back as 304, which
-      // does not use up GitHub's hourly allowance - so the page can check every 20 seconds
+    for(let k=0;k<3 && !(r&&r.ok);k++){
+      const t=new Date(Math.floor(now/30000)*30000-k*30000);
+      const nm=p2(t.getHours())+p2(t.getMinutes())+(t.getSeconds()<30?"00":"30");
+      if(nm===S.liveSlot){ return; }                                      // already have the newest
+      r=await fetch(base+nm+".enc",{cache:"no-cache"}).catch(()=>null);
+      if(r&&r.ok) S.liveSlotNext=nm;
+    }
+    // 2) otherwise the single live file through GitHub's API (conditional request)
+    if((!r||!r.ok) && (!S.apiLimitedUntil || Date.now()>S.apiLimitedUntil)){
       r=await fetch(LIVE_URL,{headers:{Accept:"application/vnd.github.raw"},cache:"no-cache"}).catch(()=>null);
-      if(r && (r.status===403||r.status===429)){ S.apiLimitedUntil=Date.now()+10*60000; r=null; }   // allowance used up
+      if(r && (r.status===403||r.status===429)){ S.apiLimitedUntil=Date.now()+10*60000; r=null; }
     }
-    if(!r||!r.ok){
-      // fallback: the per-minute copy (a new file name each minute, so GitHub's file cache can't serve it stale)
-      const base=LIVE_URL.replace("https://api.github.com/repos/","https://raw.githubusercontent.com/").replace("/contents/live.enc?ref=live","/live/m/");
-      const now=pktNow();
-      for(let k=1;k<=4 && !(r&&r.ok);k++){ const t=new Date(now.getTime()-k*60000);
-        const nm=String(t.getHours()).padStart(2,"0")+String(t.getMinutes()).padStart(2,"0");
-        r=await fetch(base+nm+".enc",{cache:"no-cache"}).catch(()=>null); }
-      if(!r||!r.ok) return;
-    }
+    if(!r||!r.ok) return;
     const txt=await r.text(); if(txt===S.liveRaw) return;
     const box=await openVaultBox(JSON.parse(txt), S.pw);
     if(S.live && box && box.at && S.live.at && box.at<S.live.at) return;      // never step back to older prices
-    S.liveRaw=txt;
+    S.liveRaw=txt; if(S.liveSlotNext) S.liveSlot=S.liveSlotNext;
     const first=!S.live;
     S.live=box; applyLive();
     if(first){ const y=scrollY; lockUI(); route(); setTimeout(()=>scrollTo(0,y),40); }   // first live data: draw once
@@ -2572,7 +2574,7 @@ function applyLive(){ if(S.data) normData(S.data);
   S.data.priceAsOf=(L.at||"").slice(0,16); S.data.index=S.data.index||{}; S.data.index.live={...L.index, at:L.at};
   if(L.intraday) S.liveIntra=L.intraday;
 }
-setInterval(()=>pollLive(false), 20000);
+setInterval(()=>pollLive(false), 15000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) pollLive(false); });
 
 // candlestick chart with volume bars; ranges 1M..2Y; hover shows the day's bar
@@ -2780,7 +2782,7 @@ async function mountPriceAction(d){
   const prevClose = (()=>{ for(let i=c.d.length-1;i>=0;i--) if(!I||c.d[i]<I.date) return c.c[i]; return null; })();
   S.curChart = {d, c, prev: prevClose};
   if(I&&I.px&&I.px[d.sym]) intradayChart($("#intra"), I.t, I.px[d.sym], I.vol[d.sym], prevClose, `${d.sym} share price (Rs)`, d.sym);
-  else $("#intra").innerHTML='<div class="muted small">No price updates yet today. During market hours this fills in every ~5 minutes.</div>';
+  else $("#intra").innerHTML='<div class="muted small">No price updates yet today. During market hours this fills in every 30 seconds.</div>';
 }
 /* ---------------- overview ---------------- */
 const lyOf = (x,k) => x[k+"LY"]!=null ? x[k+"LY"] : (x[k]!=null&&x[k+"YoY"]!=null&&x[k+"YoY"]!==-1&&x[k]/(1+x[k+"YoY"])>0 ? x[k]/(1+x[k+"YoY"]) : null);
@@ -3122,7 +3124,7 @@ function todayMarket(){
   const ptsLi=r=>`<li data-go="${esc(r.sym)}"><div class="nm">${nm(r)}<span>${chg(r.dayChg)} · ${money(val(r)/1e6)} traded</span></div><b style="color:var(--${r.idxPts>0?"up":"down"});white-space:nowrap">${r.idxPts>0?"+":""}${fmt(r.idxPts,1)} pts</b></li>`;
   const card=(title,sub,body)=>`<div class="card"><div class="hd">${title} <small>${sub}</small></div><div class="bd">${body}</div></div>`;
   const pct=lv.level&&lv.change!=null?lv.change/(lv.level-lv.change):null;
-  return `<div class="card" style="margin-bottom:14px"><div class="hd">KSE-100 today <small>PSX data ~5 min delayed · updates by itself every minute or two</small></div><div class="bd">
+  return `<div class="card" style="margin-bottom:14px"><div class="hd">KSE-100 today <small>PSX prices read every 30 seconds · updates by itself</small></div><div class="bd">
       <div id="lmMood">${dayMood()}</div>
       <div id="lmHead" style="display:flex;flex-wrap:wrap;gap:10px 26px;align-items:baseline;margin-bottom:10px">
         ${lv.level?`<span class="idx-level">${fmt(lv.level,2)}</span><span style="font-size:18px;color:var(--${lv.change>=0?"up":"down"})"><b>${lv.change>=0?"+":""}${fmt(lv.change,2)}</b> pts ${chg(pct)}</span>`:""}
@@ -3170,7 +3172,7 @@ function market(){
   document.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
   const I=intraday(), lv=(S.data.index||{}).live;
   if($("#idxIntra")) { if(I&&I.idx&&I.idx.some(v=>v!=null)) intradayChart($("#idxIntra"), I.t, I.idx, null, lv&&lv.level!=null&&lv.change!=null?lv.level-lv.change:null, "KSE-100 index", null);
-    else $("#idxIntra").innerHTML='<div class="muted small">No index updates yet today. During market hours this fills in every ~5 minutes.</div>'; }
+    else $("#idxIntra").innerHTML='<div class="muted small">No index updates yet today. During market hours this fills in every 30 seconds.</div>'; }
   document.querySelectorAll("#app [data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
 }
 
@@ -3216,11 +3218,11 @@ function dataStatus(){
   const mk=marketOpen()&&pktNow().getHours()*60+pktNow().getMinutes()>=9*60+40&&pktNow().getHours()*60+pktNow().getMinutes()<=15*60+45;
   return `<div class="card" style="margin-bottom:18px"><div class="hd">Data status <small>how fresh each part of the portal is</small></div><div class="bd" style="overflow-x:auto"><table class="fin dstat" style="min-width:640px"><tbody>
     ${row("Results and reports", S.data.generated, "checked about every hour", `${rep} of ${C.length} companies have reported ${esc(se.quarter||"")}; ${ranked} ranked; ${divs} with dividends found`, 180)}
-    ${PRIVATE()?row("Live prices", S.data.priceAsOf, "every minute in market hours (PSX data ~5 min delayed)", mk?"market open now":"market closed — last prices of the session", mk?12:null):""}
+    ${PRIVATE()?row("Live prices", S.data.priceAsOf, "every 30 seconds in market hours", mk?"market open now":"market closed — last prices of the session", mk?12:null):""}
     ${row("News headlines", NEWS.data&&NEWS.data.generated, "every ~10 min in market hours, ~30 min otherwise", newsNote, 90)}
     ${PRIVATE()?row("World markets", MKT.data&&MKT.data.generated, "every ~10 min in market hours, ~30 min otherwise", mktNote, 90):""}
     </tbody></table>
-    <p class="small muted" style="margin:10px 0 0">What cannot be fixed from here: PSX's free price data is about 5 minutes behind the trading screen; a few companies (power, holding and insurance firms) have no sales figure on PSX; group (consolidated) history builds up as each company's earlier reports are read, a few each hour.</p></div></div>`;
+    <p class="small muted" style="margin:10px 0 0">What cannot be fixed from here: PSX's free data portal can trail brokers' trading screens by a few seconds; a few companies (power, holding and insurance firms) have no sales figure on PSX; group (consolidated) history builds up as each company's earlier reports are read, a few each hour.</p></div></div>`;
 }
 function help(){
   $("#app").innerHTML = `<h1>How to read this portal</h1>${dataStatus()}<div class="card"><div class="bd"><dl class="help">

@@ -1409,7 +1409,7 @@ def record_snapshot(cons):
     return data
 
 
-def live_loop(max_minutes=340, every=60):
+def live_loop(max_minutes=340, every=30):
     """Run through the trading session: read all KSE-100 prices/volumes and the index every `every` seconds,
     keep 1-minute intraday series, and publish a small sealed file (live.enc) to the 'live' branch, replacing it
     each time so the repository does not grow. The website polls that file."""
@@ -1489,8 +1489,9 @@ def live_loop(max_minutes=340, every=60):
         # so the page can read it when its API allowance is used up. Keep the last 6 minutes.
         mdir = work / "m"
         mdir.mkdir(exist_ok=True)
-        (mdir / f"{now:%H%M}.enc").write_text(sealed, encoding="utf-8")
-        for f in sorted(mdir.glob("*.enc"))[:-6]:
+        slot = f"{now:%H%M}{'00' if now.second < 30 else '30'}"          # one file per 30-second slot
+        (mdir / f"{slot}.enc").write_text(sealed, encoding="utf-8")
+        for f in sorted(mdir.glob("*.enc"))[:-10]:
             f.unlink()
         git("checkout", "-q", "--orphan", "tmp")
         git("add", "-A", "live.enc", "m")
@@ -1501,14 +1502,12 @@ def live_loop(max_minutes=340, every=60):
         n_ok += 1
         if r.returncode:
             log.info("Publish failed: %s", r.stderr[:200])
-        elif n_ok % 15 == 1:
+        elif n_ok % 30 == 1:
             log.info("Live %s: KSE-100 %s, %d stocks", now.strftime("%H:%M"), lv.get("level"), len(live["stocks"]))
         # next read at the start of the next minute (PSX refreshes its pages roughly each minute)
-        if every == 60:
-            wait = 60 - time.time() % 60 + 2
-            time.sleep(wait if wait >= 5 else wait + 60)
-        else:
-            time.sleep(max(5, every - (time.time() - t0)))
+        # next read at the start of the next slot (:02 and :32 past each minute)
+        wait = every - time.time() % every + 2
+        time.sleep(wait if wait >= 5 else wait + every)
     log.info("Live loop done: %d updates", n_ok)
     return 0
 
