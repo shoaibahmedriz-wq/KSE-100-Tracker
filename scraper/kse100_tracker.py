@@ -1563,11 +1563,15 @@ def record_index_level(cons):
         prev_day -= dt.timedelta(days=1)
     hm = (now.hour, now.minute)
     if hm < (9, 30):                                    # before the open the page shows the last final close
-        P["index"][prev_day.isoformat()] = round(level, 2)
+        day, val = prev_day.isoformat(), round(level, 2)
+        P["index"][day] = val
     elif hm < (16, 0):
-        P["index"].setdefault(prev_day.isoformat(), round(level - chg, 2))
+        day = prev_day.isoformat()
+        val = P["index"].setdefault(day, round(level - chg, 2))
     else:                                               # after the close: today's final level (re-read each run)
-        P["index"][now.date().isoformat()] = round(level, 2)
+        day, val = now.date().isoformat(), round(level, 2)
+        P["index"][day] = val
+    log.info("KSE-100 close on record: %s = %s (PSX page: %s, change %s)", day, val, level, chg)
     _save_prices()
 
 
