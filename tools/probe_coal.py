@@ -1,18 +1,19 @@
-"""One-off: find a Richards Bay (API4) coal price on Yahoo Finance."""
-import requests, datetime as dt
-s = requests.Session(); s.headers.update({"User-Agent": "Mozilla/5.0"})
-for q in ["richards bay coal", "API4 coal", "coal futures", "richards bay"]:
+"""One-off: ICE's public delayed-quote data for API4 Richards Bay coal (product 241); also re-check Yahoo MTF=F."""
+import requests, json
+s = requests.Session(); s.headers.update({"User-Agent": "Mozilla/5.0", "Accept": "application/json, text/plain, */*", "Referer": "https://www.ice.com/products/241/API4-Richards-Bay-Coal-Futures/data"})
+urls = [
+ "https://www.ice.com/marketdata/DelayedMarkets.shtml?getContractsAsJson=&productId=241&hubId=",
+ "https://www.ice.com/marketdata/api/productguide/charting/contract-data?productId=241&hubId=",
+ "https://www.ice.com/products/241/API4-Richards-Bay-Coal-Futures/data?marketId=&span=1",
+ "https://www.ice.com/marketdata/DelayedMarkets.shtml?getHubsAsJson=&productId=241",
+ "https://www.ice.com/api/productguide/info/product/241",
+]
+for u in urls:
     try:
-        r = s.get("https://query2.finance.yahoo.com/v1/finance/search", params={"q": q, "quotesCount": 15, "newsCount": 0}, timeout=30)
-        print("SEARCH", q, [(x.get("symbol"), x.get("shortname") or x.get("longname"), x.get("exchange")) for x in r.json().get("quotes", [])])
+        r = s.get(u, timeout=30); t = r.text
+        print("URL", u, r.status_code, len(t), t[:600].replace("\n", " "))
     except Exception as e:
-        print("SEARCH", q, "ERR", e)
-for sym in ["AFR=F", "MRB=F", "MRS=F", "MFF=F", "MTF=F", "NCF=F", "QL=F", "RBC=F", "ATW=F", "MQP=F"]:
-    try:
-        r = s.get(f"https://query2.finance.yahoo.com/v8/finance/chart/{sym}", params={"range": "1mo", "interval": "1d"}, timeout=30)
-        res = (r.json()["chart"].get("result") or [None])[0]
-        if not res: print(sym, "none"); continue
-        m = res["meta"]; cl = [c for c in res["indicators"]["quote"][0].get("close") or [] if c]
-        print(sym, m.get("longName") or m.get("shortName"), m.get("exchangeName"), "price", m.get("regularMarketPrice"), "pts", len(cl), cl[-3:])
-    except Exception as e:
-        print(sym, "ERR", e)
+        print("URL", u, "ERR", e)
+r = s.get("https://query2.finance.yahoo.com/v8/finance/chart/MTF=F", params={"range": "3mo", "interval": "1d"}, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
+res = r.json()["chart"]["result"][0]; cl = [c for c in res["indicators"]["quote"][0].get("close") or [] if c]
+print("MTF", res["meta"].get("regularMarketPrice"), res["meta"].get("regularMarketTime"), len(cl), cl[-5:])
