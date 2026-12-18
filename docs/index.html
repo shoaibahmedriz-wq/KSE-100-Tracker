@@ -57,6 +57,8 @@ body{margin:0}
 .ptl .pn{display:flex;align-items:baseline;gap:6px;min-width:0} .ptl .pn b{flex:none} .ptl .pf{font-size:12px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .ptl .pp{grid-row:1/3;grid-column:2;font-size:15px;white-space:nowrap;text-align:right} .ptl .pp small{font-size:11px;font-weight:600;opacity:.8}
 .ptl .ps{font-size:12px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ptl .ps span{font-weight:700}
+.ptl .pr2{grid-row:1/3;grid-column:2;text-align:right;white-space:nowrap;line-height:1.25} .ptl .pr2 b{display:block;font-size:15px} .ptl .pr2 span{font-size:12px;font-weight:700}
+.ptl .ps.wr{white-space:normal} .ptl .ps .tag{margin-left:4px;vertical-align:1px}
 @media (max-width:560px){ .ptg{grid-template-columns:1fr} }
 </style>
 </head>
@@ -3768,7 +3770,9 @@ function todayMarket(){
   const nm=r=>`<b>${esc(r.sym)} <span style="display:inline;font-weight:400;color:var(--ink-2);font-size:12px">${esc(r.name||"")}</span></b>`;
   const right=r=>`<span style="text-align:right;white-space:nowrap">${r.price!=null?`<b>${fmt(r.price,2)}</b><br>`:""}${chg(r.dayChg)}</span>`;
   const rng=r=>{const q=dayRangePos(r.sym,r.price); return q?(q.pos>=0.8?" · near today's high":q.pos<=0.2?" · near today's low":""):"";};
-  const li=(r,extra)=>`<li data-go="${esc(r.sym)}"><div class="nm">${nm(r)}<span>${extra(r)}</span></div>${right(r)}</li>`;
+  const li=(r,extra)=>{ const d=r.dayChg;
+    return `<li class="ptl" data-go="${esc(r.sym)}"><div class="pn"><b>${esc(r.sym)}</b><span class="pf" title="${esc(r.name||"")}">${esc(r.name||"")}</span></div><div class="pr2">${r.price!=null?`<b>${fmt(r.price,2)}</b>`:""}<span class="${d>=0?"u":"d"}">${d==null?"–":`${d>=0?"▲":"▼"} ${fmt(Math.abs(d)*100,1)}%`}</span></div>
+      <div class="ps wr">${extra(r)}</div></li>`; };
   const valTxt=r=>`${money(val(r)/1e6)} traded${paceX(r)!=null?` · ${fmt(paceX(r),1)}× normal pace`:""}`;
   const ptsLi=r=>{ const u=r.idxPts>0, d=r.dayChg;
     return `<li class="ptl" data-go="${esc(r.sym)}"><div class="pn"><b>${esc(r.sym)}</b><span class="pf" title="${esc(r.name||"")}">${esc(r.name||"")}</span></div><b class="pp ${u?"u":"d"}">${u?"+":"−"}${fmt(Math.abs(r.idxPts),1)}<small> pts</small></b>
