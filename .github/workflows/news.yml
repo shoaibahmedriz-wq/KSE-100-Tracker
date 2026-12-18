@@ -26,6 +26,7 @@ jobs:
             scraper/markets.py
             scraper/vault.py
             docs/data/summary.json
+            data/coal_api4.json
           sparse-checkout-cone-mode: false
       - name: Keep the live price feed running during market hours
         continue-on-error: true
@@ -45,6 +46,7 @@ jobs:
         continue-on-error: true
         env:
           PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD || secrets.SHOAIB }}
+          GH_TOKEN: ${{ github.token }}
         run: python scraper/markets.py pub/markets.enc
       - name: Publish to the 'news' branch
         env:

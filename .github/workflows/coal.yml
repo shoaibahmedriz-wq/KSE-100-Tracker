@@ -1,0 +1,61 @@
+name: Set coal price (Richards Bay API4)
+
+# Actions -> "Set coal price (Richards Bay API4)" -> Run workflow -> type the price -> Run.
+# The portal, snapshot, strategy and assistant pick it up within about 10 minutes.
+on:
+  workflow_dispatch:
+    inputs:
+      price:
+        description: "API4 Richards Bay price, US$ per tonne (e.g. 130.50)"
+        required: true
+      date:
+        description: "Price date, YYYY-MM-DD (leave blank for today)"
+        required: false
+      source:
+        description: "Where the price is from (optional)"
+        required: false
+        default: "ICE API4 Richards Bay futures, front month"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kse100-coal
+  cancel-in-progress: false
+
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            data/coal_api4.json
+          sparse-checkout-cone-mode: false
+      - name: Record the price
+        env:
+          PRICE: ${{ github.event.inputs.price }}
+          PDATE: ${{ github.event.inputs.date }}
+          PSRC: ${{ github.event.inputs.source }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, datetime as dt
+          raw = os.environ["PRICE"].strip().replace("$", "").replace(",", "")
+          price = float(raw)
+          if not 20 <= price <= 1000:
+              raise SystemExit(f"{price} does not look like a coal price in US$ per tonne")
+          d = (os.environ.get("PDATE") or "").strip() or (dt.datetime.utcnow() + dt.timedelta(hours=5)).date().isoformat()
+          dt.date.fromisoformat(d)
+          src = (os.environ.get("PSRC") or "").strip()[:120] or "API4 Richards Bay"
+          p = "data/coal_api4.json"
+          doc = json.load(open(p))
+          h = [x for x in doc.get("history", []) if x["date"] != d]
+          h.append({"date": d, "price": round(price, 2), "src": src})
+          doc["history"] = sorted(h, key=lambda x: x["date"])[-400:]
+          json.dump(doc, open(p, "w"), indent=2)
+          print(f"Richards Bay API4 set to ${price:.2f} for {d} ({src})")
+          PY
+          git -c user.name=kse100-bot -c user.email=kse100-bot@users.noreply.github.com commit -qam "Coal price (Richards Bay API4): ${{ github.event.inputs.price }}"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done

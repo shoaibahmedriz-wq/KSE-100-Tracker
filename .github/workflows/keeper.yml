@@ -18,6 +18,7 @@ jobs:
         with:
           fetch-depth: 1
           sparse-checkout: |
+            data/coal_api4.json
             scraper
             docs/data/summary.json
           sparse-checkout-cone-mode: false

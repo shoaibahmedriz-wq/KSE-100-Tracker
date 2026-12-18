@@ -1,0 +1,16 @@
+{
+  "benchmark": "API4 Richards Bay thermal coal, FOB South Africa, 6,000 kcal/kg, US$ per tonne",
+  "source": "ICE API4 Richards Bay Coal Futures, front month",
+  "history": [
+    {
+      "date": "2026-12-14",
+      "price": 129.9,
+      "src": "ICE API4 Richards Bay futures, Dec 2026 (front month)"
+    },
+    {
+      "date": "2026-12-15",
+      "price": 130.5,
+      "src": "ICE API4 Richards Bay futures, Dec 2026 (front month)"
+    }
+  ]
+}

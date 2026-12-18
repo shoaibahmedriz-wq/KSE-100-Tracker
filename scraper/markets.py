@@ -98,16 +98,18 @@ def quote(session, sym):
     return None, last
 
 
-WB_PAGE = "https://www.worldbank.org/en/research/commodity-markets"
 STALE_DAYS = 8          # a price not updated for this long (e.g. a delisted contract) is left out, never shown as live
 
-
+# Richards Bay coal: the API4 benchmark (FOB Richards Bay, 6,000 kcal) is Argus/McCloskey data sold by subscription,
+# and ICE's futures prices are not open to automated reading. So the price is kept in data/coal_api4.json and set
+# with the "Set coal price" workflow (Actions -> Set coal price -> Run workflow). Long-running jobs re-read it every
+# 10 minutes from the repo, so a new price shows everywhere without restarting anything.
+COAL_FILE = "data/coal_api4.json"
 _COAL = {"t": 0, "row": None}
 
 
 def coal_richards_bay(session):
-    """Cached for 6 hours inside long-running jobs (the source changes once a month)."""
-    if _COAL["row"] and time.time() - _COAL["t"] < 6 * 3600:
+    if _COAL["row"] and time.time() - _COAL["t"] < 600:
         return dict(_COAL["row"])
     row = _coal_richards_bay(session)
     _COAL.update(t=time.time(), row=row)
@@ -115,36 +117,35 @@ def coal_richards_bay(session):
 
 
 def _coal_richards_bay(session):
-    """Richards Bay (API4, FOB South Africa) thermal coal - the benchmark for Pakistan's imported coal.
-    Free daily API4 prices are not published, so this uses the World Bank's monthly average ("Pink Sheet",
-    series "Coal, South African"), updated in the first days of each month."""
-    import io
-    import re
-    page = session.get(WB_PAGE, timeout=30, headers={"Accept": "text/html"}).text
-    url = next(iter(re.findall(r'https://thedocs\.worldbank\.org[^"\']+?CMO-Historical-Data-Monthly\.xlsx', page)), None)
-    if not url:
-        raise RuntimeError("World Bank monthly data link not found")
-    import openpyxl
-    data = session.get(url, timeout=60, headers={"Accept": "*/*"}).content
-    ws = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)["Monthly Prices"]
-    rows = list(ws.iter_rows(values_only=True))
-    hdr = next(i for i, r in enumerate(rows) if r and any(isinstance(c, str) and "South Afric" in c for c in r))
-    ci = next(i for i, c in enumerate(rows[hdr]) if isinstance(c, str) and "South Afric" in c)
-    pts = []
-    for r in rows[hdr + 1:]:
-        m = re.fullmatch(r"(\d{4})M(\d{2})", str(r[0] or ""))
-        if m and isinstance(r[ci], (int, float)):
-            pts.append((int(m[1]), int(m[2]), float(r[ci])))
-    if len(pts) < 2:
-        raise RuntimeError("no Richards Bay coal data")
-    (y, mo, price), (_, _, prev) = pts[-1], pts[-2]
-    label = dt.date(y, mo, 1).strftime("%b %Y")
-    yago = next((v for yy, mm, v in pts if yy == y - 1 and mm == mo), None)
-    return {"g": "Commodities", "n": f"Coal, Richards Bay (monthly avg, {label})", "s": "COAL-RB", "u": "$ per tonne", "d": 1,
-            "price": round(price, 2), "prev": round(prev, 2), "chg": price / prev - 1, "open": False, "freq": "monthly",
-            "period": label, "yoy": (price / yago - 1) if yago else None,
-            "at": int(dt.datetime(y, mo, 28, tzinfo=dt.timezone.utc).timestamp()),
-            "spark": [round(v, 2) for _, _, v in pts[-13:]], "src": "World Bank Pink Sheet (Coal, South African — FOB Richards Bay)"}
+    doc = None
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if repo:
+        try:
+            r = session.get(f"https://api.github.com/repos/{repo}/contents/{COAL_FILE}?ref=main", timeout=20,
+                            headers={"Accept": "application/vnd.github.raw+json",
+                                     **({"Authorization": "Bearer " + tok} if (tok := os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")) else {})})
+            if r.ok:
+                doc = r.json()
+        except Exception:
+            doc = None
+    if doc is None:
+        here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", COAL_FILE)
+        with open(here, encoding="utf-8") as f:
+            doc = json.load(f)
+    pts = sorted(doc.get("history", []), key=lambda x: x["date"])
+    if not pts:
+        raise RuntimeError("no Richards Bay coal price set")
+    last = pts[-1]
+    prev = pts[-2]["price"] if len(pts) > 1 else None
+    d = dt.date.fromisoformat(last["date"])
+    yago = next((x["price"] for x in reversed(pts) if dt.date.fromisoformat(x["date"]) <= d - dt.timedelta(days=360)), None)
+    m1 = next((x["price"] for x in reversed(pts) if dt.date.fromisoformat(x["date"]) <= d - dt.timedelta(days=28)), None)
+    return {"g": "Commodities", "n": f"Coal, Richards Bay API4 ({d:%d %b})", "s": "COAL-RB", "u": "$ per tonne", "d": 2,
+            "price": float(last["price"]), "prev": prev, "chg": (last["price"] / prev - 1) if prev else None,
+            "open": False, "freq": "benchmark", "period": f"{d:%d %b %Y}", "asof": last["date"],
+            "m1": (last["price"] / m1 - 1) if m1 else None, "yoy": (last["price"] / yago - 1) if yago else None,
+            "at": int(dt.datetime(d.year, d.month, d.day, 17, tzinfo=dt.timezone.utc).timestamp()),
+            "spark": [x["price"] for x in pts[-30:]], "src": last.get("src") or doc.get("source") or "API4 Richards Bay"}
 
 
 def collect():

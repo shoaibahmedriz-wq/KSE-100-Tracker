@@ -2273,7 +2273,7 @@ const MKT_WHY = {
   "GC=F":["Gold, the classic safe haven.","Rises when investors are nervous; drives local gold prices.",[]],
   "SI=F":["Silver.","Precious and industrial metal; follows gold.",[]],
   "HG=F":["Copper, a gauge of global industrial demand.","A rough signal of world growth; also a cost for cable and electrical makers.",["PAEL","PCAL"]],
-  "COAL-RB":["Richards Bay (South Africa) thermal coal — the benchmark for Pakistan's imported coal. Monthly average from the World Bank.","A guide to imported coal costs — the main fuel for Pakistan's cement makers and some power plants.",["LUCK","DGKC","MLCF","FCCL","HUBC"]],
+  "COAL-RB":["Richards Bay (South Africa) API4 thermal coal, 6,000 kcal, FOB — the benchmark for Pakistan's imported coal.","A guide to imported coal costs — the main fuel for Pakistan's cement makers and some power plants.",["LUCK","DGKC","MLCF","FCCL","HUBC"]],
   "CT=F":["Cotton (US futures).","The key raw material for Pakistan's textile exporters.",["ILP","NML","GATM","KTML"]],
   "ZW=F":["Wheat.","Affects food inflation and the import bill when Pakistan imports wheat.",[]],
   "ZL=F":["Soybean oil (a proxy for palm oil).","Edible oil prices drive food inflation and costs for food companies.",["NESTLE","UNITY"]],
@@ -2451,10 +2451,23 @@ const MKT_DIR = {
   "^TNX":["US yields up: money tends to leave emerging markets.","US yields down: supportive for emerging-market flows."],
   "DX-Y.NYB":["Strong dollar: pressure on emerging-market currencies like the rupee.","Weak dollar: relief for emerging-market currencies."],
   "^VIX":["Fear rising: risk-off — foreign selling more likely.","Fear easing: risk appetite improving."],
-  "COAL-RB":["Richards Bay coal up month on month: higher fuel costs for cement makers.","Richards Bay coal down month on month: lower fuel costs for cement makers."],
+  "COAL-RB":["Richards Bay coal up: higher fuel costs for cement makers.","Richards Bay coal down: lower fuel costs for cement makers."],
   "CT=F":["Cotton up: higher raw-material costs for textile mills.","Cotton down: cheaper raw material for textile mills."],
   "NG=F":["Gas up: higher LNG-linked costs for fertilizer and power.","Gas down: cheaper LNG-linked energy."],
 };
+// Richards Bay API4 benchmark: a set price with its date (no free live feed exists), compared with earlier set prices
+function benchHover(r){
+  const sp=(r.spark||[]).filter(v=>v!=null), n=sp.length, w=MKT_WHY[r.s]||["","",[]], fv=v=>v==null?"–":fmt(v,r.d??2), dir=MKT_DIR[r.s];
+  const age=r.asof?Math.round((Date.now()-new Date(r.asof+"T17:00:00Z"))/864e5):null, hi=n?Math.max(...sp):null, lo=n?Math.min(...sp):null;
+  return `<div class="hvsrc">${esc(r.g)} · price as of ${esc(r.period||"")} · ${esc(r.src||"API4")}</div>
+    <div class="hvt">${esc(r.n)}</div>${w[0]?`<div class="small muted" style="margin-top:2px">${esc(w[0])}</div>`:""}
+    <div class="hvnums"><div><span>Price</span><b>${fv(r.price)}</b><i>${esc(r.u||"")}</i></div><div><span>vs previous</span><b class="${chgCls(r.chg)}">${pctS(r.chg)}</b></div><div><span>1 month</span><b class="${chgCls(r.m1)}">${pctS(r.m1)}</b></div><div><span>1 year</span><b class="${chgCls(r.yoy)}">${pctS(r.yoy)}</b></div></div>
+    ${n>2?`<div class="hvspark">${spark(sp, sp[n-1]>=sp[0]).replace('viewBox="0 0 64 24"','viewBox="0 0 64 24" preserveAspectRatio="none"')}</div><div class="hvrange"><span>low ${fv(lo)}</span><span>high ${fv(hi)}</span></div>`:""}
+    ${dir&&r.chg!=null&&Math.abs(r.chg)>0.003?`<div class="hvd"><span class="hvlab">What the move means</span>${esc(dir[r.chg>0?0:1])}</div>`:""}
+    ${w[1]?`<div class="hvd"><span class="hvlab">Why it matters for Pakistan</span>${esc(w[1])}</div>`:""}
+    ${w[2]&&w[2].length?`<div class="hvd"><span class="hvlab">Linked KSE-100 shares</span>${stockChips(w[2])}</div>`:""}
+    <div class="small muted" style="margin-top:6px">${age!=null&&age>7?`Last set ${age} days ago. `:""}API4 prices are not published free, so this is the price last set for the portal (GitHub → Actions → “Set coal price”).</div>`;
+}
 // monthly benchmark (Richards Bay coal): compare month on month and year on year, not "today"
 function monthlyHover(r){
   const sp=(r.spark||[]).filter(v=>v!=null), n=sp.length, w=MKT_WHY[r.s]||["","",[]], fv=v=>v==null?"–":fmt(v,r.d??1);
@@ -2470,6 +2483,7 @@ function monthlyHover(r){
 }
 mktHover = function(r){
   if(r.freq==="monthly") return monthlyHover(r);
+  if(r.freq==="benchmark") return benchHover(r);
   const sp=(r.spark||[]).filter(v=>v!=null), n=sp.length;
   const m1=n>1?sp[n-1]/sp[0]-1:null, w1=n>5?sp[n-1]/sp[n-6]-1:null, hi=n?Math.max(...sp):null, lo=n?Math.min(...sp):null;
   const avg=n?sp.reduce((a,b)=>a+b,0)/n:null, moves=sp.slice(1).map((v,i)=>Math.abs(v/sp[i]-1)), typ=moves.length?moves.reduce((a,b)=>a+b,0)/moves.length:null;
@@ -2560,7 +2574,7 @@ function snapText(){ const el=$("#snap"); return el? el.innerText.replace(/\n{3,
 const STRAT = {
   "^VIX": {up:{why:"Global fear is rising — investors cut risk, and frontier markets like Pakistan often see foreign selling.", act:"Lean defensive: dividend payers, fertilizers and power; trim high-beta tech and cyclicals.", fav:["FFC","EFERT","HUBC","MEBL"], cau:["TRG","SYS","LUCK","OGDC"]},
            dn:{why:"Fear is easing — appetite for riskier, higher-return markets improves.", act:"Risk-on tilt: liquid, high-beta and foreign-favoured large caps tend to lead.", fav:["SYS","TRG","LUCK","OGDC","MCB"], cau:[]}},
-  "COAL-RB": {up:{why:"Richards Bay coal is the benchmark for the coal Pakistan's cement makers import; a higher monthly average squeezes cement margins in the coming quarters.", act:"Be selective in cement — prefer makers with cheaper local or alternative fuel; watch for price hikes.", fav:[], cau:["LUCK","DGKC","MLCF","FCCL","CHCC","KOHC"]},
+  "COAL-RB": {up:{why:"Richards Bay coal is the benchmark for the coal Pakistan's cement makers import; a higher price squeezes cement margins in the coming quarters.", act:"Be selective in cement — prefer makers with cheaper local or alternative fuel; watch for price hikes.", fav:[], cau:["LUCK","DGKC","MLCF","FCCL","CHCC","KOHC"]},
             dn:{why:"A lower Richards Bay average cuts cement makers' fuel bill and widens margins.", act:"Supportive for cement earnings — a sector to favour on dips.", fav:["LUCK","DGKC","MLCF","FCCL","CHCC"], cau:[]}},
   "BZ=F":  {up:{why:"Higher oil lifts oil & gas producers' revenue and fuel marketers' inventory gains, but swells Pakistan's import bill.", act:"Favour E&Ps and OMCs; watch the rupee and inflation, which can weigh on the wider market.", fav:["OGDC","PPL","MARI","POL","PSO"], cau:["INDU","HCAR","LUCK"]},
             dn:{why:"Cheaper oil trims E&P revenue but eases the import bill, inflation and pressure on the rupee — good for interest-rate expectations.", act:"Rotate from E&Ps toward rate-sensitive cyclicals (cement, autos) and consumer names.", fav:["LUCK","INDU","HCAR","MCB"], cau:["OGDC","PPL","MARI","POL"]}},
@@ -2579,7 +2593,7 @@ const STRAT = {
   "GC=F":  {up:{why:"Gold rising signals investors seeking safety.", act:"A mild risk-off signal — no need to act on its own.", fav:[], cau:[]},
             dn:{why:"Gold slipping suggests calmer markets.", act:"Mildly supportive of risk appetite.", fav:[], cau:[]}},
 };
-const STRAT_MIN = {"^VIX":0.03, "COAL-RB":0.02, "BZ=F":0.01, "CL=F":0.01, "PKR=X":0.002, "^GSPC":0.007, "CT=F":0.012, "NG=F":0.02, "^TNX":0.015, "DX-Y.NYB":0.004, "GC=F":0.01};
+const STRAT_MIN = {"^VIX":0.03, "COAL-RB":0.012, "BZ=F":0.01, "CL=F":0.01, "PKR=X":0.002, "^GSPC":0.007, "CT=F":0.012, "NG=F":0.02, "^TNX":0.015, "DX-Y.NYB":0.004, "GC=F":0.01};
 function snapStrategy(P, C, tc, rows, pc, M, N){
   const pick=s=>M.find(r=>r.s===s), has=s=>C.some(r=>r.sym===s);
   const chip=(s,good)=>{ const r=C.find(x=>x.sym===s); const ch=P&&r&&r.dayChg!=null?` ${rp(r.dayChg)}`:""; return `<a href="#/c/${esc(s)}" data-snapgo class="sc2 ${good?"g":"b"}">${esc(s)}<i>${ch}</i></a>`; };
@@ -2604,7 +2618,7 @@ function snapStrategy(P, C, tc, rows, pc, M, N){
   // ---- signals
   const S=[];
   M.filter(r=>STRAT[r.s]&&r.chg!=null&&Math.abs(r.chg)>=(STRAT_MIN[r.s]||0.01)).sort((a,b)=>Math.abs(b.chg)/(STRAT_MIN[b.s]||0.01)-Math.abs(a.chg)/(STRAT_MIN[a.s]||0.01)).slice(0,4).forEach(r=>{
-    const d=STRAT[r.s][r.chg>0?"up":"dn"], nm={"^VIX":"VIX (fear gauge)","COAL-RB":"Richards Bay coal (m/m)","BZ=F":"Brent crude","PKR=X":"USD/PKR","^GSPC":"S&amp;P 500","CT=F":"Cotton","NG=F":"Natural gas","^TNX":"US 10-year yield","DX-Y.NYB":"Dollar index","GC=F":"Gold"}[r.s]||esc(r.n);
+    const d=STRAT[r.s][r.chg>0?"up":"dn"], nm={"^VIX":"VIX (fear gauge)","COAL-RB":"Richards Bay coal (API4)","BZ=F":"Brent crude","PKR=X":"USD/PKR","^GSPC":"S&amp;P 500","CT=F":"Cotton","NG=F":"Natural gas","^TNX":"US 10-year yield","DX-Y.NYB":"Dollar index","GC=F":"Gold"}[r.s]||esc(r.n);
     S.push({sig:`<b>${nm}</b><div class="${rc(r.chg)}">${rp(r.chg)}</div>`, why:d.why, act:d.act, pos:pos(d.fav,d.cau)}); });
   const themes={}; [...N.local,...N.world].forEach(o=>o.hits.filter(h=>h.dir&&h.rule.k!=="psx").forEach(h=>{ const k=h.rule.k+h.dir; (themes[k]=themes[k]||{h,n:0,t:o.x.t}).n++; }));
   Object.values(themes).sort((a,b)=>b.n-a.n).slice(0,2).forEach(({h,n,t})=>{ const side=h.rule[h.dir];
@@ -2721,7 +2735,7 @@ function snapshotHTML(){
       <table class="fx"><colgroup><col style="width:66%"><col style="width:15%"><col style="width:19%"></colgroup><thead><tr><th class="l">🇵🇰 Pakistan &amp; market-moving</th><th class="l">Theme</th><th class="l">Stocks</th></tr></thead><tbody>${N.local.slice(0,5).map(nrow).join("")||'<tr><td class="l mut" colspan="3">No headlines loaded yet.</td></tr>'}
       ${N.world.length?`<tr><th class="l" colspan="3" style="padding-top:6px">🌍 Global</th></tr>${N.world.slice(0,3).map(nrow).join("")}`:""}</tbody></table></div>`;
   const fv=r=>r.u==="%"?fmt(r.price,2)+"%":fmt(r.price, r.price>=1000?0:(r.d??2));
-  const SHORT={"PKR=X":"USD/PKR","AEDPKR=X":"AED/PKR","GOLD-PKR":"Gold (Rs/tola)","BZ=F":"Brent","GC=F":"Gold ($/oz)","COAL-RB":"Coal, Richards Bay (m/m)","CT=F":"Cotton","^N225":"Nikkei","^HSI":"Hang Seng","000001.SS":"Shanghai","^BSESN":"Sensex","^KS11":"KOSPI","^TASI.SR":"Tadawul","^GSPC":"S&P 500","^IXIC":"Nasdaq","^FTSE":"FTSE 100","^GDAXI":"DAX","DX-Y.NYB":"Dollar index","^TNX":"US 10Y yield","^VIX":"VIX"};
+  const SHORT={"PKR=X":"USD/PKR","AEDPKR=X":"AED/PKR","GOLD-PKR":"Gold (Rs/tola)","BZ=F":"Brent","GC=F":"Gold ($/oz)","COAL-RB":"Coal, Richards Bay API4","CT=F":"Cotton","^N225":"Nikkei","^HSI":"Hang Seng","000001.SS":"Shanghai","^BSESN":"Sensex","^KS11":"KOSPI","^TASI.SR":"Tadawul","^GSPC":"S&P 500","^IXIC":"Nasdaq","^FTSE":"FTSE 100","^GDAXI":"DAX","DX-Y.NYB":"Dollar index","^TNX":"US 10Y yield","^VIX":"VIX"};
   const gtab=(title,syms)=>{ const rs=syms.map(pick).filter(Boolean); return rs.length?`<table><thead><tr><th class="l">${title}</th><th>Last</th><th>Chg</th></tr></thead><tbody>${rs.map(r=>`<tr><td class="l">${esc(SHORT[r.s]||r.n)}${r.open?' <span class="pu" title="open now">●</span>':""}</td><td>${fv(r)}</td><td>${rpc(r.chg)}</td></tr>`).join("")}</tbody></table>`:""; };
   const s6=P&&M.length?`<div class="rs"><h2>6 · Global markets <small>~15 min delayed · ● open now</small></h2><div class="g4">
       ${gtab("Pakistan",["PKR=X","GOLD-PKR","BZ=F","GC=F"])}${gtab("Asia",["^N225","^HSI","000001.SS","^BSESN"])}${gtab("Gulf &amp; West",["^TASI.SR","^GSPC","^IXIC","^FTSE"])}${gtab("Costs &amp; risk",["COAL-RB","CT=F","DX-Y.NYB","^VIX"])}</div></div>`:"";

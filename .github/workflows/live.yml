@@ -21,6 +21,7 @@ jobs:
     env:
       TZ: Asia/Karachi
       PORTAL_MODE: vault
+      GH_TOKEN: ${{ github.token }}
       PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD || secrets.SHOAIB }}
       INTRADAY_FILE: ${{ github.workspace }}/.intraday/kse_intraday.enc
     steps:
