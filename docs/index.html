@@ -2485,7 +2485,7 @@ function liveBadge(){
   const on = marketOpen() && d===today && ageMin!=null && ageMin<=4;
   const h=pktNow().getHours()*60+pktNow().getMinutes(), inSession=marketOpen() && h>=9*60+40 && h<=15*60+45;
   const stale = inSession && !on && (ageMin==null || ageMin>12);
-  return `<span class="livebadge ${on?"on":""} ${stale?"stale":""}" title="${stale?"The live feed has not updated for a while during market hours. It restarts by itself within about 30 minutes; prices shown are from the time given. ":""}Prices are read from PSX every minute while the market is open and this page checks for them every ~75 seconds. PSX's public data is itself delayed by about 5 minutes.">${on?'<i class="pulse"></i>Live':stale?"⚠ Prices from":"Prices"} ${d===today?t:dateTxt(d)+" "+t}</span>`;
+  return `<span class="livebadge ${on?"on":""} ${stale?"stale":""}" title="${stale?"The live feed has not updated for a while during market hours. It restarts by itself within about 30 minutes; prices shown are from the time given. ":""}Prices are read from PSX at the start of every minute while the market is open and this page checks for them every 20 seconds. PSX's public data is itself delayed by about 5 minutes.">${on?'<i class="pulse"></i>Live':stale?"⚠ Prices from":"Prices"} ${d===today?t:dateTxt(d)+" "+t}</span>`;
 }
 // live feed: a small sealed file on the repository's 'live' branch, replaced every minute during market hours.
 // Read through GitHub's API (not cached like the website), roughly every 75 seconds.
@@ -2493,22 +2493,33 @@ const LIVE_URL = (()=>{ const owner=location.hostname.split(".")[0], repo=locati
   return owner&&repo ? `https://api.github.com/repos/${owner}/${repo}/contents/live.enc?ref=live` : null; })();
 async function pollLive(force){
   if(!S.vault||!S.pw||!LIVE_URL||(!force&&(!marketOpen()||document.hidden))) return;
+  if(S.livePolling) return; S.livePolling=true;
   try{
     let r=null;
     if(!S.apiLimitedUntil || Date.now()>S.apiLimitedUntil){
-      r=await fetch(LIVE_URL,{headers:{Accept:"application/vnd.github.raw"},cache:"no-store"}).catch(()=>null);
-      if(r && (r.status===403||r.status===429)){ S.apiLimitedUntil=Date.now()+15*60000; r=null; }   // hourly API allowance used up
+      // "no-cache" makes the browser revalidate with the file's ETag: an unchanged file comes back as 304, which
+      // does not use up GitHub's hourly allowance - so the page can check every 20 seconds
+      r=await fetch(LIVE_URL,{headers:{Accept:"application/vnd.github.raw"},cache:"no-cache"}).catch(()=>null);
+      if(r && (r.status===403||r.status===429)){ S.apiLimitedUntil=Date.now()+10*60000; r=null; }   // allowance used up
     }
-    if(!r||!r.ok){                                   // fallback: raw file (may lag a few minutes)
-      const raw=LIVE_URL.replace("https://api.github.com/repos/","https://raw.githubusercontent.com/").replace("/contents/live.enc?ref=live","/live/live.enc");
-      r=await fetch(raw+"?t="+Date.now(),{cache:"no-store"}).catch(()=>null); if(!r||!r.ok) return;
+    if(!r||!r.ok){
+      // fallback: the per-minute copy (a new file name each minute, so GitHub's file cache can't serve it stale)
+      const base=LIVE_URL.replace("https://api.github.com/repos/","https://raw.githubusercontent.com/").replace("/contents/live.enc?ref=live","/live/m/");
+      const now=pktNow();
+      for(let k=1;k<=4 && !(r&&r.ok);k++){ const t=new Date(now.getTime()-k*60000);
+        const nm=String(t.getHours()).padStart(2,"0")+String(t.getMinutes()).padStart(2,"0");
+        r=await fetch(base+nm+".enc",{cache:"no-cache"}).catch(()=>null); }
+      if(!r||!r.ok) return;
     }
-    const txt=await r.text(); if(txt===S.liveRaw) return; S.liveRaw=txt;
+    const txt=await r.text(); if(txt===S.liveRaw) return;
+    const box=await openVaultBox(JSON.parse(txt), S.pw);
+    if(S.live && box && box.at && S.live.at && box.at<S.live.at) return;      // never step back to older prices
+    S.liveRaw=txt;
     const first=!S.live;
-    S.live=await openVaultBox(JSON.parse(txt), S.pw); applyLive();
+    S.live=box; applyLive();
     if(first){ const y=scrollY; lockUI(); route(); setTimeout(()=>scrollTo(0,y),40); }   // first live data: draw once
     else liveRefresh();                                                                   // afterwards: patch in place
-  }catch(e){}
+  }catch(e){} finally{ S.livePolling=false; }
 }
 // ---- smooth live updates: change only what moved, with a soft highlight ----
 function setLive(el, html, dir){
@@ -2561,7 +2572,7 @@ function applyLive(){ if(S.data) normData(S.data);
   S.data.priceAsOf=(L.at||"").slice(0,16); S.data.index=S.data.index||{}; S.data.index.live={...L.index, at:L.at};
   if(L.intraday) S.liveIntra=L.intraday;
 }
-setInterval(()=>pollLive(false), 80000);
+setInterval(()=>pollLive(false), 20000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) pollLive(false); });
 
 // candlestick chart with volume bars; ranges 1M..2Y; hover shows the day's bar

@@ -1483,9 +1483,17 @@ def live_loop(max_minutes=340, every=60):
                 "stocks": {c["symbol"]: [c.get("price"), c.get("chg_pct"), c.get("volume"), c.get("idx_points"), c.get("ldcp")]
                            for c in cons if c.get("price") is not None},
                 "intraday": {"date": now.date().isoformat(), **today} if today else None}
-        (work / "live.enc").write_text(vault.seal(live, pw), encoding="utf-8")
+        sealed = vault.seal(live, pw)
+        (work / "live.enc").write_text(sealed, encoding="utf-8")
+        # a copy named after its minute: a new file name is never served stale by GitHub's 5-minute file cache,
+        # so the page can read it when its API allowance is used up. Keep the last 6 minutes.
+        mdir = work / "m"
+        mdir.mkdir(exist_ok=True)
+        (mdir / f"{now:%H%M}.enc").write_text(sealed, encoding="utf-8")
+        for f in sorted(mdir.glob("*.enc"))[:-6]:
+            f.unlink()
         git("checkout", "-q", "--orphan", "tmp")
-        git("add", "live.enc")
+        git("add", "-A", "live.enc", "m")
         git("commit", "-q", "-m", "live prices")
         r = git("push", "-q", "-f", "origin", "HEAD:refs/heads/live")
         git("branch", "-q", "-D", "live-old")
@@ -1495,7 +1503,12 @@ def live_loop(max_minutes=340, every=60):
             log.info("Publish failed: %s", r.stderr[:200])
         elif n_ok % 15 == 1:
             log.info("Live %s: KSE-100 %s, %d stocks", now.strftime("%H:%M"), lv.get("level"), len(live["stocks"]))
-        time.sleep(max(5, every - (time.time() - t0)))
+        # next read at the start of the next minute (PSX refreshes its pages roughly each minute)
+        if every == 60:
+            wait = 60 - time.time() % 60 + 2
+            time.sleep(wait if wait >= 5 else wait + 60)
+        else:
+            time.sleep(max(5, every - (time.time() - t0)))
     log.info("Live loop done: %d updates", n_ok)
     return 0
 
