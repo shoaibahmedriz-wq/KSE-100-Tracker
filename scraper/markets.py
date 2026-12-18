@@ -199,8 +199,9 @@ def main(argv=None):
     print(f"{len(data['rows'])} markets read; {len(data['errors'])} missing{' (sealed)' if pw else ''}")
     for e in data["errors"]:
         print("  missing", e)
-    for r in data["rows"][:6]:
-        print(f"  {r['n']}: {r['price']} ({(r['chg'] or 0)*100:+.2f}%)")
+    for r in data["rows"]:
+        if r["g"] in ("Pakistan", "Commodities"):
+            print(f"  {r['n']}: {r['price']} ({(r['chg'] or 0)*100:+.2f}%)")
     return 0
 
 

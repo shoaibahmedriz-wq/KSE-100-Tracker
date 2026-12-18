@@ -89,6 +89,9 @@ def publish_news():
     pw = os.environ.get("PORTAL_PASSWORD")
     if pw:
         md = markets.collect()
+        coal = next((r for r in md["rows"] if r["s"] == "COAL-RB"), None)
+        print(f"markets: {len(md['rows'])} rows; Richards Bay coal {coal['price'] if coal else 'MISSING'}"
+              f"{' ' + coal['period'] if coal else ''}; problems: {md['errors'][:3]}", flush=True)
         (work / "markets.enc").write_text(vault.seal(md, pw), encoding="utf-8")
         files.append("markets.enc")
     git = lambda *a: subprocess.run(["git", *a], cwd=work, capture_output=True, text=True)
