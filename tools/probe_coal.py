@@ -1,19 +1,22 @@
-"""One-off: ICE's public delayed-quote data for API4 Richards Bay coal (product 241); also re-check Yahoo MTF=F."""
-import requests, json
-s = requests.Session(); s.headers.update({"User-Agent": "Mozilla/5.0", "Accept": "application/json, text/plain, */*", "Referer": "https://www.ice.com/products/241/API4-Richards-Bay-Coal-Futures/data"})
-urls = [
- "https://www.ice.com/marketdata/DelayedMarkets.shtml?getContractsAsJson=&productId=241&hubId=",
- "https://www.ice.com/marketdata/api/productguide/charting/contract-data?productId=241&hubId=",
- "https://www.ice.com/products/241/API4-Richards-Bay-Coal-Futures/data?marketId=&span=1",
- "https://www.ice.com/marketdata/DelayedMarkets.shtml?getHubsAsJson=&productId=241",
- "https://www.ice.com/api/productguide/info/product/241",
-]
-for u in urls:
+"""One-off: World Bank Pink Sheet monthly data - Coal, South African (FOB Richards Bay)."""
+import requests, io
+s = requests.Session(); s.headers.update({"User-Agent": "Mozilla/5.0"})
+for u in ["https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx",
+          "https://thedocs.worldbank.org/en/doc/18675f1d1639c7a34d463f59263ba0a2-0050012025/related/CMO-Historical-Data-Monthly.xlsx",
+          "https://www.worldbank.org/en/research/commodity-markets"]:
     try:
-        r = s.get(u, timeout=30); t = r.text
-        print("URL", u, r.status_code, len(t), t[:600].replace("\n", " "))
+        r = s.get(u, timeout=60); print("URL", u, r.status_code, len(r.content), r.headers.get("content-type"))
+        if u.endswith(".xlsx") and r.ok:
+            import openpyxl
+            wb = openpyxl.load_workbook(io.BytesIO(r.content), read_only=True, data_only=True)
+            ws = wb["Monthly Prices"]; rows = list(ws.iter_rows(values_only=True))
+            hdr = next(i for i, rr in enumerate(rows) if rr and any(isinstance(c, str) and "Coal" in c for c in rr))
+            cols = rows[hdr]; ci = next(i for i, c in enumerate(cols) if isinstance(c, str) and "South Afric" in c)
+            data = [(rr[0], rr[ci]) for rr in rows[hdr+1:] if rr and rr[0] and rr[ci] not in (None, "..", "…")]
+            print("COL", cols[ci], "| last rows", data[-6:])
+            print("UPDATED", [rr for rr in rows[:hdr] if rr and any(c for c in rr)][:4])
+        if u.endswith("commodity-markets") and r.ok:
+            import re
+            print("LINKS", sorted(set(re.findall(r'https?://thedocs\.worldbank\.org[^"\']+?(?:Monthly|Pink-Sheet)[^"\']*', r.text)))[:6])
     except Exception as e:
         print("URL", u, "ERR", e)
-r = s.get("https://query2.finance.yahoo.com/v8/finance/chart/MTF=F", params={"range": "3mo", "interval": "1d"}, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
-res = r.json()["chart"]["result"][0]; cl = [c for c in res["indicators"]["quote"][0].get("close") or [] if c]
-print("MTF", res["meta"].get("regularMarketPrice"), res["meta"].get("regularMarketTime"), len(cl), cl[-5:])
