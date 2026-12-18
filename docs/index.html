@@ -2733,12 +2733,10 @@ async function snapPdf(btn){
     host=document.createElement("div"); host.style.cssText="position:absolute;left:0;top:0;background:#fff;z-index:-1";
     const clone=src.cloneNode(true); clone.removeAttribute("id"); clone.classList.add("pdf");
     host.appendChild(clone); document.body.appendChild(host);
-    const FOOT=26, A4=297/210; let PW=860;
-    for(const w of [860,900,940,980,1020,1060,1100,1150,1200]){
-      clone.style.cssText=`max-width:none;width:${w}px;margin:0;box-shadow:none;border-radius:0`; host.style.width=w+"px"; PW=w;
-      if((clone.scrollHeight+FOOT)/w<=A4) break; }
+    const FOOT=26, PW=860;                               // the original layout width (larger, easier-to-read text)
+    clone.style.cssText=`max-width:none;width:${PW}px;margin:0;box-shadow:none;border-radius:0`; host.style.width=PW+"px";
     const canvas=await html2canvas(clone,{scale:2.4, useCORS:true, backgroundColor:"#ffffff", windowWidth:PW, scrollX:0, scrollY:0});
-    // full-bleed page: 210 mm wide, as tall as the report (≈ A4), plus a footer strip — no white margins
+    // full-bleed page: 210 mm wide and exactly as tall as the report, plus a footer strip — no white margins
     const ph=snapPhase(), stamp=pktNow().toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
     const W=210, k=W/clone.getBoundingClientRect().width, h=canvas.height*(W/canvas.width), foot=FOOT*k, H=Math.max(h+foot, 0);
     const pdf=new window.jspdf.jsPDF({unit:"mm",format:[W,H],orientation:"portrait",compress:true});
