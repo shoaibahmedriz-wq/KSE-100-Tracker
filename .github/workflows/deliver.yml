@@ -1,0 +1,75 @@
+name: Send market snapshot (email / WhatsApp)
+
+# Sends the one-page snapshot to the contacts and schedules set in the portal ("📤 Auto-send").
+# Runs on GitHub's servers every 10 minutes, so it works when your computer is off.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "scheduled or test"
+        required: false
+        default: scheduled
+      slot:
+        description: "schedule id for a test send"
+        required: false
+
+permissions:
+  contents: write         # keeps the delivery log on the 'delivery' branch (no contact details)
+
+concurrency:
+  group: kse100-deliver
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TZ: Asia/Karachi
+      PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD || secrets.SHOAIB }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASS: ${{ secrets.SMTP_PASS }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_FROM: ${{ secrets.SMTP_FROM }}
+      WA_TOKEN: ${{ secrets.WA_TOKEN }}
+      WA_PHONE_ID: ${{ secrets.WA_PHONE_ID }}
+      WA_TEMPLATE: ${{ secrets.WA_TEMPLATE }}
+      WA_LANG: ${{ secrets.WA_LANG }}
+      DELIVERY_STATE: state/state.json
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            scraper/deliver.py
+            scraper/vault.py
+            data/delivery.enc
+          sparse-checkout-cone-mode: false
+      - name: Load the delivery log
+        run: |
+          mkdir -p state
+          git fetch -q --depth 1 origin delivery 2>/dev/null && git show FETCH_HEAD:state.json > state/state.json 2>/dev/null || echo '{}' > state/state.json
+          cp state/state.json /tmp/state_before.json
+      - name: Anything due?
+        id: chk
+        run: |
+          pip install -q cryptography requests
+          if [ "${{ github.event.inputs.mode }}" = "test" ]; then echo "due=yes" >> $GITHUB_OUTPUT; python scraper/deliver.py check >/dev/null; else python scraper/deliver.py check; fi
+      - name: Build the snapshot and send
+        if: steps.chk.outputs.due == 'yes'
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium >/dev/null 2>&1
+          if [ "${{ github.event.inputs.mode }}" = "test" ]; then python scraper/deliver.py send --test "${{ github.event.inputs.slot }}"; else python scraper/deliver.py send; fi
+      - name: Save the delivery log
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cmp -s state/state.json /tmp/state_before.json && { echo "No change"; exit 0; }
+          cd state && git init -q -b delivery && git add state.json
+          git -c user.name=kse100-bot -c user.email=kse100-bot@users.noreply.github.com commit -qm "delivery log"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/delivery

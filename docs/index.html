@@ -643,6 +643,16 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 
 /* ---------- market snapshot (report) ---------- */
 .snapbtn{background:linear-gradient(135deg,#da2862,#862878)!important;color:#fff!important;border-color:transparent!important}
+#dlvBg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:95;overflow:auto;padding:22px 12px}
+#dlvBox{max-width:760px;margin:0 auto;background:var(--card,#fff);color:var(--tx,#14213d);border-radius:12px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-size:13px}
+#dlvBox .dh{display:flex;justify-content:space-between;align-items:center;font-size:16px;margin-bottom:4px} #dlvBox .x{border:0;background:none;cursor:pointer;font-size:14px;color:inherit;opacity:.7}
+#dlvBox .dsec{border-top:1px solid var(--ln,#e2e8f0);padding:10px 0} #dlvBox .dt{font-weight:800;font-size:12px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px;opacity:.8}
+#dlvBox .dr{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:5px 0} #dlvBox .dl{font-weight:700;min-width:52px} #dlvBox .dd{display:inline-flex;gap:3px;align-items:center}
+#dlvBox input[type=text],#dlvBox input:not([type]),#dlvBox input[type=email],#dlvBox input[type=password],#dlvBox input[type=time]{padding:6px 8px;border:1px solid var(--ln,#cbd5e1);border-radius:6px;background:transparent;color:inherit;font:inherit;min-width:0}
+#dlvBox .dct{width:100%;border-collapse:collapse;margin-bottom:6px} #dlvBox .dct th{text-align:left;font-size:11px;opacity:.7;padding:2px 4px} #dlvBox .dct td{padding:2px 4px} #dlvBox .dct input{width:100%}
+#dlvBox .dsc{border:1px solid var(--ln,#e2e8f0);border-radius:8px;padding:6px 10px;margin-bottom:8px} #dlvBox .lnk{border:0;background:none;color:#862878;cursor:pointer;font-weight:600;font-size:12px}
+#dlvBox .pu{color:#0f7b3f} #dlvBox .pd{color:#c0392b} #dlvBox .mut{opacity:.7}
+#dlvBox .dft{display:flex;justify-content:flex-end;align-items:center;gap:12px;border-top:1px solid var(--ln,#e2e8f0);padding-top:10px} #dlvBox .dlog{margin:0;padding-left:18px;font-size:12px}
 #snapBg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:90;overflow:auto;padding:22px 12px;animation:fadeIn .15s}
 #snapBar{max-width:900px;margin:0 auto 10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;position:sticky;top:0;z-index:2}
 #snapBar button{font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:0;border-radius:8px;padding:9px 13px;background:#fff;color:#14213d;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
@@ -2790,6 +2800,11 @@ function snapFileName(){ const n=pktNow(), p2=x=>String(x).padStart(2,"0"); retu
 function loadScript(src){ return new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src=src; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); }); }
 async function snapPdf(btn){
   const old=btn.textContent; btn.textContent="Preparing PDF…"; btn.disabled=true;
+  try{ (await snapPdfBuild()).save(snapFileName()); btn.textContent="✓ PDF saved"; }
+  catch(e){ btn.textContent="PDF failed — use Print"; }
+  finally{ btn.disabled=false; setTimeout(()=>{ btn.textContent=old; },3000); }
+}
+async function snapPdfBuild(){
   let host=null; const sy=window.scrollY;
   try{
     if(!window.html2canvas) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
@@ -2816,16 +2831,14 @@ async function snapPdf(btn){
     pdf.text(`Forward Edge · KSE-100 strategic intelligence · Market snapshot · ${ph.t} · ${stamp} PKT`, 6, h+(H-h)/2+1.6);
     pdf.text("For information only — not investment advice", W-6, h+(H-h)/2+1.6, {align:"right"});
     pdf.setProperties({title:`Forward Edge — Market snapshot — ${stamp}`, subject:ph.t, author:"Forward Edge", creator:"Forward Edge · KSE-100 strategic intelligence"});
-    pdf.save(snapFileName());
-    btn.textContent="✓ PDF saved";
-  }catch(e){ btn.textContent="PDF failed — use Print"; }
-  finally{ host&&host.remove(); window.scrollTo(0,sy); btn.disabled=false; setTimeout(()=>{ btn.textContent=old; },3000); }
+    return pdf;
+  }finally{ host&&host.remove(); window.scrollTo(0,sy); }
 }
 async function openSnapshot(){
   if(!S.data) return;
   $("#snapBg")?.remove();
   const bg=document.createElement("div"); bg.id="snapBg"; document.body.appendChild(bg);
-  const draw=()=>{ const y=bg.scrollTop; bg.innerHTML=`<div id="snapBar"><button class="pri" id="snapPdf" title="Download a one-page A4 PDF with logo, title and sources">⬇ Save PDF</button><button id="snapPrint" title="Print on one A4 page">🖨 Print</button><button id="snapCopy" title="Copy as text">📋 Copy</button><button id="snapRead" title="Read the key points aloud">🔊 Read</button><button id="snapAsk" title="Ask the AI assistant for an analyst view">🤖 Analyst view</button><button id="snapRef" title="Refresh with the newest data">↻ Refresh</button><button id="snapX" title="Close (Esc)">✕ Close</button></div>${snapshotHTML()}`; bg.scrollTop=y; wire(); };
+  const draw=()=>{ const y=bg.scrollTop; bg.innerHTML=`<div id="snapBar"><button class="pri" id="snapPdf" title="Download a one-page A4 PDF with logo, title and sources">⬇ Save PDF</button><button id="snapPrint" title="Print on one A4 page">🖨 Print</button><button id="snapCopy" title="Copy as text">📋 Copy</button><button id="snapRead" title="Read the key points aloud">🔊 Read</button><button id="snapAsk" title="Ask the AI assistant for an analyst view">🤖 Analyst view</button><button id="snapSend" title="Email or WhatsApp this snapshot automatically on a schedule">📤 Auto-send</button><button id="snapRef" title="Refresh with the newest data">↻ Refresh</button><button id="snapX" title="Close (Esc)">✕ Close</button></div>${snapshotHTML()}`; bg.scrollTop=y; wire(); };
   const wire=()=>{
     bg.onclick=e=>{ if(e.target===bg) closeSnapshot(); if(e.target.closest("[data-snapgo]")) closeSnapshot(); };
     $("#snapX").onclick=closeSnapshot;
@@ -2840,6 +2853,111 @@ async function openSnapshot(){
   draw();
   Promise.all([pollLive(true),loadMkt(),NEWS.data?null:loadNews()].map(p=>Promise.resolve(p).catch(()=>{}))).then(()=>{ if($("#snapBg")) draw(); });
 }
+// ---------- scheduled delivery: email / WhatsApp the snapshot, sent by GitHub Actions even when this computer is off
+const DLV = {repo:"shoaibahmedriz-wq/KSE-100-Tracker", path:"data/delivery.enc", cfg:null, sha:null, state:null};
+const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const dlvId = () => Math.random().toString(36).slice(2,8);
+function ghTok(){ try{ return localStorage.getItem("fe.ghToken")||""; }catch(e){ return ""; } }
+function ghApi(path, opt={}){ return fetch(`https://api.github.com/repos/${DLV.repo}/${path}`, {...opt, cache:"no-store", headers:{Accept:"application/vnd.github+json", ...(ghTok()?{Authorization:`Bearer ${ghTok()}`}:{}), ...(opt.headers||{})}}); }
+const u8b64 = u => { let s=""; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); };
+async function sealBox(obj, pw){                       // same format as scraper/vault.py (AES-256-GCM, PBKDF2-SHA256, gzip)
+  const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12)), iter=310000;
+  const base=await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt"]);
+  const gz=new Uint8Array(await new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, gz));
+  return JSON.stringify({v:1, kdf:"PBKDF2-SHA256", iter, salt:u8b64(salt), iv:u8b64(iv), data:u8b64(ct)});
+}
+const dlvDefault = () => ({contacts:[], schedules:[{id:dlvId(), on:true, name:"After the close", time:"16:15", days:[1,2,3,4,5], tradingOnly:true, email:true, wa:false, to:"all"}]});
+async function dlvLoad(){
+  const r=await ghApi(`contents/${DLV.path}?ref=main`);
+  if(r.status===404){ DLV.cfg=dlvDefault(); DLV.sha=null; return; }
+  if(!r.ok) throw new Error(r.status===401?"GitHub token not accepted":"GitHub error "+r.status);
+  const j=await r.json(); DLV.sha=j.sha; DLV.cfg=await openVaultBox(JSON.parse(atob(j.content.replace(/\n/g,""))), S.pw);
+  DLV.cfg.contacts=DLV.cfg.contacts||[]; DLV.cfg.schedules=DLV.cfg.schedules||[];
+}
+async function dlvSave(){
+  const body={message:"Snapshot delivery settings (encrypted)", content:btoa(await sealBox(DLV.cfg, S.pw)), branch:"main", ...(DLV.sha?{sha:DLV.sha}:{})};
+  const r=await ghApi(`contents/${DLV.path}`, {method:"PUT", body:JSON.stringify(body)});
+  if(!r.ok) throw new Error(r.status===403||r.status===404?"The token needs Contents: read and write on this repository":"Save failed ("+r.status+")");
+  DLV.sha=(await r.json()).content.sha;
+}
+async function dlvLoadState(){
+  try{ const r=await fetch(`https://raw.githubusercontent.com/${DLV.repo}/delivery/state.json?t=${Date.now()}`,{cache:"no-store"}); DLV.state=r.ok?await r.json():null; }catch(e){ DLV.state=null; } }
+async function dlvTest(id){
+  const r=await ghApi("actions/workflows/deliver.yml/dispatches", {method:"POST", body:JSON.stringify({ref:"main", inputs:{mode:"test", slot:id}})});
+  if(!r.ok) throw new Error(r.status===403||r.status===404?"The token needs Actions: read and write":"Could not start ("+r.status+")"); }
+function dlvHTML(){
+  const c=DLV.cfg, st=DLV.state||{}, ch=st.channels||{};
+  const tok=ghTok();
+  const contacts=c.contacts.map((p,i)=>`<tr data-i="${i}"><td><input data-k="name" value="${esc(p.name||"")}" placeholder="Name"></td><td><input data-k="email" type="email" value="${esc(p.email||"")}" placeholder="name@example.com"></td><td><input data-k="phone" value="${esc(p.phone||"")}" placeholder="03001234567"></td><td><button class="x" data-del="c${i}" title="Remove">✕</button></td></tr>`).join("");
+  const sch=c.schedules.map((s,i)=>`<div class="dsc" data-s="${i}">
+      <div class="dr"><label class="tg2"><input type="checkbox" data-k="on" ${s.on?"checked":""}> On</label><input data-k="name" value="${esc(s.name||"")}" placeholder="Name" style="flex:1"><label>at <input type="time" data-k="time" value="${esc(s.time||"16:15")}"> PKT</label><button class="x" data-del="s${i}" title="Remove schedule">✕</button></div>
+      <div class="dr"><span class="dl">Days</span>${DAYS.map((d,k)=>`<label class="dd"><input type="checkbox" data-day="${k+1}" ${(s.days||[]).includes(k+1)?"checked":""}>${d}</label>`).join("")}<button class="lnk" data-pre="wk">Mon–Fri</button><button class="lnk" data-pre="all">Every day</button></div>
+      <div class="dr"><label><input type="checkbox" data-k="tradingOnly" ${s.tradingOnly?"checked":""}> Skip PSX holidays (sends only if the market traded that day)</label></div>
+      <div class="dr"><span class="dl">Send by</span><label><input type="checkbox" data-k="email" ${s.email?"checked":""}> ✉️ Email (PDF attached)</label><label><input type="checkbox" data-k="wa" ${s.wa?"checked":""}> 💬 WhatsApp (PDF)</label></div>
+      <div class="dr"><span class="dl">To</span><label><input type="radio" name="to${i}" value="all" ${s.to==="all"?"checked":""}> All contacts</label>${c.contacts.map(p=>`<label><input type="checkbox" data-to="${esc(p.id)}" ${Array.isArray(s.to)&&s.to.includes(p.id)?"checked":""} ${s.to==="all"?"disabled":""}>${esc(p.name||p.email||p.phone||"?")}</label>`).join("")}<label><input type="radio" name="to${i}" value="some" ${s.to!=="all"?"checked":""}> Only ticked</label></div>
+      <div class="dr"><button class="btn" data-test="${esc(s.id)}">▶ Send now (test)</button><span class="mut small">${st.sent&&st.sent[s.id]?`Last sent ${esc(st.sent[s.id])}`:"Not sent yet"}</span></div></div>`).join("");
+  const log=(st.log||[]).slice(-6).reverse().map(l=>`<li><b>${esc(l.at)}</b> · ${esc(l.name||"")} — ${esc(l.msg||"")}</li>`).join("");
+  return `<div id="dlvBox"><div class="dh"><b>📤 Auto-send snapshot</b><button class="x" id="dlvX">✕</button></div>
+    <p class="small mut">The one-page snapshot PDF is built and sent from GitHub's servers on your schedule, so it works when your computer is off. Contacts and the schedule are saved encrypted with your portal password — the public repository only holds scrambled text.</p>
+    <div class="dsec"><div class="dt">1 · Connection</div>
+      <div class="dr"><input type="password" id="dlvTok" placeholder="${tok?"GitHub token saved on this device — paste a new one to replace":"GitHub token (github_pat_…)"}" autocomplete="off" style="flex:1"><button class="btn" id="dlvTokSave">Save token</button></div>
+      <div class="small mut">One-time: create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a> for <b>KSE-100-Tracker only</b> with <b>Contents</b> and <b>Actions</b> set to <i>Read and write</i>. It stays in this browser only.</div>
+      <div class="dr small">Sender: ✉️ Email ${ch.email?'<b class="pu">ready</b>':'<b class="pd">not set up</b>'} · 💬 WhatsApp ${ch.whatsapp?'<b class="pu">ready</b>':'<b class="pd">not set up</b>'} <span class="mut">(one-time setup with GitHub secrets)</span></div></div>
+    <div class="dsec"><div class="dt">2 · Contacts</div><table class="dct"><thead><tr><th>Name</th><th>Email</th><th>WhatsApp number</th><th></th></tr></thead><tbody>${contacts||'<tr><td colspan="4" class="mut small">No contacts yet.</td></tr>'}</tbody></table><button class="btn" id="dlvAddC">+ Add contact</button></div>
+    <div class="dsec"><div class="dt">3 · Schedules</div>${sch||'<div class="mut small">No schedules.</div>'}<button class="btn" id="dlvAddS">+ Add schedule</button></div>
+    ${log?`<div class="dsec"><div class="dt">Recent deliveries</div><ul class="dlog">${log}</ul></div>`:""}
+    <div class="dft"><span id="dlvMsg" class="small"></span><button class="btn primary" id="dlvSave">Save</button></div></div>`;
+}
+function dlvRead(){                                  // form -> DLV.cfg
+  const box=$("#dlvBox"); if(!box) return;
+  box.querySelectorAll(".dct tbody tr[data-i]").forEach(tr=>{ const p=DLV.cfg.contacts[+tr.dataset.i]; tr.querySelectorAll("input[data-k]").forEach(x=>p[x.dataset.k]=x.value.trim()); });
+  box.querySelectorAll(".dsc").forEach(el=>{ const s=DLV.cfg.schedules[+el.dataset.s];
+    el.querySelectorAll("input[data-k]").forEach(x=>s[x.dataset.k]=x.type==="checkbox"?x.checked:x.value.trim());
+    s.days=[...el.querySelectorAll("input[data-day]:checked")].map(x=>+x.dataset.day);
+    const all=el.querySelector(`input[value="all"]`).checked; s.to=all?"all":[...el.querySelectorAll("input[data-to]:checked")].map(x=>x.dataset.to); });
+}
+function dlvCheck(){
+  const bad=[]; DLV.cfg.contacts.forEach(p=>{ if(p.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) bad.push(`${p.name||"contact"}: email looks wrong`); if(p.phone&&p.phone.replace(/\D/g,"").length<10) bad.push(`${p.name||"contact"}: number looks too short`); if(!p.email&&!p.phone) bad.push(`${p.name||"a contact"} has no email or number`); });
+  DLV.cfg.schedules.forEach(s=>{ if(!/^\d\d:\d\d$/.test(s.time||"")) bad.push(`${s.name}: time missing`); if(s.on&&!s.days.length) bad.push(`${s.name}: no days ticked`); if(s.on&&!s.email&&!s.wa) bad.push(`${s.name}: choose email or WhatsApp`); });
+  return bad;
+}
+async function openDelivery(){
+  if(!(PRIVATE()&&S.pw)){ showUnlock("Unlock the portal to set up auto-send"); return; }
+  $("#dlvBg")?.remove(); const bg=document.createElement("div"); bg.id="dlvBg"; document.body.appendChild(bg);
+  const msg=(t,ok)=>{ const m=$("#dlvMsg"); if(m){ m.textContent=t; m.className="small "+(ok===false?"pd":ok?"pu":"mut"); } };
+  const draw=()=>{ bg.innerHTML=dlvHTML(); wire(); };
+  const wire=()=>{
+    bg.onclick=e=>{ if(e.target===bg) bg.remove(); };
+    $("#dlvX").onclick=()=>bg.remove();
+    $("#dlvTokSave").onclick=async()=>{ const v=$("#dlvTok").value.trim(); if(!v) return; try{ localStorage.setItem("fe.ghToken",v); }catch(e){} try{ await dlvLoad(); draw(); msg("Token saved — connected.",true); }catch(e){ draw(); msg(e.message,false); } };
+    $("#dlvAddC").onclick=()=>{ dlvRead(); DLV.cfg.contacts.push({id:dlvId(), name:"", email:"", phone:""}); draw(); };
+    $("#dlvAddS").onclick=()=>{ dlvRead(); DLV.cfg.schedules.push({id:dlvId(), on:true, name:"Mid-session", time:"12:30", days:[1,2,3,4,5], tradingOnly:true, email:true, wa:false, to:"all"}); draw(); };
+    bg.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ dlvRead(); const k=b.dataset.del, i=+k.slice(1); if(k[0]==="c"){ const id=DLV.cfg.contacts[i].id; DLV.cfg.contacts.splice(i,1); DLV.cfg.schedules.forEach(s=>{ if(Array.isArray(s.to)) s.to=s.to.filter(x=>x!==id); }); } else DLV.cfg.schedules.splice(i,1); draw(); });
+    bg.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{ const el=b.closest(".dsc"); el.querySelectorAll("input[data-day]").forEach(x=>x.checked=b.dataset.pre==="all"||+x.dataset.day<=5); });
+    bg.querySelectorAll(".dsc input[type=radio]").forEach(r=>r.onchange=()=>{ const el=r.closest(".dsc"); el.querySelectorAll("input[data-to]").forEach(x=>x.disabled=r.value==="all"&&r.checked); });
+    bg.querySelectorAll("[data-test]").forEach(b=>b.onclick=async()=>{ dlvRead(); const bad=dlvCheck(); if(bad.length){ msg(bad[0],false); return; }
+      try{ msg("Saving…"); await dlvSave(); await dlvTest(b.dataset.test); msg("Saved. Test started — it arrives in about 3–5 minutes.",true); }catch(e){ msg(e.message,false); } });
+    $("#dlvSave").onclick=async()=>{ dlvRead(); const bad=dlvCheck(); if(bad.length){ msg(bad[0],false); return; }
+      if(!ghTok()){ msg("Add the GitHub token first (step 1).",false); return; }
+      try{ msg("Saving…"); await dlvSave(); msg("Saved. Deliveries run on GitHub — your computer can be off.",true); }catch(e){ msg(e.message,false); } };
+  };
+  bg.innerHTML=`<div id="dlvBox"><div class="mut">Loading…</div></div>`;
+  await dlvLoadState();
+  if(ghTok()){ try{ await dlvLoad(); }catch(e){ DLV.cfg=DLV.cfg||dlvDefault(); draw(); msg(e.message,false); return; } } else DLV.cfg=DLV.cfg||dlvDefault();
+  draw(); if(!ghTok()) msg("Step 1: add a GitHub token so the portal can save your schedule.");
+}
+// used by the scheduled sender (headless browser on GitHub): build the snapshot and return the PDF + a short summary
+window.feReady = () => !!(S.data && S.vault && S.pw);
+window.feSnapshotExport = async () => {
+  await Promise.all([pollLive(true),loadMkt(),loadNews()].map(p=>Promise.resolve(p).catch(()=>{})));
+  await openSnapshot(); await new Promise(r=>setTimeout(r,1500));
+  const pdf=await snapPdfBuild(), col=k=>{ const c=[...document.querySelectorAll(".rep .narr .nc")][k]; return c?c.innerText.replace(/\s+\n/g,"\n").trim().split("\n").slice(1).join("\n").trim():""; };
+  const at=S.data.priceAsOf||"", today=pktNow().toISOString().slice(0,10);
+  return {pdf:pdf.output("datauristring"), name:snapFileName(), title:snapPhase().t, happened:col(0), now:col(1), next:col(2), traded:at.slice(0,10)===today, asOf:at};
+};
+document.addEventListener("click", e=>{ if(e.target.closest("#snapSend")) openDelivery(); });
 function closeSnapshot(){ $("#snapBg")?.remove(); }
 // printing: lay the report out at 860px and shrink it so it fits one A4 page (8 mm margins ≈ 733 × 1060 px)
 window.addEventListener("beforeprint", ()=>{ const r=$("#snapBg .rep"); if(!r) return; r.style.width="860px"; r.style.maxWidth="none"; r.style.zoom=""; const h=r.scrollHeight; r.style.zoom=String(Math.min(733/860, 1050/h)); });
