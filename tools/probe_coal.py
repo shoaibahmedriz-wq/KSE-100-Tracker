@@ -1,20 +1,13 @@
-"""One-off: ICE public delayed data for Richards Bay (market-data product 519)."""
-import requests, re, json
-s = requests.Session(); s.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", "Accept": "application/json, text/plain, */*", "Referer": "https://www.ice.com/products/241/API4-Richards-Bay-Coal-Futures/data"})
-for u in ["https://www.ice.com/marketdata/api/productguide/charting/contract-data?productId=519&hubId=",
-          "https://www.ice.com/marketdata/api/productguide/charting/contract-data?productId=519",
-          "https://www.ice.com/marketdata/api/productguide/charting/hub-data?productId=519",
-          "https://www.ice.com/api/sites/ice/proxy/marketdata/api/productguide/charting/contract-data?productId=519&hubId="]:
+"""One-off: ICE public End of Day report page for Richards Bay."""
+import requests, re
+s = requests.Session(); s.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"})
+for u in ["https://www.ice.com/report/10", "https://www.ice.com/marketdata/reports/10",
+          "https://www.ice.com/products/241/API4-Richards-Bay-Coal-Futures/data?marketId=&span=1"]:
     try:
-        r = s.get(u, timeout=30); print("URL", u, r.status_code, r.text[:700].replace("\n"," "))
-        if r.ok and r.text.strip().startswith("["):
-            d = r.json()
-            if d and isinstance(d, list):
-                hub = d[0].get("hubId") or d[0].get("hub_id"); mid = d[0].get("marketId")
-                print("FIRST", json.dumps(d[0])[:400])
-                if mid:
-                    for u2 in [f"https://www.ice.com/marketdata/api/productguide/charting/data/historical?marketId={mid}&historicalSpan=1",
-                               f"https://www.ice.com/marketdata/api/productguide/charting/data/current-day?marketId={mid}"]:
-                        r2 = s.get(u2, timeout=30); print("URL2", u2, r2.status_code, r2.text[:500])
+        r = s.get(u, timeout=30); t = r.text
+        print("URL", u, r.status_code, len(t))
+        for k in ["settle", "Settle", "exchangeCode", "productId", "reportId", "api/", "Richards", "selectedDate", "criteria", ".csv", "download"]:
+            for m in list(re.finditer(re.escape(k), t))[:3]:
+                print("HIT", k, "|", t[max(0,m.start()-150):m.start()+200].replace("\n"," "))
     except Exception as e:
         print("URL", u, "ERR", e)
