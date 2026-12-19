@@ -638,11 +638,11 @@ def fix_split_numbers(text):
         line = re.sub(r"(\d),\s+(\d{3})\b(?!,?\d)", lambda m: m.group(0) if False else m.group(1) + "," + m.group(2), line) \
             if re.search(r"\d, +\d{3},\d{3}", line) else line
         while True:
-            toks = list(re.finditer(r"(?<![\d,.])\d{1,2}(?![\d,.])|\d{1,3}(?:,\d{3})+(?:\.\d+)?", line))
+            toks = list(re.finditer(r"(?<![\d,.])\d+\.\d+(?![\d,])|(?<![\d,.])\d{1,2}(?![\d,.])|\d{1,3}(?:,\d{3})+(?:\.\d+)?", line))
             done = True
             for i in range(1, len(toks)):
                 a, b = toks[i - 1], toks[i]
-                if "," in a.group(0) or "," not in b.group(0) or line[a.end():b.start()] != " ":
+                if "," in a.group(0) or "." in a.group(0) or "," not in b.group(0) or line[a.end():b.start()] != " ":
                     continue
                 lead = b.group(0).split(",")[0]
                 first = i - 1 == 0
