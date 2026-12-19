@@ -774,6 +774,15 @@ def parse_statement(section_text, unit_factor, fallback_layout="cum_only"):
             if len(nums) < 2:
                 continue
             found[name] = nums
+    rv = found.get("Revenue") or found.get("Gross profit")
+    if not (rv and len(rv) >= 4 and min(rv[:4]) > 0):     # insurers and others with no revenue line: profit, if positive
+        rv = next((found[k] for k in ("PBT", "PAT") if k in found and len(found[k]) >= 4 and min(found[k][:4]) > 0), None)
+    if rv and len(rv) >= 4 and min(rv[:4]) > 0 and layout in ("q_first", "cum_first", "cum_only"):
+        a_, c_ = rv[0], rv[2]                         # first and third columns: this year's two periods
+        if layout == "q_first" and a_ > c_ * 1.15:
+            layout = "cum_first"
+        elif layout in ("cum_first", "cum_only") and c_ > a_ * 1.15:
+            layout = "q_first"
     out = {}
     for name, nums in found.items():
         f = 1.0 if name == "EPS" or unit_factor is None else unit_factor
@@ -806,7 +815,18 @@ def best_statements(text, global_unit, doc_layout="cum_only"):
         elif CONS_WORD.search(pre):
             basis = "Consolidated"
         else:
-            basis = "Unconsolidated"     # standalone company / unlabelled heading
+            # heading without the word on its own line: the title is often on the line above, or on a section cover
+            # page ("Consolidated condensed interim financial statements") before the group statements
+            back = text[max(0, m.start() - 6000): m.start()]
+            near = back[-300:]
+            if UNCONS_WORD.search(near):
+                basis = "Unconsolidated"
+            elif CONS_WORD.search(near):
+                basis = "Consolidated"
+            else:
+                lu = max((x.end() for x in UNCONS_WORD.finditer(back)), default=-1)
+                lc = max((x.end() for x in CONS_WORD.finditer(back)), default=-1)
+                basis = "Consolidated" if whole_cons and lc > lu and lc >= 0 else "Unconsolidated"
         nxt = ANY_STMT_RE.search(text, m.end() + 1)
         end = min(m.start() + 7000, nxt.start() if nxt else len(text))
         chunk = text[m.start(): end]
@@ -1131,6 +1151,9 @@ def current_dividend(text):
     return None
 
 
+STM_VERSION = 2    # 2: group headings found from the line above / section cover; column order checked against size
+
+
 def parse_report_pdf(data: bytes):
     """Quarterly / annual report: text PDF with directors' review and both statements."""
     pages = pdf_pages(data, max_pages=MAX_REPORT_PAGES)
@@ -1161,6 +1184,7 @@ def parse_report_pdf(data: bytes):
     if not p["explain"] and 'otext' in locals():
         p["explain"] = profit_explanations(otext)
     p["diag"] = {"pages": len(pages), "chars": len(text), "has_director_word": bool(re.search(r"director", text, re.I))}
+    p["stm_v"] = STM_VERSION
     return p
 
 
@@ -2039,6 +2063,8 @@ def process_company(http, c, st, full=False, index_eod=None):
         import dividends
         if h.get("div_v", 0) < dividends.VERSION and h.get("attempts", 1) < 9:   # dividend reader improved: read again
             return True
+        if h.get("type") == "report" and h.get("stm_v", 1) < STM_VERSION and h.get("attempts", 1) < 12:
+            return True                                # statement reader improved (group figures): read again
         if h.get("attempts", 1) >= 3:
             return False
         if _n_items(h) < 2:

@@ -910,6 +910,17 @@ def write_site_data(state, out_dir: Path):
             unc, con = None, None          # PDF layout not read reliably: never show doubtful figures
         if con and unc and con.get("pat") and unc.get("pat") and not (0.02 < abs(con["pat"] / unc["pat"]) < 50):
             con = None                     # consolidated figures implausible against standalone
+        if con and unc and con.get("rev") and unc.get("rev") and con.get("figures") == unc.get("figures") and not (0.8 <= con["rev"] / unc["rev"] <= 30):
+            con = None                     # group revenue below the company's own: read from the wrong table
+        if con is None or con.get("pat") is None:                    # group figures for the same period from another document (report after the results notice)
+            for p_ in sorted(hist.values(), key=lambda x: x.get("date") or "", reverse=True):
+                if p_ is res or p_.get("period_end") != res.get("period_end") or not (p_.get("statements") or {}).get("Consolidated"):
+                    continue
+                s2, ck2 = calibrate(p_.get("statements", {}), st.get("series") or [])
+                c2, u2 = _basis_summary(s2, "Consolidated"), _basis_summary(s2, "Unconsolidated")
+                if c2 and c2.get("pat") is not None and ck2 != "mismatch" and not (u2 and u2.get("pat") and c2.get("pat") and not (0.02 < abs(c2["pat"] / u2["pat"]) < 50)):
+                    con = c2               # a complete group statement replaces a partly read one
+                    break
         if unc is None and g.get("pat"):
             # PDF unreadable: fall back to PSX's own standalone quarter (always available)
             gs, gp, ge = g.get("sales") or {}, g.get("pat") or {}, g.get("eps") or {}
