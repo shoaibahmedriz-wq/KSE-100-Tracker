@@ -1682,7 +1682,7 @@ def live_loop(max_minutes=340, every=30):
             log.info("News/markets update failed: %s", e)
 
     side, side_at = None, 0.0
-    last_all = []
+    last_all, last_idx, cycle = [], None, 0
     http = Http()
     start, n_ok = time.time(), 0
     while time.time() - start < max_minutes * 60:
@@ -1702,17 +1702,19 @@ def live_loop(max_minutes=340, every=30):
             time.sleep(20)
             continue
         kse_syms = {c["symbol"] for c in cons}
-        allrows = []
-        try:                                           # every other listed share, in one page
-            allrows = [r for r in get_allshare(http) if r["symbol"] not in kse_syms]
-            last_all = allrows
-        except Exception as e:
-            allrows = last_all
-            log.info("All Share page not read (%s)", e)
-        try:
-            idx_list = index_overview(http)
-        except Exception:
-            idx_list = None
+        cycle += 1
+        allrows = last_all
+        if cycle % 2 == 1 or not last_all:             # every other listed share, in one page, once a minute
+            try:
+                allrows = last_all = [r for r in get_allshare(http) if r["symbol"] not in kse_syms]
+            except Exception as e:
+                log.info("All Share page not read (%s)", e)
+        if cycle % 4 == 1 or not last_idx:             # all index levels, every two minutes
+            try:
+                last_idx = index_overview(http)
+            except Exception:
+                pass
+        idx_list = last_idx
         lv = next((c.get("_index") for c in cons if c.get("_index")), None) or {}
         data = record_snapshot(cons + allrows) or load_intraday()
         today = (data or {}).get(now.date().isoformat())
@@ -2188,6 +2190,7 @@ def main(argv=None):
         todo = [c for c in uni if not only or c["symbol"] in only]
         global REPORT_DEADLINE
         REPORT_DEADLINE = time.time() + float(os.environ.get("NEW_REPORTS_MINUTES", "70")) * 60
+        net_fail = 0
         run_end = time.time() + float(os.environ.get("RUN_MINUTES", "200")) * 60 - (time.time() - RUN_T0)
         for n, c in enumerate(todo, 1):
             sym = c["symbol"]
@@ -2197,9 +2200,9 @@ def main(argv=None):
             st = state["companies"].setdefault(sym, {})
             if not c.get("kse") and not a.full and not only and st.get("updated") and not st.get("error"):
                 try:
-                    if (dt.datetime.now() - dt.datetime.fromisoformat(st["updated"])).total_seconds() < 3 * 3600:
+                    if (dt.datetime.now() - dt.datetime.fromisoformat(st["updated"])).total_seconds() < 6 * 3600:
                         st["kse"], st["idx"], st["flag"] = False, c.get("idx") or [], c.get("flag")
-                        continue                     # shares outside KSE-100: their dps page is re-read every 3 hours
+                        continue                     # shares outside KSE-100: their dps page is re-read every 6 hours
                 except ValueError:
                     pass
             try:
@@ -2207,10 +2210,19 @@ def main(argv=None):
                 run["ok"] += 1
                 log.info("[%d/%d] %s ok", n, len(todo), sym)
             except Exception as e:
-                st["error"] = str(e)[:300]
                 run["failed"].append(sym)
                 log.warning("[%d/%d] %s failed: %s", n, len(todo), sym, e)
                 log.debug(traceback.format_exc())
+                if re.search(r"Connection aborted|RemoteDisconnected|timed out|Max retries|ConnectionError|HTTP 5\d\d|HTTP 429|HTTP 403", str(e)):
+                    net_fail += 1                    # PSX not answering: keep the company's saved data and status as they were
+                    if net_fail >= 8:
+                        log.warning("PSX stopped answering (%d companies in a row) - stopping; saved data kept, next run continues", net_fail)
+                        break
+                    time.sleep(5 * net_fail)
+                else:
+                    st["error"] = str(e)[:300]
+            else:
+                net_fail = 0
             if n % 10 == 0:
                 save_state(state)
         if todo and len(run["failed"]) > 0.8 * len(todo) and not reachable(http):

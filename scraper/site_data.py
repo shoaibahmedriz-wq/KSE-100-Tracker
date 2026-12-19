@@ -957,7 +957,7 @@ def write_site_data(state, out_dir: Path):
             report_period = f"No recent report: latest PSX figures are for {latest['months']}"
         else:
             report_period = None
-        if st.get("error"):
+        if st.get("error") and not re.search(r"Connection aborted|RemoteDisconnected|timed out|Max retries|ConnectionError", st["error"]):
             status = "Could not fetch from PSX on last run"
         elif res:
             status = res.get("status")
