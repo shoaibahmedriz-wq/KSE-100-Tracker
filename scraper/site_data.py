@@ -898,7 +898,13 @@ def write_site_data(state, out_dir: Path):
         hist = st.get("history", {})
         res = hist.get(st.get("latest_result_url") or "", {})
         g = st.get("grid") or {}
-        stm, check = calibrate(res.get("statements", {}), st.get("series") or [])
+        stm0 = dict(res.get("statements") or {})
+        gp0 = ((g.get("pat") or {}).get("cur"))
+        pq = lambda b: ((stm0.get(b) or {}).get("PAT") or {}).get("cur_q")
+        if gp0 and pq("Consolidated") and pq("Unconsolidated") and abs(pq("Consolidated") / gp0 - 1) < 0.005 \
+                and abs(pq("Unconsolidated") / gp0 - 1) > 0.02:
+            stm0["Unconsolidated"], stm0["Consolidated"] = stm0["Consolidated"], stm0["Unconsolidated"]   # labels swapped: PSX's company profit is in the other table
+        stm, check = calibrate(stm0, st.get("series") or [])
         res = dict(res, statements=stm)
         unc, con = _basis_summary(stm, "Unconsolidated"), _basis_summary(stm, "Consolidated")
         stm, moved = relabel_group(stm, check, st)

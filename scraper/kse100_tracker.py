@@ -2244,7 +2244,9 @@ def main(argv=None):
                 log.info("Run time limit reached at %d of %d companies - the rest continue next run", n - 1, len(todo))
                 break
             st = state["companies"].setdefault(sym, {})
-            if not c.get("kse") and not a.full and not only and st.get("updated") and not st.get("error") and st.get("history"):
+            stale_read = any(h.get("type") == "report" and h.get("stm_v", 1) < STM_VERSION for h in (st.get("history") or {}).values()
+                             if h is (st.get("history") or {}).get(st.get("latest_report_url") or st.get("latest_result_url") or ""))
+            if not c.get("kse") and not a.full and not only and st.get("updated") and not st.get("error") and st.get("history") and not stale_read:
                 try:
                     if (dt.datetime.now() - dt.datetime.fromisoformat(st["updated"])).total_seconds() < 6 * 3600:
                         st["kse"], st["idx"], st["flag"] = False, c.get("idx") or [], c.get("flag")
