@@ -1976,6 +1976,7 @@ def _n_items(p):
     return sum(len(v) for v in (p.get("statements") or {}).values())
 
 
+RUN_T0 = time.time()
 REPORT_DEADLINE = None      # reports of shares outside the KSE-100 are read until this time each run (spreads the first load)
 
 
@@ -2187,8 +2188,12 @@ def main(argv=None):
         todo = [c for c in uni if not only or c["symbol"] in only]
         global REPORT_DEADLINE
         REPORT_DEADLINE = time.time() + float(os.environ.get("NEW_REPORTS_MINUTES", "70")) * 60
+        run_end = time.time() + float(os.environ.get("RUN_MINUTES", "200")) * 60 - (time.time() - RUN_T0)
         for n, c in enumerate(todo, 1):
             sym = c["symbol"]
+            if time.time() > run_end:                    # finish in good time: the rest continues next run
+                log.info("Run time limit reached at %d of %d companies - the rest continue next run", n - 1, len(todo))
+                break
             st = state["companies"].setdefault(sym, {})
             if not c.get("kse") and not a.full and not only and st.get("updated") and not st.get("error"):
                 try:
