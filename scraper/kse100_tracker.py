@@ -673,6 +673,7 @@ def ocr_text(data: bytes, max_pages=4):
 STMT_HEAD = (r"(statement\s+of\s+profit\s+(or|and)\s+loss|profit\s+(and|or)\s+loss\s+account|"
              r"income\s+statement|statement\s+of\s+income|financial\s+results)")
 HEAD_RE = re.compile(r"(?P<pre>[^\n]{0,90})" + STMT_HEAD, re.I)
+TITLE_BASIS = re.compile(r"^\W*(un-?\s?)?consolidated\b[^.:;]{0,80}\b(financial\s+(statements|information)|statement\s+of|balance\s+sheet|profit\s+(and|or)\s+loss)", re.I)
 CONS_WORD = re.compile(r"(?<![Uu]n)(?<![Uu]n-)(?<![Uu]n )\bconsolidated\b", re.I)
 ANY_STMT_RE = re.compile(r"statement\s+of\s+(profit|financial\s+position|comprehensive|other\s+comprehensive|changes\s+in\s+equity|cash\s+flows?)|"
                          r"profit\s+(and|or)\s+loss\s+account|balance\s+sheet", re.I)
@@ -817,16 +818,18 @@ def best_statements(text, global_unit, doc_layout="cum_only"):
         else:
             # heading without the word on its own line: the title is often on the line above, or on a section cover
             # page ("Consolidated condensed interim financial statements") before the group statements
-            back = text[max(0, m.start() - 6000): m.start()]
+            back = text[max(0, m.start() - 15000): m.start()]
             near = back[-300:]
             if UNCONS_WORD.search(near):
                 basis = "Unconsolidated"
             elif CONS_WORD.search(near):
                 basis = "Consolidated"
             else:
-                lu = max((x.end() for x in UNCONS_WORD.finditer(back)), default=-1)
-                lc = max((x.end() for x in CONS_WORD.finditer(back)), default=-1)
-                basis = "Consolidated" if whole_cons and lc > lu and lc >= 0 else "Unconsolidated"
+                # the last short title line naming a basis (a section cover or the previous statement's title),
+                # never a word inside a sentence or a note
+                titles = [ln for ln in back.splitlines() if len(ln.strip()) < 110 and TITLE_BASIS.search(ln)]
+                last = titles[-1] if titles else ""
+                basis = "Consolidated" if whole_cons and last and not UNCONS_WORD.search(last) and CONS_WORD.search(last) else "Unconsolidated"
         nxt = ANY_STMT_RE.search(text, m.end() + 1)
         end = min(m.start() + 7000, nxt.start() if nxt else len(text))
         chunk = text[m.start(): end]
@@ -1151,7 +1154,7 @@ def current_dividend(text):
     return None
 
 
-STM_VERSION = 2    # 2: group headings found from the line above / section cover; column order checked against size
+STM_VERSION = 3    # 3: group headings from section title lines (2: line above), column order checked against size
 
 
 def parse_report_pdf(data: bytes):

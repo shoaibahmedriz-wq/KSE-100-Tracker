@@ -907,11 +907,25 @@ def write_site_data(state, out_dir: Path):
             con, unc = _basis_summary(stm, "Consolidated"), None
             con["relabelled"] = True
         if check == "mismatch" and g.get("pat") and not (con or {}).get("relabelled"):
-            unc, con = None, None          # PDF layout not read reliably: never show doubtful figures
+            gs = (g.get("sales") or {}).get("cur")
+            lines_up = bool(unc and unc.get("rev") and gs and unc.get("figures") == "Quarter" and abs(unc["rev"] / gs - 1) < 0.03)
+            unc = None                     # PSX's own figures are shown for the company
+            if not lines_up:
+                con = None                 # PDF layout not read reliably: never show doubtful group figures
+            # (when the company's revenue in the PDF matches PSX's, the statement was read in the right columns,
+            #  so its group figures are kept even though profit differs from PSX's)
+        ref_k = "pat" if con and unc and con.get("pat") and unc.get("pat") else "rev"
+        if con and unc and con.get(ref_k) and unc.get(ref_k) and abs(con[ref_k] / unc[ref_k]) > 300:
+            for f_ in (1e-3, 1e-6):        # group statement printed in rupees while the company's is in thousands
+                if 0.3 <= abs(con[ref_k] * f_ / unc[ref_k]) <= 30:
+                    con = {k: (v * f_ if k in ("rev", "revLY", "pat", "patLY") and isinstance(v, (int, float)) else v) for k, v in con.items()}
+                    break
         if con and unc and con.get("pat") and unc.get("pat") and not (0.02 < abs(con["pat"] / unc["pat"]) < 50):
             con = None                     # consolidated figures implausible against standalone
-        if con and unc and con.get("rev") and unc.get("rev") and con.get("figures") == unc.get("figures") and not (0.8 <= con["rev"] / unc["rev"] <= 30):
-            con = None                     # group revenue below the company's own: read from the wrong table
+        if con and unc and con.get("rev") and unc.get("rev") and con.get("figures") == unc.get("figures") and not (0.9 <= con["rev"] / unc["rev"] <= 30):
+            con = dict(con, rev=None, revLY=None, revYoY=None)   # group revenue below the company's own: a different line was read
+            if con.get("pat") is None:
+                con = None
         if con is None or con.get("pat") is None:                    # group figures for the same period from another document (report after the results notice)
             for p_ in sorted(hist.values(), key=lambda x: x.get("date") or "", reverse=True):
                 if p_ is res or p_.get("period_end") != res.get("period_end") or not (p_.get("statements") or {}).get("Consolidated"):
