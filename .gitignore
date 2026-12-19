@@ -4,3 +4,10 @@ __pycache__/
 .intraday/
 .livebranch/
 .newsbranch/
+
+# collected data lives on the store branch
+data/state.json
+data/market.enc
+data/prices.enc
+data/prices_archive.enc
+docs/data/
