@@ -22,6 +22,10 @@ jobs:
             scraper
             docs/data/summary.json
           sparse-checkout-cone-mode: false
+      - name: Portal summary (from the store branch)
+        run: |
+          mkdir -p docs/data
+          git fetch -q --depth 1 origin store 2>/dev/null && git show FETCH_HEAD:docs/data/summary.json > docs/data/summary.json || echo "store not found - using main's copy"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

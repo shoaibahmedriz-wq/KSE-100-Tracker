@@ -59,6 +59,14 @@ jobs:
           if [ "${{ steps.mode.outputs.mode }}" = "full" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr; fi
           pip install -q -r requirements.txt
 
+      # Data lives on the 'store' branch, replaced on every run (no history), so the repository does not grow
+      # with every update. The first run after the move falls back to the copy still in main.
+      - name: Load saved data
+        run: |
+          if git fetch -q --depth 1 origin store 2>/dev/null; then
+            git checkout -q FETCH_HEAD -- data docs/data && git reset -q && echo "Loaded data from the store branch"
+          else echo "No store branch yet - using the data in main"; fi
+
       - name: Today's price snapshots so far
         if: steps.mode.outputs.mode != 'page'
         uses: actions/cache/restore@v4
@@ -97,21 +105,19 @@ jobs:
           path: .intraday
           key: intraday-${{ github.run_id }}
 
-      - name: Save data to the repository
+      - name: Save data (store branch, replaced each run)
         if: (steps.scrape.outcome == 'success' || steps.rebuild.outcome == 'success')
         continue-on-error: true      # the website is still published even if saving fails
+        env:
+          TOKEN: ${{ github.token }}
         run: |
-          git config user.name "kse100-bot"
-          git config user.email "kse100-bot@users.noreply.github.com"
-          mkdir -p docs/data data
-          git add -A data docs
-          git diff --cached --quiet && exit 0
-          git commit -q -m "Data update $(date +'%Y-%m-%d %H:%M')"
-          git pull --rebase -X theirs origin main || { git rebase --abort; git pull --no-rebase -X ours origin main; }
-          git push origin HEAD:main
-
-      - name: Use the newest data before publishing
-        run: git pull -q --ff-only origin main || true
+          rm -rf /tmp/store && mkdir -p /tmp/store/data /tmp/store/docs
+          for f in state.json market.enc prices.enc prices_archive.enc; do [ -f data/$f ] && cp data/$f /tmp/store/data/; done
+          cp -r docs/data /tmp/store/docs/
+          cd /tmp/store && git init -q -b store && git add -A
+          git -c user.name=kse100-bot -c user.email=kse100-bot@users.noreply.github.com commit -qm "Data $(date +'%Y-%m-%d %H:%M')"
+          for i in 1 2 3; do git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/store && break; sleep 10; done
+          du -sh /tmp/store
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

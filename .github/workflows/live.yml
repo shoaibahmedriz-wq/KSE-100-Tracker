@@ -34,6 +34,11 @@ jobs:
         if: steps.open.outputs.go == 'yes'
         with:
           fetch-depth: 1
+      - name: Portal summary (from the store branch)
+        if: steps.open.outputs.go == 'yes'
+        run: |
+          mkdir -p docs/data
+          git fetch -q --depth 1 origin store 2>/dev/null && git show FETCH_HEAD:docs/data/summary.json > docs/data/summary.json || echo "store not found - using main's copy"
       - uses: actions/setup-python@v6
         if: steps.open.outputs.go == 'yes'
         with:
