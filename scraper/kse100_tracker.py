@@ -721,7 +721,7 @@ ANY_STMT_RE = re.compile(r"statement\s+of\s+(profit|financial\s+position|compreh
 UNCONS_WORD = re.compile(r"un-?\s?consolidated|stand-?\s?alone", re.I)
 
 LINE_ITEMS = [
-    ("Revenue", re.compile(r"^\s*((net|gross)\s+)?(sales|revenue|turnover)\b|revenue\s+from\s+contracts?|"
+    ("Revenue", re.compile(r"^\s*((net|gross)\s+)?(sales|revenue|turnover)\b(?!\s+reserve)|revenue\s+from\s+contracts?|"
                            r"^\s*mark-?up\s*/\s*return\s*/\s*interest\s+earned|^\s*net\s+premium|"
                            r"^\s*net\s+interest\s+income|^\s*total\s+(income|revenue)\b", re.I)),
     ("Gross profit", re.compile(r"^\s*gross\s+(profit|\(loss\)|loss)", re.I)),
@@ -763,24 +763,30 @@ MONTHS = "january|february|march|april|may|june|july|august|september|october|no
 
 
 def detect_period(text):
-    t = text.lower()
-    m = re.search(r"(quarter|three\s+months?|half\s+year|six\s+months?|nine\s+months?|year)\s+(period\s+)?"
-                  r"ended\s*[-–:]?\s*(on\s+)?((?:" + MONTHS + r")\s+\d{1,2}(?:st|nd|rd|th)?,?\s*\d{4}|\d{1,2}(?:st|nd|rd|th)?\s+(?:"
-                  + MONTHS + r"),?\s*\d{4}|\d{4}-\d{2}-\d{2})", t)
-    if not m:
+    """Kind and end date of the period a document covers. Reports also mention earlier periods
+    ('year ended June 30, 2025'), so the latest date near the front wins; a bare 'period ended' takes
+    its kind from another mention of the same date."""
+    t = text[:20000].lower()
+    rx = re.compile(r"(quarter|three\s+months?|half\s+year|six\s+months?|nine\s+months?|year|period)\s+(period\s+)?"
+                    r"ended\s*[-–:]?\s*(on\s+)?((?:" + MONTHS + r")\s+\d{1,2}(?:st|nd|rd|th)?,?\s*\d{4}|\d{1,2}(?:st|nd|rd|th)?\s+(?:"
+                    + MONTHS + r"),?\s*\d{4}|\d{4}-\d{2}-\d{2})")
+    found = []
+    for m in rx.finditer(t):
+        kind = re.sub(r"\s+", " ", m.group(1)).replace("months", "month")
+        kind = {"three month": "quarter", "six month": "half year", "nine month": "nine months"}.get(kind, kind)
+        raw = re.sub(r"(\d)(st|nd|rd|th)", r"\1", m.group(4)).replace(",", " ")
+        raw = re.sub(r"\s+", " ", raw).strip()
+        for fmt in ("%Y-%m-%d", "%B %d %Y", "%d %B %Y"):
+            try:
+                found.append((dt.datetime.strptime(raw.title() if fmt != "%Y-%m-%d" else raw, fmt).date(), kind))
+                break
+            except ValueError:
+                pass
+    if not found:
         return None, None
-    kind = re.sub(r"\s+", " ", m.group(1)).replace("months", "month")
-    kind = {"three month": "quarter", "six month": "half year", "nine month": "nine months"}.get(kind, kind)
-    raw = re.sub(r"(\d)(st|nd|rd|th)", r"\1", m.group(4)).replace(",", " ")
-    raw = re.sub(r"\s+", " ", raw).strip()
-    end = None
-    for fmt in ("%Y-%m-%d", "%B %d %Y", "%d %B %Y"):
-        try:
-            end = dt.datetime.strptime(raw.title() if fmt != "%Y-%m-%d" else raw, fmt).date()
-            break
-        except ValueError:
-            pass
-    return kind, end
+    end = max(d for d, _ in found)
+    kinds = [k for d, k in found if d == end and k != "period"]
+    return (kinds[0] if kinds else None), end
 
 
 def column_layout(section_text):
@@ -1212,7 +1218,7 @@ def current_dividend(text):
     return None
 
 
-STM_VERSION = 4    # 4: figures split by stray spaces rejoined, side-by-side pages, OCR of scanned statement pages; 3: 3: group headings from section title lines (2: line above), column order checked against size
+STM_VERSION = 5    # 5: latest period date wins, "revenue reserve" is not revenue; 4: figures split by stray spaces rejoined, side-by-side pages, OCR of scanned statement pages; 3: 3: group headings from section title lines (2: line above), column order checked against size
 
 
 def parse_report_pdf(data: bytes):

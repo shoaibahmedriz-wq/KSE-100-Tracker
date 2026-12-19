@@ -904,6 +904,13 @@ def write_site_data(state, out_dir: Path):
         if gp0 and pq("Consolidated") and pq("Unconsolidated") and abs(pq("Consolidated") / gp0 - 1) < 0.005 \
                 and abs(pq("Unconsolidated") / gp0 - 1) > 0.02:
             stm0["Unconsolidated"], stm0["Consolidated"] = stm0["Consolidated"], stm0["Unconsolidated"]   # labels swapped: PSX's company profit is in the other table
+        gs0 = ((g.get("sales") or {}).get("cur"))
+        ur0 = ((stm0.get("Unconsolidated") or {}).get("Revenue") or {})
+        if gs0 and ur0.get("cur_q") is None and ur0.get("cur_cum") and abs(ur0["cur_cum"] / gs0 - 1) < 0.03:
+            # a single pair of columns that is in fact the quarter (its revenue is PSX's quarterly sales)
+            stm0 = {b: {n: (dict(r, cur_q=r.get("cur_cum"), prev_q=r.get("prev_cum"), cur_cum=None, prev_cum=None)
+                            if isinstance(r, dict) and r.get("cur_q") is None else r) for n, r in (v or {}).items()}
+                    for b, v in stm0.items()}
         stm, check = calibrate(stm0, st.get("series") or [])
         res = dict(res, statements=stm)
         unc, con = _basis_summary(stm, "Unconsolidated"), _basis_summary(stm, "Consolidated")
