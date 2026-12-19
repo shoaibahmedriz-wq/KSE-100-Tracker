@@ -629,26 +629,25 @@ def pdf_pages(data: bytes, max_pages=None):
 SPLIT_SIGN_RE = re.compile(r"\d +,\d{3}\b|(?<![\d,.])\d{1,2} +0?\d{1,2},\d{3}\b")
 
 
-def fix_split_numbers(text):
+def fix_split_numbers(text, ref=None):
     """Rejoin figures the text layer broke apart with stray spaces ('1 ,640,045', '5 62,652,227',
-    '6 01,288,873'). A lone digit before a figure is joined only when it is not the line's first number
-    (that one is usually a note reference) and the joined figure still has a valid first group."""
+    '6 01,288,873'). A lone digit is joined to the next figure only when the joined figure appears in
+    `ref` (the same page read by pdfium, which keeps figures whole) or its first group starts with 0."""
+    ref_set = set(re.findall(r"\d{1,3}(?:,\d{3})+", ref)) if ref else set()
     out = []
     for line in text.split("\n"):
         line = re.sub(r"(\d) +(?=,\d{3}\b)", r"\1", line)
-        line = re.sub(r"(\d),\s+(\d{3})\b(?!,?\d)", lambda m: m.group(0) if False else m.group(1) + "," + m.group(2), line) \
-            if re.search(r"\d, +\d{3},\d{3}", line) else line
         while True:
-            toks = list(re.finditer(r"(?<![\d,.])\d+\.\d+(?![\d,])|(?<![\d,.])\d{1,2}(?![\d,.])|\d{1,3}(?:,\d{3})+(?:\.\d+)?", line))
+            toks = list(re.finditer(r"(?<![\d,.])\d+\.\d+(?![\d,])|(?<![\d,.])\d{1,2}(?![\d,.])|\d{1,3}(?:,\d{3})+", line))
             done = True
             for i in range(1, len(toks)):
-                a, b = toks[i - 1], toks[i]
-                if "," in a.group(0) or "." in a.group(0) or "," not in b.group(0) or line[a.end():b.start()] != " ":
+                x, y = toks[i - 1], toks[i]
+                if "," in x.group(0) or "." in x.group(0) or "," not in y.group(0) or line[x.end():y.start()] != " ":
                     continue
-                lead = b.group(0).split(",")[0]
-                first = i - 1 == 0
-                if len(a.group(0)) + len(lead) <= 3 and (not first or lead.startswith("0")):
-                    line = line[:a.end()] + line[b.start():]
+                lead = y.group(0).split(",")[0]
+                joined = x.group(0) + y.group(0)
+                if len(x.group(0)) + len(lead) <= 3 and (lead.startswith("0") or (joined in ref_set and y.group(0) not in ref_set)):
+                    line = line[:x.end()] + line[y.start():]
                     done = False
                     break
             if done:
@@ -678,7 +677,7 @@ def refine_statement_pages(data: bytes, pages, limit=12):
                     if pg.width > pg.height * 1.15 and len(ANY_STMT_RE.findall(t)) >= 2:
                         halves = [pg.crop((0, 0, pg.width / 2, pg.height)), pg.crop((pg.width / 2, 0, pg.width, pg.height))]
                         t = "\n".join((h.extract_text(x_tolerance=1.5, y_tolerance=3) or "") for h in halves)
-                    t = fix_split_numbers(t)
+                    t = fix_split_numbers(t, pages[i])
                     if len(t) > 100:
                         pages[i] = t
                 except Exception:
@@ -909,11 +908,11 @@ DIV_RE = re.compile(r"((final|interim|first|second|third)?\s*(interim\s+)?cash\s
 BONUS_RE = re.compile(r"(bonus\s+shares?[^.\n]{0,120}?\d+(\.\d+)?\s*%|\d+(\.\d+)?\s*%[^.\n]{0,40}bonus)", re.I)
 
 
-def parse_financial_text(text):
+def parse_financial_text(text, default_unit=None):
     if len(text.strip()) < 200:
         return {"status": "No text in PDF (scanned)", "statements": {}}
     kind, end = detect_period(text)
-    unit = detect_unit_factor(text)
+    unit = detect_unit_factor(text) or default_unit
     doc_layout = column_layout(text[:3000]) or ("quarter_only" if kind == "quarter" else "cum_only")
     best = best_statements(text, unit, doc_layout)
     stmts = {k: v[1] for k, v in best.items()}
@@ -1230,7 +1229,7 @@ def parse_report_pdf(data: bytes):
         ocr_pages = ocr_report_pages(data, pages)
         if ocr_pages:
             otext = "\n".join(ocr_pages)
-            op = parse_financial_text(otext)
+            op = parse_financial_text(otext, default_unit=detect_unit_factor(text))
             better = (len(op.get("statements") or {}), _n_items(op)) > (len(p.get("statements") or {}), _n_items(p))
             if better:
                 op["status"] += " (read by OCR)"
@@ -1266,7 +1265,7 @@ def ocr_report_pages(data: bytes, pages, max_ocr=80):
     try:
         doc = pdfium.PdfDocument(data)
         for i in idx:
-            img = doc[i].render(scale=250 / 72).to_pil().convert("L")
+            img = doc[i].render(scale=200 / 72).to_pil().convert("L")
             out[i] = pytesseract.image_to_string(img, config="--psm 6")
             if img.width > img.height * 1.15 and len(ANY_STMT_RE.findall(out[i])) >= 2:   # two statements side by side
                 w, h = img.size
