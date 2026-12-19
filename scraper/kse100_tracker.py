@@ -774,6 +774,13 @@ def parse_statement(section_text, unit_factor, fallback_layout="cum_only"):
             if len(nums) < 2:
                 continue
             found[name] = nums
+    rv = found.get("Revenue") or found.get("Gross profit")
+    if rv and len(rv) >= 4 and min(rv[:4]) > 0 and layout in ("q_first", "cum_first", "cum_only"):
+        a_, c_ = rv[0], rv[2]                         # first and third columns: this year's two periods
+        if layout == "q_first" and a_ > c_ * 1.15:
+            layout = "cum_first"
+        elif layout in ("cum_first", "cum_only") and c_ > a_ * 1.15:
+            layout = "q_first"
     out = {}
     for name, nums in found.items():
         f = 1.0 if name == "EPS" or unit_factor is None else unit_factor
@@ -806,7 +813,18 @@ def best_statements(text, global_unit, doc_layout="cum_only"):
         elif CONS_WORD.search(pre):
             basis = "Consolidated"
         else:
-            basis = "Unconsolidated"     # standalone company / unlabelled heading
+            # heading without the word on its own line: the title is often on the line above, or on a section cover
+            # page ("Consolidated condensed interim financial statements") before the group statements
+            back = text[max(0, m.start() - 6000): m.start()]
+            near = back[-300:]
+            if UNCONS_WORD.search(near):
+                basis = "Unconsolidated"
+            elif CONS_WORD.search(near):
+                basis = "Consolidated"
+            else:
+                lu = max((x.end() for x in UNCONS_WORD.finditer(back)), default=-1)
+                lc = max((x.end() for x in CONS_WORD.finditer(back)), default=-1)
+                basis = "Consolidated" if whole_cons and lc > lu and lc >= 0 else "Unconsolidated"
         nxt = ANY_STMT_RE.search(text, m.end() + 1)
         end = min(m.start() + 7000, nxt.start() if nxt else len(text))
         chunk = text[m.start(): end]
