@@ -502,7 +502,7 @@ def scrape_company(http: Http, sym: str):
                     "circuitLow": cb_lo, "circuitHigh": cb_hi,
                     "bid": num(stat("BID PRICE")), "bidVol": num(stat("BID VOLUME")),
                     "ask": num(stat("ASK PRICE")), "askVol": num(stat("ASK VOLUME")),
-                    "var": pct(stat("VAR")), "haircut": pct(stat("HAIRCUT")), "trades": num(stat("TOTAL TRADES"))}
+                    "var": pct(stat("VAR")), "haircut": pct(stat("HAIRCUT"))}
     asof = soup.find(string=re.compile(r"As of\s"))
     res["quote"]["asOf"] = re.sub(r"^\W*As of\s*", "", asof.strip()) if asof else None
     eq = {}

@@ -64,6 +64,9 @@ body{margin:0}
 #lmLists>.card>.bd>.ptg,#lmLists>.card>.bd>.list{flex:1} .ptg>div{display:flex;flex-direction:column} #lmLists .ptg ul.list{flex:1;display:flex;flex-direction:column;justify-content:space-around;margin:0}
 #lmLists>.card>.bd>.list{display:flex;flex-direction:column;justify-content:space-around;margin:0}
 @media (max-width:560px){ .ptg{grid-template-columns:1fr} }
+.unisel select{max-width:170px;margin-left:8px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13px system-ui,sans-serif;cursor:pointer}
+.ixtbl tbody tr{cursor:pointer} .ixtbl td{vertical-align:middle}
+.unibar{font-size:13px;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:7px 12px;margin:0 0 12px;display:inline-block}
 </style>
 </head>
 <body>
@@ -957,8 +960,12 @@ document.addEventListener("keydown", e=>{
   if(e.key==="Escape" && document.activeElement.id==="q"){ S.q=""; document.activeElement.value=""; drawTable(); }
 });
 function navBar(active){
-  const items=[["#/","Overview"],["#/companies","Companies"],["#/sectors","Sectors"],["#/market","Market"],["#/help","How to read"]];
-  $("#nav").innerHTML = items.map(([h,t])=>`<a href="${h}" class="${active===h?"on":""}">${t}</a>`).join("");
+  const items=[["#/","Overview"],["#/companies","Companies"],["#/sectors","Sectors"],["#/market","Market"],["#/indices","Indices"],["#/help","How to read"]];
+  const all=(S.data&&S.data.all)||[], cnt=u=>u==="ALLSHR"?all.length:all.filter(r=>(r.idx||[]).includes(u)||(u==="KSE100"&&r.kse)).length;
+  const tagged=all.some(r=>r.idx&&r.idx.length);
+  $("#nav").innerHTML = items.map(([h,t])=>`<a href="${h}" class="${active===h?"on":""}">${t}</a>`).join("")
+    + (tagged?`<label class="unisel" title="Which shares every page shows"><select id="uniSel">${UNIS.map(([u,n])=>`<option value="${u}" ${u===uniGet()?"selected":""}>${n} (${cnt(u)})</option>`).join("")}${(((S.data.index||{}).indices)||[]).filter(x=>!UNIS.some(([u])=>u===x.name)&&x.members).map(x=>`<option value="${esc(x.name)}" ${x.name===uniGet()?"selected":""}>${esc(x.label||x.name)} (${x.members})</option>`).join("")}</select></label>`:"");
+  const sel=$("#uniSel"); if(sel) sel.onchange=()=>setUni(sel.value);
 }
 function route(){
   if(!S.data) return;
@@ -968,8 +975,10 @@ function route(){
   else if(h.startsWith("#/companies")) { navBar("#/companies"); companies(); }
   else if(h.startsWith("#/sectors")) { navBar("#/sectors"); sectors(); }
   else if(h.startsWith("#/market")) { navBar("#/market"); PRIVATE()?market():marketPublic(); }
+  else if((m = h.match(/^#\/indices(?:\/([A-Z0-9]+))?/))) { navBar("#/indices"); m[1]?indexPage(m[1]):indicesPage(); }
   else if(h.startsWith("#/help")) { navBar("#/help"); help(); }
   else { navBar("#/"); overview(); }
+  if(!/^#\/(c\/|indices|help)/.test(h)) uniBanner();
   window.scrollTo(0,0); enterAnim(); buildTape();
 }
 
@@ -977,7 +986,27 @@ function route(){
 
 /* ---------------- sentiment helpers ---------------- */
 const secName = x => !x ? x : x.toLowerCase().replace(/(^|[\s\/(&-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\bP\/e\b/g,"P/E").replace(/\bReit\b/g,"REIT");
-function normData(D){ if(!D||D._norm) return D; (D.companies||[]).forEach(r=>{ if(r.sector) r.sector=secName(r.sector); }); ((D.index||{}).sectors||[]).forEach(x=>{ if(x.sector) x.sector=secName(x.sector); }); D._norm=1; return D; }
+// which shares the pages show: KSE-100 (default), all listed shares, or the members of another PSX index
+const UNIS=[["KSE100","KSE-100"],["ALLSHR","All shares"],["KSE30","KSE-30"],["KMI30","KMI-30"],["KMIALLSHR","KMI All Share"]];
+const IDX_LABEL={KSE100:"KSE-100",KSE100PR:"KSE-100 (price return)",ALLSHR:"All Share",KSE30:"KSE-30",KMI30:"KMI-30",BKTI:"Banks Tradable",OGTI:"Oil & Gas Tradable",KMIALLSHR:"KMI All Share",PSXDIV20:"PSX Dividend 20",UPP9:"UBL Pakistan Enterprise",NITPGI:"NIT Pakistan Gateway",NBPPGI:"NBP Pakistan Growth",MZNPI:"Meezan Pakistan",JSMFI:"JS Momentum Factor",ACI:"Alfalah Consumer",JSGBKTI:"JS Global Banking Tradable",HBLTTI:"HBL Total Treasury",MII30:"Mahaana Islamic 30"};
+const uniGet=()=>{ try{ return localStorage.getItem("fe.uni")||"KSE100"; }catch(e){ return "KSE100"; } };
+const uniName=(u=uniGet())=>u==="ALLSHR"?"All shares":(IDX_LABEL[u]||u);
+function uniApply(D){
+  if(!D) return; if(!D.all) D.all=D.companies||[];
+  const U=uniGet(), tagged=D.all.some(r=>r.idx&&r.idx.length);
+  D.companies = !tagged ? D.all : U==="ALLSHR" ? D.all : D.all.filter(r=>(r.idx||[]).includes(U)||(U==="KSE100"&&r.kse));
+  if(tagged) for(const r of D.all){ if(r.ranks) [r.rank,r.rankOf,r.score,r.sectorRank,r.sectorOf]=r.ranks[U]||[null,null,null,null,null]; else if(U!=="KSE100") r.rank=r.rankOf=r.score=r.sectorRank=r.sectorOf=null; }
+  D.uni=U;
+}
+function uniBanner(){                       // which shares this page is showing, with a one-click way back to KSE-100
+  const a=$("#app"); if(!a||!S.data||!S.data.all||!S.data.all.some(r=>r.idx&&r.idx.length)) return;
+  const u=uniGet(), n=S.data.companies.length, read=S.data.companies.filter(r=>r.read!==false).length;
+  const el=document.createElement("div"); el.className="unibar";
+  el.innerHTML=`Showing <b>${esc(uniName(u))}</b> · ${n} shares${read<n?` · reports read for ${read} so far`:""}${u!=="KSE100"?` · <a href="#" id="uniBack">back to KSE-100</a>`:` · <a href="#" id="uniAll">show all ${S.data.all.length} listed shares</a>`}`;
+  a.prepend(el); const b=$("#uniBack")||$("#uniAll"); if(b) b.onclick=e=>{e.preventDefault(); setUni(u!=="KSE100"?"KSE100":"ALLSHR");};
+}
+function setUni(u){ try{ localStorage.setItem("fe.uni",u); }catch(e){} if(S.data){ uniApply(S.data); } S.sector=""; route(); toast(`Showing ${uniName(u)}: ${S.data.companies.length} shares`); }
+function normData(D){ if(!D) return D; uniApply(D); if(D._norm) return D; (D.all||D.companies||[]).forEach(r=>{ if(r.sector) r.sector=secName(r.sector); }); ((D.index||{}).sectors||[]).forEach(x=>{ if(x.sector) x.sector=secName(x.sector); }); D._norm=1; return D; }
 // -1 … +1: how good the latest quarter's profit change is
 function sentOf(now, ly){ if(now==null||ly==null) return null; if(ly<=0&&now>0) return 1; if(ly>0&&now<0) return -1; if(ly<0&&now<0) return now>ly?0.3:-0.3; return Math.max(-1,Math.min(1,(now-ly)/Math.abs(ly)/0.5)); }
 const sentColor = (t, a=1) => t==null ? "transparent" : `color-mix(in srgb, var(--${t>=0?"up":"down"}) ${Math.round((25+75*Math.min(1,Math.abs(t)))*a)}%, transparent)`;
@@ -1245,7 +1274,7 @@ const recent = () => { try{ return JSON.parse(localStorage.getItem(RECENT_KEY)||
 function noteRecent(sym){ try{ const r=[sym,...recent().filter(x=>x!==sym)].slice(0,8); localStorage.setItem(RECENT_KEY, JSON.stringify(r)); }catch(e){} }
 async function getCo(sym){ if(S.cache[sym]) return S.cache[sym]; const d=await getJSON(`companies/${sym}.json`); if(d.sector) d.sector=secName(d.sector); S.cache[sym]=d; return d; }
 function searchCos(q){
-  const rows=S.data.companies||[]; q=q.trim().toUpperCase();
+  const rows=S.data.all||S.data.companies||[]; q=q.trim().toUpperCase();
   if(!q) return null;
   const sc=r=>{ const sym=r.sym, nm=(r.name||"").toUpperCase();
     if(sym===q) return 0; if(sym.startsWith(q)) return 1; if(nm.split(/[\s&().,-]+/).some(w=>w.startsWith(q))) return 2;
@@ -3233,9 +3262,10 @@ function applyLive(){ if(S.data) normData(S.data);
   const L=S.live; if(!L||!S.data) return;
   const today=pktNow().toISOString().slice(0,10);
   if((L.at||"").slice(0,10)!==today && S.data.priceAsOf && S.data.priceAsOf>L.at) return;   // older than what we have
-  for(const r of S.data.companies||[]){ const x=(L.stocks||{})[r.sym]; if(!x) continue;
+  for(const r of S.data.all||S.data.companies||[]){ const x=(L.stocks||{})[r.sym]; if(!x) continue;
     [r.price, r.dayChg, r.volume, r.idxPts, r.ldcp]=x; r.volX = r.volume!=null&&r.avgVol20 ? r.volume/r.avgVol20 : null; }
   S.data.priceAsOf=(L.at||"").slice(0,16); S.data.index=S.data.index||{}; S.data.index.live={...L.index, at:L.at};
+  if(L.indices) for(const o of L.indices){ const x=(S.data.index.indices||[]).find(i=>i.name===o.name); if(x) Object.assign(x,{level:o.level,change:o.change,pct:o.pct,high:o.high,low:o.low}); }
   if(L.intraday) S.liveIntra=L.intraday;
 }
 setInterval(()=>pollLive(false), 15000);
@@ -3746,13 +3776,93 @@ function peekBox(){ let p=document.getElementById("peek"); if(!p){ p=document.cr
 function hidePeek(){ const p=document.getElementById("peek"); if(p){p.style.display="none"; p.dataset.s="";} }
 
 /* ---------------- sectors ---------------- */
+function sectorsOf(rows, se){            // the sector table worked out from the shares on show
+  const by={}; rows.forEach(r=>{ (by[r.sector||"Other"]=by[r.sector||"Other"]||[]).push(r); });
+  return Object.entries(by).map(([k,rs])=>{ const q=sectorSeason(rs, se), rt=(f)=>{ const v=rs.map(f).filter(x=>x!=null); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; };
+    const pes=rs.map(r=>r.pe).filter(x=>x>0).sort((a,b)=>a-b);
+    return {sector:k, count:rs.length, patGrowth:q.patGrowth, weight:rs.reduce((t,r)=>t+(r.weight||0),0)||null, ret1m:rt(r=>r.ret1m), retYtd:rt(r=>r.retYtd), peMedian:pes.length?pes[Math.floor(pes.length/2)]:null}; })
+    .sort((a,b)=>(b.weight||0)-(a.weight||0)||b.count-a.count||a.sector.localeCompare(b.sector));
+}
 function sectors(){
-  const ix=S.data.index||{}, se=ix.season||{};
+  const ix0=S.data.index||{}, se=ix0.season||{};
+  const ix = uniGet()==="KSE100" ? ix0 : {...ix0, sectors: sectorsOf(S.data.companies, se)};
   const P=PRIVATE();
   $("#app").innerHTML = `<h1>Sectors</h1><p class="lead">Combined company-only profit of each sector for ${esc(se.quarter||"the latest quarter")} compared with ${esc(se.compare||"a year earlier")}. Click a sector to see its companies.</p>${seasonMood(se)}
-    <div class="card tablewrap"><table class="sectbl"><thead><tr><th class="l">Sector</th><th>Companies</th><th>Profit change <span class="muted small">(bar: −100% … +100%)</span></th>${P?"<th>Weight in KSE-100</th><th>Share prices, 1 month</th><th>Share prices, this year</th><th>Median P/E</th>":""}</tr></thead>
+    <div class="card tablewrap"><table class="sectbl"><thead><tr><th class="l">Sector</th><th>Companies</th><th>Profit change <span class="muted small">(bar: −100% … +100%)</span></th>${P?`<th>${uniGet()==="KSE100"?"Weight in KSE-100":"Weight in KSE-100 (members)"}</th><th>Share prices, 1 month</th><th>Share prices, this year</th><th>Median P/E</th>`:""}</tr></thead>
     <tbody>${(ix.sectors||[]).map(x=>`<tr data-sector="${esc(x.sector)}" style="cursor:pointer;--sc:${sentColor(x.patGrowth==null?null:Math.max(-1,Math.min(1,x.patGrowth/0.5)))}"><td class="l">${esc(x.sector)}</td><td>${x.count}</td><td>${chg(x.patGrowth)} <span class="divbar" title="Profit change ${pct1(x.patGrowth)}">${x.patGrowth==null?"":`<i style="${x.patGrowth>=0?`left:50%;width:${Math.min(50,Math.abs(x.patGrowth)*50)}%;background:var(--up)`:`right:50%;width:${Math.min(50,Math.abs(x.patGrowth)*50)}%;background:var(--down)`}"></i>`}</span></td>${P?`<td>${fmt(x.weight,1)}%</td><td>${chg(x.ret1m)}</td><td>${chg(x.retYtd)}</td><td>${x.peMedian?fmt(x.peMedian,1)+"x":"–"}</td>`:""}</tr>`).join("")}</tbody></table></div>`;
   document.querySelectorAll("[data-sector]").forEach(el=>el.onclick=()=>{S.sector=el.dataset.sector; S.chip="all"; S.sort={key:"sectorRank",dir:1}; location.hash="#/companies";});
+}
+
+/* ---------------- all PSX indices ---------------- */
+function idxLine(closes, w=120, h=30){             // small closing-level line
+  const v=Object.values(closes||{}); if(v.length<2) return '<span class="muted small">builds daily</span>';
+  const lo=Math.min(...v), hi=Math.max(...v), x=i=>i/(v.length-1)*w, y=t=>h-2-(hi>lo?(t-lo)/(hi-lo):0.5)*(h-4);
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${v.map((t,i)=>`${i?"L":"M"}${x(i).toFixed(1)},${y(t).toFixed(1)}`).join("")}" fill="none" stroke="var(--${v[v.length-1]>=v[0]?"up":"down"})" stroke-width="1.6"/></svg>`;
+}
+function indicesPage(){
+  const L=((S.data.index||{}).indices)||[], P=PRIVATE(), all=S.data.all||[];
+  if(!L.length){ $("#app").innerHTML=`<h1>PSX indices</h1><div class="empty">Index data arrives with the next update from PSX.</div>`; return; }
+  const st=psxState();
+  $("#app").innerHTML=`<h1>PSX indices</h1><p class="lead">All ${L.length} indices on PSX. ${P?`Levels ${lastSession().live?"update every 30 seconds":"are from "+lastSession().lbl+"'s close"}. `:""}Click an index to see its shares, or use the selector at the top to show its shares on every page.</p>
+    <div class="card tablewrap"><table class="ixtbl"><thead><tr><th class="l">Index</th>${P?"<th>Level</th><th>Change</th><th>Day range</th>":""}<th>Shares</th>${P?"<th>Up / down</th><th class='l'>Recent closes</th>":""}</tr></thead><tbody>
+    ${L.map(x=>`<tr data-ix="${esc(x.name)}"><td class="l"><b>${esc(x.label||x.name)}</b> <span class="muted small">${esc(x.name)}</span>${x.note?`<div class="small muted">as of ${esc(x.note)}</div>`:""}</td>
+      ${P?`<td><b>${fmt(x.level,2)}</b></td><td><span style="color:var(--${(x.change||0)>=0?"up":"down"})">${x.change!=null?(x.change>=0?"+":"")+fmt(x.change,2):"–"}</span> ${chg(x.pct)}</td><td class="small">${x.low!=null?`${fmt(x.low,0)} – ${fmt(x.high,0)}`:"–"}</td>`:""}
+      <td>${x.members||"–"}</td>${P?`<td class="small"><b style="color:var(--up)">${x.up??"–"}</b> / <b style="color:var(--down)">${x.down??"–"}</b></td><td class="l">${idxLine(x.closes)}</td>`:""}</tr>`).join("")}</tbody></table></div>
+    <p class="note">Index levels and member lists are read from PSX's data portal. Closing history: KSE-100 uses PSX's official daily closes; the other indices build up one close per trading day from ${esc(Object.keys(((L.find(x=>x.name!=="KSE100")||{}).closes)||{})[0]||"now")}.</p>`;
+  document.querySelectorAll("[data-ix]").forEach(el=>el.onclick=()=>location.hash="#/indices/"+el.dataset.ix);
+}
+function indexPage(name){
+  const L=((S.data.index||{}).indices)||[], x=L.find(i=>i.name===name), P=PRIVATE();
+  if(!x){ $("#app").innerHTML=`<a class="back" href="#/indices">← Indices</a><div class="empty">No data for ${esc(name)}.</div>`; return; }
+  const W=x.weights||{}, by=Object.fromEntries((S.data.all||[]).map(r=>[r.sym,r]));
+  const rows=Object.keys(W).map(s=>({sym:s, w:W[s], r:by[s]})).sort((a,b)=>(b.w||0)-(a.w||0));
+  const cl=Object.entries(x.closes||{});
+  $("#app").innerHTML=`<a class="back" href="#/indices">← Indices</a>
+    <div class="pagehead"><div><h1>${esc(x.label||x.name)} <span class="muted" style="font-weight:500">${esc(x.name)}</span></h1>
+      ${P&&x.level?`<div class="idxstrip"><span class="lvl">${fmt(x.level,2)}</span><span style="color:var(--${(x.change||0)>=0?"up":"down"})"><b>${(x.change||0)>=0?"+":""}${fmt(x.change,2)}</b> pts</span> ${chg(x.pct)}${x.low!=null?`<span class="muted">Day range ${fmt(x.low,0)} – ${fmt(x.high,0)}</span>`:""}</div>`:""}</div>
+      <button class="btn" id="ixUse">Show these ${rows.length} shares on every page</button></div>
+    ${P?(name==="KSE100"?`<div class="card" style="margin-bottom:14px"><div class="bd"><div class="chart" id="ixChart"></div></div></div>`
+      :`<div class="card" style="margin-bottom:14px"><div class="hd">Closing levels <small>${cl.length} trading day${cl.length===1?"":"s"} recorded</small></div><div class="bd">${cl.length>=2?`<div id="ixLine"></div>`:'<div class="muted small">PSX does not publish a free history for this index, so its closes are recorded here from now on; the chart fills in day by day.</div>'}</div></div>`):""}
+    <div class="card tablewrap"><table class="ixtbl"><thead><tr><th class="l">Company</th><th class="l">Sector</th><th>Weight in index</th>${P?"<th>Price</th><th>Today</th>":""}<th>Latest profit</th></tr></thead><tbody>
+    ${rows.map(({sym,w,r})=>`<tr data-go="${esc(sym)}"><td class="l"><b>${esc(sym)}</b> <span class="muted small">${esc((r||{}).name||"")}</span></td><td class="l small">${esc((r||{}).sector||"")}</td><td>${w!=null?fmt(w,2)+"%":"–"}</td>
+      ${P?`<td>${r&&r.price!=null?`<small class="cur">Rs</small> ${fmt(r.price,2)}`:"–"}</td><td>${chg(r&&r.dayChg)}</td>`:""}<td>${r&&r.psx&&r.psx.pat!=null?money(r.psx.pat):"–"}</td></tr>`).join("")}</tbody></table></div>`;
+  $("#ixUse").onclick=()=>setUni(name);
+  document.querySelectorAll("#app [data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
+  if(P&&name==="KSE100") loadChart("KSE100", $("#ixChart"), "Index");
+  const el=$("#ixLine"); if(el){ const w=Math.max(300, el.clientWidth||700); el.innerHTML=idxLine(x.closes, w, 180).replace("<svg",'<svg style="width:100%"'); }
+}
+/* ---------------- company: profile, market data, payouts ---------------- */
+function profileCard(d){
+  const p=d.profile||{}, e=d.equityInfo||{};
+  const rows=[["Business", d.description?esc(d.description):""],["Key people",(p.people||[]).map(x=>`${esc(x.name)} <span class="muted small">${esc(x.role)}</span>`).join("<br>")],
+    ["Financial year ends", esc(p.fyEnd||"")],["Auditor", esc(p.auditor||"")],["Share registrar", esc(p.registrar||"")],["Address", esc(p.address||"")],
+    ["Website", p.website?`<a href="${/^https?:/.test(p.website)?"":"https://"}${esc(p.website)}" target="_blank" rel="noopener">${esc(p.website)}</a>`:""],
+    ["Shares issued", e.shares?fmt(e.shares,0):""],["Face value", e.face_value!=null?"Rs "+fmt(e.face_value,2):""],
+    ["Free float", e.free_float_pct!=null?`${fmt(e.free_float_pct*100,1)}%${e.free_float_shares?` <span class="muted small">(${fmt(e.free_float_shares,0)} shares)</span>`:""}`:""],
+    ["Indices", (d.idx||[]).map(i=>`<a href="#/indices/${esc(i)}">${esc(IDX_LABEL[i]||i)}</a>`).join(" · ")],
+    ["Status", d.flag==="NC"?'<span class="badge warn">Non-compliant (NC)</span> PSX marks this company as not meeting its listing requirements':""]].filter(([,v])=>v);
+  return `<div class="card"><div class="hd">Company profile <small>from PSX's company page</small></div><div class="bd"><table class="parts"><tbody>${rows.map(([k,v])=>`<tr><td class="l" style="width:190px"><b>${k}</b></td><td class="l" style="white-space:normal">${v}</td></tr>`).join("")}</tbody></table></div></div>`;
+}
+function marketDataCard(d){
+  const q=d.quote; if(!PRIVATE()||!q) return "";
+  const live=(S.data.all||[]).find(r=>r.sym===d.sym)||{};
+  const rows=[["Last price", live.price!=null?`<b>Rs ${fmt(live.price,2)}</b> ${chg(live.dayChg)}`:""],["Previous close (LDCP)", q.ldcp!=null?"Rs "+fmt(q.ldcp,2):""],
+    ["Open / high / low", q.open!=null?`${fmt(q.open,2)} / ${fmt(q.high,2)} / ${fmt(q.low,2)}`:""],["Volume", q.volume!=null?fmtVol(live.volume??q.volume)+" shares":""],
+    ["Circuit breaker", q.circuitLow!=null?`${fmt(q.circuitLow,2)} – ${fmt(q.circuitHigh,2)} <span class="muted small">today's lower and upper price limits</span>`:""],
+    ["Best bid", q.bid?`Rs ${fmt(q.bid,2)} × ${fmtVol(q.bidVol)}`:'<span class="muted">none at last read</span>'],["Best offer", q.ask?`Rs ${fmt(q.ask,2)} × ${fmtVol(q.askVol)}`:'<span class="muted">none at last read</span>'],
+    ["52-week range", q.low52!=null?`${fmt(q.low52,2)} – ${fmt(q.high52,2)}`:""],["P/E (PSX, last 12 months)", q.pe_ttm?fmt(q.pe_ttm,1)+"x":""],
+    ["1-year / YTD change", q.chg_1y!=null?`${chg(q.chg_1y)} / ${chg(q.chg_ytd)}`:""],["VAR (margin)", q.var!=null?fmt(q.var*100,0)+"%":""],["Haircut", q.haircut!=null?fmt(q.haircut*100,0)+"%":""]].filter(([,v])=>v);
+  return `<div class="card" style="margin-top:14px"><div class="hd">Market data <small>regular market · PSX ${q.asOf?"as of "+esc(q.asOf):""}</small></div><div class="bd"><table class="parts"><tbody>${rows.map(([k,v])=>`<tr><td class="l" style="width:220px"><b>${k}</b></td><td class="l">${v}</td></tr>`).join("")}</tbody></table>
+    <p class="note" style="margin:8px 0 0">Order book, circuit limits, VAR and haircut are read from PSX's company page with each update; the price above updates every 30 seconds in market hours.</p></div></div>`;
+}
+function payoutsCard(d){
+  const v=d.dividends, ev=(v&&v.events)||[];
+  const notes=(d.announcements||[]).filter(a=>/dividend|bonus|book\s*clos|right\s*(issue|shares)|entitlement|payout/i.test(a.title||""));
+  return `<div class="card" style="margin-top:14px"><div class="hd">Payouts and book closures <small>dividends and bonus shares from the company's reports, and its PSX notices</small></div><div class="bd">
+    ${ev.length?`<table class="parts"><thead><tr><th class="l">Year</th><th class="l">Payout</th><th>Per share</th></tr></thead><tbody>${ev.slice().reverse().map(e=>`<tr><td class="l">${esc(e.word||e.fy||"")}</td><td class="l">${esc(divName(e))}</td><td><b>${rs(e.dps)}</b></td></tr>`).join("")}</tbody></table>`:'<div class="muted small">No cash dividends found in the reports read so far.</div>'}
+    <div class="small muted" style="margin:14px 0 6px">PSX notices about dividends, bonus shares and book closures</div>
+    ${notes.length?`<table><tbody>${notes.map(a=>`<tr><td class="l muted small" style="width:110px">${dateTxt(a.date)}</td><td class="l" style="white-space:normal">${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>`:esc(a.title)}</td></tr>`).join("")}</tbody></table>`:'<div class="muted small">None in the latest notices.</div>'}
+    <p class="note" style="margin:10px 0 0">PSX does not let other sites read its payouts table, so payouts come from the company's own reports and announcements.</p></div></div>`;
 }
 
 /* ---------------- market (private) ---------------- */
@@ -3915,7 +4025,7 @@ async function company(sym, tab){
   const latest=(d.results||[]).find(r=>r.url===d.pdf)||d.results?.[0];
   const u=d.unc;
   const fy={Jun:"June",Dec:"December",Mar:"March",Sep:"September"}[d.fyEnd]||d.fyEnd;
-  const tabs=[["summary","Summary"],["fin","Financials"],["results","Results"],["why","Why it changed"],["fund","Fundamentals"]].concat([["tech","Technical"]]).concat([["review","Directors' review"],["news","Announcements"]]);
+  const tabs=[["summary","Summary"],["fin","Financials"],["results","Results"],["why","Why it changed"],["fund","Fundamentals"]].concat([["tech","Technical"]]).concat(PRIVATE()?[["mkt","Market data"]]:[]).concat([["payouts","Payouts"],["review","Directors' review"],["news","Announcements"],["profile","Profile"]]);
   const sumBullets=[];
   if(u&&u.pat!=null) sumBullets.push(`Profit after tax was <b>${money(u.pat)}</b> in ${esc(u.period||"the latest quarter")}${u.patLY!=null&&(u.patLY<=0||u.pat<0)?` (${esc(u.cmpPeriod||"last year")}: ${u.patLY<0?"loss of "+money(-u.patLY):money(u.patLY)})`:u.patYoY!=null?`, <b>${pctWord(u.patYoY)}</b> on ${esc(u.cmpPeriod||"last year")}`:""}.`);
   if(u&&u.revYoY!=null) sumBullets.push(`Revenue was ${money(u.rev)}, ${pctWord(u.revYoY)}.`);
@@ -3938,6 +4048,9 @@ async function company(sym, tab){
     ${d.quarterly&&(d.quarterly.derived.some(Boolean)||(d.quarterly.missing||[]).some(Boolean))?`<p class="note" style="margin-top:0">Quarterly figures as published by PSX (company only). * = worked out as full year minus the first three quarters. Empty slots = not published by PSX.</p>`:""}
     <div class="co-summary">${rankCard(d)}${divCard(d)}</div>`;
   else if(tab==="fin") body=finPanel(d);
+  else if(tab==="mkt") body=marketDataCard(d)||'<div class="empty">Market data arrives with the next update.</div>';
+  else if(tab==="payouts") body=divCard(d)+payoutsCard(d);
+  else if(tab==="profile") body=profileCard(d);
   else if(tab==="results" && !(latest?.rows?.Unconsolidated?.length || latest?.rows?.Consolidated?.length)) body=psxOnlyCard(d);
   else if(tab==="results") body=`${d.check==="psx-corrected"?`<div class="alert" style="margin-bottom:14px">These figures were read from the PDF but differ from PSX, so treat them as reference only.</div>`:""}<div class="grid2">${stmtCard(latest,"Unconsolidated","unc","company only")}${stmtCard(latest,"Consolidated","con","group")}</div>`;
   else if(tab==="why") body=whyCard(d)||'<div class="empty">No explanation could be read for this period.</div>';
