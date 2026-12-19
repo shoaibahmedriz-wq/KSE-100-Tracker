@@ -673,6 +673,7 @@ def ocr_text(data: bytes, max_pages=4):
 STMT_HEAD = (r"(statement\s+of\s+profit\s+(or|and)\s+loss|profit\s+(and|or)\s+loss\s+account|"
              r"income\s+statement|statement\s+of\s+income|financial\s+results)")
 HEAD_RE = re.compile(r"(?P<pre>[^\n]{0,90})" + STMT_HEAD, re.I)
+TITLE_BASIS = re.compile(r"^\W*(un-?\s?)?consolidated\b[^.:;]{0,80}\b(financial\s+(statements|information)|statement\s+of|balance\s+sheet|profit\s+(and|or)\s+loss)", re.I)
 CONS_WORD = re.compile(r"(?<![Uu]n)(?<![Uu]n-)(?<![Uu]n )\bconsolidated\b", re.I)
 ANY_STMT_RE = re.compile(r"statement\s+of\s+(profit|financial\s+position|comprehensive|other\s+comprehensive|changes\s+in\s+equity|cash\s+flows?)|"
                          r"profit\s+(and|or)\s+loss\s+account|balance\s+sheet", re.I)
@@ -805,7 +806,7 @@ def best_statements(text, global_unit, doc_layout="cum_only"):
     """Try every profit-or-loss heading (contents pages included) and keep, per basis,
     the candidate that yields the most line items."""
     whole_cons = bool(CONS_WORD.search(text))
-    best = {}
+    best, cands = {}, []
     for m in HEAD_RE.finditer(text):
         pre = m.group("pre")
         if re.search(r"other\s+comprehensive|changes\s+in\s+equity|cash\s+flow", pre + m.group(0), re.I):
@@ -833,8 +834,27 @@ def best_statements(text, global_unit, doc_layout="cum_only"):
         unit = detect_unit_factor(chunk[:1500]) or global_unit
         stm, layout = parse_statement(chunk, unit, doc_layout)
         score = len(stm) + (2 if "PAT" in stm else 0) + (1 if "Revenue" in stm else 0)
+        if score >= 6 and "PAT" in stm:
+            cands.append((m.start(), stm, layout, unit is not None, score))
         if score >= best.get(basis, (0,))[0] and score > 0:
             best[basis] = (score, stm, layout, unit is not None)
+    # a report with group accounts has two full statements, the company's own first: when the title words could not
+    # place one of them, the order decides
+    key = lambda stm: tuple((stm.get("PAT") or {}).get(c) for c in ("cur_q", "cur_cum"))
+    if whole_cons and len(cands) >= 2:
+        if "Unconsolidated" not in best and "Consolidated" in best:
+            ck = key(best["Consolidated"][1])
+            first = next((c for c in cands if key(c[1]) != ck), None)
+            if first:
+                best["Unconsolidated"] = (first[4], first[1], first[2], first[3])
+        elif "Consolidated" not in best and "Unconsolidated" in best:
+            uk = key(best["Unconsolidated"][1])
+            pos_u = next((c[0] for c in cands if key(c[1]) == uk), -1)
+            later = next((c for c in cands if c[0] > pos_u and key(c[1]) != uk), None)
+            if later:
+                best["Consolidated"] = (later[4], later[1], later[2], later[3])
+    if "Unconsolidated" in best and "Consolidated" in best and key(best["Unconsolidated"][1]) == key(best["Consolidated"][1]):
+        best.pop("Consolidated")                       # the same table read twice: no separate group figures
     if not best and not whole_cons:
         stm, layout = parse_statement(text, global_unit, doc_layout)
         if stm:
@@ -1151,7 +1171,7 @@ def current_dividend(text):
     return None
 
 
-STM_VERSION = 2    # 2: group headings found from the line above / section cover; column order checked against size
+STM_VERSION = 3    # 3: group headings from section title lines (2: line above), column order checked against size
 
 
 def parse_report_pdf(data: bytes):
