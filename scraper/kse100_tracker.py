@@ -229,6 +229,166 @@ def index_level(http):
     return None
 
 
+
+# --------------------------------------------------------------------------- all listed shares and all indices
+MARKER_RE = re.compile(r"^([A-Z0-9\-]+)(?:\s+([A-Z]{1,4}(?:\s+[A-Z]{1,4})*))?$")
+UNIVERSE_MARKET_KEYS = ("price", "ldcp", "chg_pct", "volume", "mcap_m", "allshr_weight", "allshr_points")
+
+
+def _table_rows(soup):
+    """Rows of a dps index table as (symbol, name, cells, header)."""
+    header = []
+    thead = soup.find("thead")
+    if thead:
+        header = [th.get_text(" ", strip=True).upper() for th in thead.find_all("th")]
+    out = []
+    for tr in soup.find_all("tr"):
+        a = tr.find("a", href=re.compile(r"/company/[A-Z0-9\-]+"))
+        if not a:
+            continue
+        sym = re.search(r"/company/([A-Z0-9\-]+)", a["href"]).group(1)
+        cells = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
+        out.append((sym, a.get("data-title") or (cells[1] if len(cells) > 1 else ""), cells))
+    return out, header
+
+
+def get_allshare(http):
+    """Every share in PSX's All Share index (~560): name, last close, current price, change, volume, shares, market cap.
+    A marker after the symbol on dps (e.g. 'NC' non-compliant, 'XD' ex-dividend) is kept as a flag."""
+    soup = BeautifulSoup(http.get(f"{BASE}/indices/ALLSHR"), "lxml")
+    rows, header = _table_rows(soup)
+    col = lambda lab: next((i for i, h in enumerate(header) if lab in h), None)
+    il, ic, ich, iw, ip, iv, ish, imc = (col("LDCP"), col("CURRENT"), col("CHANGE (%)"), col("WTG"), col("IDX POINT"),
+                                         col("VOLUME"), col("SHARES"), col("MARKET CAP"))
+    out, seen = [], set()
+    for sym, name, c in rows:
+        if sym in seen:
+            continue
+        seen.add(sym)
+        num = lambda i: to_num(c[i].replace("%", "")) if i is not None and i < len(c) else None
+        m = MARKER_RE.match(c[0].strip()) if c else None
+        flag = m.group(2) if m and m.group(2) else None
+        price, ldcp, chg = num(ic), num(il), num(ich)
+        out.append({"symbol": sym, "name": name, "flag": flag, "ldcp": ldcp,
+                    "price": price if price else None,              # 0.00 = not traded today
+                    "chg_pct": chg / 100 if chg is not None and price else None,
+                    "volume": num(iv), "shares_m": num(ish), "mcap_m": num(imc),
+                    "allshr_weight": num(iw), "allshr_points": num(ip)})
+    if len(out) < 300:
+        raise RuntimeError(f"Only {len(out)} shares parsed from the All Share page")
+    return out
+
+
+def index_overview(http):
+    """All PSX indices from the Market Indices page: level, change, today's high/low."""
+    soup = BeautifulSoup(http.get(f"{BASE}/indices"), "lxml")
+    out = []
+    for table in soup.find_all("table"):
+        head = [th.get_text(" ", strip=True).lower() for th in table.find_all("th")]
+        if "current" not in head:
+            continue
+        ix = {h: i for i, h in enumerate(head)}
+        for tr in table.find_all("tr"):
+            cells = [td.get_text(" ", strip=True) for td in tr.find_all("td")]
+            if not cells:
+                continue
+            m = re.match(r"([A-Z0-9]+)\s*(?:\((.*)\))?", cells[0])
+            if not m:
+                continue
+            g = lambda k: to_num(cells[ix[k]].replace("%", "")) if k in ix and ix[k] < len(cells) and re.search(r"\d", cells[ix[k]]) else None
+            pc = g("% change")
+            out.append({"name": m.group(1), "note": m.group(2), "level": g("current"), "change": g("change"),
+                        "pct": pc / 100 if pc is not None else None, "high": g("high"), "low": g("low")})
+    return out
+
+
+def index_members(http, name):
+    """Members of one index with their weight in it (%), from dps's index page."""
+    soup = BeautifulSoup(http.get(f"{BASE}/indices/{name}"), "lxml")
+    rows, header = _table_rows(soup)
+    iw = next((i for i, h in enumerate(header) if "WTG" in h), None)
+    out = {}
+    for sym, _, c in rows:
+        w = to_num(c[iw].replace("%", "")) if iw is not None and iw < len(c) else None
+        out.setdefault(sym, w)
+    return out
+
+
+INDEX_NAMES = {"KSE100": "KSE-100", "KSE100PR": "KSE-100 (price return)", "ALLSHR": "All Share", "KSE30": "KSE-30",
+               "KMI30": "KMI-30", "BKTI": "Banks Tradable", "OGTI": "Oil & Gas Tradable", "KMIALLSHR": "KMI All Share",
+               "PSXDIV20": "PSX Dividend 20", "UPP9": "UBL Pakistan Enterprise", "NITPGI": "NIT Pakistan Gateway",
+               "NBPPGI": "NBP Pakistan Growth", "MZNPI": "Meezan Pakistan", "JSMFI": "JS Momentum Factor",
+               "ACI": "Alfalah Consumer", "JSGBKTI": "JS Global Banking Tradable", "HBLTTI": "HBL Total Treasury",
+               "MII30": "Mahaana Islamic 30"}
+
+
+def refresh_indices(http, state, members_every_h=6):
+    """Index levels every run; each index's member list every few hours. Closing levels are kept per index
+    (outside trading hours the page shows the last session's close)."""
+    ix = state.setdefault("indices", {})
+    try:
+        ov = index_overview(http)
+    except Exception as e:
+        log.info("Index overview not read: %s", e)
+        ov = None
+    if ov:
+        ix["list"] = ov
+        ix["at"] = _price_stamp()
+        if not _in_session():
+            day = _price_stamp()[:10]
+            closes = ix.setdefault("closes", {})
+            for o in ov:
+                if o.get("level"):
+                    closes.setdefault(o["name"], {})[day] = o["level"]
+    mem = ix.setdefault("members", {})
+    last = ix.get("membersAt")
+    stale = not last or (dt.datetime.now() - dt.datetime.fromisoformat(last)).total_seconds() > members_every_h * 3600
+    if stale and ix.get("list"):
+        n = 0
+        for o in ix["list"]:
+            name = o["name"]
+            try:
+                m = index_members(http, name)
+                if m:
+                    mem[name] = m
+                    n += 1
+            except Exception as e:
+                log.info("Members of %s not read: %s", name, e)
+            time.sleep(PAUSE)
+        ix["membersAt"] = dt.datetime.now().isoformat(timespec="minutes")
+        log.info("Index members refreshed for %d indices", n)
+    return ix
+
+
+def build_universe(http, state, kse):
+    """All listed shares, KSE-100 first (by weight) then the rest by market value. KSE-100 members keep their
+    KSE-100 weight and index points; every share carries the indices it belongs to."""
+    try:
+        rows = get_allshare(http)
+    except Exception as e:
+        log.warning("All Share list not read (%s) - using the saved list", e)
+        rows = [dict(r) for r in state.get("universe") or []]
+    mem = (state.get("indices") or {}).get("members") or {}
+    kmap = {c["symbol"]: c for c in kse}
+    by = {r["symbol"]: r for r in rows}
+    for sym, c in kmap.items():                      # a KSE-100 member missing from the All Share page
+        by.setdefault(sym, {"symbol": sym, "name": c.get("name")})
+    out = []
+    for sym, r in by.items():
+        u = dict(r)
+        if sym in kmap:
+            u.update({k: v for k, v in kmap[sym].items() if v is not None or k not in u})
+        u["kse"] = sym in kmap
+        u["idx"] = sorted(n for n, m in mem.items() if sym in m) or (["KSE100"] if sym in kmap else [])
+        out.append(u)
+    out.sort(key=lambda u: (not u["kse"], -(u.get("weight") or 0), -(u.get("mcap_m") or 0), u["symbol"]))
+    if MODE != "private":
+        for u in out:
+            for k in MARKET_CONSTITUENT_KEYS + UNIVERSE_MARKET_KEYS:
+                u.pop(k, None)
+    log.info("All listed shares: %d (%d in KSE-100)", len(out), sum(u["kse"] for u in out))
+    return out
+
 # --------------------------------------------------------------------------- company page
 PERIOD_Q_RE = re.compile(r"Q([1-4])\s*[-/ ]?\s*(\d{4})|(\d{4})\s*[-/ ]?\s*Q([1-4])", re.I)
 MON = {m: i for i, m in enumerate(
@@ -331,9 +491,20 @@ def scrape_company(http: Http, sym: str):
         if len(nums) >= 2:
             lo52, hi52 = nums[0], nums[1]
     pct = lambda v: (num(v) / 100) if num(v) is not None else None
+    def pair(v):
+        n = [to_num(x) for x in re.findall(r"[\d,]+\.?\d*", v or "")]
+        return (n[0], n[1]) if len(n) >= 2 else (None, None)
+    cb_lo, cb_hi = pair(stat("CIRCUIT BREAKER"))
     res["quote"] = {"pe_ttm": num(stat("P/E RATIO")), "chg_1y": pct(stat("1-YEAR CHANGE")),
                     "chg_ytd": pct(stat("YTD CHANGE")), "low52": lo52, "high52": hi52,
-                    "ldcp": num(stat("LDCP")), "volume": num(stat("VOLUME"))}
+                    "ldcp": num(stat("LDCP")), "volume": num(stat("VOLUME")),
+                    "open": num(stat("OPEN")), "high": num(stat("HIGH")), "low": num(stat("LOW")),
+                    "circuitLow": cb_lo, "circuitHigh": cb_hi,
+                    "bid": num(stat("BID PRICE")), "bidVol": num(stat("BID VOLUME")),
+                    "ask": num(stat("ASK PRICE")), "askVol": num(stat("ASK VOLUME")),
+                    "var": pct(stat("VAR")), "haircut": pct(stat("HAIRCUT"))}
+    asof = soup.find(string=re.compile(r"As of\s"))
+    res["quote"]["asOf"] = re.sub(r"^\W*As of\s*", "", asof.strip()) if asof else None
     eq = {}
     eqsec = soup.select_one("#equity")
     if eqsec:
@@ -359,6 +530,29 @@ def scrape_company(http: Http, sym: str):
     res["ratios"] = ratios
     desc = soup.select_one("#profile .profile__item p") or soup.select_one("#profile p")
     res["description"] = desc.get_text(" ", strip=True)[:700] if desc else None
+    prof = {}
+    for it in soup.select("#profile .profile__item"):
+        parts = [x.get_text(" ", strip=True) for x in it.find_all(["div", "p", "span", "a", "h4", "strong"]) if x.get_text(strip=True)]
+        txt = it.get_text(" | ", strip=True)
+        bits = [b.strip() for b in txt.split("|") if b.strip()]
+        i = 0
+        while i < len(bits):
+            k = bits[i].upper()
+            if k == "KEY PEOPLE":
+                ppl, j = [], i + 1
+                while j + 1 < len(bits) and bits[j].upper() not in ("ADDRESS", "WEBSITE", "REGISTRAR", "AUDITOR", "FISCAL YEAR END"):
+                    ppl.append({"name": bits[j], "role": bits[j + 1]})
+                    j += 2
+                prof["people"] = ppl[:12]
+                i = j
+                continue
+            if k in ("ADDRESS", "WEBSITE", "REGISTRAR", "AUDITOR", "FISCAL YEAR END") and i + 1 < len(bits):
+                prof[{"ADDRESS": "address", "WEBSITE": "website", "REGISTRAR": "registrar", "AUDITOR": "auditor",
+                      "FISCAL YEAR END": "fyEnd"}[k]] = bits[i + 1][:300]
+                i += 2
+                continue
+            i += 1
+    res["profile"] = prof
 
     # Financials (#financialTab): panels data-name="Annual" / "Quarterly"; values in Rs '000
     for panel in soup.select("#financialTab .tabs__panel"):
@@ -1063,6 +1257,14 @@ def split_market(state):
         m = {k: c.pop(k) for k in MARKET_CONSTITUENT_KEYS + ("_index",) if k in c}
         if m:
             market["constituents"][c.get("symbol")] = m
+    market["universe"] = {}
+    for c in pub.get("universe") or []:
+        m = {k: c.pop(k) for k in MARKET_CONSTITUENT_KEYS + UNIVERSE_MARKET_KEYS + ("_index",) if k in c}
+        if m:
+            market["universe"][c.get("symbol")] = m
+    ix = pub.get("indices")
+    if ix:                                             # index levels are market data; member lists are not
+        market["indices"] = {k: ix.pop(k) for k in ("list", "closes", "at") if k in ix}
     for sym, st in (pub.get("companies") or {}).items():
         m = {k: st.pop(k) for k in COMPANY_MARKET_KEYS if k in st}
         eq = st.get("equity") or {}
@@ -1075,6 +1277,10 @@ def split_market(state):
 def merge_market(state, market):
     for c in state.get("constituents") or []:
         c.update((market.get("constituents") or {}).get(c.get("symbol")) or {})
+    for c in state.get("universe") or []:
+        c.update((market.get("universe") or {}).get(c.get("symbol")) or {})
+    if market.get("indices"):
+        state.setdefault("indices", {}).update(market["indices"])
     for sym, m in (market.get("companies") or {}).items():
         st = (state.get("companies") or {}).get(sym)
         if st is not None:
@@ -1279,6 +1485,16 @@ def update_price_history(http, symbols, days=None, budget=None):
     today = _pkt_now()
     start = HISTORY_START if days is None else (today - dt.timedelta(days=days)).date()
     wanted = set(symbols)
+    if "covered" not in P:                            # symbols whose full history has been read
+        P["covered"] = sorted(P["stocks"].keys())
+    new = wanted - set(P["covered"])
+    bf = P.get("backfill")
+    if new and (not bf or set(bf.get("syms") or []) != new):
+        bf = P["backfill"] = {"syms": sorted(new), "tried": {}}
+        log.info("Price history: reading every daily file again for %d newly added shares", len(new))
+    elif not new:
+        P.pop("backfill", None)
+        bf = None
     fetched, pending = 0, []
     d = today.date()
     while d >= start:
@@ -1290,6 +1506,8 @@ def update_price_history(http, symbols, days=None, budget=None):
             # 404 from a dropped connection) is asked once more.
             if not (t == PRICE_FMT or (t in ("gone", "empty") and back > 3)):
                 pending.append(key)
+            elif bf and t == PRICE_FMT and key not in bf["tried"]:
+                pending.append(key)                    # already read, but not for the newly added shares
         d -= dt.timedelta(days=1)
     more = budget is not None and len(pending) > budget
     if budget is not None:
@@ -1307,7 +1525,9 @@ def update_price_history(http, symbols, days=None, budget=None):
             got[key] = rows
             for sym, (c, v, o, h, l, ldcp, name) in rows.items():
                 P["stocks"].setdefault(sym, {})[key] = [c, v, o, h, l]
-            P["tried"][key] = PRICE_FMT if rows else "empty"
+            if bf:
+                bf["tried"][key] = 1
+            P["tried"][key] = PRICE_FMT if rows or P["tried"].get(key) == PRICE_FMT else "empty"
             P.get("fails", {}).pop(key, None)
             fetched += 1
             net_fail = 0
@@ -1336,6 +1556,10 @@ def update_price_history(http, symbols, days=None, budget=None):
     if more and got:
         oldest = min(got)
         P["edge"] = {oldest: {k: list(v) for k, v in got[oldest].items()}}
+    if bf and not more:                                # every day has now been read for the new shares
+        P["covered"] = sorted(set(P["covered"]) | set(bf["syms"]))
+        P.pop("backfill", None)
+        log.info("Price history: full history now held for %d added shares", len(bf["syms"]))
     n_adj = 0
     for key, rows in got.items():
         for sym, (c, v, o, h, l, ldcp, name) in rows.items():
@@ -1458,6 +1682,7 @@ def live_loop(max_minutes=340, every=30):
             log.info("News/markets update failed: %s", e)
 
     side, side_at = None, 0.0
+    last_all = []
     http = Http()
     start, n_ok = time.time(), 0
     while time.time() - start < max_minutes * 60:
@@ -1476,12 +1701,27 @@ def live_loop(max_minutes=340, every=30):
             log.info("Live read failed (%s); retrying", e)
             time.sleep(20)
             continue
+        kse_syms = {c["symbol"] for c in cons}
+        allrows = []
+        try:                                           # every other listed share, in one page
+            allrows = [r for r in get_allshare(http) if r["symbol"] not in kse_syms]
+            last_all = allrows
+        except Exception as e:
+            allrows = last_all
+            log.info("All Share page not read (%s)", e)
+        try:
+            idx_list = index_overview(http)
+        except Exception:
+            idx_list = None
         lv = next((c.get("_index") for c in cons if c.get("_index")), None) or {}
-        data = record_snapshot(cons) or load_intraday()
+        data = record_snapshot(cons + allrows) or load_intraday()
         today = (data or {}).get(now.date().isoformat())
-        live = {"at": now.isoformat(timespec="seconds"), "index": lv,
+        if today:                                      # the live file carries the minute-by-minute series of KSE-100 shares only (size)
+            today = {**today, "px": {k: v for k, v in today["px"].items() if k in kse_syms},
+                     "vol": {k: v for k, v in today["vol"].items() if k in kse_syms}}
+        live = {"at": now.isoformat(timespec="seconds"), "index": lv, "indices": idx_list,
                 "stocks": {c["symbol"]: [c.get("price"), c.get("chg_pct"), c.get("volume"), c.get("idx_points"), c.get("ldcp")]
-                           for c in cons if c.get("price") is not None},
+                           for c in cons + allrows if c.get("price") is not None},
                 "intraday": {"date": now.date().isoformat(), **today} if today else None}
         sealed = vault.seal(live, pw)
         (work / "live.enc").write_text(sealed, encoding="utf-8")
@@ -1736,9 +1976,14 @@ def _n_items(p):
     return sum(len(v) for v in (p.get("statements") or {}).values())
 
 
+REPORT_DEADLINE = None      # reports of shares outside the KSE-100 are read until this time each run (spreads the first load)
+
+
 def process_company(http, c, st, full=False, index_eod=None):
     sym = c["symbol"]
     info = scrape_company(http, sym)
+    st["kse"], st["idx"], st["flag"] = bool(c.get("kse")), c.get("idx") or [], c.get("flag")
+    pdf_ok = c.get("kse") or REPORT_DEADLINE is None or time.time() < REPORT_DEADLINE
     st["name"] = info["name"] or c.get("name") or st.get("name") or sym
     st["sector"] = info["sector"] or st.get("sector")
     if MODE == "private":
@@ -1772,7 +2017,8 @@ def process_company(http, c, st, full=False, index_eod=None):
     latest_res, latest_rep, fin_docs = classify_docs(info["docs"])
     docs_sorted = sorted(info["docs"], key=lambda d: d["date"] or dt.date(1900, 1, 1), reverse=True)
     st["announcements"] = [{"date": d["date"].isoformat() if d["date"] else None, "title": d["title"][:250],
-                            "tab": d["tab"], "url": d["url"]} for d in docs_sorted[:12]]
+                            "tab": d["tab"], "url": d["url"]} for d in docs_sorted[:40]]
+    st["profile"] = info.get("profile") or st.get("profile")
     hist = st.setdefault("history", {})
 
     def record(doc, parsed, kind):
@@ -1801,7 +2047,7 @@ def process_company(http, c, st, full=False, index_eod=None):
         parsed["attempts"] = prev.get("attempts", 0) + 1
         record(doc, parsed, kind)
 
-    if latest_rep and needs(latest_rep):
+    if pdf_ok and latest_rep and needs(latest_rep):
         data = http.get(latest_rep["url"], binary=True, timeout=240)
         record_retry(latest_rep, parse_report_pdf(data), "report")
     if latest_rep and latest_rep["url"] in hist:
@@ -1815,7 +2061,7 @@ def process_company(http, c, st, full=False, index_eod=None):
                  key=lambda d: d["date"] or dt.date(1900, 1, 1), default=None)
     import dividends
     ha = hist.get(annual["url"]) if annual else None
-    if annual and annual is not latest_rep and (ha is None or (ha.get("div_v", 0) < dividends.VERSION and ha.get("attempts", 1) < 9)):
+    if pdf_ok and annual and annual is not latest_rep and (ha is None or (ha.get("div_v", 0) < dividends.VERSION and ha.get("attempts", 1) < 9)):
         try:
             data = http.get(annual["url"], binary=True, timeout=300)
             record_retry(annual, parse_report_pdf(data), "report")
@@ -1832,7 +2078,7 @@ def process_company(http, c, st, full=False, index_eod=None):
                    key=lambda d: d["date"], reverse=True)[:3]
     for d in prior:
         h = hist.get(d["url"])
-        if PRIOR_LEFT <= 0:
+        if PRIOR_LEFT <= 0 or not pdf_ok:
             break
         if h is not None and (h.get("attempts", 1) >= 3 or h.get("div_v", 0) >= dividends.VERSION):
             continue
@@ -1847,7 +2093,7 @@ def process_company(http, c, st, full=False, index_eod=None):
     # 2) results announcement newer than the report (report not out yet): usually scanned -> OCR
     rep_date = latest_rep["date"] if latest_rep else None
     if latest_res and (rep_date is None or (latest_res["date"] and latest_res["date"] > rep_date)):
-        if needs(latest_res):
+        if pdf_ok and needs(latest_res):
             data = http.get(latest_res["url"], binary=True, timeout=120)
             record_retry(latest_res, parse_results_pdf(data), "result")
 
@@ -1910,10 +2156,13 @@ def main(argv=None):
                 build_site(state)
                 return 2
         index_eod = None
+        refresh_indices(http, state)
+        uni = build_universe(http, state, cons)
+        state["universe"] = uni
         if MODE == "private":
             try:
                 import analysis as an
-                record_snapshot(cons)
+                record_snapshot(uni)
                 lv = next((c.get("_index") for c in cons if c.get("_index")), None)
                 if lv and (_in_session() or not (state.get("index") or {}).get("live")):
                     state.setdefault("index", {})["live"] = {**((state.get("index") or {}).get("live") or {}),
@@ -1922,7 +2171,7 @@ def main(argv=None):
                 state["priceAsOf"] = _price_stamp()
                 record_index_level(cons)
                 merge_official_index()
-                update_price_history(http, [c["symbol"] for c in cons], budget=1800)
+                update_price_history(http, [c["symbol"] for c in uni], budget=1800)
                 index_eod = index_history(cons)
                 itech = an.technicals(index_eod, noun="index", cur="") if len(index_eod) >= 30 else None
                 write_chart("KSE100", itech)
@@ -1935,10 +2184,19 @@ def main(argv=None):
             state.pop("index", None)
             strip_market_data(state)
         only = {s.strip().upper() for s in a.only.split(",") if s.strip()}
-        todo = [c for c in cons if not only or c["symbol"] in only]
+        todo = [c for c in uni if not only or c["symbol"] in only]
+        global REPORT_DEADLINE
+        REPORT_DEADLINE = time.time() + float(os.environ.get("NEW_REPORTS_MINUTES", "70")) * 60
         for n, c in enumerate(todo, 1):
             sym = c["symbol"]
             st = state["companies"].setdefault(sym, {})
+            if not c.get("kse") and not a.full and not only and st.get("updated") and not st.get("error"):
+                try:
+                    if (dt.datetime.now() - dt.datetime.fromisoformat(st["updated"])).total_seconds() < 3 * 3600:
+                        st["kse"], st["idx"], st["flag"] = False, c.get("idx") or [], c.get("flag")
+                        continue                     # shares outside KSE-100: their dps page is re-read every 3 hours
+                except ValueError:
+                    pass
             try:
                 process_company(http, c, st, full=a.full, index_eod=index_eod)
                 run["ok"] += 1
