@@ -126,7 +126,8 @@ def line_numbers(line: str):
     nums = [(t, v) for t, v in nums if v is not None]
     # drop years that sneak in from labels like "June 30, 2026"
     nums = [(t, v) for t, v in nums if not (re.fullmatch(r"20\d\d", t.strip()) )]
-    if len(nums) >= 3 and "," not in nums[0][0] and "." not in nums[0][0] \
+    note_like = lambda t: "," not in t and ("." not in t or re.fullmatch(r"\d{1,2}\.\d{1,2}\.?", t.strip()))
+    if len(nums) >= 3 and note_like(nums[0][0]) \
             and abs(nums[0][1]) < 100 and any("," in t for t, _ in nums[1:]):
         nums = nums[1:]
     elif len(nums) in (3, 5) and "," not in nums[0][0] and "." not in nums[0][0] and abs(nums[0][1]) < 100:
