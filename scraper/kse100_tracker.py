@@ -126,7 +126,8 @@ def line_numbers(line: str):
     nums = [(t, v) for t, v in nums if v is not None]
     # drop years that sneak in from labels like "June 30, 2026"
     nums = [(t, v) for t, v in nums if not (re.fullmatch(r"20\d\d", t.strip()) )]
-    if len(nums) >= 3 and "," not in nums[0][0] and "." not in nums[0][0] \
+    note_like = lambda t: "," not in t and ("." not in t or re.fullmatch(r"\d{1,2}\.\d{1,2}\.?", t.strip()))
+    if len(nums) >= 3 and note_like(nums[0][0]) \
             and abs(nums[0][1]) < 100 and any("," in t for t, _ in nums[1:]):
         nums = nums[1:]
     elif len(nums) in (3, 5) and "," not in nums[0][0] and "." not in nums[0][0] and abs(nums[0][1]) < 100:
@@ -625,9 +626,40 @@ def pdf_pages(data: bytes, max_pages=None):
     return out
 
 
+SPLIT_SIGN_RE = re.compile(r"\d +,\d{3}\b|(?<![\d,.])\d{1,2} +0?\d{1,2},\d{3}\b")
+
+
+def fix_split_numbers(text, ref=None):
+    """Rejoin figures the text layer broke apart with stray spaces ('1 ,640,045', '5 62,652,227',
+    '6 01,288,873'). A lone digit is joined to the next figure only when the joined figure appears in
+    `ref` (the same page read by pdfium, which keeps figures whole) or its first group starts with 0."""
+    ref_set = set(re.findall(r"\d{1,3}(?:,\d{3})+", ref)) if ref else set()
+    out = []
+    for line in text.split("\n"):
+        line = re.sub(r"(\d) +(?=,\d{3}\b)", r"\1", line)
+        while True:
+            toks = list(re.finditer(r"(?<![\d,.])\d+\.\d+(?![\d,])|(?<![\d,.])\d{1,2}(?![\d,.])|\d{1,3}(?:,\d{3})+", line))
+            done = True
+            for i in range(1, len(toks)):
+                x, y = toks[i - 1], toks[i]
+                if "," in x.group(0) or "." in x.group(0) or "," not in y.group(0) or line[x.end():y.start()] != " ":
+                    continue
+                lead = y.group(0).split(",")[0]
+                joined = x.group(0) + y.group(0)
+                if len(x.group(0)) + len(lead) <= 3 and (lead.startswith("0") or (joined in ref_set and y.group(0) not in ref_set)):
+                    line = line[:x.end()] + line[y.start():]
+                    done = False
+                    break
+            if done:
+                break
+        out.append(line)
+    return "\n".join(out)
+
+
 def refine_statement_pages(data: bytes, pages, limit=12):
     """Re-read pages holding a profit-or-loss statement with pdfplumber, which keeps the gaps
-    between number columns that pdfium can run together."""
+    between number columns that pdfium can run together. Figures broken by stray spaces are rejoined,
+    and a landscape page carrying two statements side by side is read one half at a time."""
     want = [i for i, t in enumerate(pages) if HEAD_RE.search(t) and len(NUM_RE.findall(t)) > 15][:limit]
     if not want:
         return pages
@@ -636,7 +668,16 @@ def refine_statement_pages(data: bytes, pages, limit=12):
         with pdfplumber.open(io.BytesIO(data)) as pdf:
             for i in want:
                 try:
-                    t = pdf.pages[i].extract_text(x_tolerance=1.5, y_tolerance=3) or ""
+                    pg = pdf.pages[i]
+                    t = pg.extract_text(x_tolerance=1.5, y_tolerance=3) or ""
+                    if len(SPLIT_SIGN_RE.findall(t)) >= 3:
+                        t2 = pg.extract_text(x_tolerance=3, y_tolerance=3) or ""
+                        if len(SPLIT_SIGN_RE.findall(t2)) < len(SPLIT_SIGN_RE.findall(t)) and len(NUM_RE.findall(t2)) * 1.3 >= len(NUM_RE.findall(t)) * 0.8:
+                            t = t2
+                    if pg.width > pg.height * 1.15 and len(ANY_STMT_RE.findall(t)) >= 2:
+                        halves = [pg.crop((0, 0, pg.width / 2, pg.height)), pg.crop((pg.width / 2, 0, pg.width, pg.height))]
+                        t = "\n".join((h.extract_text(x_tolerance=1.5, y_tolerance=3) or "") for h in halves)
+                    t = fix_split_numbers(t, pages[i])
                     if len(t) > 100:
                         pages[i] = t
                 except Exception:
@@ -867,11 +908,11 @@ DIV_RE = re.compile(r"((final|interim|first|second|third)?\s*(interim\s+)?cash\s
 BONUS_RE = re.compile(r"(bonus\s+shares?[^.\n]{0,120}?\d+(\.\d+)?\s*%|\d+(\.\d+)?\s*%[^.\n]{0,40}bonus)", re.I)
 
 
-def parse_financial_text(text):
+def parse_financial_text(text, default_unit=None):
     if len(text.strip()) < 200:
         return {"status": "No text in PDF (scanned)", "statements": {}}
     kind, end = detect_period(text)
-    unit = detect_unit_factor(text)
+    unit = detect_unit_factor(text) or default_unit
     doc_layout = column_layout(text[:3000]) or ("quarter_only" if kind == "quarter" else "cum_only")
     best = best_statements(text, unit, doc_layout)
     stmts = {k: v[1] for k, v in best.items()}
@@ -1171,7 +1212,7 @@ def current_dividend(text):
     return None
 
 
-STM_VERSION = 3    # 3: group headings from section title lines (2: line above), column order checked against size
+STM_VERSION = 4    # 4: figures split by stray spaces rejoined, side-by-side pages, OCR of scanned statement pages; 3: 3: group headings from section title lines (2: line above), column order checked against size
 
 
 def parse_report_pdf(data: bytes):
@@ -1182,17 +1223,18 @@ def parse_report_pdf(data: bytes):
     p = parse_financial_text(text)
     head, pts = review_points(text)
     p["source"] = "report"
-    if _n_items(p) < 3 or not pts:
-        # scanned report (or a page layout the text layer garbles): OCR the pages that matter
+    scanned = sum(1 for t in pages if len(t.strip()) < 200)
+    if _n_items(p) < 3 or not pts or len(p.get("statements") or {}) < 2 and scanned >= 2:
+        # scanned report, or scanned statement pages inside a text report (often the group accounts): OCR them
         ocr_pages = ocr_report_pages(data, pages)
         if ocr_pages:
             otext = "\n".join(ocr_pages)
-            if _n_items(p) < 3:
-                op = parse_financial_text(otext)
-                if _n_items(op) > _n_items(p):
-                    op["status"] += " (read by OCR)"
-                    op["source"] = "report-OCR"
-                    p = op
+            op = parse_financial_text(otext, default_unit=detect_unit_factor(text))
+            better = (len(op.get("statements") or {}), _n_items(op)) > (len(p.get("statements") or {}), _n_items(p))
+            if better:
+                op["status"] += " (read by OCR)"
+                op["source"] = "report-OCR"
+                p = op
             if not pts:
                 head, pts = review_points(otext)
     p["review_head"], p["review_points"] = head, pts
@@ -1208,7 +1250,7 @@ def parse_report_pdf(data: bytes):
     return p
 
 
-def ocr_report_pages(data: bytes, pages, max_ocr=40):
+def ocr_report_pages(data: bytes, pages, max_ocr=80):
     """OCR pages with little text (scans), favouring the first pages (directors' review) and
     any page that mentions profit or loss."""
     try:
@@ -1225,6 +1267,10 @@ def ocr_report_pages(data: bytes, pages, max_ocr=40):
         for i in idx:
             img = doc[i].render(scale=200 / 72).to_pil().convert("L")
             out[i] = pytesseract.image_to_string(img, config="--psm 6")
+            if img.width > img.height * 1.15 and len(ANY_STMT_RE.findall(out[i])) >= 2:   # two statements side by side
+                w, h = img.size
+                out[i] = "\n".join(pytesseract.image_to_string(img.crop(b), config="--psm 6") for b in ((0, 0, w // 2, h), (w // 2, 0, w, h)))
+            out[i] = fix_split_numbers(out[i])
         doc.close()
     except Exception as e:
         log.info("Report OCR failed: %s", e)
@@ -2245,7 +2291,7 @@ def main(argv=None):
                 break
             st = state["companies"].setdefault(sym, {})
             stale_read = any(h.get("type") == "report" and h.get("stm_v", 1) < STM_VERSION for h in (st.get("history") or {}).values()
-                             if h is (st.get("history") or {}).get(st.get("latest_report_url") or st.get("latest_result_url") or ""))
+                             if h is (st.get("history") or {}).get(st.get("review_url") or ""))
             if not c.get("kse") and not a.full and not only and st.get("updated") and not st.get("error") and st.get("history") and not stale_read:
                 try:
                     if (dt.datetime.now() - dt.datetime.fromisoformat(st["updated"])).total_seconds() < 6 * 3600:
