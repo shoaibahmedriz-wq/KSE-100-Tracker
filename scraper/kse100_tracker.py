@@ -1512,6 +1512,21 @@ def live_loop(max_minutes=340, every=30):
     return 0
 
 
+
+def _price_stamp():
+    """Time the PSX prices relate to: now during a session, otherwise the last session's close
+    (Mon-Thu 3:30 PM, Fri 4:30 PM), so a weekend or evening read is not shown as a fresh price."""
+    now = _pkt_now()
+    wd, m = now.weekday(), now.hour * 60 + now.minute
+    close = 16 * 60 + 30 if wd == 4 else 15 * 60 + 30
+    if wd < 5 and 9 * 60 <= m <= close + 20:
+        return now.isoformat(timespec="minutes")
+    d = now.date() if (wd < 5 and m > close) else now.date() - dt.timedelta(days=1)
+    while d.weekday() >= 5:
+        d -= dt.timedelta(days=1)
+    c = 16 * 60 + 30 if d.weekday() == 4 else 15 * 60 + 30
+    return dt.datetime(d.year, d.month, d.day, c // 60, c % 60, tzinfo=now.tzinfo).isoformat(timespec="minutes")
+
 def live_update():
     """Quick refresh during market hours: one request for all KSE-100 prices and volumes, then rebuild."""
     state = load_state()
@@ -1529,12 +1544,12 @@ def live_update():
         log.info("Index close not recorded: %s", e)
     if idx:
         state.setdefault("index", {})["live"] = {"level": idx.get("level"), "change": idx.get("change"), "high": idx.get("high"),
-                                                 "low": idx.get("low"), "at": _pkt_now().isoformat(timespec="minutes")}
+                                                 "low": idx.get("low"), "at": _price_stamp()}
     for c in cons:
         c.pop("_index", None)
     old = {c["symbol"]: c for c in state.get("constituents") or []}
     state["constituents"] = [{**old.get(c["symbol"], {}), **c} for c in cons]
-    state["priceAsOf"] = _pkt_now().isoformat(timespec="minutes")
+    state["priceAsOf"] = _price_stamp()
     save_state(state)
     build_site(state)
     log.info("Live prices updated at %s; KSE-100 %s; index history %d days", state["priceAsOf"],
@@ -1895,8 +1910,8 @@ def main(argv=None):
                 lv = next((c.get("_index") for c in cons if c.get("_index")), None)
                 if lv:
                     state.setdefault("index", {})["live"] = {"level": lv.get("level"), "change": lv.get("change"),
-                                                             "at": _pkt_now().isoformat(timespec="minutes")}
-                state["priceAsOf"] = _pkt_now().isoformat(timespec="minutes")
+                                                             "at": _price_stamp()}
+                state["priceAsOf"] = _price_stamp()
                 record_index_level(cons)
                 merge_official_index()
                 update_price_history(http, [c["symbol"] for c in cons], budget=1800)

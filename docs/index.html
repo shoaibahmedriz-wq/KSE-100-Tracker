@@ -52,6 +52,7 @@ body{margin:0}
 #splash .sp-ticks span:nth-child(10){height:74%;animation-delay:-1.4s}#splash .sp-ticks span:nth-child(11){height:70%;animation-delay:-.4s}#splash .sp-ticks span:nth-child(12){height:86%;animation-delay:-1s}
 @keyframes spTick{from{transform:scaleY(.82);transform-origin:bottom}to{transform:scaleY(1.06);transform-origin:bottom}}
 @media (prefers-reduced-motion: reduce){ #splash *{animation:none!important} #splash .sp-line,#splash .sp-head{stroke-dashoffset:0} }
+.mclosed{background:color-mix(in srgb,var(--ink-2) 10%,transparent);border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin-bottom:12px;font-size:13.5px}
 .ptg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px} .pth{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin:0 0 2px} .pth.u,.ptl .u{color:var(--up)} .pth.d,.ptl .d{color:var(--down)}
 .list li.ptl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1px 10px;padding:8px 2px}
 .ptl .pn{display:flex;align-items:baseline;gap:6px;min-width:0} .ptl .pn b{flex:none} .ptl .pf{font-size:12px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -996,7 +997,8 @@ function dayMood(){
   const lv=(S.data.index||{}).live||{}, up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length;
   const ich=lv.level&&lv.change!=null?lv.change/(lv.level-lv.change):null, br=up+dn?up/(up+dn):0.5;
   const t=Math.max(-1,Math.min(1,(br-0.5)*2*0.5+(ich==null?0:Math.max(-1,Math.min(1,ich/0.015))*0.5)));
-  const [face,title]= t>=0.45?["🟢","Strong buying today"]:t>=0.15?["📈","Market leaning positive"]:t>-0.15?["⚖️","Market mixed today"]:t>-0.45?["📉","Market leaning negative"]:["🔴","Heavy selling today"];
+  const LS=lastSession(), sfx=LS.live?" today":` · ${LS.lbl}`;
+  const [face,title]= t>=0.45?["🟢","Strong buying"+sfx]:t>=0.15?["📈",(LS.live?"Market leaning positive":"Closed leaning positive")+(LS.live?"":sfx)]:t>-0.15?["⚖️",(LS.live?"Market mixed":"Closed mixed")+sfx]:t>-0.45?["📉",(LS.live?"Market leaning negative":"Closed leaning negative")+(LS.live?"":sfx)]:["🔴","Heavy selling"+sfx];
   return moodBanner(t, face, title, `${ich!=null?`KSE-100 ${ich>=0?"up":"down"} ${fmt(Math.abs(ich)*100,2)}% · `:""}${up} stocks up, ${dn} down`, "Selling", "Buying");
 }
 /* ---------------- ticker tape, heatmaps, count-up ---------------- */
@@ -2554,7 +2556,7 @@ mktHover = function(r){
 // Friday: pre-open 9:00, open 9:17–12:00, prayer break, pre-open 2:15 PM, open 2:32–4:30 PM.
 function psxState(){
   const n=pktNow(), wd=n.getDay(), m=n.getHours()*60+n.getMinutes(), hm=x=>`${(Math.floor(x/60)%12)||12}:${String(x%60).padStart(2,"0")} ${x<720?"AM":"PM"}`;
-  if(wd===0||wd===6) return {k:"weekend", pill:"Market closed", note:"Weekend"};
+  if(wd===0||wd===6) return {k:"weekend", pill:"Market closed", note:"Weekend · opens Monday 9:32 AM"};
   const fri=wd===5, S2=fri?[[9*60,9*60+17,12*60],[14*60+15,14*60+32,16*60+30]]:[[9*60+15,9*60+32,15*60+30]];
   const at=(S.data&&S.data.priceAsOf)||"", today=n.toISOString().slice(0,10);
   if(m>=10*60+15 && at && at.slice(0,10)!==today) return {k:"holiday", pill:"Market closed", note:"No trading today (PSX holiday)"};
@@ -2564,7 +2566,15 @@ function psxState(){
   }
   if(fri&&m>=12*60&&m<14*60+15) return {k:"break", pill:"Friday break", note:"Trading resumes at 2:32 PM"};
   if(m<S2[0][0]) return {k:"before", pill:"Market closed", note:`Pre-open at ${hm(S2[0][0])}`};
-  return {k:"closed", pill:"Market closed", note:`Closed at ${hm(S2[S2.length-1][2])}`};
+  return {k:"closed", pill:"Market closed", note:`Closed at ${hm(S2[S2.length-1][2])} · opens ${wd===5?"Monday 9:32 AM":wd===4?"tomorrow 9:17 AM":"tomorrow 9:32 AM"}`};
+}
+// the session the figures belong to: today while trading, otherwise the last trading day
+function lastSession(){
+  const k=psxState().k, live=k==="open"||k==="break"||k==="pre";
+  let d=new Date(((S.data.index||{}).live||{}).at?.slice(0,10)||S.data.priceAsOf?.slice(0,10)||pktNow().toISOString().slice(0,10));
+  while(d.getUTCDay()===0||d.getUTCDay()===6) d=new Date(d-864e5);
+  const lbl=d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short",timeZone:"UTC"});
+  return {live, lbl, word: live?"today":"last session"};
 }
 const psxOpen = () => { const k=psxState().k; return k==="open"||k==="break"; };
 function snapPhase(){
@@ -3345,7 +3355,7 @@ function intradayChart(el, _t, _px, _vol, ref, label, sym){
   sym = sym!==undefined ? sym : (el.id==="intra" && S.curChart ? S.curChart.d.sym : null);
   const all=intraSessions(sym), sess=CP.lper==="3D"?all.slice(-3):all.slice(-1);
   const hasVol = sess.some(d=>d.vol);
-  const ctrls=`<div class="lctl">${chipRow("ltf",[[1,"1m"],[5,"5m"],[15,"15m"],[30,"30m"],[60,"1h"]],CP.ltf)}${chipRow("lper",[["1D","Today"],["3D","3 days"]],CP.lper)}${chipRow("ltype",CHART_TYPES,CP.ltype)}</div>`;
+  const ctrls=`<div class="lctl">${chipRow("ltf",[[1,"1m"],[5,"5m"],[15,"15m"],[30,"30m"],[60,"1h"]],CP.ltf)}${chipRow("lper",[["1D",lastSession().live?"Today":"Last session"],["3D","3 days"]],CP.lper)}${chipRow("ltype",CHART_TYPES,CP.ltype)}</div>`;
   const redraw=()=>intradayChart(el,null,null,null,ref,label,sym);
   let B=intraBars(sess, +CP.ltf||5);
   if(B.length<2){ el.innerHTML=ctrls+`<div class="muted small" style="padding:18px 0">The live chart starts after the first two price updates of the session.</div>`;
@@ -3782,7 +3792,9 @@ function todayMarket(){
       <div class="ps"><span class="${d>=0?"u":"d"}">${d>=0?"▲":"▼"} ${fmt(Math.abs(d||0)*100,1)}%</span> · ${money(val(r)/1e6)} traded</div></li>`; };
   const card=(title,sub,body,full)=>`<div class="card"${full?' style="grid-column:1/-1"':""}><div class="hd">${title} <small>${sub}</small></div><div class="bd">${body}</div></div>`;
   const pct=lv.level&&lv.change!=null?lv.change/(lv.level-lv.change):null;
-  return `<div class="card" style="margin-bottom:14px"><div class="hd">KSE-100 today <small>PSX prices read every 30 seconds · updates by itself</small></div><div class="bd">
+  const LS=lastSession(), st=psxState();
+  return `<div class="card" style="margin-bottom:14px"><div class="hd">${LS.live?"KSE-100 today":"KSE-100 · last session"} <small>${LS.live?"PSX prices read every 30 seconds · updates by itself":`figures from ${LS.lbl}`}</small></div><div class="bd">
+      ${LS.live?"":`<div class="mclosed">🔒 <b>Market closed</b> · ${esc(st.note)}. Figures below are from <b>${LS.lbl}</b>'s session.</div>`}
       <div id="lmMood">${dayMood()}</div>
       <div id="lmHead" style="display:flex;flex-wrap:wrap;gap:10px 26px;align-items:baseline;margin-bottom:10px">
         ${lv.level?`<span class="idx-level">${fmt(lv.level,2)}</span><span style="font-size:18px;color:var(--${lv.change>=0?"up":"down"})"><b>${lv.change>=0?"+":""}${fmt(lv.change,2)}</b> pts ${chg(pct)}</span>`:""}
@@ -3794,7 +3806,7 @@ function todayMarket(){
       <div id="idxIntra"></div></div></div>
     ${marketHeat()}
     <div class="cols2" id="lmLists" style="margin-bottom:14px">
-      ${card("Moving the index","points each stock added or took away today",`<div class="ptg"><div><div class="pth u">▲ Added points</div><ul class="list">${pushUp.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul></div><div><div class="pth d">▼ Took points away</div><ul class="list">${pushDn.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul></div></div>`)}
+      ${card("Moving the index",`points each stock added or took away ${LS.word}`,`<div class="ptg"><div><div class="pth u">▲ Added points</div><ul class="list">${pushUp.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul></div><div><div class="pth d">▼ Took points away</div><ul class="list">${pushDn.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul></div></div>`)}
       ${card("Unusual volume","trading at 2× or more its normal pace, at least Rs 20m traded",`<ul class="list rich">${spikes.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||`<li class="muted">${sessionFrac()<0.15?"Shown after the first hour of trading":"Nothing unusual so far today"}</li>`}</ul>`)}
       ${card("Biggest gainers","stocks with at least Rs 10m traded",`<ul class="list rich">${gain.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||'<li class="muted">None</li>'}</ul>`)}
       ${card("Biggest losers","stocks with at least Rs 10m traded",`<ul class="list rich">${lose.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||'<li class="muted">None</li>'}</ul>`)}
