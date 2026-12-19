@@ -10,12 +10,13 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr
       - run: pip install -q -r requirements.txt
       - run: python tools/probe_group.py "${{ github.event.inputs.symbols }}"

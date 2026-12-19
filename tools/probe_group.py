@@ -1,33 +1,17 @@
-"""One-off: show the group profit-or-loss pages of listed reports, as the reader sees them."""
-import sys, re
+"""One-off: run the report reader on listed reports and show both statements' key figures."""
+import sys, re, time
 sys.path.insert(0, "scraper")
 import kse100_tracker as k
 http = k.Http()
 for item in sys.argv[1].split(";"):
     if not item.strip(): continue
     sym, url = item.split()
-    print("\n" + "=" * 30, sym, url)
+    t0 = time.time()
     try:
         data = http.get(url, binary=True, timeout=240)
-        pages = k.pdf_pages(data, max_pages=k.MAX_REPORT_PAGES)
-        pages = k.refine_statement_pages(data, pages)
-        text = "\n".join(pages)
-        print("pages", len(pages), "chars", len(text), "unit", k.detect_unit_factor(text))
-        p = k.parse_financial_text(text)
-        for b, s in p["statements"].items():
-            print(" ", b, p["layouts"].get(b), {n: (v.get("cur_q"), v.get("cur_cum")) for n, v in s.items() if n in ("Revenue", "PBT", "PAT", "EPS")})
-        shown = 0
-        for m in k.HEAD_RE.finditer(text):
-            pre = text[max(0, m.start() - 250): m.start()]
-            if not re.search(r"consolidated", pre + m.group(0), re.I) or re.search(r"un-?\s?consolidated", (pre[-120:] + m.group(0)), re.I):
-                continue
-            chunk = text[m.start(): m.start() + 4000].splitlines()
-            if sum(1 for l in chunk if len(k.line_numbers(l)) >= 2) < 6:
-                continue
-            print("  --- pre:", re.sub(r"\s+", " ", pre[-160:]))
-            for l in chunk[:45]:
-                if l.strip(): print("  |", l[:170])
-            shown += 1
-            if shown >= 1: break
+        p = k.parse_report_pdf(data)
+        print("==", sym, p.get("status"), p.get("source"), f"{time.time()-t0:.0f}s")
+        for b, s in (p.get("statements") or {}).items():
+            print("   ", b[:5], (p.get("layouts") or {}).get(b), {n: tuple(None if x is None else round(x, 3) for x in (v.get("cur_q"), v.get("cur_cum"))) for n, v in s.items() if n in ("Revenue", "PBT", "PAT", "EPS")})
     except Exception as e:
-        print("fail", repr(e)[:200])
+        print("==", sym, "fail", repr(e)[:200])
