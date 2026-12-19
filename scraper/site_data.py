@@ -871,13 +871,26 @@ def _portal_mode():
     return _k.portal_mode()
 
 
+INDEX_LABEL = {"KSE100": "KSE-100", "KSE100PR": "KSE-100 (price return)", "ALLSHR": "All Share", "KSE30": "KSE-30",
+               "KMI30": "KMI-30", "BKTI": "Banks Tradable", "OGTI": "Oil & Gas Tradable", "KMIALLSHR": "KMI All Share",
+               "PSXDIV20": "PSX Dividend 20", "UPP9": "UBL Pakistan Enterprise", "NITPGI": "NIT Pakistan Gateway",
+               "NBPPGI": "NBP Pakistan Growth", "MZNPI": "Meezan Pakistan", "JSMFI": "JS Momentum Factor",
+               "ACI": "Alfalah Consumer", "JSGBKTI": "JS Global Banking Tradable", "HBLTTI": "HBL Total Treasury",
+               "MII30": "Mahaana Islamic 30"}
+
+
 def write_site_data(state, out_dir: Path):
     out_dir = Path(out_dir)
     comps = state.get("companies", {})
     cons = state.get("constituents") or [{"symbol": s} for s in comps]
-    cname = {c["symbol"]: c.get("name") for c in cons}
-    cinfo = {c["symbol"]: c for c in cons}
+    kse_set = {c["symbol"] for c in cons}
+    uni = state.get("universe") or [dict(c, kse=True, idx=["KSE100"]) for c in cons]
+    cinfo = {c["symbol"]: c for c in uni}
+    for c in cons:                                  # KSE-100 figures (weights, index points) take precedence
+        cinfo[c["symbol"]] = {**cinfo.get(c["symbol"], {}), **{k: v for k, v in c.items() if v is not None}}
+    cname = {s: c.get("name") for s, c in cinfo.items()}
     order = [c["symbol"] for c in sorted(cons, key=lambda c: -(c.get("weight") or 0))]
+    order += [c["symbol"] for c in uni if c["symbol"] not in kse_set]     # then every other listed share
 
     rows, details = [], {}
     for sym in order:
@@ -974,6 +987,9 @@ def write_site_data(state, out_dir: Path):
             "stale": _stale_months(series, fy) if fy else _stale(g.get("latest_period")),
             **_why_fields(st, res, stm if check == "verified" else None, dp),
             "status": status, "check": check, "pdf": res.get("url"), "hasReview": bool(st.get("review_points")),
+            "kse": sym in kse_set, "idx": cinfo.get(sym, {}).get("idx") or st.get("idx") or (["KSE100"] if sym in kse_set else []),
+            "flag": cinfo.get(sym, {}).get("flag") or st.get("flag"),
+            "read": bool(hist) or bool(st.get("review_points")),
         }
         rows.append(row)
 
@@ -1001,6 +1017,9 @@ def write_site_data(state, out_dir: Path):
                        "periods": doc_periods((st.get("history") or {}).get(st.get("review_url") or "") or {}),
                        "url": st.get("review_url"), "points": st.get("review_points") or []},
             "announcements": st.get("announcements") or [],
+            "profile": st.get("profile") or {},
+            "equityInfo": {k: (st.get("equity") or {}).get(k) for k in ("shares", "face_value", "free_float_pct", "free_float_shares")},
+            "quote": st.get("quote") if _portal_mode() == "private" else None,
             "updated": st.get("updated"),
         }
         detail["_fyLabels"] = (fy, labels)
@@ -1020,8 +1039,41 @@ def write_site_data(state, out_dir: Path):
         fy, labels = details[r["sym"]]["_fyLabels"]
         details[r["sym"]]["fund"] = fundamentals(st, r, fy, labels, _median(pe_by.get(r.get("sector") or "Other", [])), None,
                                                  details[r["sym"]]["_stm"])
-    idx = index_summary(state, rows, details)
-    rank_rows(rows, (idx.get("season") or {}).get("quarter"))
+    rows_kse = [r for r in rows if r["kse"]]
+    idx = index_summary(state, rows_kse, details)
+    season = (idx.get("season") or {}).get("quarter")
+    rank_rows(rows_kse, season)
+    for r in rows:
+        if not r["kse"]:
+            r["score"] = r["rank"] = r["sectorRank"] = None
+    # the same ranking inside each main index and across all listed shares
+    groups = {"ALLSHR": rows}
+    for name in ("KSE30", "KMI30", "KMIALLSHR"):
+        groups[name] = [r for r in rows if name in (r.get("idx") or [])]
+    for name, grp in groups.items():
+        cp = [dict(r) for r in grp]
+        rank_rows(cp, season)
+        for r, c in zip(grp, cp):
+            if c.get("rank") is not None:
+                r.setdefault("ranks", {})[name] = [c["rank"], c["rankOf"], c["score"], c.get("sectorRank"), c.get("sectorOf")]
+    for r in rows_kse:
+        if r.get("rank") is not None:
+            r.setdefault("ranks", {})["KSE100"] = [r["rank"], r["rankOf"], r["score"], r.get("sectorRank"), r.get("sectorOf")]
+    # every PSX index: level (private), members, closing history
+    ixs = state.get("indices") or {}
+    mem, closes = ixs.get("members") or {}, ixs.get("closes") or {}
+    names = [o["name"] for o in ixs.get("list") or []] or list(mem)
+    idx["indices"] = []
+    for name in names:
+        o = next((x for x in ixs.get("list") or [] if x["name"] == name), {"name": name})
+        ms = [s_ for s_ in (mem.get(name) or {})]
+        rr = [r for r in rows if r["sym"] in set(ms)]
+        ch = [r.get("dayChg") for r in rr if r.get("dayChg") is not None]
+        idx["indices"].append({**o, "label": INDEX_LABEL.get(name, name), "members": len(ms),
+                               "weights": mem.get(name) or {},
+                               "up": sum(1 for x in ch if x > 0), "down": sum(1 for x in ch if x < 0),
+                               "closes": dict(sorted((closes.get(name) or {}).items())[-260:])})
+    idx["indicesAt"] = ixs.get("at")
     for r in rows:
         st = comps.get(r["sym"], {})
         d = details[r["sym"]]
@@ -1086,6 +1138,9 @@ def write_site_data(state, out_dir: Path):
         for sct in idx.get("sectors") or []:
             for k in ("weight", "dayChg", "ret1m", "retYtd", "peMedian"):
                 sct.pop(k, None)
+        for ix in idx.get("indices") or []:
+            for k in ("level", "change", "pct", "high", "low", "closes", "up", "down", "note", "weights"):
+                ix.pop(k, None)
         idx["summary"] = [x for x in idx.get("summary") or [] if x.startswith("Results for")]
     _write(out_dir / "summary.json", {
         "generated": dt.datetime.now(dt.timezone(dt.timedelta(hours=5))).isoformat(timespec="minutes"),
