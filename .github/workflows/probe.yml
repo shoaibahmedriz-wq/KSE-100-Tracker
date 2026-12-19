@@ -18,9 +18,4 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -q -r requirements.txt
-      - run: python tools/fetch_pdfs.py "${{ github.event.inputs.symbols }}"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: pdfs
-          path: pdfs/
-          retention-days: 2
+      - run: python tools/probe_group.py "${{ github.event.inputs.symbols }}"
