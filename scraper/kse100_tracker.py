@@ -806,7 +806,7 @@ def best_statements(text, global_unit, doc_layout="cum_only"):
     """Try every profit-or-loss heading (contents pages included) and keep, per basis,
     the candidate that yields the most line items."""
     whole_cons = bool(CONS_WORD.search(text))
-    best = {}
+    best, cands = {}, []
     for m in HEAD_RE.finditer(text):
         pre = m.group("pre")
         if re.search(r"other\s+comprehensive|changes\s+in\s+equity|cash\s+flow", pre + m.group(0), re.I):
@@ -818,26 +818,43 @@ def best_statements(text, global_unit, doc_layout="cum_only"):
         else:
             # heading without the word on its own line: the title is often on the line above, or on a section cover
             # page ("Consolidated condensed interim financial statements") before the group statements
-            back = text[max(0, m.start() - 15000): m.start()]
+            back = text[max(0, m.start() - 6000): m.start()]
             near = back[-300:]
             if UNCONS_WORD.search(near):
                 basis = "Unconsolidated"
             elif CONS_WORD.search(near):
                 basis = "Consolidated"
             else:
-                # the last short title line naming a basis (a section cover or the previous statement's title),
-                # never a word inside a sentence or a note
-                titles = [ln for ln in back.splitlines() if len(ln.strip()) < 110 and TITLE_BASIS.search(ln)]
-                last = titles[-1] if titles else ""
-                basis = "Consolidated" if whole_cons and last and not UNCONS_WORD.search(last) and CONS_WORD.search(last) else "Unconsolidated"
+                lu = max((x.end() for x in UNCONS_WORD.finditer(back)), default=-1)
+                lc = max((x.end() for x in CONS_WORD.finditer(back)), default=-1)
+                basis = "Consolidated" if whole_cons and lc > lu and lc >= 0 else "Unconsolidated"
         nxt = ANY_STMT_RE.search(text, m.end() + 1)
         end = min(m.start() + 7000, nxt.start() if nxt else len(text))
         chunk = text[m.start(): end]
         unit = detect_unit_factor(chunk[:1500]) or global_unit
         stm, layout = parse_statement(chunk, unit, doc_layout)
         score = len(stm) + (2 if "PAT" in stm else 0) + (1 if "Revenue" in stm else 0)
+        if score >= 6 and "PAT" in stm:
+            cands.append((m.start(), stm, layout, unit is not None, score))
         if score >= best.get(basis, (0,))[0] and score > 0:
             best[basis] = (score, stm, layout, unit is not None)
+    # a report with group accounts has two full statements, the company's own first: when the title words could not
+    # place one of them, the order decides
+    key = lambda stm: tuple((stm.get("PAT") or {}).get(c) for c in ("cur_q", "cur_cum"))
+    if whole_cons and len(cands) >= 2:
+        if "Unconsolidated" not in best and "Consolidated" in best:
+            ck = key(best["Consolidated"][1])
+            first = next((c for c in cands if key(c[1]) != ck), None)
+            if first:
+                best["Unconsolidated"] = (first[4], first[1], first[2], first[3])
+        elif "Consolidated" not in best and "Unconsolidated" in best:
+            uk = key(best["Unconsolidated"][1])
+            pos_u = next((c[0] for c in cands if key(c[1]) == uk), -1)
+            later = next((c for c in cands if c[0] > pos_u and key(c[1]) != uk), None)
+            if later:
+                best["Consolidated"] = (later[4], later[1], later[2], later[3])
+    if "Unconsolidated" in best and "Consolidated" in best and key(best["Unconsolidated"][1]) == key(best["Consolidated"][1]):
+        best.pop("Consolidated")                       # the same table read twice: no separate group figures
     if not best and not whole_cons:
         stm, layout = parse_statement(text, global_unit, doc_layout)
         if stm:
