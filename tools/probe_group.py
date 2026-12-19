@@ -1,17 +1,25 @@
-"""One-off: run the report reader on listed reports and show both statements' key figures."""
-import sys, re, time
+"""One-off: raw vs rejoined profit lines on statement pages."""
+import sys, re, io
 sys.path.insert(0, "scraper")
-import kse100_tracker as k
+import kse100_tracker as k, pdfplumber
 http = k.Http()
+RX = re.compile(r"before\s+tax|after\s+tax|for\s+the\s+period|^\s*(net\s+)?(sales|revenue|turnover)|gross\s+profit", re.I)
 for item in sys.argv[1].split(";"):
     if not item.strip(): continue
     sym, url = item.split()
-    t0 = time.time()
-    try:
-        data = http.get(url, binary=True, timeout=240)
-        p = k.parse_report_pdf(data)
-        print("==", sym, p.get("status"), p.get("source"), f"{time.time()-t0:.0f}s")
-        for b, s in (p.get("statements") or {}).items():
-            print("   ", b[:5], (p.get("layouts") or {}).get(b), {n: tuple(None if x is None else round(x, 3) for x in (v.get("cur_q"), v.get("cur_cum"))) for n, v in s.items() if n in ("Revenue", "PBT", "PAT", "EPS")})
-    except Exception as e:
-        print("==", sym, "fail", repr(e)[:200])
+    data = http.get(url, binary=True, timeout=240)
+    pages = k.pdf_pages(data, max_pages=k.MAX_REPORT_PAGES)
+    want = [i for i, t in enumerate(pages) if k.HEAD_RE.search(t) and len(k.NUM_RE.findall(t)) > 15][:12]
+    print("==", sym, want)
+    with pdfplumber.open(io.BytesIO(data)) as pdf:
+        for i in want:
+            t = pdf.pages[i].extract_text(x_tolerance=1.5, y_tolerance=3) or ""
+            print(" -- page", i, "split signs", len(k.SPLIT_SIGN_RE.findall(t)), "| pdfium head:", re.sub(r"\s+", " ", pages[i][:90]))
+            for a, b in zip(pages[i].splitlines(), []): pass
+            for l in t.splitlines():
+                if RX.search(l):
+                    f = k.fix_split_numbers(l)
+                    print("    raw:", l[:150]); 
+                    if f != l: print("    fix:", f[:150])
+            for l in pages[i].splitlines():
+                if RX.search(l): print("    pdfium:", l[:150])
