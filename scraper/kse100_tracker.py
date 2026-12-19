@@ -1513,6 +1513,13 @@ def live_loop(max_minutes=340, every=30):
 
 
 
+def _in_session():
+    """Monday-Friday from 9:00 AM until 20 minutes after the close (3:30 PM, Fridays 4:30 PM)."""
+    now = _pkt_now()
+    m = now.hour * 60 + now.minute
+    return now.weekday() < 5 and 9 * 60 <= m <= (16 * 60 + 50 if now.weekday() == 4 else 15 * 60 + 50)
+
+
 def _price_stamp():
     """Time the PSX prices relate to: now during a session, otherwise the last session's close
     (Mon-Thu 3:30 PM, Fri 4:30 PM), so a weekend or evening read is not shown as a fresh price."""
@@ -1542,7 +1549,7 @@ def live_update():
         record_index_level([dict(c) for c in cons])     # yesterday's close, and today's after 3:35 PM
     except Exception as e:
         log.info("Index close not recorded: %s", e)
-    if idx:
+    if idx and (_in_session() or not (state.get("index") or {}).get("live")):   # closed: keep the last trading day's figures
         state.setdefault("index", {})["live"] = {"level": idx.get("level"), "change": idx.get("change"), "high": idx.get("high"),
                                                  "low": idx.get("low"), "at": _price_stamp()}
     for c in cons:
@@ -1908,9 +1915,10 @@ def main(argv=None):
                 import analysis as an
                 record_snapshot(cons)
                 lv = next((c.get("_index") for c in cons if c.get("_index")), None)
-                if lv:
-                    state.setdefault("index", {})["live"] = {"level": lv.get("level"), "change": lv.get("change"),
-                                                             "at": _price_stamp()}
+                if lv and (_in_session() or not (state.get("index") or {}).get("live")):
+                    state.setdefault("index", {})["live"] = {**((state.get("index") or {}).get("live") or {}),
+                                                             "level": lv.get("level"), "change": lv.get("change"),
+                                                             "high": lv.get("high"), "low": lv.get("low"), "at": _price_stamp()}
                 state["priceAsOf"] = _price_stamp()
                 record_index_level(cons)
                 merge_official_index()

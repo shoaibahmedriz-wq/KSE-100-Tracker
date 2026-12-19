@@ -3772,7 +3772,8 @@ function readMove(r){
 function todayMarket(){
   const rows=(S.data.companies||[]).filter(r=>r.price!=null&&r.dayChg!=null);
   if(!rows.length) return "";
-  const lv=(S.data.index||{}).live||{}, val=r=>(r.volume||0)*(r.price||0);
+  const lv={...((S.data.index||{}).live||{})}, val=r=>(r.volume||0)*(r.price||0);
+  if(lv.high==null){ const I=intraday(), v=I&&(I.idx||[]).filter(x=>x!=null); if(v&&v.length){ lv.high=Math.max(...v); lv.low=Math.min(...v); } }   // day range from the session's own updates
   const liquid=rows.filter(r=>val(r)>=1e7);                                 // at least Rs 10m traded
   const up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length, flat=rows.length-up-dn;
   const turnover=rows.reduce((t,r)=>t+val(r),0), sharesVol=rows.reduce((t,r)=>t+(r.volume||0),0);
