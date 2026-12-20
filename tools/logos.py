@@ -23,19 +23,27 @@ def keep(sym, ext, data, how):
     index[sym], sources[sym] = ext, how
 
 # 1) the company's own report (PSX), three at a time
-def from_report(sym):
+def fetch_report(sym):                 # downloads run three at a time; the PDF library reads one at a time
     url = C[sym].get("review_url") or C[sym].get("latest_result_url")
     if not url or time.time() > end:
         return sym, None
     try:
-        data = k.Http().get(url, binary=True, tries=2, timeout=120)
-        return sym, k.logo_from_pdf(data, name=names.get(sym) or C[sym].get("name") or "")
+        return sym, k.Http().get(url, binary=True, tries=2, timeout=120)
     except Exception:
         return sym, None
+done = 0
 with cf.ThreadPoolExecutor(3) as ex:
-    for sym, png in ex.map(from_report, todo):
-        if png:
-            keep(sym, "png", png, "report")
+    for sym, data in ex.map(fetch_report, todo):
+        done += 1
+        if data:
+            try:
+                png = k.logo_from_pdf(data, name=names.get(sym) or C[sym].get("name") or "")
+            except Exception:
+                png = None
+            if png:
+                keep(sym, "png", png, "report")
+        if done % 25 == 0:
+            print(f"reports read {done}/{len(todo)}, logos {len(index)}", flush=True)
 print(f"from reports: {sum(1 for v in sources.values() if v == 'report')}")
 
 # 2) the company's website, eight at a time
