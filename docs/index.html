@@ -1213,7 +1213,8 @@ function groupData(d){
     const it=Object.fromEntries(rows.map(x=>[x.item,x])), P=it.PAT; if(!P) continue;
     const pr=r.periods||{}, pick=(k)=>({sales:it.Revenue?.[k]??null, gp:it["Gross profit"]?.[k]??null, op:it["Operating profit"]?.[k]??null, pbt:it.PBT?.[k]??null, pat:it.PAT?.[k]??null, eps:it.EPS?.[k]??null});
     let used=false;
-    if(P.curQ!=null && pr.curQ && ok(P.curQ, psxQ(pr.curQ), r.check)){
+    const C=d.con, trusted = C && C.pat!=null && P.curQ!=null && pr.curQ===C.period && Math.abs(P.curQ-C.pat)<=Math.abs(C.pat)*0.002+0.01;   // the server already checked these group figures
+    if(P.curQ!=null && pr.curQ && (trusted || ok(P.curQ, psxQ(pr.curQ), r.check))){
       if(!q[pr.curQ]) q[pr.curQ]=pick("curQ"); if(P.prevQ!=null&&pr.prevQ&&!q[pr.prevQ]) q[pr.prevQ]=pick("prevQ"); used=true; }
     if(/^Year ended/.test(r.period||"") && P.curCum!=null){
       const Y=yrOf(pr.end||r.period, d.fyEnd);
