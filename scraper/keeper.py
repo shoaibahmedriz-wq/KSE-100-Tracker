@@ -2,9 +2,9 @@
 sometimes skipped or delayed).
 
 Runs for ~5.5 hours, then starts a fresh copy of itself, so it is always running:
-  - news headlines and world markets: refreshed every 10 minutes, all day
+  - news headlines and world markets: refreshed every 2 minutes (in market hours the live price job does it)
   - live prices: makes sure the minute-by-minute price job is running during market hours
-  - results: starts the results check if the hourly one is overdue
+  - results and announcements: checked every 15 minutes on weekdays 9 AM - 10 PM, hourly otherwise
 GitHub's own schedules stay in place as a backup that restarts this keeper if the chain is ever broken.
 """
 from __future__ import annotations
@@ -63,17 +63,32 @@ def check_live(now):
 
 
 def check_results(now):
-    """The results check normally runs hourly 9 AM - 9 PM on weekdays and once at weekends."""
+    """Results and announcements: a check (about 5 minutes long) every 15 minutes on weekdays 9 AM - 10 PM,
+    when most results are announced; hourly at other times. GitHub's own schedule stays as a backup."""
     if active("update.yml"):
         return
     done = [x for x in runs("update.yml", 15) if x["status"] == "completed"]
     last = max((when(x) for x in done), default=None)
     age = (dt.datetime.now(dt.timezone.utc) - last).total_seconds() / 60 if last else 1e9
     t = now.hour * 60 + now.minute
-    busy_day = now.weekday() < 5 and 9 * 60 <= t <= 21 * 60 + 30
-    if age > (80 if busy_day else 12 * 60):
-        log(f"results check overdue (last {age:.0f} min ago)")
+    busy_day = now.weekday() < 5 and 9 * 60 <= t <= 22 * 60
+    if age > (15 if busy_day else 60):
+        log(f"results check due (last {age:.0f} min ago)")
         dispatch("update.yml")
+
+
+def news_refs(git, now):
+    """Push targets for the news commit: the 'news' branch plus nw/HHMM named after its 2-minute slot (a branch name
+    never asked for before is served fresh by GitHub's file host at once). Slots older than ~12 minutes are deleted."""
+    slot = f"{now:%H}{now.minute // 2 * 2:02d}"
+    keep = {f"{(now - dt.timedelta(minutes=2 * i)):%H}{(now - dt.timedelta(minutes=2 * i)).minute // 2 * 2:02d}" for i in range(6)}
+    old = []
+    try:
+        old = [l.split("refs/heads/nw/")[1] for l in git("ls-remote", "--heads", "origin", "nw/*").stdout.split()
+               if l.startswith("refs/heads/nw/")]
+    except Exception:
+        pass
+    return ["HEAD:refs/heads/news", f"HEAD:refs/heads/nw/{slot}"] + [f":refs/heads/nw/{o}" for o in old if o not in keep]
 
 
 def publish_news():
@@ -100,7 +115,12 @@ def publish_news():
     git("checkout", "-q", "--orphan", f"t{int(time.time())}")
     git("add", *files)
     git("-c", "user.name=kse100-bot", "-c", "user.email=kse100-bot@users.noreply.github.com", "commit", "-q", "-m", "news")
-    r = git("push", "-q", "-f", f"https://x-access-token:{os.environ['GH_TOKEN']}@github.com/{REPO}.git", "HEAD:refs/heads/news")
+    url = f"https://x-access-token:{os.environ['GH_TOKEN']}@github.com/{REPO}.git"
+    if not git("remote").stdout.strip():
+        git("remote", "add", "origin", url)
+    else:
+        git("remote", "set-url", "origin", url)
+    r = git("push", "-q", "-f", "origin", *news_refs(git, dt.datetime.now(PKT)))
     log(f"news {len(nd['items'])} headlines" + (f", markets {len(md['rows'])} prices" if pw else "") + (" - publish FAILED " + r.stderr[:150] if r.returncode else ""))
 
 
@@ -126,14 +146,15 @@ def main():
     log("keeper started")
     while (time.time() - start) / 60 < LIFETIME_MIN:
         now = dt.datetime.now(PKT)
-        if time.time() - last_check >= 300:
+        if time.time() - last_check >= 60:
             last_check = time.time()
             for f in (check_live, check_results):
                 try:
                     f(now)
                 except Exception as e:
                     log(f"{f.__name__} failed: {e}")
-        if time.time() - last_news >= 600:
+        gap = time.time() - last_news
+        if gap >= 120 and (gap >= 600 or not (market_hours(now) and active("live.yml"))):
             last_news = time.time()
             try:
                 publish_news()

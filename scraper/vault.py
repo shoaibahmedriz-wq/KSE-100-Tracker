@@ -20,12 +20,21 @@ def _key(password: str, salt: bytes) -> bytes:
     return PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=ITERATIONS).derive(password.encode("utf-8"))
 
 
+_KEYS = {}
+
+
 def seal(obj, password: str) -> str:
-    """JSON-serialisable object -> encrypted JSON text."""
+    """JSON-serialisable object -> encrypted JSON text. One salt (and so one derived key) per running process:
+    the slow key derivation is done once, here and in the browser, instead of for every live update.
+    Each message still gets its own random IV, as AES-GCM requires."""
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-    salt, iv = os.urandom(16), os.urandom(12)
+    if password not in _KEYS:
+        salt = os.urandom(16)
+        _KEYS[password] = (salt, _key(password, salt))
+    salt, key = _KEYS[password]
+    iv = os.urandom(12)
     plain = gzip.compress(json.dumps(obj, separators=(",", ":"), ensure_ascii=False, default=str).encode("utf-8"), 6)
-    ct = AESGCM(_key(password, salt)).encrypt(iv, plain, None)
+    ct = AESGCM(key).encrypt(iv, plain, None)
     b64 = lambda b: base64.b64encode(b).decode("ascii")
     return json.dumps({"v": 1, "kdf": "PBKDF2-SHA256", "iter": ITERATIONS, "salt": b64(salt), "iv": b64(iv),
                        "data": b64(ct)})

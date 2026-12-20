@@ -1804,7 +1804,21 @@ def record_snapshot(cons, indices=None):
     return data
 
 
-def live_loop(max_minutes=340, every=30):
+def news_refs(git, now):
+    """Push targets for the news commit: the 'news' branch plus nw/HHMM named after its 2-minute slot (a branch name
+    never asked for before is served fresh by GitHub's file host at once). Slots older than ~12 minutes are deleted."""
+    slot = f"{now:%H}{now.minute // 2 * 2:02d}"
+    keep = {f"{(now - dt.timedelta(minutes=2 * i)):%H}{(now - dt.timedelta(minutes=2 * i)).minute // 2 * 2:02d}" for i in range(6)}
+    old = []
+    try:
+        old = [l.split("refs/heads/nw/")[1] for l in git("ls-remote", "--heads", "origin", "nw/*").stdout.split()
+               if l.startswith("refs/heads/nw/")]
+    except Exception:
+        pass
+    return ["HEAD:refs/heads/news", f"HEAD:refs/heads/nw/{slot}"] + [f":refs/heads/nw/{o}" for o in old if o not in keep]
+
+
+def live_loop(max_minutes=340, every=15):
     """Run through the trading session: read all KSE-100 prices/volumes and the index every `every` seconds,
     keep 1-minute intraday series, and publish a small sealed file (live.enc) to the 'live' branch, replacing it
     each time so the repository does not grow. The website polls that file."""
@@ -1834,7 +1848,7 @@ def live_loop(max_minutes=340, every=30):
     nwork, ngit = branch_repo(".newsbranch")
 
     def news_and_markets():
-        """Headlines and world prices for the sidebars, every ~10 minutes while the market is open."""
+        """Headlines and world prices for the sidebars, every ~2 minutes while the market is open."""
         try:
             import markets
             import news
@@ -1844,7 +1858,7 @@ def live_loop(max_minutes=340, every=30):
             ngit("checkout", "-q", "--orphan", "tmp")
             ngit("add", "news.json", "markets.enc")
             ngit("commit", "-q", "-m", "news")
-            r = ngit("push", "-q", "-f", "origin", "HEAD:refs/heads/news")
+            r = ngit("push", "-q", "-f", "origin", *news_refs(ngit, _pkt_now()))
             ngit("branch", "-q", "-D", "news-old")
             ngit("branch", "-q", "-m", "news-old")
             if r.returncode:
@@ -1852,6 +1866,14 @@ def live_loop(max_minutes=340, every=30):
         except Exception as e:
             log.info("News/markets update failed: %s", e)
 
+    # slot branches left from an earlier run are removed first
+    lv_refs = []
+    try:
+        old_lv = [l.split("refs/heads/")[1] for l in git("ls-remote", "--heads", "origin", "lv/*").stdout.split() if l.startswith("refs/heads/lv/")]
+        if old_lv:
+            git("push", "-q", "origin", *[f":refs/heads/{o}" for o in old_lv])
+    except Exception:
+        pass
     side, side_at = None, 0.0
     last_all, last_idx, cycle = [], None, 0
     http = Http()
@@ -1862,7 +1884,7 @@ def live_loop(max_minutes=340, every=30):
             log.info("Outside market hours - live loop stops")
             break
         t0 = time.time()
-        if time.time() - side_at > 600 and not (side and side.is_alive()):
+        if time.time() - side_at > 120 and not (side and side.is_alive()):
             side_at = time.time()
             side = threading.Thread(target=news_and_markets, daemon=True)
             side.start()
@@ -1875,12 +1897,12 @@ def live_loop(max_minutes=340, every=30):
         kse_syms = {c["symbol"] for c in cons}
         cycle += 1
         allrows = last_all
-        if cycle % 2 == 1 or not last_all:             # every other listed share, in one page, once a minute
+        if cycle % 2 == 1 or not last_all:             # every other listed share, in one page, every 30 seconds
             try:
                 allrows = last_all = [r for r in get_allshare(http) if r["symbol"] not in kse_syms]
             except Exception as e:
                 log.info("All Share page not read (%s)", e)
-        if cycle % 4 == 1 or not last_idx:             # all index levels, every two minutes
+        if cycle % 4 == 1 or not last_idx:             # all index levels, every minute
             try:
                 last_idx = index_overview(http)
             except Exception:
@@ -1902,14 +1924,21 @@ def live_loop(max_minutes=340, every=30):
         # so the page can read it when its API allowance is used up. Keep the last 6 minutes.
         mdir = work / "m"
         mdir.mkdir(exist_ok=True)
-        slot = f"{now:%H%M}{'00' if now.second < 30 else '30'}"          # one file per 30-second slot
+        slot = f"{now:%H%M}{'00' if now.second < 30 else '30'}"          # older pages: one file per 30-second slot
         (mdir / f"{slot}.enc").write_text(sealed, encoding="utf-8")
         for f in sorted(mdir.glob("*.enc"))[:-10]:
             f.unlink()
         git("checkout", "-q", "--orphan", "tmp")
         git("add", "-A", "live.enc", "m")
         git("commit", "-q", "-m", "live prices")
-        r = git("push", "-q", "-f", "origin", "HEAD:refs/heads/live")
+        # the same commit under a branch named after its 15-second slot (lv/HHMMSS): a name never asked for before is
+        # served fresh by GitHub's file host straight away, so the page sees new prices within seconds without using
+        # its API allowance. Slots older than ~2 minutes are deleted in the same push.
+        s15 = f"{now:%H%M}{now.second // 15 * 15:02d}"
+        refs = [f"HEAD:refs/heads/live", f"HEAD:refs/heads/lv/{s15}"] + [f":refs/heads/lv/{o}" for o in lv_refs[:-8]]
+        r = git("push", "-q", "-f", "origin", *refs)
+        if not r.returncode:
+            lv_refs = [o for o in lv_refs[-8:] if o != s15] + [s15]
         git("branch", "-q", "-D", "live-old")
         git("branch", "-q", "-m", "live-old")
         n_ok += 1
@@ -1917,10 +1946,11 @@ def live_loop(max_minutes=340, every=30):
             log.info("Publish failed: %s", r.stderr[:200])
         elif n_ok % 30 == 1:
             log.info("Live %s: KSE-100 %s, %d stocks", now.strftime("%H:%M"), lv.get("level"), len(live["stocks"]))
-        # next read at the start of the next minute (PSX refreshes its pages roughly each minute)
-        # next read at the start of the next slot (:02 and :32 past each minute)
+        # next read at the start of the next 15-second slot (2 s past it)
         wait = every - time.time() % every + 2
         time.sleep(wait if wait >= 5 else wait + every)
+    if lv_refs:
+        git("push", "-q", "origin", *[f":refs/heads/lv/{o}" for o in lv_refs])
     log.info("Live loop done: %d updates", n_ok)
     return 0
 
@@ -2545,58 +2575,98 @@ def save_logo(sym, png, source):
     src.write_text(json.dumps(srcs, sort_keys=True), encoding="utf-8")
 
 
-def fetch_logo(sess, site):
-    """The company's logo from its own website: an image named 'logo' in the page header, else the site's
-    touch icon or icon. Returns (ext, bytes) as a PNG no larger than 320x160, or an SVG as served."""
+def fetch_logo_candidates(sess, site):
+    """Possible logos from the company's own website, best first: images and inline drawings marked as the logo or
+    brand (in the header first), then the site's large icons. Yields (ext, bytes): a PNG no larger than 640x320, or
+    an SVG as served. The caller keeps the first that passes its checks."""
     from bs4 import BeautifulSoup as _BS
     from urllib.parse import urljoin as _uj
-    url = site if re.match(r"https?://", site or "", re.I) else "https://" + (site or "").strip("/ ")
-    r = sess.get(url, timeout=15)
-    r.raise_for_status()
+    site = (site or "").strip().strip("/ ")
+    urls = [site] if re.match(r"https?://", site, re.I) else ["https://" + site, "https://www." + site.removeprefix("www."), "http://" + site]
+    r = None
+    for u in urls:
+        try:
+            r = sess.get(u, timeout=15)
+            if r.status_code == 200 and len(r.text) > 500:
+                break
+        except Exception:
+            r = None
+    if r is None or r.status_code != 200:
+        return
     soup, base = _BS(r.text, "lxml"), r.url
-    cands = []
-    for img in soup.find_all("img")[:60]:
-        src = img.get("src") or img.get("data-src") or ""
-        tag = " ".join([src, img.get("alt") or "", " ".join(img.get("class") or []), img.get("id") or ""])
-        if src and re.search(r"logo", tag, re.I) and not re.search(r"partner|client|footer|award|cert|sponsor|payment|secp|psx|complain|jamapunji|sdms|banner|slider", tag, re.I):
-            cands.append(src)
+    BAD = r"partner|client|footer|award|cert|sponsor|payment|secp|psx|complain|jamapunji|sdms|banner|slider|social|facebook|twitter|linkedin|youtube|instagram|whatsapp|app-?store|google-?play|wordpress|loader|spinner"
+    def marked(el):                      # the element, or the link / box around it, says "logo" or "brand"
+        bits = []
+        for e in [el, el.parent, el.parent.parent if el.parent else None]:
+            if e is None or not hasattr(e, "get"):
+                continue
+            bits += [e.get("src") or "", e.get("alt") or "", " ".join(e.get("class") or []), e.get("id") or "", e.get("aria-label") or ""]
+        t = " ".join(bits)
+        return re.search(r"logo|brand", t, re.I) and not re.search(BAD, t, re.I)
+    head = soup.find("header") or soup.find(class_=re.compile(r"header|navbar|topbar", re.I))
+    scopes = [head, soup] if head else [soup]
+    seen, out = set(), []
+    for sc in scopes:
+        for el in sc.find_all(["img", "svg"])[:80]:
+            if not marked(el):
+                continue
+            if el.name == "svg":
+                if len(el.find_all(["path", "polygon", "circle", "rect", "text"])) >= 2:
+                    m = str(el)
+                    if "xmlns" not in m[:200]:
+                        m = m.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"', 1)
+                    if m not in seen:
+                        seen.add(m); out.append(("inline", m))
+                continue
+            src = el.get("src") or el.get("data-src") or el.get("data-lazy-src") or ""
+            if not src and el.get("srcset"):
+                src = el.get("srcset").split(",")[-1].strip().split(" ")[0]
+            if src and not src.startswith("data:"):
+                u = _uj(base, src.strip())
+                if u not in seen:
+                    seen.add(u); out.append(("url", u))
     icons = []
     for l in soup.find_all("link"):
         rel = " ".join(l.get("rel") or []).lower()
         if "icon" in rel and l.get("href"):
             sz = max([int(x) for x in re.findall(r"(\d+)x\d+", l.get("sizes") or "")] or [180 if "apple" in rel else 32])
-            icons.append((sz, l.get("href")))
-    cands += [h for _, h in sorted(icons, reverse=True)] + ["/apple-touch-icon.png", "/favicon.ico"]
-    seen = set()
-    for c in cands[:8]:
-        u = _uj(base, c.strip())
-        if u in seen or u.startswith("data:"):
+            if sz >= 96:
+                icons.append((sz, _uj(base, l.get("href"))))
+    for _, u in sorted(icons, reverse=True) + [(0, _uj(base, "/apple-touch-icon.png"))]:
+        if u not in seen:
+            seen.add(u); out.append(("url", u))
+    for kind, v in out[:12]:
+        if kind == "inline":
+            yield "svg", v.encode("utf-8")
             continue
-        seen.add(u)
         try:
-            g = sess.get(u, timeout=15)
+            g = sess.get(v, timeout=15)
             if g.status_code != 200 or len(g.content) < 300:
                 continue
             data, ct = g.content, (g.headers.get("content-type") or "").lower()
-            if "svg" in ct or u.lower().split("?")[0].endswith(".svg") or b"<svg" in data[:3000]:
+            if "svg" in ct or v.lower().split("?")[0].endswith(".svg") or b"<svg" in data[:3000]:
                 if b"<svg" in data[:3000] and len(data) < 400_000:
-                    return "svg", data
+                    yield "svg", data
                 continue
             from PIL import Image
             im = Image.open(io.BytesIO(data))
             im.load()
-            if im.width < 32 or im.height < 16:
+            if im.width < 48 or im.height < 20:
                 continue
             im = logo_quality(im)
             if im is None:
                 continue
-            im.thumbnail((320, 160))
+            im.thumbnail((640, 320))
             buf = io.BytesIO()
             im.save(buf, "PNG")
-            return "png", buf.getvalue()
+            yield "png", buf.getvalue()
         except Exception:
             continue
-    return None
+
+
+def fetch_logo(sess, site):
+    """The first possible logo from the company's website (kept for older callers)."""
+    return next(fetch_logo_candidates(sess, site), None)
 
 
 def update_logos(state, minutes=8, per_run=150):

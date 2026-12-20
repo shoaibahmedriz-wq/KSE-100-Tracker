@@ -121,7 +121,10 @@ jobs:
 
       - uses: actions/configure-pages@v5
       - name: Stamp the page with this build (stale copies in browsers reload themselves)
-        run: sed -i "s/__FE_BUILD__/$(git rev-parse --short HEAD)-$(date +%s)/" docs/index.html
+        run: |
+          b="$(git rev-parse --short HEAD)-$(date +%s)"
+          sed -i "s/__FE_BUILD__/$b/" docs/index.html
+          echo "{\"build\":\"$b\"}" > docs/version.json
       - uses: actions/upload-pages-artifact@v4
         with:
           path: docs

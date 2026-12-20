@@ -80,19 +80,21 @@ print(f"from reports: {sum(1 for v in sources.values() if v == 'report')}")
 sess_h = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
           "Accept": "text/html,application/xhtml+xml,image/avif,image/webp,image/*,*/*;q=0.8"}
 def from_site(sym):
+    """All possible logos from the company's website (tried in order by the caller)."""
     site = ((C[sym].get("profile") or {}).get("website") or "").strip()
     if not site or time.time() > end:
-        return sym, None
+        return sym, []
     s = requests.Session(); s.headers.update(sess_h)
     try:
-        return sym, k.fetch_logo(s, site)
+        return sym, list(k.fetch_logo_candidates(s, site))
     except Exception:
-        return sym, None
+        return sym, []
 rest = [s for s in todo if s not in index]
 with cf.ThreadPoolExecutor(8) as ex:
-    for sym, res in ex.map(from_site, rest):
-        if res:
-            keep(sym, res[0], res[1], "website")
+    for sym, cands in ex.map(from_site, rest):
+        for ext, data in cands:
+            if keep(sym, ext, data, "website"):
+                break
 (D / "index.json").write_text(json.dumps(index, sort_keys=True), encoding="utf-8")
 (D / "sources.json").write_text(json.dumps(sources, sort_keys=True), encoding="utf-8")
 print(f"LOGOS {len(index)} in all ({sum(1 for v in sources.values() if v == 'report')} from reports, "

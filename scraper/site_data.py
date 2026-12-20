@@ -604,6 +604,30 @@ def relabel_group(stm, check, st):
     return {"Consolidated": stm["Unconsolidated"]}, True
 
 
+_CLASS_RE = re.compile(r"\b(pref(erence)?|non[- ]?voting|right|convt|convertible|class [ab]|ordinary shares|nv)\b|\(pref\)|\(r\d?\)|\d+(\.\d+)?%", re.I)
+
+
+def _issuers(rows, details):
+    """Preference, non-voting and rights lines (ASLPS, ANLNV, ZALR...) have no reports of their own: they belong to the
+    listed company that issued them. Returns {class symbol: issuer symbol} for lines without results of their own."""
+    norm = lambda n: [w for w in re.sub(r"[^a-z0-9 ]", " ", (n or "").lower()).split()
+                      if w not in {"limited", "ltd", "company", "co", "the", "pakistan", "pvt"}]
+    with_res = {r["sym"]: norm(r["name"]) for r in rows if (details.get(r["sym"]) or {}).get("results")}
+    out = {}
+    for r in rows:
+        sym, name = r["sym"], r.get("name") or ""
+        if (details.get(sym) or {}).get("results"):
+            continue
+        if not (_CLASS_RE.search(name) or re.search(r"(PS|CPS|NV|PRS|R\d?|C)$", sym)):
+            continue
+        w = [x for x in norm(_CLASS_RE.sub(" ", name)) if not x.isdigit()][:2]
+        cands = [p for p, pw in with_res.items() if p != sym and w and pw[:len(w)] == w]
+        cands.sort(key=lambda p: (not sym.startswith(p), -len(p)))
+        if cands and (sym.startswith(cands[0]) or len(w) >= 2):
+            out[sym] = cands[0]
+    return out
+
+
 def _lines_for(p, cp):
     """Every statement line under the company's own wording, given the same unit, column order and basis
     as the checked figures (found by matching a key figure in the raw and the checked statements)."""
@@ -1151,9 +1175,20 @@ def write_site_data(state, out_dir: Path):
                                "up": sum(1 for x in ch if x > 0), "down": sum(1 for x in ch if x < 0),
                                "closes": dict(sorted((closes.get(name) or {}).items())[-260:])})
     idx["indicesAt"] = ixs.get("at")
+    issuer = _issuers(rows, details)
     for r in rows:
         st = comps.get(r["sym"], {})
         d = details[r["sym"]]
+        par = issuer.get(r["sym"])
+        if par:                          # a preference / non-voting / rights line of a listed company: the issuer's results
+            pd_ = details[par]
+            for k in ("results", "quarterly", "drivers", "review", "profile"):
+                if pd_.get(k) and not d.get(k):
+                    d[k] = pd_[k]
+            if not st.get("description") and comps.get(par, {}).get("description"):
+                st = {**st, "description": comps[par]["description"]}
+            d["issuer"] = r["issuer"] = par
+            d["issuerName"] = next((x["name"] for x in rows if x["sym"] == par), par)
         for k in ("score", "rank", "rankOf", "sectorRank", "sectorOf", "scoreParts"):
             d[k] = r.get(k)
         fym = _MON3.index(r["fyEnd"]) + 1 if r.get("fyEnd") in _MON3 else None

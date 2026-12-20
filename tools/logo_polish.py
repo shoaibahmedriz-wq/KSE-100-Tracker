@@ -61,7 +61,7 @@ def polish(im):
         return None, "blank"
     x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     cw, ch = x1 - x0, y1 - y0
-    if ch < 12 or cw < 24:
+    if ch < 12 or cw < 24 or (ch < 30 and cw < 90):        # a tiny icon would only be a blur when enlarged
         return None, "too small to read"
     cut = Image.fromarray(a[y0:y1, x0:x1], "RGBA")
     pad = int(round(max(cw, ch) * 0.06)) + 2

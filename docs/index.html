@@ -6,7 +6,8 @@
 <script>
 // an older copy of this page kept by the browser reloads itself when a newer version has been published
 (async()=>{ try{ const cur=(document.querySelector('meta[name="fe-build"]')||{}).content; if(!cur||cur.startsWith("__")) return;
-  const t=await (await fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"})).text(), m=t.match(/name="fe-build" content="([^"]+)"/);
+  let v=null; try{ v=(await (await fetch(location.pathname.replace(/[^/]*$/,"")+"version.json?chk="+Date.now(),{cache:"no-store"})).json()).build; }catch(e){}
+  const m=v?[0,v]:(await (await fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"})).text()).match(/name="fe-build" content="([^"]+)"/);
   const u=new URL(location.href); if(m&&m[1]!==cur&&u.searchParams.get("b")!==m[1]){ u.searchParams.set("b",m[1]); location.replace(u.toString()); } }catch(e){} })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -861,8 +862,10 @@ async function openVault(pw){
   return openVaultBox(box, pw);
 }
 async function openVaultBox(box, pw){
-  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
-  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(box.salt), iterations:box.iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const kk=box.salt+"|"+box.iter+"|"+pw.length; S.keys=S.keys||{};       // the slow key derivation once per salt (the live feed keeps one salt all session)
+  if(!S.keys[kk]){ const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    S.keys[kk] = crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(box.salt), iterations:box.iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]); }
+  let key; try{ key = await S.keys[kk]; }catch(e){ delete S.keys[kk]; throw e; }
   const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(box.iv)}, key, b64(box.data));   // throws on a wrong password
   const text = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
   const obj = JSON.parse(text);
@@ -977,7 +980,7 @@ function toast(msg){
   const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t);
   setTimeout(()=>t.classList.add("gone"),4000); setTimeout(()=>t.remove(),4800);
 }
-setInterval(refreshData, 10*60*1000);
+setInterval(refreshData, 2*60*1000);
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ refreshData(); if(S.pw) { pollLive(true); loadMkt(); } loadNews(); } });
 window.addEventListener("hashchange", ()=>{ hidePeek(); route(); });
 document.addEventListener("keydown", e=>{
@@ -1390,10 +1393,25 @@ document.addEventListener("click", e=>{
 
 /* ---------------- news sidebar ---------------- */
 const NEWS = {data:null, f:"top", seen:+(localStorage.getItem("kse100.newsSeen")||0), t:null};
+// news and world prices are also published under nw/HHMM, named after the 2-minute slot they went out in; a slot is asked
+// for only once it has ended (so it is certainly out) and never again after a miss
+const RAW_BASE=(()=>{ const owner=location.hostname.split(".")[0], repo=location.pathname.split("/").filter(Boolean)[0]||"";
+  return owner&&repo&&/github\.io$/.test(location.hostname)?`https://raw.githubusercontent.com/${owner}/${repo}/`:null; })();
+const NW_BAD={};
+async function freshNews(file){
+  if(!RAW_BASE) return null;
+  const p2=n=>String(n).padStart(2,"0"), now=pktNow().getTime()-130000;
+  for(let k=0;k<5;k++){ const t=new Date(Math.floor(now/120000)*120000-k*120000), nm=p2(t.getHours())+p2(t.getMinutes());
+    if(NW_BAD[nm+file]) continue;
+    const r=await fetch(RAW_BASE+"nw/"+nm+"/"+file).catch(()=>null);
+    if(r&&r.ok) return r; NW_BAD[nm+file]=1; }
+  return null;
+}
 const NEWS_URLS = (()=>{ const owner=location.hostname.split(".")[0], repo=location.pathname.split("/").filter(Boolean)[0]||"";
   const u=[]; if(owner&&repo&&/github\.io$/.test(location.hostname)){ u.push(`https://raw.githubusercontent.com/${owner}/${repo}/news/news.json`); u.push(`https://api.github.com/repos/${owner}/${repo}/contents/news.json?ref=news`); }
   u.push("data/news.json"); return u; })();
 async function loadNews(){
+  try{ const r=await freshNews("news.json"); if(r){ const nd=await r.json(); if(!NEWS.data||!NEWS.data.generated||!nd.generated||nd.generated>=NEWS.data.generated){ NEWS.data=nd; drawNews(); } return; } }catch(e){}
   for(const u of NEWS_URLS){
     try{ const r=await fetch(u+(u.includes("?")?"&":"?")+"t="+Math.floor(Date.now()/60000), u.includes("api.github")?{headers:{Accept:"application/vnd.github.raw"}}:{}); if(!r.ok) continue;
       NEWS.data=await r.json(); drawNews(); return; }catch(e){}
@@ -1444,7 +1462,7 @@ function newsInit(){
   hh(); addEventListener("resize",hh); new ResizeObserver(hh).observe(document.querySelector("header"));
   let pref=null; try{ pref=localStorage.getItem("kse100.newsOpen"); }catch(e){}
   setNews(pref===null ? innerWidth>=1560 : pref==="1");
-  if(!NEWS.data) loadNews(); setInterval(loadNews, 5*60*1000);
+  if(!NEWS.data) loadNews(); setInterval(loadNews, 60*1000);
   addEventListener("hashchange", ()=>{ if(NEWS.data){ const s=newsSym(); if(s&&NEWS.data.items.some(x=>x.syms.includes(s))) NEWS.f="sym"; else if(NEWS.f==="sym") NEWS.f="top"; drawNews(); } });
 }
 document.addEventListener("click", e=>{
@@ -1462,6 +1480,7 @@ const MKT_URLS = (()=>{ const owner=location.hostname.split(".")[0], repo=locati
   u.push("data/markets.enc"); return u; })();
 async function loadMkt(){
   if(!S.pw){ drawMkt(); return; }
+  try{ const r=await freshNews("markets.enc"); if(r){ MKT.data=await openVaultBox(JSON.parse(await r.text()), S.pw); drawMkt(); return; } }catch(e){}
   for(const u of MKT_URLS){
     try{ const r=await fetch(u+"?t="+Math.floor(Date.now()/60000)); if(!r.ok) continue;
       MKT.data=await openVaultBox(JSON.parse(await r.text()), S.pw); drawMkt(); return; }catch(e){}
@@ -1503,7 +1522,7 @@ function setMkt(open){
 function mktInit(){
   let pref=null; try{ pref=localStorage.getItem("kse100.mktOpen"); }catch(e){}
   setMkt(pref===null ? innerWidth>=1900 : pref==="1");
-  setInterval(()=>{ if(S.pw) loadMkt(); }, 5*60*1000);
+  setInterval(()=>{ if(S.pw) loadMkt(); }, 60*1000);
   setInterval(()=>{ if(document.body.classList.contains("mkt-open")) drawMkt(); }, 60000);
 }
 document.addEventListener("click", e=>{
@@ -3224,7 +3243,7 @@ function companyReportHTML(sym){
 }
 let LOGOS=null;   // which companies have a logo saved: {SYM:"png"|"svg"}
 async function loadLogos(){ if(LOGOS) return LOGOS; try{ const r=await fetch("logos/index.json",{cache:"no-cache"}); LOGOS=r.ok?await r.json():{}; }catch(e){ LOGOS={}; } return LOGOS; }
-const logoImg=(sym,cls="clogo")=>LOGOS&&LOGOS[sym]?`<span class="${cls}"><img src="logos/${esc(sym)}.${LOGOS[sym]}?v=${encodeURIComponent((document.querySelector('meta[name=fe-build]')||{}).content||"")}" alt="${esc(sym)} logo" onerror="this.parentNode.remove()"></span>`:"";
+const logoImg=(sym,cls="clogo")=>{ if(LOGOS&&!LOGOS[sym]){ const iss=((S.data&&(S.data.all||S.data.companies)||[]).find(x=>x.sym===sym)||{}).issuer||(S.cache[sym]||{}).issuer; if(iss&&LOGOS[iss]) sym=iss; } return LOGOS&&LOGOS[sym]?`<span class="${cls}"><img src="logos/${esc(sym)}.${LOGOS[sym]}?v=${encodeURIComponent((document.querySelector('meta[name=fe-build]')||{}).content||"")}" alt="${esc(sym)} logo" onerror="this.parentNode.remove()"></span>`:"" };
 async function openCompanyReport(sym){ try{ await Promise.all([getCo(sym), loadLogos()]); }catch(e){} SNAPK="c:"+sym; openSnapshot(true); }
 function snapFileName(){ const n=pktNow(), p2=x=>String(x).padStart(2,"0"); return `Forward-Edge-${SNAPK.startsWith("c:")?`${SNAPK.slice(2)}-Company-Report`:SNAPK?`${SNAPK}-Index-Report`:"Market-Snapshot"}-${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())}-${p2(n.getHours())}${p2(n.getMinutes())}.pdf`; }
 function loadScript(src){ return new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src=src; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); }); }
@@ -3511,22 +3530,29 @@ async function pollLive(force){
   if(!S.vault||!S.pw||!LIVE_URL||(!force&&(!marketOpen()||document.hidden))) return;
   if(S.livePolling) return; S.livePolling=true;
   try{
-    // 1) the newest finished 30-second slot file: a new name each time, so GitHub's file cache can't serve it stale,
-    //    and no API allowance is used. Only slots that started 15+ seconds ago are asked for (published by then).
-    const base=LIVE_URL.replace("https://api.github.com/repos/","https://raw.githubusercontent.com/").replace("/contents/live.enc?ref=live","/live/m/");
-    const p2=n=>String(n).padStart(2,"0"), now=pktNow().getTime()-15000;
-    let r=null;
-    for(let k=0;k<3 && !(r&&r.ok);k++){
-      const t=new Date(Math.floor(now/30000)*30000-k*30000);
-      const nm=p2(t.getHours())+p2(t.getMinutes())+(t.getSeconds()<30?"00":"30");
-      if(nm===S.liveSlot){ return; }                                      // already have the newest
-      r=await fetch(base+nm+".enc",{cache:"no-cache"}).catch(()=>null);
-      if(r&&r.ok) S.liveSlotNext=nm;
+    const raw=LIVE_URL.replace("https://api.github.com/repos/","https://raw.githubusercontent.com/").replace("/contents/live.enc?ref=live","/");
+    const p2=n=>String(n).padStart(2,"0"), slotName=t=>p2(t.getHours())+p2(t.getMinutes())+p2(Math.floor(t.getSeconds()/15)*15);
+    let r=null; S.liveBad=S.liveBad||{};
+    // 1) every 15 seconds the prices are published under a new branch named after the slot (lv/HHMMSS). A name never
+    //    asked for before is served fresh at once, without using any API allowance. A slot is only asked for once it
+    //    should be out (9 s after it starts) and never again after a miss, so a "not found" can't get stuck.
+    const now=pktNow().getTime()-9000;
+    for(let k=0;k<4 && !(r&&r.ok);k++){
+      const nm=slotName(new Date(Math.floor(now/15000)*15000-k*15000));
+      if(nm===S.liveSlot) break;                                         // already have the newest there is
+      if(S.liveBad[nm]) continue;
+      r=await fetch(raw+"lv/"+nm+"/live.enc").catch(()=>null);
+      if(r&&r.ok) S.liveSlotNext=nm; else { S.liveBad[nm]=1; r=null; }
     }
-    // 2) otherwise the single live file through GitHub's API (conditional request)
-    if((!r||!r.ok) && (!S.apiLimitedUntil || Date.now()>S.apiLimitedUntil)){
-      r=await fetch(LIVE_URL,{headers:{Accept:"application/vnd.github.raw"},cache:"no-cache"}).catch(()=>null);
-      if(r && (r.status===403||r.status===429)){ S.apiLimitedUntil=Date.now()+10*60000; r=null; }
+    // 2) older publishing (30-second files) and then GitHub's API, when the new slots aren't there
+    const stale=!S.live||!S.live.at||(pktNow()-new Date(S.live.at.slice(0,19)))>75000;
+    if(!r && stale){
+      const t=new Date(Math.floor((pktNow().getTime()-15000)/30000)*30000), nm=p2(t.getHours())+p2(t.getMinutes())+(t.getSeconds()<30?"00":"30");
+      if(!S.liveBad["m"+nm]){ r=await fetch(raw+"live/m/"+nm+".enc").catch(()=>null); if(!(r&&r.ok)){ S.liveBad["m"+nm]=1; r=null; } }
+      if(!r && (!S.apiLimitedUntil || Date.now()>S.apiLimitedUntil)){
+        r=await fetch(LIVE_URL,{headers:{Accept:"application/vnd.github.raw"},cache:"no-cache"}).catch(()=>null);
+        if(r && (r.status===403||r.status===429)){ const rs=+r.headers.get("x-ratelimit-reset"); S.apiLimitedUntil=rs?rs*1000+2000:Date.now()+5*60000; r=null; }
+      }
     }
     if(!r||!r.ok) return;
     const txt=await r.text(); if(txt===S.liveRaw) return;
@@ -3591,7 +3617,7 @@ function applyLive(){ if(S.data) normData(S.data);
   if(L.indices) for(const o of L.indices){ const x=(S.data.index.indices||[]).find(i=>i.name===o.name); if(x) Object.assign(x,{level:o.level,change:o.change,pct:o.pct,high:o.high,low:o.low}); }
   if(L.intraday) S.liveIntra=L.intraday;
 }
-setInterval(()=>pollLive(false), 15000);
+setInterval(()=>pollLive(false), 4000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) pollLive(false); });
 
 // candlestick chart with volume bars; ranges 1M..2Y; hover shows the day's bar
@@ -4419,7 +4445,7 @@ async function company(sym, tab){
   $("#app").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><a class="back" href="#/companies">← Companies</a><button class="btn primary" id="coRep" title="One-page report on this company: brief, price action, results, fundamentals, technicals, dividends and news">📄 Company report</button></div>
     ${(()=>{const p=d.psx||{}, t=sentOf(p.pat??u?.pat, p.patLY??u?.patLY); S._coSent=t; return "";})()}
     <div class="co-head ${S._coSent!=null?"sentb":""}" style="--mc:${moodColor(S._coSent??0)}"><h1>${logoImg(sym,"co-logo")}${esc(d.name)} <span class="muted" style="font-weight:500">${esc(d.sym)}</span>${S._coSent!=null?`<span class="qpill">${S._coSent>=0.45?"🚀 Strong quarter":S._coSent>=0.15?"📈 Good quarter":S._coSent>-0.15?"⚖️ Flat quarter":S._coSent>-0.45?"📉 Weak quarter":"⚠️ Very weak quarter"} · profit ${esc(profitChgText((d.psx||{}).pat??u?.pat,(d.psx||{}).patLY??u?.patLY))}</span>`:""}</h1>
-      <div class="sub">${esc(d.sector||"")} · ${yearType(d)?`${esc(yearType(d))}, so ${esc((d.unc||{}).period||"the latest quarter")} is <b>${esc(fqLabel((d.unc||{}).period, d.fyEnd)||"")}</b>`:"financial year-end not stated in its recent PSX filings"}</div></div>
+      <div class="sub">${esc(d.sector||"")} · ${yearType(d)?`${esc(yearType(d))}, so ${esc((d.unc||{}).period||"the latest quarter")} is <b>${esc(fqLabel((d.unc||{}).period, d.fyEnd)||"")}</b>`:"financial year-end not stated in its recent PSX filings"}${d.issuer?` · <span class="muted">a share class of <a href="#/c/${esc(d.issuer)}">${esc(d.issuerName||d.issuer)}</a>; its results are the issuer's</span>`:""}</div></div>
     <div class="tabs">${tabs.map(([k,t])=>`<a href="#/c/${esc(sym)}/${k}" class="${k===tab?"on":""}">${t}</a>`).join("")}</div>${body}`;
   document.querySelectorAll(".keyLink").forEach(a=>a.onclick=e=>{e.preventDefault(); const b=$("#ckey"); b.innerHTML=b.innerHTML?"":rankingKey(true);});
   { const b=$("#coRep"); if(b) b.onclick=()=>openCompanyReport(sym); }
