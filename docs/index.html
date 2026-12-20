@@ -515,6 +515,7 @@ body.mkt-open #mktPane{transform:none}
 #mktPane .lockmsg{padding:24px 16px;color:var(--ink-2);font-size:13.5px;line-height:1.5}
 @media (max-width:900px){ #mktPane{width:100vw} }
 @media (max-width:1500px){ .newsbtn span{display:none} .newsbtn{padding:6px 9px} }
+@media (max-width:1500px){ .qs span,.qs kbd{display:none} .qs{min-width:0} }
 @media (max-width:1340px){ .top{gap:8px!important} nav a{padding:7px 6px!important;font-size:13.5px} .meta{font-size:12px;gap:6px} .newsbtn{padding:5px 7px} }
 
 /* ---------- Forward Edge brand ---------- */
@@ -763,6 +764,27 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 
 .rep .keep{break-inside:avoid;page-break-inside:avoid} .rep table.fx{table-layout:fixed} .rep table.fx td{overflow-wrap:anywhere}
 @media (max-width:760px){ .rep .kpis{grid-template-columns:repeat(3,1fr)} .rep .g2,.rep .g3{grid-template-columns:1fr} .rep .rh{flex-wrap:wrap} .rep .rh .tt{margin-left:0;text-align:left} .rep .bars .r{grid-template-columns:110px 1fr 52px} }
+.modesw{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--surface-2);flex:none}
+.modesw button{border:0;background:none;font:600 12.5px/1 inherit;padding:6px 11px;border-radius:999px;color:var(--ink-2);cursor:pointer}
+.modesw button.on{background:var(--accent);color:#fff}
+.desk{padding:14px 16px;margin-bottom:16px} .desk .dh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px} .desk .dh .dt{font-size:16px} .desk .dsw{margin-left:auto;font-size:12.5px;color:var(--ink-2)}
+.desk .dw{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.desk .dk{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:inherit;text-decoration:none;background:var(--surface);transition:border-color .15s,transform .15s}
+.desk .dk:hover{border-color:var(--accent);transform:translateY(-1px)}
+.desk .dkl{width:34px;height:34px;flex:none;background:#fff;border-radius:8px;display:grid;place-items:center;border:1px solid rgba(15,23,42,.08)} .desk .dkl img{max-width:28px;max-height:24px;object-fit:contain}
+.desk .dkn{min-width:0;flex:1} .desk .dkn b{font-size:14px} .desk .dkn>span{display:block;font-size:11.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desk .dkp{text-align:right;line-height:1.25} .desk .dkp b{display:block;font-size:14px}
+.desk .dke{grid-column:1/-1;font-size:13px;color:var(--ink-2);border:1px dashed var(--line);border-radius:10px;padding:12px}
+.desk .dls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.desk .dl h4{margin:0 0 5px;font-size:12.5px} .desk .dl h4 small{font-weight:400;color:var(--ink-2)}
+.desk .dl a{display:flex;justify-content:space-between;gap:8px;padding:4px 6px;border-radius:6px;color:inherit;text-decoration:none;font-size:13px} .desk .dl a:hover{background:var(--surface-2)}
+.desk .hot,.cobar .cbc.hot b{color:#b45309;font-weight:700}
+.cobar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);position:sticky;top:64px;z-index:5;box-shadow:0 2px 8px rgba(15,23,42,.06)}
+.cobar .cbp b{font-size:18px;margin-right:4px} .cobar .cbcs{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.cobar .cbc{font-size:12.5px;background:var(--surface-2);border-radius:999px;padding:3px 10px;white-space:nowrap} .cobar .cbc i{font-style:normal;color:var(--ink-2);margin-right:5px} .cobar .cbc small{color:var(--ink-2)}
+.cobar .cbc.up{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--up) 45%,transparent)} .cobar .cbc.dn{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--down) 45%,transparent)}
+.cobar .cbb{display:flex;gap:6px} .cobar .btn.on{border-color:#d4a017;color:#a16207}
+@media (max-width:760px){ .cobar{position:static} .modesw button{padding:5px 8px} }
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @media print{ @page{size:A4;margin:8mm} body>*:not(#snapBg){display:none!important} #snapBg{position:static;background:none;padding:0;overflow:visible} #snapBar{display:none} .rep{box-shadow:none;max-width:none;border-radius:0} .rep .rh,.rep .kt,.rep tbody tr:nth-child(even) td,.rep .pill,.rep .tag,.rep .bars i,.rep .breadth i{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
 </style>
@@ -775,6 +797,7 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
   <button class="newsbtn snapbtn" id="snapBtn" title="Market snapshot: index, movers, sectors, news and world markets right now (press S)">⚡ <span>Snapshot</span></button>
   <button class="newsbtn" id="mktBtn" title="Commodities, Asian and world indices, currencies">🌐 <span>Markets</span></button>
   <button class="newsbtn" id="newsBtn" title="Market news from Pakistan and around the world">📰 <span>News</span></button>
+  <div class="modesw" id="modeSw" title="Choose what the portal puts first"></div>
   <div class="meta" id="meta"></div>
 </div><div class="tape" id="tape" hidden></div></header>
 <aside id="newsPane" aria-label="Market news"></aside>
@@ -934,7 +957,7 @@ function splashDone(){ const sp=document.getElementById("splash"); if(!sp||sp.da
 const withTimeout = (p, ms) => Promise.race([p, new Promise(r=>setTimeout(()=>r("timeout"), ms))]);
 function coverTick(key, state){ const li=document.querySelector(`#spList [data-k="${key}"]`); if(li) li.className=state; }
 async function load(){
-  const T0=performance.now();
+  const T0=performance.now(); modeSw();
   let pw=null; try{ pw=localStorage.getItem(VAULT_KEY); }catch(e){}
   const list=document.getElementById("spList");
   if(list) list.innerHTML=[["res","Latest results"],...(pw?[["px","Your prices"],["live","Live feed"]]:[]),["news","News"],...(pw?[["mkt","World markets"]]:[])].map(([k,t])=>`<li data-k="${k}" class="wait">${t}</li>`).join("");
@@ -999,13 +1022,13 @@ function route(){
   if(!S.data) return;
   const h = location.hash || "#/";
   let m;
-  if((m = h.match(/^#\/c\/([A-Z0-9\-]+)(?:\/(\w+))?/))) { navBar("#/companies"); company(m[1], m[2]||"summary"); }
+  if((m = h.match(/^#\/c\/([A-Z0-9\-]+)(?:\/(\w+))?/))) { navBar("#/companies"); company(m[1], m[2]||(feMode()==="trader"&&PRIVATE()&&S.pw?"tech":"summary")); }
   else if(h.startsWith("#/companies")) { navBar("#/companies"); companies(); }
   else if(h.startsWith("#/sectors")) { navBar("#/sectors"); sectors(); }
   else if(h.startsWith("#/market")) { navBar("#/market"); PRIVATE()?market():marketPublic(); }
   else if((m = h.match(/^#\/indices(?:\/([A-Z0-9]+))?/))) { navBar("#/indices"); m[1]?indexPage(m[1]):indicesPage(); }
   else if(h.startsWith("#/help")) { navBar("#/help"); help(); }
-  else { navBar("#/"); overview(); }
+  else { navBar("#/"); overview(); deskMount(true); }
   if(!/^#\/(c\/|indices|help)/.test(h)) uniBanner();
   window.scrollTo(0,0); enterAnim(); buildTape();
 }
@@ -3616,6 +3639,7 @@ function applyLive(){ if(S.data) normData(S.data);
   S.data.priceAsOf=(L.at||"").slice(0,16); S.data.index=S.data.index||{}; S.data.index.live={...L.index, at:L.at};
   if(L.indices) for(const o of L.indices){ const x=(S.data.index.indices||[]).find(i=>i.name===o.name); if(x) Object.assign(x,{level:o.level,change:o.change,pct:o.pct,high:o.high,low:o.low}); }
   if(L.intraday) S.liveIntra=L.intraday;
+  checkAlerts();
 }
 setInterval(()=>pollLive(false), 4000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) pollLive(false); });
@@ -3952,6 +3976,116 @@ function rankedCard(rows){
   return `<div class="card tcard"><div class="hd"><span>${S.sector?"Ranking in this sector":"Financial performance rank"}</span>
       <span class="seg" style="margin-left:auto">${low.length?`<button data-sw="rb" class="on">Best</button><button data-sw="rw">Weakest</button>`:""}</span></div>
     <div class="bd"><div class="psub">score out of 100 · <a href="#" id="openKey">how it's scored</a> · <a href="#/companies" id="seeRank">full ranking →</a></div>${pane("rb",top,1)}${low.length?pane("rw",low,0):""}</div></div>`;
+}
+/* ---------------- investor / trader desk: one switch decides what the portal puts first ---------------- */
+// technical levels on today's price scale only (a level from before a split or bonus would mislead)
+function saneTech(t, price){ t=t||{}; if(price==null) return t; const ok=v=>v!=null&&v>price*0.6&&v<price*1.6;
+  return {...t, support:t.support&&ok(t.support.value)?t.support:null, resistance:t.resistance&&ok(t.resistance.value)?t.resistance:null,
+    sma50:ok(t.sma50)?t.sma50:null, sma200:ok(t.sma200)?t.sma200:null}; }
+const feMode=()=>{ try{ return localStorage.getItem("fe.mode")||"investor"; }catch(e){ return "investor"; } };
+function setMode(m){ try{ localStorage.setItem("fe.mode",m); }catch(e){} modeSw(); route(); toast(m==="trader"?"Trader view: prices, momentum and levels first":"Investor view: results, value and income first"); }
+function modeSw(){ const el=$("#modeSw"); if(!el) return; const m=feMode();
+  el.innerHTML=`<button data-m="investor" class="${m==="investor"?"on":""}" title="Results, valuation, dividends first">Investor</button><button data-m="trader" class="${m==="trader"?"on":""}" title="Live prices, momentum and levels first">Trader</button>`;
+  el.onclick=e=>{ const b=e.target.closest("[data-m]"); if(b&&b.dataset.m!==feMode()) setMode(b.dataset.m); }; }
+// price alerts, kept on this device: {SYM:[{dir:"above"|"below", px:number, set:iso}]}
+const ALERTS={ get(){ try{ return JSON.parse(localStorage.getItem("fe.alerts")||"{}"); }catch(e){ return {}; } }, put(a){ try{ localStorage.setItem("fe.alerts",JSON.stringify(a)); }catch(e){} } };
+function alertCount(sym){ return (ALERTS.get()[sym]||[]).length; }
+function checkAlerts(){
+  const A=ALERTS.get(), by=Object.fromEntries((S.data&&S.data.all||[]).map(r=>[r.sym,r])); let ch=false;
+  for(const [sym,list] of Object.entries(A)){ const r=by[sym]; if(!r||r.price==null) continue;
+    A[sym]=list.filter(a=>{ const hit=a.dir==="above"?r.price>=a.px:r.price<=a.px; if(!hit) return true;
+      const msg=`${sym} ${a.dir==="above"?"rose to":"fell to"} Rs ${fmt(r.price,2)} (alert at Rs ${fmt(a.px,2)})`; toast("🔔 "+msg);
+      try{ if(window.Notification&&Notification.permission==="granted") new Notification("Forward Edge price alert",{body:msg}); }catch(e){}
+      ch=true; return false; });
+    if(!A[sym].length) delete A[sym]; }
+  if(ch){ ALERTS.put(A); if((location.hash||"#/")==="#/"||location.hash==="") deskMount(true); }
+}
+function alertDialog(sym){
+  const r=(S.data.all||[]).find(x=>x.sym===sym)||{}, d=S.cache[sym]||{}, px=r.price, t=saneTech(d.tech, px);
+  const sug=[t.resistance&&t.resistance.value>px?["above",t.resistance.value,"resistance"]:null, t.support&&t.support.value<px?["below",t.support.value,"support"]:null].filter(Boolean);
+  const bg=document.createElement("div"); bg.className="unlock-bg";
+  bg.innerHTML=`<form class="unlock card"><h3 style="margin:0 0 6px">🔔 Price alert · ${esc(sym)}</h3>
+    <p class="small muted" style="margin:0 0 10px">${px!=null?`Now Rs ${fmt(px,2)}. `:""}You'll get a note on this page (and a desktop notification if you allow it) when the price crosses your level. Kept on this device.</p>
+    ${sug.length?`<div class="small" style="margin-bottom:8px">Quick: ${sug.map(([dir,v,w])=>`<button type="button" class="btn" data-q="${v}">${w} ${fmt(v,2)}</button>`).join(" ")}</div>`:""}
+    <input type="number" step="0.01" id="alPx" placeholder="Price, Rs" style="width:100%" value="${sug[0]?sug[0][1]:""}">
+    <div class="small" style="margin:10px 0">${(ALERTS.get()[sym]||[]).map((a,i)=>`<div>${a.dir==="above"?"▲ above":"▼ below"} Rs ${fmt(a.px,2)} <a href="#" data-del="${i}">remove</a></div>`).join("")}</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="alX">Close</button><button class="btn primary">Set alert</button></div></form>`;
+  document.body.appendChild(bg); $("#alPx").focus();
+  bg.onclick=e=>{ const q=e.target.closest("[data-q]"); if(q){ $("#alPx").value=q.dataset.q; }
+    const dl=e.target.closest("[data-del]"); if(dl){ e.preventDefault(); const A=ALERTS.get(); (A[sym]||[]).splice(+dl.dataset.del,1); if(A[sym]&&!A[sym].length) delete A[sym]; ALERTS.put(A); bg.remove(); route(); }
+    if(e.target.id==="alX"||e.target===bg) bg.remove(); };
+  bg.querySelector("form").onsubmit=e=>{ e.preventDefault(); const v=parseFloat($("#alPx").value); if(!(v>0)) return;
+    const A=ALERTS.get(); (A[sym]=A[sym]||[]).push({dir:px!=null&&v<px?"below":"above", px:v, set:new Date().toISOString()}); ALERTS.put(A);
+    try{ if(window.Notification&&Notification.permission==="default") Notification.requestPermission(); }catch(x){}
+    bg.remove(); toast(`Alert set: ${sym} ${px!=null&&v<px?"below":"above"} Rs ${fmt(v,2)}`); route(); };
+}
+// the bar under a company's name: follow, alert, report, and the few numbers that matter for the chosen view
+function coBar(sym, d){
+  const head=$(".co-head"); if(!head) return;
+  const r=(S.data.all||[]).find(x=>x.sym===sym)||{}, P=PRIVATE()&&S.pw, t=saneTech(d.tech, r.price), f=d.fund||{}, m=feMode(), on=S.watch.has(sym), na=alertCount(sym);
+  const chip=(k,v,c="")=>v==null||v===""?"":`<span class="cbc ${c}"><i>${k}</i>${v}</span>`;
+  const px=P&&r.price!=null?`<span class="cbp"><b data-lv="price" data-sym="${esc(sym)}" data-v="${r.price}">${fmt(r.price,r.price<100?2:1)}</b> <span data-lv="chgchip" data-sym="${esc(sym)}">${chg(r.dayChg)}</span></span>`:"";
+  const lvl=v=>v&&r.price?`${fmt(v,2)} <small>${(v/r.price-1>=0?"+":"")}${fmt((v/r.price-1)*100,1)}%</small>`:null;
+  const chips = m==="trader"
+    ? [P&&t.trend?chip("Trend",esc(t.trend),t.trend==="Uptrend"?"up":t.trend==="Downtrend"?"dn":""):"", P&&t.rsi14!=null?chip("RSI",fmt(t.rsi14,0),t.rsi14>70?"dn":t.rsi14<30?"up":""):"",
+       P&&t.support?chip("Support",lvl(t.support.value)):"", P&&t.resistance?chip("Resistance",lvl(t.resistance.value)):"", P&&r.volX!=null?chip("Volume",fmt(r.volX,1)+"× usual",r.volX>=2?"hot":""):""]
+    : [P&&f.pe?chip("P/E",fmt(f.pe,1)+"x"+(f.sectorPe?` <small>sector ${fmt(f.sectorPe,1)}</small>`:""),f.sectorPe&&f.pe<f.sectorPe*0.85?"up":f.sectorPe&&f.pe>f.sectorPe*1.2?"dn":""):"",
+       P&&r.div&&r.div.yield?chip("Yield",fmt(r.div.yield*100,1)+"%",r.div.yield>=0.08?"up":""):"", (d.psx||{}).patYoY!=null?chip("Profit YoY",pctS((d.psx||{}).patYoY),(d.psx||{}).patYoY>=0?"up":"dn"):"",
+       d.rank?chip("Rank",`#${d.rank} <small>of ${d.rankOf}</small>`):"", f.ttmEps!=null?chip("EPS 12m","Rs "+fmt(f.ttmEps,2)):""];
+  const bar=document.createElement("div"); bar.className="cobar";
+  bar.innerHTML=`${px}<div class="cbcs">${chips.join("")}</div><div class="cbb">
+    <button class="btn ${on?"on":""}" id="cbStar" title="${on?"Remove from":"Add to"} my list">${on?"★ Following":"☆ Follow"}</button>
+    ${P?`<button class="btn" id="cbAl" title="Get told when the price crosses a level">🔔 Alert${na?` <small>(${na})</small>`:""}</button>`:""}
+    <a class="btn" href="#/c/${esc(sym)}/${m==="trader"?"summary":"tech"}">${m==="trader"?"📊 Results":"📈 Chart"}</a></div>`;
+  head.after(bar); { const hd=document.querySelector("header"); if(hd) bar.style.top=(hd.offsetHeight+6)+"px"; }
+  $("#cbStar").onclick=()=>{ S.watch.has(sym)?S.watch.delete(sym):S.watch.add(sym); saveWatch(); toast(S.watch.has(sym)?`${sym} added to your list (it leads the Overview)`:`${sym} removed from your list`); bar.remove(); coBar(sym,d); };
+  if($("#cbAl")) $("#cbAl").onclick=()=>alertDialog(sym);
+}
+// the desk at the top of the Overview: your list, then a few short idea lists for the chosen view
+function deskMount(replace){
+  const app=$("#app"); if(!app||!S.data) return; const old=$("#desk"); if(old&&!replace) return;
+  if(!LOGOS){ loadLogos().then(()=>{ if($("#desk")) deskMount(true); }); }
+  const P=PRIVATE()&&S.pw, m=feMode(), all=S.data.all||S.data.companies||[], by=Object.fromEntries(all.map(r=>[r.sym,r]));
+  const uni=new Set((S.data.companies||all).map(r=>r.sym)), U=all.filter(r=>uni.has(r.sym));
+  const liq=r=>r.price!=null&&(r.volume||0)*(r.price||0)>=5e6;
+  const A=ALERTS.get();
+  const w=[...S.watch].filter(s=>by[s]);
+  const card=r=>{ const t=m==="trader";
+    const sub=t?[r.trend?`<span class="${r.trend==="Uptrend"?"pu":r.trend==="Downtrend"?"pd":""}">${esc(r.trend.replace(" / sideways",""))}</span>`:"", r.rsi!=null?`RSI ${fmt(r.rsi,0)}`:"", r.volX!=null&&r.volX>=1.5?`<span class="hot">${fmt(r.volX,1)}× vol</span>`:""]
+               :[r.pe>0?`P/E ${fmt(r.pe,1)}`:"", r.div&&r.div.yield?`yield ${fmt(r.div.yield*100,1)}%`:"", r.psx&&r.psx.patYoY!=null?`profit <span class="${r.psx.patYoY>=0?"pu":"pd"}">${pctS(r.psx.patYoY)}</span>`:""];
+    return `<a class="dk" href="#/c/${esc(r.sym)}${t?"/tech":""}">${logoImg(r.sym,"dkl")}<div class="dkn"><b>${esc(r.sym)}</b>${A[r.sym]?` <span title="price alert set">🔔</span>`:""}<span>${sub.filter(Boolean).join(" · ")||esc((r.name||"").slice(0,22))}</span></div>
+      ${P&&r.price!=null?`<div class="dkp"><b data-lv="price" data-sym="${esc(r.sym)}" data-v="${r.price}">${fmt(r.price,r.price<100?2:1)}</b><span data-lv="chgchip" data-sym="${esc(r.sym)}">${chg(r.dayChg)}</span></div>`:""}</a>`; };
+  const list=(title,hint,rows,val)=>rows.length?`<div class="dl"><h4>${title} <small>${hint}</small></h4>${rows.slice(0,5).map(r=>`<a href="#/c/${esc(r.sym)}${m==="trader"?"/tech":""}"><b>${esc(r.sym)}</b><span>${val(r)}</span></a>`).join("")}</div>`:"";
+  let L=[];
+  if(m==="trader"){
+    if(P){
+      const vol=U.filter(r=>liq(r)&&r.volX>=1.8&&r.dayChg!=null).sort((a,b)=>Math.abs(b.dayChg)-Math.abs(a.dayChg));
+      const brk=U.filter(r=>liq(r)&&(r.break20==="up"||(r.fromHigh!=null&&r.fromHigh>-0.02&&r.trend==="Uptrend"))).sort((a,b)=>(b.dayChg||0)-(a.dayChg||0));
+      const dip=U.filter(r=>liq(r)&&r.trend==="Uptrend"&&r.rsi!=null&&r.rsi<45).sort((a,b)=>a.rsi-b.rsi);
+      const hot=U.filter(r=>liq(r)&&r.rsi!=null&&r.rsi>72).sort((a,b)=>b.rsi-a.rsi);
+      L=[list("Moving on heavy volume","1.8×+ usual",vol,r=>`${chg(r.dayChg)} <small>${fmt(r.volX,1)}×</small>`),
+         list("Breaking out","above 20-day range / at highs",brk,r=>`${chg(r.dayChg)}`),
+         list("Pullback in an uptrend","RSI under 45",dip,r=>`RSI ${fmt(r.rsi,0)}`),
+         list("Stretched","RSI over 72 · pullback risk",hot,r=>`RSI ${fmt(r.rsi,0)}`)].filter(Boolean);
+    }
+  } else {
+    const cheap=U.filter(r=>r.pe>0&&r.sectorPe&&r.pe<r.sectorPe*0.85&&r.psx&&r.psx.patYoY>0.1).sort((a,b)=>(a.rank||999)-(b.rank||999));
+    const yld=U.filter(r=>r.div&&r.div.yield>0&&r.psx&&r.psx.pat>0).sort((a,b)=>b.div.yield-a.div.yield);
+    const top=U.filter(r=>r.rank).sort((a,b)=>a.rank-b.rank);
+    const grow=U.filter(r=>r.psx&&r.psx.patYoY!=null&&r.psx.patYoY<=5&&r.psx.pat>0&&r.psx.patLY>0&&r.psx.salesYoY>0).sort((a,b)=>b.psx.patYoY-a.psx.patYoY);
+    L=[P?list("Cheaper than peers, profit growing","P/E 15%+ under sector",cheap,r=>`P/E ${fmt(r.pe,1)} <small>vs ${fmt(r.sectorPe,1)}</small>`):"",
+       P?list("Highest dividend yield","profitable payers",yld,r=>`${fmt(r.div.yield*100,1)}%`):"",
+       list("Best results","rank by latest quarter",top,r=>`#${r.rank} <small>${fmt(r.score,0)}/100</small>`),
+       list("Fastest profit growth","with sales growing too",grow,r=>`<span class="pu">${pctS(r.psx.patYoY)}</span>`)].filter(Boolean);
+  }
+  const el=document.createElement("section"); el.id="desk"; el.className=`card desk ${m}`;
+  el.innerHTML=`<div class="dh"><b class="dt">${m==="trader"?"📈 Trader desk":"💼 Investor desk"}</b><span class="muted small">${m==="trader"?"prices update live · click a share for its chart and levels":"value, income and results · click a share for its numbers"}</span>
+      <span class="dsw">Switch to <a href="#" id="dkSw">${m==="trader"?"Investor":"Trader"} view</a></span></div>
+    <div class="dw">${w.length?w.map(s=>card(by[s])).join(""):`<div class="dke">☆ <b>Follow</b> any company (button under its name, or the star in Companies) and it appears here with ${m==="trader"?"its live price, trend and RSI":"its P/E, yield and profit growth"}.</div>`}</div>
+    ${L.length?`<div class="dls">${L.join("")}</div>`:(m==="trader"&&!P?`<div class="muted small" style="padding:6px 2px">🔒 Trader lists need your prices — <a href="#" id="dkUnlock">Show prices</a>.</div>`:"")}`;
+  if(old) old.replaceWith(el); else app.prepend(el);
+  $("#dkSw").onclick=e=>{ e.preventDefault(); setMode(feMode()==="trader"?"investor":"trader"); };
+  if($("#dkUnlock")) $("#dkUnlock").onclick=e=>{ e.preventDefault(); showUnlock(); };
 }
 function overview(){
   const all0=S.data.companies, ix=S.data.index||{}, se0=ix.season||{};
@@ -4449,6 +4583,7 @@ async function company(sym, tab){
     <div class="tabs">${tabs.map(([k,t])=>`<a href="#/c/${esc(sym)}/${k}" class="${k===tab?"on":""}">${t}</a>`).join("")}</div>${body}`;
   document.querySelectorAll(".keyLink").forEach(a=>a.onclick=e=>{e.preventDefault(); const b=$("#ckey"); b.innerHTML=b.innerHTML?"":rankingKey(true);});
   { const b=$("#coRep"); if(b) b.onclick=()=>openCompanyReport(sym); }
+  coBar(sym, d);
   document.querySelectorAll(".chart[data-m]").forEach(el=>drawBars(el, d.quarterly, el.dataset.m));
   document.querySelectorAll(".toggle-table").forEach(btn=>btn.onclick=()=>{const t=btn.closest(".card").querySelector(".tview"); t.hidden=!t.hidden; btn.textContent=t.hidden?"Table":"Chart only";});
   if(tab==="tech"&&d.tech&&PRIVATE()){ loadChart(d.sym, $("#pxChart"), "Share price"); mountPriceAction(d); }
