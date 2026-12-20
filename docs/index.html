@@ -681,6 +681,7 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 #snapBg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:90;overflow:auto;padding:22px 12px;animation:fadeIn .15s}
 #snapBar{max-width:900px;margin:0 auto 10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;position:sticky;top:0;z-index:2}
 #snapBar button{font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:0;border-radius:8px;padding:9px 13px;background:#fff;color:#14213d;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#snapBar select{font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:0;border-radius:8px;padding:8px 10px;background:#fff;color:#14213d;box-shadow:0 2px 8px rgba(0,0,0,.18);margin-right:auto;max-width:260px}
 #snapBar button.pri{background:linear-gradient(135deg,#da2862,#862878);color:#fff} #snapBar button:hover{filter:brightness(.96)}
 .rep{--n:#14213d;--n2:#475569;--ln:#e2e8f0;--up:#0f7b3f;--dn:#c0392b;--b1:#da2862;--b2:#862878;--bg:#f8fafc;
   max-width:900px;margin:0 auto;background:#fff;color:var(--n);font:11.5px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.3);overflow:hidden}
@@ -2660,10 +2661,10 @@ function snapImpact(o){
   const stocks=st.map(s=>{ const pos=side&&side.pos.includes(s), neg=side&&side.neg.includes(s); return `<a href="#/c/${esc(s)}" data-snapgo class="${pos?"pu":neg?"pd":"sym"}">${esc(s)}</a>`; }).join(" ");
   return {tag, eff: side?side.eff.split(" — ")[0]+".":"", stocks};
 }
-function snapIdxChart(){
-  const ses=intraSessions(null).slice(-1)[0]; if(!ses) return "";
+function snapIdxChart(sym=null, ref0, label="KSE-100"){
+  const ses=intraSessions(sym).slice(-1)[0]; if(!ses) return "";
   const pts=ses.t.map((t,i)=>[t,ses.px[i]]).filter(p=>p[1]!=null); if(pts.length<3) return "";
-  const lv=(S.data.index||{}).live||{}, ref=lv.level!=null&&lv.change!=null?lv.level-lv.change:null;
+  const lv=(S.data.index||{}).live||{}, ref=ref0!==undefined?ref0:(lv.level!=null&&lv.change!=null?lv.level-lv.change:null);
   const W=400,H=96,L=46,R=6,T=6,B=16, mOf=t=>+t.slice(0,2)*60+ +t.slice(3,5), t0=Math.min(570,mOf(pts[0][0])), t1=Math.max(new Date(ses.date+"T12:00:00Z").getUTCDay()===5?990:930, mOf(pts[pts.length-1][0]));
   const v=pts.map(p=>p[1]).concat(ref!=null?[ref]:[]); let mn=Math.min(...v), mx=Math.max(...v); const pd=(mx-mn)*.1||1; mn-=pd; mx+=pd;
   const X=t=>L+(mOf(t)-t0)/(t1-t0)*(W-L-R), Y=y=>T+(mx-y)/(mx-mn)*(H-T-B), last=pts[pts.length-1][1], col=ref==null||last>=ref?"#0f7b3f":"#c0392b";
@@ -2673,7 +2674,7 @@ function snapIdxChart(){
     ${ref!=null?`<line x1="${L}" x2="${W-R}" y1="${Y(ref)}" y2="${Y(ref)}" stroke="#94a3b8" stroke-dasharray="3,3"/>`:""}
     <path d="${d} L${X(pts[pts.length-1][0])},${H-B} L${X(pts[0][0])},${H-B} Z" fill="${col}" opacity=".08"/><path d="${d}" fill="none" stroke="${col}" stroke-width="1.8"/>
     ${hrs.map(h=>`<text x="${X(String(h).padStart(2,"0")+":00")}" y="${H-5}" font-size="9" text-anchor="middle" fill="#64748b">${h>12?h-12:h}${h>=12?"pm":"am"}</text>`).join("")}</svg>
-    <div class="cap">KSE-100 during ${dateTxt(ses.date)}${ref!=null?" · dashed line: previous close":""}</div>`;
+    <div class="cap">${esc(label)} during ${dateTxt(ses.date)}${ref!=null?" · dashed line: previous close":""}${ses.rebuilt?" · rebuilt from members' prices":""}</div>`;
 }
 function snapText(){ const el=$("#snap"); return el? el.innerText.replace(/\n{3,}/g,"\n\n") : ""; }
 // strategy playbook: what a move in each global signal means for the PSX, and how to position
@@ -2921,7 +2922,108 @@ function snapshotHTML(){
     <footer class="rf"><b>Sources:</b> PSX (prices${P&&S.data.priceAsOf?` as of ${esc(S.data.priceAsOf.slice(11,16))}`:""}, index and closing data) · Yahoo Finance (world prices, ~15 min delayed) · ${esc(srcs||"local and international news outlets")}. Volume and value are KSE-100 totals; impact notes are automated readings of headlines.
       <b>Disclaimer:</b> prepared by Forward Edge for personal information only — not investment advice or a recommendation to buy or sell any security.</footer></article>`;
 }
-function snapFileName(){ const n=pktNow(), p2=x=>String(x).padStart(2,"0"); return `Forward-Edge-Market-Snapshot-${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())}-${p2(n.getHours())}${p2(n.getMinutes())}.pdf`; }
+// ---------- index report: any PSX index at this moment — price action, composition, fundamentals, technicals, news, world cues
+let SNAPK = "";                                   // "" = market snapshot, otherwise an index name
+function ixCloseTech(closes){                     // technicals from an index's own closing history
+  const v=Object.entries(closes||{}).sort((a,b)=>a[0]<b[0]?-1:1).map(x=>x[1]).filter(x=>x!=null); if(v.length<2) return null;
+  const last=v[v.length-1], ret=n=>v.length>n?last/v[v.length-1-n]-1:null, sma=n=>v.length>=n?v.slice(-n).reduce((a,b)=>a+b,0)/n:null;
+  let rsi=null; if(v.length>=15){ let g=0,l=0; for(let i=v.length-14;i<v.length;i++){ const d=v[i]-v[i-1]; if(d>0) g+=d; else l-=d; } rsi=l===0?100:100-100/(1+g/l); }
+  return {n:v.length, last, r1w:ret(5), r1m:ret(21), r3m:ret(63), sma20:sma(20), sma50:sma(50), rsi, hi:Math.max(...v), lo:Math.min(...v)};
+}
+function indexReportHTML(name){
+  const P=PRIVATE()&&S.pw, ix=S.data.index||{}, L=ix.indices||[], x=L.find(i=>i.name===name)||{name}, K=name==="KSE100";
+  const lab=IDX_LABEL[name]||x.label||name, W=x.weights||{}, all=S.data.all||[], by=Object.fromEntries(all.map(r=>[r.sym,r]));
+  const mem=(Object.keys(W).length?Object.keys(W):all.filter(r=>name==="ALLSHR"||(r.idx||[]).includes(name)||(K&&r.kse)).map(r=>r.sym)).filter(s=>by[s]);
+  const rows=mem.map(s=>by[s]), wt=s=>W[s]??(by[s].weight||0), tw=mem.reduce((a,s)=>a+wt(s),0)||1;
+  const ph=snapPhase(), now=pktNow(), dstr=now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}), tstr=now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+  const LS=lastSession(), today=LS.live, sessWord=today?"today":"in the last session";
+  const tc=K?(ix.tech||{}):{}, lvK=(ix.live||{}), lv=K?{level:lvK.level||tc.close, change:lvK.change, high:lvK.high, low:lvK.low}:{level:x.level, change:x.change, high:x.high, low:x.low};
+  const prev=lv.level!=null&&lv.change!=null?lv.level-lv.change:null, pc=prev?lv.change/prev:null;
+  const moved=rows.filter(r=>r.dayChg!=null), up=moved.filter(r=>r.dayChg>0.0005).length, dn=moved.filter(r=>r.dayChg<-0.0005).length, fl=moved.length-up-dn;
+  const vol=moved.reduce((t,r)=>t+(r.volume||0),0), val=moved.reduce((t,r)=>t+(r.volume||0)*(r.price||0),0);
+  // contribution of each member to the index move: weight × its move (in points from the previous close)
+  const ctr=moved.map(r=>({r, pts: K&&r.idxPts!=null ? r.idxPts : prev? wt(r.sym)/tw*r.dayChg*prev : null})).filter(o=>o.pts!=null).sort((a,b)=>b.pts-a.pts);
+  const lifts=ctr.filter(o=>o.pts>0).slice(0,5), drags=ctr.filter(o=>o.pts<0).reverse().slice(0,5);
+  const liq=moved.filter(r=>(r.volume||0)*(r.price||0)>=5e6).sort((a,b)=>b.dayChg-a.dayChg);
+  // fundamentals, weighted by index weight
+  const wavg=(f,ok=v=>v!=null&&isFinite(v))=>{ let s=0,w=0; for(const r of rows){ const v=f(r); if(ok(v)){ s+=v*wt(r.sym); w+=wt(r.sym); } } return w?{v:s/w, cov:w/tw}:null; };
+  const peW=(()=>{ let s=0,w=0; for(const r of rows){ if(r.pe>0&&r.pe<200){ s+=wt(r.sym)/r.pe; w+=wt(r.sym); } } return s?{v:w/s, cov:w/tw}:null; })();   // harmonic: price ÷ earnings of the basket
+  const pes=rows.map(r=>r.pe).filter(v=>v>0&&v<200).sort((a,b)=>a-b), peMed=pes.length?pes[Math.floor(pes.length/2)]:null;
+  const dyW=wavg(r=>r.div&&r.div.ttm&&r.price?r.div.ttm/r.price:null);
+  const withP=rows.filter(r=>r.psx&&r.psx.pat!=null&&r.psx.patLY!=null), grew=withP.filter(r=>r.psx.pat>r.psx.patLY).length;
+  const patNow=withP.reduce((a,r)=>a+r.psx.pat,0), patLY=withP.reduce((a,r)=>a+r.psx.patLY,0), patG=patLY>0?patNow/patLY-1:null;
+  const salesR=rows.filter(r=>r.psx&&r.psx.sales!=null&&r.psx.salesLY), salesG=salesR.length?salesR.reduce((a,r)=>a+r.psx.sales,0)/salesR.reduce((a,r)=>a+r.psx.salesLY,0)-1:null;
+  const mcap=rows.reduce((a,r)=>a+(r.mcap||0),0);
+  // technicals: the index's own history where it exists, and the members' trends
+  const ct=K?null:ixCloseTech(x.closes), R=tc.returns||{}, rr=k=>R[k]?R[k].value:null;
+  const r1m=K?rr("1M"):(ct&&ct.r1m!=null?ct.r1m:(wavg(r=>r.ret1m)||{}).v), rYtd=K?rr("YTD"):(wavg(r=>r.retYtd)||{}).v, r1w=K?rr("1W"):(ct?ct.r1w:null);
+  const tr=rows.filter(r=>r.trend), tUp=tr.filter(r=>r.trend==="Uptrend").length, tDn=tr.filter(r=>r.trend==="Downtrend").length;
+  const rs=rows.filter(r=>r.rsi!=null), ob=rs.filter(r=>r.rsi>70).length, os=rs.filter(r=>r.rsi<30).length, rsiW=(wavg(r=>r.rsi)||{}).v;
+  const nearHi=rows.filter(r=>r.fromHigh!=null&&r.fromHigh>-0.05).length, hot=rows.filter(r=>r.volX>=2).length;
+  const iTrend=K?tc.trend:(ct&&ct.sma20&&ct.n>=20?(ct.last>ct.sma20?"Above its 20-day average":"Below its 20-day average"):null);
+  const iRsi=K?tc.rsi14:(ct?ct.rsi:null);
+  const techWord=tr.length?(tUp>tDn*1.5?"Most members are in uptrends":tDn>tUp*1.5?"Most members are in downtrends":"Members are split between uptrends and downtrends"):"";
+  // sectors inside the index
+  const sb={}; rows.forEach(r=>{ const k=r.sector||"Other"; (sb[k]=sb[k]||{k,w:0,mv:0,mw:0,n:0,up:0}); const o=sb[k]; o.w+=wt(r.sym); o.n++; if(r.dayChg!=null){ o.mv+=r.dayChg*wt(r.sym); o.mw+=wt(r.sym); if(r.dayChg>0.0005) o.up++; } });
+  const secs=Object.values(sb).map(o=>({...o, share:o.w/tw, v:o.mw?o.mv/o.mw:null})).sort((a,b)=>b.share-a.share);
+  // news that touches the index: named members, themes that hit its members, then the market as a whole
+  const ms=new Set(mem), NN=snapNews(), pool=[...NN.local,...NN.world];
+  const touch=o=>{ const named=(o.x.syms||[]).filter(s=>ms.has(s)); const side=o.hits.flatMap(h=>h.dir?[...h.rule[h.dir].pos,...h.rule[h.dir].neg]:[]).filter(s=>ms.has(s)); return named.length*3+side.length+(o.rel==="High"?1:0); };
+  const news=pool.map(o=>({o,t:touch(o)})).sort((a,b)=>b.t-a.t||b.o.sc-a.o.sc).filter((z,i)=>z.t>0||i<4).slice(0,7).map(z=>z.o);
+  const M=MKT.data?.rows||[], pick=s=>M.find(r=>r.s===s);
+  // world signals that bear on this index's members
+  const sig=Object.keys(STRAT).map(s=>{ const r=pick(s); if(!r||r.chg==null||Math.abs(r.chg)<(STRAT_MIN[s]||0.01)) return null; const d=r.chg>0?"up":"dn", p=STRAT[s][d];
+      const fav=p.fav.filter(z=>ms.has(z)), cau=p.cau.filter(z=>ms.has(z)), broad=["^VIX","^GSPC","^TNX","DX-Y.NYB","PKR=X"].includes(s);
+      return (fav.length||cau.length||broad)?{s,r,d,p,fav,cau,score:(fav.length+cau.length)*2+(broad?1:0)+Math.abs(r.chg)*10}:null; }).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,4);
+  // ---- takeaways
+  const T=[];
+  if(P&&lv.level){ T.push(today&&pc!=null?`<b>${esc(lab)} ${pc>=0?"up":"down"} ${rp(Math.abs(pc)).replace(/^[+−]/,"")} at ${fmt(lv.level,2)}</b> (${lv.change>=0?"+":""}${fmt(lv.change,2)} pts) with ${up} of ${moved.length} members up and ${dn} down.`
+      :`<b>${esc(lab)} closed ${LS.lbl} at ${fmt(lv.level,2)}</b>${pc!=null?` (${rp(pc)}, ${lv.change>=0?"+":""}${fmt(lv.change,2)} pts)`:""}; ${up} members rose and ${dn} fell.`);
+    if(lifts.length||drags.length) T.push(`${lifts.length?`Biggest support: ${lifts.slice(0,3).map(o=>`<b>${esc(o.r.sym)}</b> (+${fmt(o.pts,0)} pts)`).join(", ")}`:"No member added meaningfully"}${drags.length?`; biggest drag: ${drags.slice(0,3).map(o=>`<b>${esc(o.r.sym)}</b> (${fmt(o.pts,0)})`).join(", ")}`:""}.`);
+    if(peW||patG!=null) T.push(`Valuation and earnings: ${peW?`weighted P/E <b>${fmt(peW.v,1)}x</b>`:""}${dyW?`, dividend yield <b>${fmt(dyW.v*100,1)}%</b>`:""}${patG!=null?`; latest-quarter profits of its members ${patG>=0?"up":"down"} <b>${rp(Math.abs(patG)).replace(/^[+−]/,"")}</b> on a year earlier (${grew} of ${withP.length} grew)`:""}.`);
+    if(techWord) T.push(`${techWord} (${tUp} up, ${tDn} down of ${tr.length})${r1m!=null?`; ${rp(r1m)} over a month`:""}${rYtd!=null?`, ${rp(rYtd)} this year`:""}${ob||os?`; ${ob} overbought, ${os} oversold on RSI`:""}.`);
+  }
+  if(news[0]) T.push(`Most relevant news: “${esc(news[0].x.t)}” (${esc(news[0].x.s)}).`);
+  if(sig[0]) T.push(`World cue: ${STRAT_NAME[sig[0].s]||sig[0].s} ${sig[0].d==="up"?"up":"down"} ${rp(Math.abs(sig[0].r.chg)).replace(/^[+−]/,"")} — ${esc(sig[0].p.why)}`);
+  // ---- sections
+  const kpi=(l,v,i)=>`<div class="kpi"><span>${l}</span><b>${v}</b>${i?`<i>${i}</i>`:""}</div>`;
+  const kpis=P&&lv.level?`<div class="kpis">${kpi(esc(lab),fmt(lv.level,2),pc!=null?rpc(pc):"")}${kpi("Points",lv.change!=null?`<span class="${rc(lv.change)}">${lv.change>=0?"+":""}${fmt(lv.change,2)}</span>`:"–",lv.high!=null?`range ${fmt(lv.low,0)}–${fmt(lv.high,0)}`:"")}
+      ${kpi("Up / down",`<span class="pu">${up}</span> / <span class="pd">${dn}</span>`,`${fl} unchanged · ${mem.length} members`)}${kpi("Value traded",val?money(val/1e6):"–",vol?fmtVol(vol)+" shares":"")}${kpi("Weighted P/E",peW?fmt(peW.v,1)+"x":"–",peMed?`median ${fmt(peMed,1)}x`:"")}${kpi(K?"Year to date":"Members YTD",rpc(rYtd),r1m!=null?`1M ${rp(r1m)}`:"")}</div>`
+    :`<div class="lock" style="margin-bottom:18px">🔒 Prices are private — <button class="btn primary" id="snapUnlock">Show prices</button> to include levels, movers and valuations.</div>`;
+  const chart=P?snapIdxChart(K?null:"@"+name, prev, lab):"";
+  const techRows=[];
+  if(K&&tc.returns) techRows.push([["1 week",rpc(rr("1W"))],["1 month",rpc(rr("1M"))]],[["3 months",rpc(rr("3M"))],["1 year",rpc(rr("1Y"))]]);
+  else if(ct) techRows.push([["Days recorded",ct.n],["Since first close",rpc(ct.last/Object.values(x.closes)[0]-1)]],[["1 week",rpc(ct.r1w)],["1 month",ct.r1m!=null?rpc(ct.r1m):"–"]]);
+  techRows.push([["Index trend",esc(iTrend||"–")],["Index RSI (14)",iRsi!=null?fmt(iRsi,0)+(iRsi>70?" OB":iRsi<30?" OS":""):"–"]]);
+  if(K&&tc.sma50) techRows.push([["50-day avg",fmt(tc.sma50,0)],["200-day avg",tc.sma200?fmt(tc.sma200,0):"–"]]);
+  if(K&&tc.high52) techRows.push([["52-wk high",fmt(tc.high52.value,0)],["52-wk low",fmt(tc.low52.value,0)]]);
+  techRows.push([["Members in uptrend",`${tUp} of ${tr.length}`],["In downtrend",`${tDn} of ${tr.length}`]],[["Avg RSI (weighted)",rsiW!=null?fmt(rsiW,0):"–"],["Overbought / oversold",`${ob} / ${os}`]],[["Within 5% of 52-wk high",`${nearHi}`],["Trading 2×+ usual volume",`${hot}`]]);
+  const tbl=rs_=>`<table><tbody>${rs_.map(row=>`<tr>${row.map(([k,v])=>`<td class="l">${k}</td><td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  const s1=P&&lv.level?`<div class="rs"><h2>1 · Price action</h2>${chart}${moved.length?`<div class="sub" style="margin-top:3px">Breadth — ${up} up · ${fl} unchanged · ${dn} down</div><div class="breadth" style="margin:2px 0 5px"><i style="width:${up/moved.length*100}%;background:#0f7b3f"></i><i style="width:${fl/moved.length*100}%;background:#cbd5e1"></i><i style="width:${dn/moved.length*100}%;background:#c0392b"></i></div>`:""}</div>`:"";
+  const s2=P?`<div class="rs"><h2>3 · Technicals <small>${K?"index history since 2013":ct&&ct.n>=20?"index closes recorded here":"members' charts; the index's own history builds up daily"}</small></h2>${tbl(techRows)}</div>`:"";
+  const contrib=(list,neg)=>`<table><thead><tr><th class="l">${neg?'<span class="pd">Dragged</span>':'<span class="pu">Lifted</span>'}</th><th>Chg</th><th>Pts</th></tr></thead><tbody>${list.map(o=>`<tr><td class="l"><a href="#/c/${esc(o.r.sym)}" data-snapgo class="sym">${esc(o.r.sym)}</a></td><td>${rpc(o.r.dayChg)}</td><td class="${neg?"pd":"pu"}">${neg?"":"+"}${fmt(o.pts,0)}</td></tr>`).join("")||`<tr><td class="l mut" colspan="3">None</td></tr>`}</tbody></table>`;
+  const s3=P&&ctr.length?`<div class="rs"><h2>2 · What moved it <small>points ${sessWord}${K?"":" (weight × move)"}</small></h2><div class="g2">${contrib(lifts,false)}${contrib(drags,true)}</div></div>`:"";
+  const mini=(title,list,f)=>`<table><thead><tr><th class="l">${title}</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td class="l"><a href="#/c/${esc(r.sym)}" data-snapgo class="sym">${esc(r.sym)}</a></td><td>${f(r)}</td></tr>`).join("")||'<tr><td class="l mut">–</td></tr>'}</tbody></table>`;
+  const s4=P&&liq.length?`<div class="rs"><h2>5 · Top movers <small>members with Rs 5m+ traded</small></h2><div class="g3">${mini("Gainers",liq.slice(0,4),r=>rpc(r.dayChg))}${mini("Losers",liq.slice(-4).reverse(),r=>rpc(r.dayChg))}${mini("Active (Rs)",[...moved].sort((a,b)=>(b.volume||0)*(b.price||0)-(a.volume||0)*(a.price||0)).slice(0,4),r=>`${money((r.volume||0)*(r.price||0)/1e6).replace("Rs ","")}${r.volX>=2?` <span class="tag hi">${fmt(r.volX,1)}×</span>`:""}`)}</div></div>`:"";
+  const fRows=[[["Weighted P/E",peW?fmt(peW.v,1)+"x":"–"],["Median P/E",peMed?fmt(peMed,1)+"x":"–"]],[["Dividend yield (weighted)",dyW?fmt(dyW.v*100,2)+"%":"–"],["Market value",mcap?money(mcap):"–"]],
+    [["Profit growth, latest quarter",patG!=null?rpc(patG):"–"],["Sales growth",salesG!=null?rpc(salesG):"–"]],[["Members growing profit",withP.length?`${grew} of ${withP.length}`:"–"],["Members with results",`${withP.length} of ${mem.length}`]]];
+  const s5=P?`<div class="rs"><h2>4 · Fundamentals <small>members' latest PSX results, weighted by index weight</small></h2>${tbl(fRows)}</div>`:"";
+  const top=mem.slice().sort((a,b)=>wt(b)-wt(a)).slice(0,10);
+  const s6=`<div class="rs"><h2>6 · Composition <small>${mem.length} shares · top 10 by weight</small></h2><table><thead><tr><th class="l">Share</th><th>Weight</th>${P?"<th>Price</th><th>Today</th><th>P/E</th>":""}<th>Profit YoY</th></tr></thead><tbody>${top.map(s=>{ const r=by[s]; return `<tr><td class="l"><a href="#/c/${esc(s)}" data-snapgo class="sym">${esc(s)}</a> <span class="br">${esc((r.name||"").replace(/ (Limited|Ltd\.?)$/i,"").slice(0,26))}</span></td><td>${fmt(wt(s)/tw*100,1)}%</td>${P?`<td>${r.price!=null?fmt(r.price,2):"–"}</td><td>${rpc(r.dayChg)}</td><td>${r.pe>0?fmt(r.pe,1):"–"}</td>`:""}<td>${r.psx&&r.psx.patYoY!=null?rpc(r.psx.patYoY):"–"}</td></tr>`; }).join("")}</tbody></table>
+    <div class="bars" style="margin-top:6px">${secs.slice(0,8).map(o=>`<div class="r"><span>${esc(o.k.replace(/ Companies$| \/ .*$/,""))} <span class="sub">${fmt(o.share*100,0)}% · ${o.n}</span></span><span class="t">${o.v!=null&&P?`<i style="${o.v>=0?`left:50%;width:${Math.min(50,Math.abs(o.v)/0.03*50)}%;background:#0f7b3f`:`right:50%;width:${Math.min(50,Math.abs(o.v)/0.03*50)}%;background:#c0392b`}"></i>`:""}</span><span style="text-align:right">${P?rpc(o.v):""}</span></div>`).join("")}</div><div class="sub">Sectors by weight in the index${P?"; bar = sector's move "+sessWord:""}</div></div>`;
+  const nrow=o=>{ const im=snapImpact(o), inIx=[...new Set([...(o.x.syms||[])])].filter(s=>ms.has(s)); return `<tr><td class="l"><a href="${esc(o.x.u)}" target="_blank" rel="noopener" title="${esc(o.x.t)}">${esc(o.x.t.length>92?o.x.t.slice(0,90).replace(/\s\S*$/,"")+"…":o.x.t)}</a> <span class="br">· ${esc(o.x.s)}, ${ago(o.x.at)}</span></td><td class="l">${im.tag}</td><td class="l">${inIx.length?inIx.slice(0,4).map(s=>`<a href="#/c/${esc(s)}" data-snapgo class="sym">${esc(s)}</a>`).join(" "):(im.stocks||'<span class="mut">–</span>')}</td></tr>`; };
+  const s7=`<div class="rs nl"><h2>8 · News that can move ${esc(lab)} <small>last 36 hours · members named first</small></h2><table class="fx"><colgroup><col style="width:66%"><col style="width:15%"><col style="width:19%"></colgroup><thead><tr><th class="l">Headline</th><th class="l">Theme</th><th class="l">Members</th></tr></thead><tbody>${news.map(nrow).join("")||'<tr><td class="l mut" colspan="3">No headlines loaded yet.</td></tr>'}</tbody></table></div>`;
+  const fv=r=>r.u==="%"?fmt(r.price,2)+"%":fmt(r.price, r.price>=1000?0:(r.d??2));
+  const s8=P&&M.length?`<div class="rs"><h2>7 · Global markets &amp; what they mean here <small>~15 min delayed</small></h2>${sig.length?`<table><thead><tr><th class="l">Signal</th><th>Last</th><th>Chg</th><th class="l">For ${esc(lab)}</th></tr></thead><tbody>${sig.map(z=>`<tr><td class="l">${STRAT_NAME[z.s]||esc(z.r.n)}</td><td>${fv(z.r)}</td><td>${rpc(z.r.chg)}</td><td class="l" style="white-space:normal">${esc(z.p.act)}${z.fav.length?` <span class="pu">Helps: ${z.fav.map(esc).join(", ")}</span>`:""}${z.cau.length?` <span class="pd">Hurts: ${z.cau.map(esc).join(", ")}</span>`:""}</td></tr>`).join("")}</tbody></table>`:'<div class="sub">No world market moved enough to matter for this index.</div>'}
+      <table style="margin-top:6px"><tbody><tr>${["PKR=X","BZ=F","^GSPC","^VIX"].map(pick).filter(Boolean).map(r=>`<td class="l">${esc({"PKR=X":"USD/PKR","BZ=F":"Brent","^GSPC":"S&P 500","^VIX":"VIX"}[r.s])}</td><td>${fv(r)} ${rpc(r.chg)}</td>`).join("")}</tr></tbody></table></div>`:"";
+  return `<article class="rep" id="snap"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div>
+      <div class="tt"><h1>${esc(lab)} report</h1><div>${esc(name)} · ${mem.length} shares<span class="pill ${psxState().k==="open"?"on":"off"}" title="${esc(psxState().note)}">${esc(psxState().pill)} · ${esc(psxState().note)}</span></div><div>${esc(dstr)} · ${esc(tstr)} PKT${today?"":` · figures from ${esc(LS.lbl)}`}</div></div></header>
+    <div class="rb"><div class="kt"><h2>Key takeaways</h2><ul>${T.map(t=>`<li>${t}</li>`).join("")}</ul></div>${kpis}
+      <div class="g2"><div>${s1}${s5}</div><div>${s3}${s2}</div></div><div class="g2"><div>${s4}</div><div>${s6}</div></div>${s8}${s7}</div>
+    <footer class="rf"><b>Sources:</b> PSX (index level, members and weights${P&&S.data.priceAsOf?`; prices as of ${esc(S.data.priceAsOf.slice(11,16))}`:""}) · company results on PSX · Yahoo Finance (world prices, ~15 min delayed) · news outlets. Weighted figures use each share's weight in the index; points for indices other than the KSE-100 are estimated as weight × move.
+      <b>Disclaimer:</b> prepared by Forward Edge for personal information only — not investment advice or a recommendation to buy or sell any security.</footer></article>`;
+}
+function snapFileName(){ const n=pktNow(), p2=x=>String(x).padStart(2,"0"); return `Forward-Edge-${SNAPK?`${SNAPK}-Index-Report`:"Market-Snapshot"}-${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())}-${p2(n.getHours())}${p2(n.getMinutes())}.pdf`; }
 function loadScript(src){ return new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src=src; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); }); }
 async function snapPdf(btn){
   const old=btn.textContent; btn.textContent="Preparing PDF…"; btn.disabled=true;
@@ -2953,27 +3055,32 @@ async function snapPdfBuild(){
     // footer strip in the brand navy, matching the header
     pdf.setFillColor(20,33,61); pdf.rect(0,h,W,H-h,"F"); pdf.setFillColor(218,40,98); pdf.rect(0,h,W,0.8,"F");
     pdf.setFontSize(7); pdf.setTextColor(226,232,240);
-    pdf.text(`Forward Edge · KSE-100 strategic intelligence · Market snapshot · ${ph.t} · ${stamp} PKT`, 6, h+(H-h)/2+1.6);
+    const rname=SNAPK?`${IDX_LABEL[SNAPK]||SNAPK} index report`:"Market snapshot";
+    pdf.text(`Forward Edge · PSX strategic intelligence · ${rname} · ${ph.t} · ${stamp} PKT`, 6, h+(H-h)/2+1.6);
     pdf.text("For information only — not investment advice", W-6, h+(H-h)/2+1.6, {align:"right"});
-    pdf.setProperties({title:`Forward Edge — Market snapshot — ${stamp}`, subject:ph.t, author:"Forward Edge", creator:"Forward Edge · KSE-100 strategic intelligence"});
+    pdf.setProperties({title:`Forward Edge — ${rname} — ${stamp}`, subject:ph.t, author:"Forward Edge", creator:"Forward Edge · KSE-100 strategic intelligence"});
     return pdf;
   }finally{ host&&host.remove(); window.scrollTo(0,sy); }
 }
-async function openSnapshot(){
-  if(!S.data) return;
+function openIndexReport(name){ SNAPK=name||""; openSnapshot(true); }
+async function openSnapshot(keep){
+  if(!S.data) return; if(keep!==true) SNAPK="";
   $("#snapBg")?.remove();
   const bg=document.createElement("div"); bg.id="snapBg"; document.body.appendChild(bg);
-  const draw=()=>{ const y=bg.scrollTop; bg.innerHTML=`<div id="snapBar"><button class="pri" id="snapPdf" title="Download a one-page A4 PDF with logo, title and sources">⬇ Save PDF</button><button id="snapPrint" title="Print on one A4 page">🖨 Print</button><button id="snapCopy" title="Copy as text">📋 Copy</button><button id="snapRead" title="Read the key points aloud">🔊 Read</button><button id="snapAsk" title="Ask the AI assistant for an analyst view">🤖 Analyst view</button><button id="snapShare" title="Send now from this device — WhatsApp, Gmail, Outlook… with the PDF attached">📲 Share</button><button id="snapSend" title="Email or WhatsApp this snapshot automatically on a schedule">📤 Auto-send</button><button id="snapRef" title="Refresh with the newest data">↻ Refresh</button><button id="snapX" title="Close (Esc)">✕ Close</button></div>${snapshotHTML()}`; bg.scrollTop=y; wire(); };
+  const draw=()=>{ const y=bg.scrollTop; const ixs=(((S.data.index||{}).indices)||[]).filter(i=>i.members);
+    const pickR=`<select id="snapKind" title="Which report: the market snapshot, or a full report on one index"><option value="">Market snapshot</option>${ixs.map(i=>`<option value="${esc(i.name)}" ${i.name===SNAPK?"selected":""}>${esc(IDX_LABEL[i.name]||i.label||i.name)} — index report</option>`).join("")}</select>`;
+    bg.innerHTML=`<div id="snapBar">${pickR}<button class="pri" id="snapPdf" title="Download a one-page A4 PDF with logo, title and sources">⬇ Save PDF</button><button id="snapPrint" title="Print on one A4 page">🖨 Print</button><button id="snapCopy" title="Copy as text">📋 Copy</button><button id="snapRead" title="Read the key points aloud">🔊 Read</button><button id="snapAsk" title="Ask the AI assistant for an analyst view">🤖 Analyst view</button><button id="snapShare" title="Send now from this device — WhatsApp, Gmail, Outlook… with the PDF attached">📲 Share</button><button id="snapSend" title="Email or WhatsApp this snapshot automatically on a schedule">📤 Auto-send</button><button id="snapRef" title="Refresh with the newest data">↻ Refresh</button><button id="snapX" title="Close (Esc)">✕ Close</button></div>${SNAPK?indexReportHTML(SNAPK):snapshotHTML()}`; bg.scrollTop=y; wire(); };
   const wire=()=>{
     bg.onclick=e=>{ if(e.target===bg) closeSnapshot(); if(e.target.closest("[data-snapgo]")) closeSnapshot(); };
     $("#snapX").onclick=closeSnapshot;
+    $("#snapKind").onchange=e=>{ SNAPK=e.target.value; draw(); bg.scrollTop=0; };
     $("#snapPdf").onclick=e=>snapPdf(e.currentTarget);
     $("#snapShare").onclick=async e=>{ const b=e.currentTarget, o=b.textContent; b.textContent="Preparing…"; try{ const r=await snapShareNow(); b.textContent=r==="downloaded"?"✓ PDF downloaded":o; }catch(x){ b.textContent="Share failed"; } setTimeout(()=>b.textContent=o,3000); };
     $("#snapRef").onclick=async()=>{ $("#snapRef").textContent="Refreshing…"; await Promise.all([pollLive(true),loadMkt(),loadNews()].map(p=>Promise.resolve(p).catch(()=>{}))); draw(); };
     $("#snapCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(snapText()); $("#snapCopy").textContent="✓ Copied"; }catch(e){ $("#snapCopy").textContent="Copy failed"; } };
     $("#snapPrint").onclick=()=>window.print();
     $("#snapRead").onclick=()=>{ try{ asSpeak(snapSpeech(), true); }catch(e){} };
-    $("#snapAsk").onclick=()=>{ closeSnapshot(); try{ if(!AS.open) asToggle(true); asAsk("Give me an analyst view of the market right now: the index, what is driving it, the key news and global cues, and what to watch."); }catch(e){} };
+    $("#snapAsk").onclick=()=>{ closeSnapshot(); try{ if(!AS.open) asToggle(true); asAsk(SNAPK?`Give me an analyst view of the ${IDX_LABEL[SNAPK]||SNAPK} index right now: its level, what is driving it, its valuation and trend, the key news and global cues, and what to watch.`:"Give me an analyst view of the market right now: the index, what is driving it, the key news and global cues, and what to watch."); }catch(e){} };
     const u=$("#snapUnlock"); if(u) u.onclick=()=>{ closeSnapshot(); showUnlock(); };
   };
   draw();
@@ -3848,13 +3955,14 @@ function indicesPage(){
   const L=((S.data.index||{}).indices)||[], P=PRIVATE(), all=S.data.all||[];
   if(!L.length){ $("#app").innerHTML=`<h1>PSX indices</h1><div class="empty">Index data arrives with the next update from PSX.</div>`; return; }
   const st=psxState();
-  $("#app").innerHTML=`<h1>PSX indices</h1><p class="lead">All ${L.length} indices on PSX. ${P?`Levels ${lastSession().live?"update every 30 seconds":"are from "+lastSession().lbl+"'s close"}. `:""}Click an index to see its shares, or use the selector at the top to show its shares on every page.</p>
+  $("#app").innerHTML=`<h1>PSX indices</h1><div style="float:right"><button class="btn primary" id="ixRepAll" title="One-page report on the index selected at the top">📄 Index report</button></div><p class="lead">All ${L.length} indices on PSX. ${P?`Levels ${lastSession().live?"update every 30 seconds":"are from "+lastSession().lbl+"'s close"}. `:""}Click an index to see its shares, or use the selector at the top to show its shares on every page.</p>
     <div class="card tablewrap"><table class="ixtbl"><thead><tr><th class="l">Index</th>${P?"<th>Level</th><th>Change</th><th>Day range</th>":""}<th>Shares</th>${P?"<th>Up / down</th><th class='l'>Recent closes</th>":""}</tr></thead><tbody>
     ${L.map(x=>`<tr data-ix="${esc(x.name)}"><td class="l"><b>${esc(x.label||x.name)}</b> <span class="muted small">${esc(x.name)}</span>${x.note?`<div class="small muted">as of ${esc(x.note)}</div>`:""}</td>
       ${P?`<td><b>${fmt(x.level,2)}</b></td><td><span style="color:var(--${(x.change||0)>=0?"up":"down"})">${x.change!=null?(x.change>=0?"+":"")+fmt(x.change,2):"–"}</span> ${chg(x.pct)}</td><td class="small">${x.low!=null?`${fmt(x.low,0)} – ${fmt(x.high,0)}`:"–"}</td>`:""}
       <td>${x.members||"–"}</td>${P?`<td class="small"><b style="color:var(--up)">${x.up??"–"}</b> / <b style="color:var(--down)">${x.down??"–"}</b></td><td class="l">${idxLine(x.closes)}</td>`:""}</tr>`).join("")}</tbody></table></div>
     <p class="note">Index levels and member lists are read from PSX's data portal. Closing history: KSE-100 uses PSX's official daily closes; the other indices build up one close per trading day from ${esc(Object.keys(((L.find(x=>x.name!=="KSE100")||{}).closes)||{})[0]||"now")}.</p>`;
   document.querySelectorAll("[data-ix]").forEach(el=>el.onclick=()=>location.hash="#/indices/"+el.dataset.ix);
+  $("#ixRepAll").onclick=()=>openIndexReport(uniGet());
 }
 function indexPage(name){
   const L=((S.data.index||{}).indices)||[], x=L.find(i=>i.name===name), P=PRIVATE();
@@ -3865,13 +3973,13 @@ function indexPage(name){
   $("#app").innerHTML=`<a class="back" href="#/indices">← Indices</a>
     <div class="pagehead"><div><h1>${esc(x.label||x.name)} <span class="muted" style="font-weight:500">${esc(x.name)}</span></h1>
       ${P&&x.level?`<div class="idxstrip"><span class="lvl">${fmt(x.level,2)}</span><span style="color:var(--${(x.change||0)>=0?"up":"down"})"><b>${(x.change||0)>=0?"+":""}${fmt(x.change,2)}</b> pts</span> ${chg(x.pct)}${x.low!=null?`<span class="muted">Day range ${fmt(x.low,0)} – ${fmt(x.high,0)}</span>`:""}</div>`:""}</div>
-      <button class="btn" id="ixUse">Show these ${rows.length} shares on every page</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="ixRep" title="A one-page report on this index right now: price action, composition, fundamentals, technicals, news and world cues">📄 Index report</button><button class="btn" id="ixUse">Show these ${rows.length} shares on every page</button></div></div>
     ${P?(name==="KSE100"?`<div class="card" style="margin-bottom:14px"><div class="bd"><div class="chart" id="ixChart"></div></div></div>`
       :`<div class="card" style="margin-bottom:14px"><div class="hd">Closing levels <small>${cl.length} trading day${cl.length===1?"":"s"} recorded</small></div><div class="bd">${cl.length>=2?`<div id="ixLine"></div>`:'<div class="muted small">PSX does not publish a free history for this index, so its closes are recorded here from now on; the chart fills in day by day.</div>'}</div></div>`):""}
     <div class="card tablewrap"><table class="ixtbl"><thead><tr><th class="l">Company</th><th class="l">Sector</th><th>Weight in index</th>${P?"<th>Price</th><th>Today</th>":""}<th>Latest profit</th></tr></thead><tbody>
     ${rows.map(({sym,w,r})=>`<tr data-go="${esc(sym)}"><td class="l"><b>${esc(sym)}</b> <span class="muted small">${esc((r||{}).name||"")}</span></td><td class="l small">${esc((r||{}).sector||"")}</td><td>${w!=null?fmt(w,2)+"%":"–"}</td>
       ${P?`<td>${r&&r.price!=null?`<small class="cur">Rs</small> ${fmt(r.price,2)}`:"–"}</td><td>${chg(r&&r.dayChg)}</td>`:""}<td>${r&&r.psx&&r.psx.pat!=null?money(r.psx.pat):"–"}</td></tr>`).join("")}</tbody></table></div>`;
-  $("#ixUse").onclick=()=>setUni(name);
+  $("#ixUse").onclick=()=>setUni(name); $("#ixRep").onclick=()=>openIndexReport(name);
   document.querySelectorAll("#app [data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
   if(P&&name==="KSE100") loadChart("KSE100", $("#ixChart"), "Index");
   const el=$("#ixLine"); if(el){ const w=Math.max(300, el.clientWidth||700); el.innerHTML=idxLine(x.closes, w, 180).replace("<svg",'<svg style="width:100%"'); }
