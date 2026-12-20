@@ -2387,6 +2387,10 @@ def main(argv=None):
         if todo and len(run["failed"]) > 0.8 * len(todo) and not reachable(http):
             log.error("PSX stopped answering during the run - previous data kept.")
             return 3
+        try:
+            update_logos(state)
+        except Exception as e:
+            log.info("Logos not updated: %s", e)
         save_state(state)
     if MODE != "private":
         strip_market_data(state)
@@ -2399,6 +2403,102 @@ def main(argv=None):
 
 
 # --------------------------------------------------------------------------- portal data
+# --------------------------------------------------------------------------- company logos (from each company's own website)
+LOGO_DIR = None   # set to SITE_DATA / "logos" at first use
+
+
+def fetch_logo(sess, site):
+    """The company's logo from its own website: an image named 'logo' in the page header, else the site's
+    touch icon or icon. Returns (ext, bytes) as a PNG no larger than 320x160, or an SVG as served."""
+    from bs4 import BeautifulSoup as _BS
+    from urllib.parse import urljoin as _uj
+    url = site if re.match(r"https?://", site or "", re.I) else "https://" + (site or "").strip("/ ")
+    r = sess.get(url, timeout=15)
+    r.raise_for_status()
+    soup, base = _BS(r.text, "lxml"), r.url
+    cands = []
+    for img in soup.find_all("img")[:60]:
+        src = img.get("src") or img.get("data-src") or ""
+        tag = " ".join([src, img.get("alt") or "", " ".join(img.get("class") or []), img.get("id") or ""])
+        if src and re.search(r"logo", tag, re.I) and not re.search(r"partner|client|footer|award|cert|sponsor|payment", tag, re.I):
+            cands.append(src)
+    icons = []
+    for l in soup.find_all("link"):
+        rel = " ".join(l.get("rel") or []).lower()
+        if "icon" in rel and l.get("href"):
+            sz = max([int(x) for x in re.findall(r"(\d+)x\d+", l.get("sizes") or "")] or [180 if "apple" in rel else 32])
+            icons.append((sz, l.get("href")))
+    cands += [h for _, h in sorted(icons, reverse=True)] + ["/apple-touch-icon.png", "/favicon.ico"]
+    seen = set()
+    for c in cands[:8]:
+        u = _uj(base, c.strip())
+        if u in seen or u.startswith("data:"):
+            continue
+        seen.add(u)
+        try:
+            g = sess.get(u, timeout=15)
+            if g.status_code != 200 or len(g.content) < 300:
+                continue
+            data, ct = g.content, (g.headers.get("content-type") or "").lower()
+            if "svg" in ct or u.lower().split("?")[0].endswith(".svg") or b"<svg" in data[:3000]:
+                if b"<svg" in data[:3000] and len(data) < 400_000:
+                    return "svg", data
+                continue
+            from PIL import Image
+            im = Image.open(io.BytesIO(data))
+            im.load()
+            if im.width < 32 or im.height < 16:
+                continue
+            im = im.convert("RGBA")
+            im.thumbnail((320, 160))
+            buf = io.BytesIO()
+            im.save(buf, "PNG")
+            return "png", buf.getvalue()
+        except Exception:
+            continue
+    return None
+
+
+def update_logos(state, minutes=8, per_run=150):
+    """Fetch logos for companies that have none yet (tried again after a week if a site gave nothing)."""
+    global LOGO_DIR
+    LOGO_DIR = SITE_DATA / "logos"
+    LOGO_DIR.mkdir(parents=True, exist_ok=True)
+    idx_f = LOGO_DIR / "index.json"
+    try:
+        index = json.loads(idx_f.read_text(encoding="utf-8"))
+    except Exception:
+        index = {}
+    sess = requests.Session()
+    sess.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+                         "Accept": "text/html,application/xhtml+xml,image/avif,image/webp,image/*,*/*;q=0.8"})
+    end, n, got = time.time() + minutes * 60, 0, 0
+    tried = state.setdefault("logoTried", {})
+    today = dt.date.today()
+    for sym, st in (state.get("companies") or {}).items():
+        if time.time() > end or n >= per_run:
+            break
+        site = ((st.get("profile") or {}).get("website") or "").strip()
+        if not site or sym in index:
+            continue
+        last = tried.get(sym)
+        if last and (today - dt.date.fromisoformat(last)).days < 7:
+            continue
+        n += 1
+        tried[sym] = today.isoformat()
+        try:
+            res = fetch_logo(sess, site)
+        except Exception:
+            res = None
+        if res:
+            ext, data = res
+            (LOGO_DIR / f"{sym}.{ext}").write_bytes(data)
+            index[sym] = ext
+            got += 1
+    idx_f.write_text(json.dumps(index, sort_keys=True), encoding="utf-8")
+    log.info("Company logos: %d new this run, %d in all (%d sites tried)", got, len(index), n)
+
+
 def build_site(state):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import site_data

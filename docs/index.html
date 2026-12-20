@@ -686,6 +686,11 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .rep .wx{display:flex;gap:6px;align-items:baseline;font-size:11px;padding:4px 8px;background:#f8fafc;border-radius:6px;white-space:nowrap} .rep .wx span{color:#64748b;margin-right:auto}
 .rep table.sg td:first-child{white-space:nowrap}
 .rep .flow{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start} .rep .flow.one{display:block} .rep .fcol{min-width:0}
+.rep .tt2{margin-left:auto;display:flex;align-items:center;gap:14px} .rep .tt2 .tt{margin-left:0}
+.rep .clogo{background:#fff;border-radius:8px;padding:5px 9px;display:flex;align-items:center;height:46px;max-width:170px}
+.rep .clogo img{max-height:36px;max-width:152px;object-fit:contain;display:block} .rep .clogo+.tt{margin-left:0}
+.co-logo{display:inline-flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 7px;height:34px;margin-right:10px;vertical-align:middle}
+.co-logo img{max-height:26px;max-width:110px;object-fit:contain;display:block}
 .rep .g2.eq{align-items:stretch} .rep .g2.eq>*{min-width:0}
 .rep table.kv td,.rep table.mv td{white-space:nowrap} .rep table.st td{padding-top:2px;padding-bottom:2px} .rep table.cp td{white-space:nowrap} .rep table.cp td .br{display:inline-block;max-width:130px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
 #snapBar button{padding:8px 10px!important;font-size:12.5px!important} #snapBar select{max-width:220px} .rep table.kv td:nth-child(3){padding-left:14px}
@@ -3154,13 +3159,16 @@ function companyReportHTML(sym){
   const an=(d.announcements||[]).slice(0,5);
   const s11=an.length?`<div class="rs"><h2>Latest PSX announcements</h2><table><tbody>${an.map(a=>`<tr><td class="l" style="width:16%">${esc(dateTxt(a.date))}</td><td class="l" style="white-space:normal"><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></td></tr>`).join("")}</tbody></table></div>`:"";
   return `<article class="rep" id="snap"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div>
-      <div class="tt"><h1>${esc(name)} (${esc(sym)}) report</h1>${repWhen()}</div></header>
+      <div class="tt2">${logoImg(sym)}<div class="tt"><h1>${esc(name)} (${esc(sym)}) report</h1>${repWhen()}</div></div></header>
     <div class="rb">${T.length?`<div class="kt"><h2>Key takeaways</h2><ul>${T.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}${kpis}
       <div class="flow">${s1}${s2}${s3}${sG}${s4}${s5}${s6}${s7}${s8}</div>${s9}${s10}${s11}</div>
     <footer class="rf"><b>Sources:</b> PSX (prices${P&&S.data.priceAsOf?` as of ${esc(S.data.priceAsOf.slice(11,16))}`:""}, results, company profile and announcements) · the company's own reports · Yahoo Finance (world prices, ~15 min delayed) · news outlets.
       <b>Disclaimer:</b> prepared by Forward Edge for personal information only — not investment advice or a recommendation to buy or sell any security.</footer></article>`;
 }
-async function openCompanyReport(sym){ try{ await getCo(sym); }catch(e){} SNAPK="c:"+sym; openSnapshot(true); }
+let LOGOS=null;   // which companies have a logo saved: {SYM:"png"|"svg"}
+async function loadLogos(){ if(LOGOS) return LOGOS; try{ const r=await fetch("data/logos/index.json",{cache:"no-cache"}); LOGOS=r.ok?await r.json():{}; }catch(e){ LOGOS={}; } return LOGOS; }
+const logoImg=(sym,cls="clogo")=>LOGOS&&LOGOS[sym]?`<span class="${cls}"><img src="data/logos/${esc(sym)}.${LOGOS[sym]}" alt="${esc(sym)} logo" onerror="this.parentNode.remove()"></span>`:"";
+async function openCompanyReport(sym){ try{ await Promise.all([getCo(sym), loadLogos()]); }catch(e){} SNAPK="c:"+sym; openSnapshot(true); }
 function snapFileName(){ const n=pktNow(), p2=x=>String(x).padStart(2,"0"); return `Forward-Edge-${SNAPK.startsWith("c:")?`${SNAPK.slice(2)}-Company-Report`:SNAPK?`${SNAPK}-Index-Report`:"Market-Snapshot"}-${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())}-${p2(n.getHours())}${p2(n.getMinutes())}.pdf`; }
 function loadScript(src){ return new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src=src; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); }); }
 async function snapPdf(btn){
@@ -4311,6 +4319,7 @@ function help(){
 
 /* ---------------- company ---------------- */
 async function company(sym, tab){
+  if(!LOGOS){ loadLogos().then(()=>{ if(LOGOS[sym]&&(location.hash||"").startsWith("#/c/"+sym)) route(); }); }
   noteRecent(sym);
   let d=S.cache[sym];
   if(!d){ $("#app").innerHTML='<div class="empty">Loading…</div>'; try{ d=await getJSON(`companies/${sym}.json`); if(d.sector) d.sector=secName(d.sector); S.cache[sym]=d; }catch(e){ $("#app").innerHTML=`<a class="back" href="#/companies">← Companies</a><div class="empty">No data for ${esc(sym)}.</div>`; return; } }
@@ -4352,7 +4361,7 @@ async function company(sym, tab){
   else if(tab==="news") body=`<div class="card"><div class="body">${(d.announcements||[]).length?`<table><tbody>${d.announcements.map(a=>`<tr><td class="l muted small" style="width:110px">${dateTxt(a.date)}</td><td class="l" style="white-space:normal">${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title||"Document")}</a>`:esc(a.title)}</td></tr>`).join("")}</tbody></table>`:'<div class="muted">None found.</div>'}</div></div>`;
   $("#app").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><a class="back" href="#/companies">← Companies</a><button class="btn primary" id="coRep" title="One-page report on this company: brief, price action, results, fundamentals, technicals, dividends and news">📄 Company report</button></div>
     ${(()=>{const p=d.psx||{}, t=sentOf(p.pat??u?.pat, p.patLY??u?.patLY); S._coSent=t; return "";})()}
-    <div class="co-head ${S._coSent!=null?"sentb":""}" style="--mc:${moodColor(S._coSent??0)}"><h1>${esc(d.name)} <span class="muted" style="font-weight:500">${esc(d.sym)}</span>${S._coSent!=null?`<span class="qpill">${S._coSent>=0.45?"🚀 Strong quarter":S._coSent>=0.15?"📈 Good quarter":S._coSent>-0.15?"⚖️ Flat quarter":S._coSent>-0.45?"📉 Weak quarter":"⚠️ Very weak quarter"} · profit ${esc(profitChgText((d.psx||{}).pat??u?.pat,(d.psx||{}).patLY??u?.patLY))}</span>`:""}</h1>
+    <div class="co-head ${S._coSent!=null?"sentb":""}" style="--mc:${moodColor(S._coSent??0)}"><h1>${logoImg(sym,"co-logo")}${esc(d.name)} <span class="muted" style="font-weight:500">${esc(d.sym)}</span>${S._coSent!=null?`<span class="qpill">${S._coSent>=0.45?"🚀 Strong quarter":S._coSent>=0.15?"📈 Good quarter":S._coSent>-0.15?"⚖️ Flat quarter":S._coSent>-0.45?"📉 Weak quarter":"⚠️ Very weak quarter"} · profit ${esc(profitChgText((d.psx||{}).pat??u?.pat,(d.psx||{}).patLY??u?.patLY))}</span>`:""}</h1>
       <div class="sub">${esc(d.sector||"")} · ${yearType(d)?`${esc(yearType(d))}, so ${esc((d.unc||{}).period||"the latest quarter")} is <b>${esc(fqLabel((d.unc||{}).period, d.fyEnd)||"")}</b>`:"financial year-end not stated in its recent PSX filings"}</div></div>
     <div class="tabs">${tabs.map(([k,t])=>`<a href="#/c/${esc(sym)}/${k}" class="${k===tab?"on":""}">${t}</a>`).join("")}</div>${body}`;
   document.querySelectorAll(".keyLink").forEach(a=>a.onclick=e=>{e.preventDefault(); const b=$("#ckey"); b.innerHTML=b.innerHTML?"":rankingKey(true);});
