@@ -120,6 +120,8 @@ jobs:
           du -sh /tmp/store
 
       - uses: actions/configure-pages@v5
+      - name: Stamp the page with this build (stale copies in browsers reload themselves)
+        run: sed -i "s/__FE_BUILD__/$(git rev-parse --short HEAD)-$(date +%s)/" docs/index.html
       - uses: actions/upload-pages-artifact@v4
         with:
           path: docs
