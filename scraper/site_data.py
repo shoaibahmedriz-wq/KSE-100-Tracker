@@ -1172,7 +1172,7 @@ def write_site_data(state, out_dir: Path):
         }
         rows.append(row)
 
-        hist_list = sorted((p for p in hist.values() if "other than" not in (p.get("title") or "").lower()),
+        hist_list = sorted((p for p in hist.values() if "other than" not in (p.get("title") or "").lower() and p.get("type") != "notice"),
                            key=lambda p: p.get("date") or "", reverse=True)
         detail = {
             **row,
@@ -1400,8 +1400,9 @@ def dividend_summary(st, fy_end, fv, eps_ttm, price=None, stated_text=None):
     rep_date = rep.get("date") or ""
     cutoff = (_dt.date.fromisoformat(rep_date) - _dt.timedelta(days=430)).isoformat() if rep_date else ""
     # latest report, the annual report and any newer results announcement (all from the last ~14 months)
-    docs = [rep] + [h for h in hist.values() if h is not rep and ok(h) and (h.get("date") or "") >= cutoff
+    docs = [rep] + [h for h in hist.values() if h is not rep and ok(h) and (h.get("date") or "") >= cutoff and h.get("type") != "notice"
                     and (h.get("type") == "report" or (h.get("date") or "") > rep_date)]
+    notices = [h for h in hist.values() if h.get("type") == "notice" and "div_events" in h and (h.get("date") or "") >= cutoff]
     series = st.get("series") or []
     key = (series[-1].get("key") if series else None) or [None, None]
     cfy, q = key[0], key[1]                         # current financial year and latest reported quarter in it
@@ -1430,7 +1431,7 @@ def dividend_summary(st, fy_end, fv, eps_ttm, price=None, stated_text=None):
     # the dividend stated with the latest results (results announcement or report) if the statements gave nothing for this year
     stated = None
     texts = [stated_text] + [h.get("current_dividend") for h in sorted(hist.values(), key=lambda h: h.get("date") or "", reverse=True)
-                             if (h.get("date") or "") >= (rep_date or "")]
+                             if (h.get("date") or "") >= (rep_date or "") and h.get("type") != "notice"]
     for t in [t for t in texts if t][:1]:
         kind = re.search(r"\b(final|interim)\b", t, re.I)
         a = re.search(r"rs\s*([\d.]+)\s*per\s+share", t, re.I)
@@ -1481,6 +1482,28 @@ def dividend_summary(st, fy_end, fv, eps_ttm, price=None, stated_text=None):
         if not dup:
             loose.append(e)
     evs = list(finals.values()) + list(numbered.values()) + loose
+    # 4) PSX's own notices that a dividend was credited, one per payment: where they show more payments of an amount
+    #    in a year than the reports gave, the missing ones are added
+    from collections import defaultdict
+    nn = defaultdict(set)
+    for h in notices:
+        for e in h.get("div_events") or []:
+            dps = e.get("dps") or (round(e["pct"] * fv / 100, 4) if e.get("pct") else None)
+            fy_ = e.get("fy")
+            if fy_ is None and e.get("periodEnd") and fy_end:
+                y, mo = map(int, e["periodEnd"].split("-"))
+                fy_ = y if mo <= fy_end else y + 1
+            if dps and fy_ and e.get("kind") in ("interim", "final"):
+                nn[(fy_, e["kind"], round(dps, 4))].add(h.get("url"))
+                break                                   # one payment per notice
+    for (fy_, kind, dps), urls in nn.items():
+        have = [e for e in evs if e["fy"] == fy_ and e["kind"] == kind and same(e["dps"], dps)]
+        if kind == "final":
+            if not any(e["fy"] == fy_ and e["kind"] == "final" for e in evs):
+                evs.append({"fy": fy_, "kind": "final", "n": None, "dps": dps, "new": False, "notice": True})
+            continue
+        for _ in range(len(urls) - len(have)):
+            evs.append({"fy": fy_, "kind": "interim", "n": None, "dps": dps, "new": False, "notice": True})
     slot = lambda e: 4 if e["kind"] == "final" else (e.get("n") or 2)
     evs.sort(key=lambda e: (e["fy"], slot(e)))
     if cfy is None and evs:

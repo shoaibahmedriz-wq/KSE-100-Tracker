@@ -583,7 +583,8 @@ def scrape_company(http: Http, sym: str):
     return res
 
 
-PRIOR_LEFT = int(os.environ.get("PRIOR_REPORTS_PER_RUN", "40"))   # earlier reports read per run (spreads the one-off catch-up)
+PRIOR_LEFT = int(os.environ.get("PRIOR_REPORTS_PER_RUN", "40"))
+NOTICE_LEFT = int(os.environ.get("DIVIDEND_NOTICES_PER_RUN", "120"))   # PSX dividend notices read per run   # earlier reports read per run (spreads the one-off catch-up)
 
 
 def classify_docs(docs):
@@ -2304,6 +2305,26 @@ def process_company(http, c, st, full=False, index_eod=None):
         except Exception as e:
             log.info("%s: earlier report not read (%s)", sym, e)
 
+    # 1d) PSX notices that a cash dividend was credited (one per payment), last ~13 months: they state the amount
+    #     and the year, and catch dividends a report's wording hides. Read once each.
+    global NOTICE_LEFT
+    is_note = lambda d: re.search(r"(credit|payment|dispatch|disbursement)\s+of\s+.{0,30}dividend", d["title"], re.I) \
+        and not re.search(r"unclaimed|unpaid|bonus\s+shares?\s+only", d["title"], re.I)
+    ncut = dt.date.today() - dt.timedelta(days=400)
+    for d in sorted((d for d in info["docs"] if d.get("date") and d["date"] >= ncut and is_note(d) and d["url"] not in hist),
+                    key=lambda d: d["date"], reverse=True)[:6]:
+        if NOTICE_LEFT <= 0 or not pdf_ok:
+            break
+        NOTICE_LEFT -= 1
+        try:
+            data = http.get(d["url"], binary=True, timeout=120)
+            pr = parse_results_pdf(data)
+            keep = {k: pr.get(k) for k in ("div_events", "div_v", "current_dividend")}
+            keep["status"] = "dividend notice"
+            record_retry(d, keep, "notice")
+        except Exception as e:
+            log.info("%s: dividend notice not read (%s)", sym, e)
+
     # 2) results announcement newer than the report (report not out yet): usually scanned -> OCR
     rep_date = latest_rep["date"] if latest_rep else None
     if latest_res and (rep_date is None or (latest_res["date"] and latest_res["date"] > rep_date)):
@@ -2312,7 +2333,7 @@ def process_company(http, c, st, full=False, index_eod=None):
             record_retry(latest_res, parse_results_pdf(data), "result")
 
     # 3) latest = newest document that yielded figures (else newest document)
-    parsed = sorted((p for p in hist.values() if "other than" not in (p.get("title") or "").lower()),
+    parsed = sorted((p for p in hist.values() if "other than" not in (p.get("title") or "").lower() and p.get("type") != "notice"),
                     key=lambda p: p.get("date") or "", reverse=True)
     good = [p for p in parsed if _n_items(p) >= 2]
     st["latest_result_url"] = (good or parsed or [{}])[0].get("url")
