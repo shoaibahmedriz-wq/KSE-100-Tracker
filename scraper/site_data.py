@@ -1316,7 +1316,7 @@ def dividend_summary(st, fy_end, fv, eps_ttm, price=None, stated_text=None):
     hist = st.get("history") or {}
     rep = hist.get(st.get("review_url") or "") or {}
     import dividends as _dv
-    ok = lambda h: "div_events" in h and h.get("div_v", 0) >= _dv.VERSION
+    ok = lambda h: "div_events" in h and h.get("div_v", 0) >= getattr(_dv, "MIN_SHOWN", _dv.VERSION)
     if not ok(rep):
         return None                                # latest report not yet read with the current dividend rules
     rep_date = rep.get("date") or ""

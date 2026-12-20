@@ -12,7 +12,8 @@ from __future__ import annotations
 
 import re
 
-VERSION = 6          # bump when the reading rules change, so documents are read again
+MIN_SHOWN = 6        # documents read with this version or later are shown while newer reading catches up
+VERSION = 7          # 7: "@ 5.00 per share" without Rs, NCI blocks end at "transactions with owners", "at Rs 5.00" declarations; bump when the reading rules change, so documents are read again
 
 ORD = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "fourth": 4, "4th": 4}
 MON = {m: i for i, m in enumerate("january february march april may june july august september october november december".split(), 1)}
@@ -21,7 +22,7 @@ _AMT = r"(?:@|at\s+the\s+rate\s+of|of|:|-|–|amounting\s+to|being)?\s*(?:rs\.?|
 _PCT_ONLY = r"(?:@|at\s+the\s+rate\s+of|of)\s*(\d{1,4}(?:\.\d{1,2})?)\s*%"
 DIV_RE = re.compile(
     r"(?P<head>(?:(?P<ord>first|second|third|fourth|1st|2nd|3rd|4th)\s+)?(?P<kind>final|interim)?\s*(?:cash\s+)?dividend)"
-    r"(?P<mid>(?:(?!dividend)[^.;]){0,90}?)" + r"(?:" + _AMT + r"|" + _PCT_ONLY + r")", re.I)
+    r"(?P<mid>(?:(?!dividend)[^.;]){0,90}?)" + r"(?:" + _AMT + r"|" + _PCT_ONLY + r"|@\s*(\d{1,4}(?:\.\d{1,2})?)(?![\d,%]|\.\d)(?=\s*(?:\(\s*20\d\d[^)]{0,30}\)\s*)?(?:per\s+(?:ordinary\s+)?share|/-)))", re.I)
 YEAR_IN = re.compile(
     r"^\s*[:\-–]?\s*(?P<lead>20\d\d)\b(?!\s*[-–/]\s*\d)"                                   # "Final dividend 2025: Rs 8.50"
     r"|(?:year|fy|period)\s*(?:ended|ending)?\s*(?:on\s+)?(?:(?:\d{1,2}(?:st|nd|rd|th)?\s+)?[a-z]+\s*(?:\d{1,2})?,?\s*)?"
@@ -66,9 +67,14 @@ def dividend_events(text, fv=10.0, fy_end_month=None):
     out, last_final_fy, last_fy, prev_end, nci = [], None, None, 0, False
     for m in DIV_RE.finditer(body):
         gap = body[prev_end: m.start()] if prev_end else body[max(0, m.start() - 200): m.start()]
-        if re.search(r"non[-\s]?controlling|\bNCI\b|minority", gap + " " + m.group("head") + m.group("mid"), re.I):
-            nci = True                                      # a block of dividends paid by a subsidiary to its minority holders
-        elif re.search(r"transactions\s+with\s+owners|balance\s+(?:as\s+)?at|owners\s+of\s+the|[A-Z]{2,}\s+dividends?\s*:|statement\s+of|directors|board", gap, re.I) or len(gap) > 400:
+        # a block of dividends paid by a subsidiary to its minority holders (NCI) - it ends where the owners' own
+        # transactions start, so whichever of the two was mentioned last decides
+        g = gap[-500:] + " " + m.group("head") + m.group("mid")
+        n_at = max((x.end() for x in re.finditer(r"non[-\s]?controlling|\bNCI\b|minority", g, re.I)), default=-1)
+        r_at = max((x.end() for x in re.finditer(r"transactions\s+with\s+owners|balance\s+(?:as\s+)?at|owners\s+of\s+the|[A-Z]{2,}\s+dividends?\s*:|statement\s+of|directors|board", g, re.I)), default=-1)
+        if n_at > r_at:
+            nci = True
+        elif r_at >= 0 or len(gap) > 400:
             nci = False
         if nci:
             prev_end = m.end()
@@ -82,20 +88,25 @@ def dividend_events(text, fv=10.0, fy_end_month=None):
         dot = body.rfind(". ", lo, m.start())
         lo = dot + 2 if dot >= 0 else lo
         prev_end = m.end()
+        own = None
+        for own in re.finditer(r"transactions\s+with\s+owners|in\s+their\s+capacity\s+as\s+owners", body[lo: m.start()], re.I):
+            pass
+        if own:                                          # the owners' own dividends start here: earlier words don't apply
+            lo += own.end()
         if NOT_DECLARED.search(body[lo: m.start() + len(m.group("head")) + len(m.group("mid")) + 12]):
             continue
         tail = body[m.end(): m.end() + 40]
         if m.group(5) and BIG_AMOUNT.search(tail):
             continue                                        # "Rs 21,505 million" is a total, not per share
         # the amount must be stated per share: "@ Rs 7", "Rs 6 per share", "Rs 18.7/-", "Rs 8 (80%)"
-        if m.group(5) and not (m.group(6) or re.search(r"@|at\s+the\s+rate|per\s+(?:ordinary\s+)?share|/share|/-|/–", m.group(0) + tail[:25], re.I)):
+        if m.group(5) and not (m.group(6) or re.search(r"@|at\s+the\s+rate|\bat\s+(?:rs|pkr|re)\b|per\s+(?:ordinary\s+)?share|/share|/-|/–", m.group(0) + tail[:25], re.I)):
             continue
-        if not m.group(5) and not re.search(r"\b(declar|recommend|approv|propos|announc)\w*", body[max(0, m.start() - 160): m.end()], re.I):
+        if not m.group(5) and not m.group(8) and not re.search(r"\b(declar|recommend|approv|propos|announc)\w*", body[max(0, m.start() - 160): m.end()], re.I):
             continue                                        # bare percentage without a declaration
         stmt = bool(STATEMENT_ROW.search(body[m.end(): m.end() + 90]))
-        if re.search(r"\b(?:no|nil|not)\b[^.]{0,30}dividend|dividend[^.]{0,20}\b(?:nil|not\s+declared)", ctx, re.I):
+        if re.search(r"\b(?:no|nil|not)\b[^.]{0,30}dividend|dividend[^.]{0,20}\b(?:nil|not\s+declared)", re.sub(r"\(\s*20\d\d[^)]{0,40}\)", " ", ctx), re.I):
             continue
-        dps = float(m.group(5)) if m.group(5) else None
+        dps = float(m.group(5)) if m.group(5) else (float(m.group(8)) if m.group(8) else None)
         pct = float(m.group(6)) if m.group(6) else (float(m.group(7)) if m.group(7) else None)
         if dps is None:                                    # "@ 725% (Rs 72.50 per share)" / "@ 75% i.e. Rs 7.50"
             r2 = re.match(r"\s*\(?\s*(?:i\.?\s*e\.?,?\s*)?(?:rs\.?|re\.?|pkr)\s*(\d{1,4}(?:\.\d{1,2})?)(?![\d,]|\.\d)", body[m.end(): m.end() + 30], re.I)

@@ -2245,7 +2245,7 @@ def process_company(http, c, st, full=False, index_eod=None):
         if h.get("type") == "report" and "explain" not in h and h.get("attempts", 1) < 5:
             return True
         import dividends
-        if h.get("div_v", 0) < dividends.VERSION and h.get("attempts", 1) < 9:   # dividend reader improved: read again
+        if h.get("div_v", 0) < dividends.VERSION and h.get("attempts", 1) < 16:   # dividend reader improved: read again
             return True
         if h.get("type") == "report" and h.get("stm_v", 1) < STM_VERSION and h.get("attempts", 1) < 14 and _stm_gap(h):
             return True                                # statement reader improved (group figures): read again
@@ -2275,7 +2275,7 @@ def process_company(http, c, st, full=False, index_eod=None):
                  key=lambda d: d["date"] or dt.date(1900, 1, 1), default=None)
     import dividends
     ha = hist.get(annual["url"]) if annual else None
-    if pdf_ok and annual and annual is not latest_rep and (ha is None or (ha.get("div_v", 0) < dividends.VERSION and ha.get("attempts", 1) < 9)):
+    if pdf_ok and annual and annual is not latest_rep and (ha is None or (ha.get("div_v", 0) < dividends.VERSION and ha.get("attempts", 1) < 16)):
         try:
             data = http.get(annual["url"], binary=True, timeout=300)
             record_retry(annual, parse_report_pdf(data), "report")
