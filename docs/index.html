@@ -3166,7 +3166,7 @@ function companyReportHTML(sym){
   const an=(d.announcements||[]).slice(0,5);
   const s11=an.length?`<div class="rs"><h2>Latest PSX announcements</h2><table><tbody>${an.map(a=>`<tr><td class="l" style="width:16%">${esc(dateTxt(a.date))}</td><td class="l" style="white-space:normal"><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></td></tr>`).join("")}</tbody></table></div>`:"";
   return `<article class="rep" id="snap"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div>
-      <div class="tt2">${logoImg(sym)}<div class="tt"><h1>${esc(name)} (${esc(sym)}) report</h1>${repWhen()}</div></div></header>
+      <div class="tt2">${logoImg(sym)}<div class="tt"><h1>${esc(name)} report</h1>${repWhen()}</div></div></header>
     <div class="rb">${T.length?`<div class="kt"><h2>Key takeaways</h2><ul>${T.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}${kpis}
       <div class="flow">${s1}${s2}${s3}${sG}${s4}${s5}${s6}${s7}${s8}</div>${s9}${s10}${s11}</div>
     <footer class="rf"><b>Sources:</b> PSX (prices${P&&S.data.priceAsOf?` as of ${esc(S.data.priceAsOf.slice(11,16))}`:""}, results, company profile and announcements) · the company's own reports · Yahoo Finance (world prices, ~15 min delayed) · news outlets.
