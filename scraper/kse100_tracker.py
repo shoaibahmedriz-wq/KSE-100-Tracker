@@ -656,6 +656,11 @@ def fix_split_numbers(text, ref=None):
     return "\n".join(out)
 
 
+def _content_width(pg):
+    xs = [c["x1"] for c in (pg.chars or [])]
+    return max([pg.width] + xs)
+
+
 def _two_up(pg):
     """True when a page carries two statements side by side: statement headings start in both halves."""
     try:
@@ -663,7 +668,7 @@ def _two_up(pg):
                          regex=True, case=False)
     except Exception:
         return pg.width > pg.height * 1.15
-    mid = pg.width / 2
+    mid = _content_width(pg) / 2
     return any(h["x0"] < mid * 0.9 for h in hits) and any(h["x0"] > mid * 0.98 for h in hits)
 
 
@@ -686,7 +691,9 @@ def refine_statement_pages(data: bytes, pages, limit=12):
                         if len(SPLIT_SIGN_RE.findall(t2)) < len(SPLIT_SIGN_RE.findall(t)) and len(NUM_RE.findall(t2)) * 1.3 >= len(NUM_RE.findall(t)) * 0.8:
                             t = t2
                     if len(ANY_STMT_RE.findall(t)) >= 2 and _two_up(pg):
-                        halves = [pg.crop((0, 0, pg.width / 2, pg.height)), pg.crop((pg.width / 2, 0, pg.width, pg.height))]
+                        W = _content_width(pg)
+                        x0, top, _, bot = pg.bbox
+                        halves = [pg.crop((x0, top, W / 2, bot), strict=False), pg.crop((W / 2, top, W, bot), strict=False)]
                         t = "\n".join((h.extract_text(x_tolerance=1.5, y_tolerance=3) or "") for h in halves)
                     t = fix_split_numbers(t, pages[i])
                     if len(t) > 100:
@@ -1272,7 +1279,16 @@ def current_dividend(text):
     return None
 
 
-STM_VERSION = 7    # 7: every statement line kept under the company's own wording; 6: 6: two statements side by side detected on any page; 5: 5: latest period date wins, "revenue reserve" is not revenue; 4: figures split by stray spaces rejoined, side-by-side pages, OCR of scanned statement pages; 3: 3: group headings from section title lines (2: line above), column order checked against size
+def _stm_gap(h):
+    """Reports to read again after a reader change: v7 and older always; v8 only where the company's own statement
+    or its profit before tax is missing (two-page spreads read in halves)."""
+    if h.get("stm_v", 1) < 7:
+        return True
+    u = (h.get("statements") or {}).get("Unconsolidated") or {}
+    return not u or "PBT" not in u
+
+
+STM_VERSION = 8    # 8: two-page spreads split at their true width; 7: 7: every statement line kept under the company's own wording; 6: 6: two statements side by side detected on any page; 5: 5: latest period date wins, "revenue reserve" is not revenue; 4: figures split by stray spaces rejoined, side-by-side pages, OCR of scanned statement pages; 3: 3: group headings from section title lines (2: line above), column order checked against size
 
 
 def parse_report_pdf(data: bytes):
@@ -2194,7 +2210,7 @@ def process_company(http, c, st, full=False, index_eod=None):
         import dividends
         if h.get("div_v", 0) < dividends.VERSION and h.get("attempts", 1) < 9:   # dividend reader improved: read again
             return True
-        if h.get("type") == "report" and h.get("stm_v", 1) < STM_VERSION and h.get("attempts", 1) < 12:
+        if h.get("type") == "report" and h.get("stm_v", 1) < STM_VERSION and h.get("attempts", 1) < 14 and _stm_gap(h):
             return True                                # statement reader improved (group figures): read again
         if h.get("attempts", 1) >= 3:
             return False
@@ -2356,7 +2372,7 @@ def main(argv=None):
                 log.info("Run time limit reached at %d of %d companies - the rest continue next run", n - 1, len(todo))
                 break
             st = state["companies"].setdefault(sym, {})
-            stale_read = any(h.get("type") == "report" and h.get("stm_v", 1) < STM_VERSION for h in (st.get("history") or {}).values()
+            stale_read = any(h.get("type") == "report" and h.get("stm_v", 1) < STM_VERSION and _stm_gap(h) for h in (st.get("history") or {}).values()
                              if h is (st.get("history") or {}).get(st.get("review_url") or ""))
             if not c.get("kse") and not a.full and not only and st.get("updated") and not st.get("error") and st.get("history") and not stale_read:
                 try:
