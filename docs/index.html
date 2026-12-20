@@ -687,7 +687,7 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .rep table.sg td:first-child{white-space:nowrap}
 .rep .flow{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start} .rep .flow.one{display:block} .rep .fcol{min-width:0}
 .rep .g2.eq{align-items:stretch} .rep .g2.eq>*{min-width:0}
-.rep table.kv td,.rep table.mv td{white-space:nowrap} .rep table.cp td{white-space:nowrap} .rep table.cp td .br{display:inline-block;max-width:130px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.rep table.kv td,.rep table.mv td{white-space:nowrap} .rep table.st td{padding-top:2px;padding-bottom:2px} .rep table.cp td{white-space:nowrap} .rep table.cp td .br{display:inline-block;max-width:130px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
 #snapBar button{padding:8px 10px!important;font-size:12.5px!important} #snapBar select{max-width:220px} .rep table.kv td:nth-child(3){padding-left:14px}
 .rep table.mv th,.rep table.mv td{padding-left:4px;padding-right:4px}
 #snapBar select{font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:0;border-radius:8px;padding:8px 10px;background:#fff;color:#14213d;box-shadow:0 2px 8px rgba(0,0,0,.18);margin-right:auto;max-width:260px}
@@ -3119,11 +3119,23 @@ function companyReportHTML(sym){
   const ref=price!=null&&dch!=null?price/(1+dch):null;
   const s2=P&&price!=null?`<div class="rs"><h2>2 · Price action</h2>${snapIdxChart(sym, ref, sym)}${tbl([["Day range",q.low!=null&&q.high!=null?`${fmt(q.low,2)} – ${fmt(q.high,2)}`:null],["Open",q.open!=null?fmt(q.open,2):null],["Volume",r.volume?fmtVol(r.volume):null],["vs usual",r.volX!=null?`${fmt(r.volX,1)}× 20-day avg`:null],["Circuit limits",q.circuitLow!=null?`${fmt(q.circuitLow,2)} – ${fmt(q.circuitHigh,2)}`:null],["Bid / ask",q.bid!=null?`${fmt(q.bid,2)} / ${fmt(q.ask,2)}`:null],["1 week",ret("1W")!=null?rpc(ret("1W")):null],["1 month",ret("1M")!=null?rpc(ret("1M")):null],["3 months",ret("3M")!=null?rpc(ret("3M")):null],["1 year",ret("1Y")!=null?rpc(ret("1Y")):null]])}</div>`:"";
   const lr=(lab,a,b)=>a==null?"":`<tr><td class="l">${lab}</td><td>${money(a)}</td><td class="mut">${b!=null?money(b):"–"}</td><td>${b?rpc(a/b-1):"–"}</td></tr>`;
-  const s3=ps.pat!=null||U.pat!=null?`<div class="rs"><h2>3 · Latest results <small>${esc(ps.latest||U.period||"")} vs a year earlier · Rs</small></h2><table><thead><tr><th class="l"></th><th>This period</th><th>Year before</th><th>Change</th></tr></thead><tbody>
-      ${lr("Sales (company)",ps.sales??U.rev,ps.salesLY??U.revLY)}${lr("Profit after tax (company)",ps.pat??U.pat,ps.patLY??U.patLY)}
+  // the profit-and-loss statement as the company itself presents it: its own lines and wording, not a standard template
+  const R0=(d.results||[]).find(x=>x.lines&&(x.lines.Unconsolidated||x.lines.Consolidated))||null, LN=R0?R0.lines:{}, PR=(R0&&R0.periods)||{};
+  const stmtSec=(basis,title)=>{ const L=LN[basis]; if(!L||!L.length) return "";
+    const useQ=L.some(x=>x.curQ!=null), k1=useQ?"curQ":"curCum", k0=useQ?"prevQ":"prevCum", p1=useQ?PR.curQ:PR.curCum, p0=useQ?PR.prevQ:PR.prevCum;
+    const v=(x,k)=>x[k]==null?"":x.ps?fmt(x[k],2):money(x[k]);
+    const ch=x=>{ const a=x[k1], b=x[k0]; if(a==null||b==null||b===0) return ""; if((a>0)===(b>0)) return rpc(a/b-1);
+      return /profit|loss|earnings/i.test(x.label)?`<span${gcol(a,b)}>${gtxt(a,b)}</span>`:'<span class="mut">reversed</span>'; };
+    const key=l=>/profit|loss|per share|net (interest|mark-?up)|total income|revenue|sales|turnover|premium/i.test(l);
+    return `<div class="rs"><h2>${title} <small>${esc(p1||"")}${p0?` vs ${esc(p0)}`:""} · as reported${R0.title?"":""}</small></h2><table class="st"><colgroup><col style="width:46%"><col style="width:19%"><col style="width:19%"><col style="width:16%"></colgroup><thead><tr><th class="l"></th><th>This period</th><th>Year before</th><th>Change</th></tr></thead><tbody>
+      ${L.filter(x=>x[k1]!=null).map(x=>`<tr><td class="l" style="white-space:normal${key(x.label)?";font-weight:600":""}">${esc(x.label)}</td><td>${v(x,k1)}</td><td class="mut">${v(x,k0)}</td><td>${ch(x)}</td></tr>`).join("")}</tbody></table></div>`; };
+  const drv=(d.drivers&&d.drivers.items||[]).filter(x=>x.text).slice(0,3).map(x=>`<div class="sub" style="margin-top:3px">• ${esc(x.text)}</div>`).join("");
+  const sU=stmtSec("Unconsolidated","3 · Profit and loss — company"), sG=stmtSec("Consolidated","0 · Profit and loss — group");
+  const s3=sU? sU.replace(/<\/table><\/div>$/,`</table>${drv}</div>`)
+    : (ps.pat!=null||U.pat!=null?`<div class="rs"><h2>3 · Latest results <small>${esc(ps.latest||U.period||"")} vs a year earlier · Rs</small></h2><table><thead><tr><th class="l"></th><th>This period</th><th>Year before</th><th>Change</th></tr></thead><tbody>
+      ${lr("Sales",ps.sales??U.rev,ps.salesLY??U.revLY)}${lr("Profit after tax",ps.pat??U.pat,ps.patLY??U.patLY)}
       ${(ps.eps??U.eps)!=null?`<tr><td class="l">EPS (Rs)</td><td>${fmt(ps.eps??U.eps,2)}</td><td class="mut">${(ps.epsLY??U.epsLY)!=null?fmt(ps.epsLY??U.epsLY,2):"–"}</td><td>${(ps.epsLY??U.epsLY)?rpc((ps.eps??U.eps)/(ps.epsLY??U.epsLY)-1):"–"}</td></tr>`:""}
-      ${C&&C.pat!=null?lr("Sales (group)",C.rev,C.revLY)+lr("Profit after tax (group)",C.pat,C.patLY):""}</tbody></table>
-      ${(d.drivers&&d.drivers.items||[]).filter(x=>x.text).slice(0,3).map(x=>`<div class="sub" style="margin-top:3px">• ${esc(x.text)}</div>`).join("")}</div>`:"";
+      ${C&&C.pat!=null?lr("Sales (group)",C.rev,C.revLY)+lr("Profit after tax (group)",C.pat,C.patLY):""}</tbody></table>${drv}</div>`:"");
   const Q=d.quarterly||{}, qn=(Q.months||[]).length, qi=[...Array(Math.min(5,qn)).keys()].map(i=>qn-Math.min(5,qn)+i);
   const s4=qn?`<div class="rs"><h2>4 · Quarterly trend <small>company only · PSX</small></h2><table><thead><tr><th class="l"></th>${qi.map(i=>`<th>${esc(Q.months[i].replace(/ 20(\d\d)$/," ’$1"))}</th>`).join("")}</tr></thead><tbody>
       <tr><td class="l">Sales</td>${qi.map(i=>`<td>${Q.sales[i]!=null?money(Q.sales[i]).replace("Rs ",""):"–"}</td>`).join("")}</tr>
@@ -3144,7 +3156,7 @@ function companyReportHTML(sym){
   return `<article class="rep" id="snap"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div>
       <div class="tt"><h1>${esc(name)} (${esc(sym)}) report</h1>${repWhen()}</div></header>
     <div class="rb">${T.length?`<div class="kt"><h2>Key takeaways</h2><ul>${T.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}${kpis}
-      <div class="flow">${s1}${s2}${s3}${s4}${s5}${s6}${s7}${s8}</div>${s9}${s10}${s11}</div>
+      <div class="flow">${s1}${s2}${s3}${sG}${s4}${s5}${s6}${s7}${s8}</div>${s9}${s10}${s11}</div>
     <footer class="rf"><b>Sources:</b> PSX (prices${P&&S.data.priceAsOf?` as of ${esc(S.data.priceAsOf.slice(11,16))}`:""}, results, company profile and announcements) · the company's own reports · Yahoo Finance (world prices, ~15 min delayed) · news outlets.
       <b>Disclaimer:</b> prepared by Forward Edge for personal information only — not investment advice or a recommendation to buy or sell any security.</footer></article>`;
 }

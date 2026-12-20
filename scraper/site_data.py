@@ -604,6 +604,40 @@ def relabel_group(stm, check, st):
     return {"Consolidated": stm["Unconsolidated"]}, True
 
 
+def _lines_for(p, cp):
+    """Every statement line under the company's own wording, given the same unit, column order and basis
+    as the checked figures (found by matching a key figure in the raw and the checked statements)."""
+    raw, cal, L = p.get("statements") or {}, cp.get("statements") or {}, p.get("lines") or {}
+    out = {}
+    for b, items in cal.items():
+        done = False
+        for rb in raw:
+            if not L.get(rb):
+                continue
+            for it in ("PAT", "PBT", "Revenue"):
+                c, r = (items.get(it) or {}), (raw[rb].get(it) or {})
+                for f in (1, 1e-3, 1e-6, 1e3, 1e-9):
+                    for sw in (False, True):
+                        a = (r.get("cur_cum"), r.get("cur_q")) if sw else (r.get("cur_q"), r.get("cur_cum"))
+                        tgt = (c.get("cur_q"), c.get("cur_cum"))
+                        pairs = [(x, y) for x, y in zip(a, tgt) if x is not None and y is not None]
+                        if pairs and all(abs(x * f - y) <= max(abs(y) * 0.002, 0.01) for x, y in pairs):
+                            def tf(l):
+                                g = 1 if l.get("ps") else f
+                                q, pq, cu, pc = l.get("cur_q"), l.get("prev_q"), l.get("cur_cum"), l.get("prev_cum")
+                                if sw:
+                                    q, pq, cu, pc = cu, pc, q, pq
+                                m = lambda v: None if v is None else v * g
+                                return {"label": l.get("label"), "ps": bool(l.get("ps")), "curQ": m(q), "prevQ": m(pq), "curCum": m(cu), "prevCum": m(pc)}
+                            out[b] = [tf(l) for l in L[rb]]
+                            done = True
+                            break
+                    if done: break
+                if done: break
+            if done: break
+    return out
+
+
 def calib_doc(p, st):
     stm, check = calibrate(p.get("statements") or {}, st.get("series") or [])
     stm, moved = relabel_group(stm, check, st)
@@ -1045,7 +1079,7 @@ def write_site_data(state, out_dir: Path):
                          "status": p.get("status"), "url": p.get("url"),
                          "type": p.get("type"), "source": p.get("source"),
                          "payout": p.get("current_dividend"), "check": cp.get("_check"),
-                         "rows": _statement_rows(cp)})(calib_doc(p, st)) for p in hist_list],
+                         "rows": _statement_rows(cp), "lines": _lines_for(p, cp)})(calib_doc(p, st)) for p in hist_list],
             "quarterly": ({"periods": [l["short"] for l in labels],
                            "months": [l["months"] for l in labels],
                            "fq": [l["fq"] for l in labels],

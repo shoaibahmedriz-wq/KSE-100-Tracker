@@ -843,6 +843,47 @@ def parse_statement(section_text, unit_factor, fallback_layout="cum_only"):
         elif layout in ("cum_first", "cum_only") and c_ > a_ * 1.15:
             layout = "q_first"
     out = {}
+    def place(nums):
+        rec = {"cur_q": None, "prev_q": None, "cur_cum": None, "prev_cum": None}
+        if len(nums) >= 4:
+            if layout == "q_first":
+                rec.update(cur_q=nums[0], prev_q=nums[1], cur_cum=nums[2], prev_cum=nums[3])
+            else:
+                rec.update(cur_cum=nums[0], prev_cum=nums[1], cur_q=nums[2], prev_q=nums[3])
+        elif layout == "quarter_only":
+            rec.update(cur_q=nums[0], prev_q=nums[1])
+        else:
+            rec.update(cur_cum=nums[0], prev_cum=nums[1])
+        return rec
+    # the whole statement as the company prints it: every line with figures, in order, under its own wording
+    stmt_lines, carry = [], ""
+    for line in lines[:220]:
+        nums = line_numbers(line)
+        if re.search(r"\b(" + MONTHS + r")\b", line, re.I) or (nums and all(n == int(n) and (abs(n) <= 31 or 1990 <= n <= 2100) for n in nums) and "," not in line):
+            continue                                   # column headings (dates, years), not figures
+        lab = re.split(r"\s\(?-?\d", " " + line, maxsplit=1)[0].strip(" .:-\u2013")
+        lab = re.sub(r"\s+", " ", lab)
+        if len(nums) < 2:
+            if re.search(r"[A-Za-z]{3}", line) and len(line.strip()) < 90 and not NUM_RE.search(line):
+                carry = (carry + " " + line.strip()).strip() if carry and len(carry) < 60 else line.strip()
+            else:
+                carry = ""
+            continue
+        if not re.search(r"[A-Za-z]{3}", lab):
+            if not carry:
+                continue
+            lab = carry
+        elif carry and (lab[:1].islower() or lab.startswith("(") or lab.startswith("-")):
+            lab = carry + " " + lab
+        carry = ""
+        if re.search(r"^(note|rupees|rs\.?|\(?rupees|\(?un-?audited|restated|quarter ended|nine months|half year|three months|six months|for the|september|december|june|march)\b", lab, re.I):
+            continue
+        per_share = bool(re.search(r"per share", lab, re.I))
+        fct = 1.0 if per_share or unit_factor is None else unit_factor
+        stmt_lines.append({"label": lab[:90], "ps": per_share, **place([n * fct for n in nums])})
+        if per_share and len(stmt_lines) > 4:
+            break
+    out_lines = stmt_lines[:40]
     for name, nums in found.items():
         f = 1.0 if name == "EPS" or unit_factor is None else unit_factor
         nums = [n * f for n in nums]
@@ -857,6 +898,7 @@ def parse_statement(section_text, unit_factor, fallback_layout="cum_only"):
         else:
             rec.update(cur_cum=nums[0], prev_cum=nums[1])
         out[name] = rec
+    out["_lines"] = out_lines
     return out, layout
 
 
@@ -891,7 +933,7 @@ def best_statements(text, global_unit, doc_layout="cum_only"):
         chunk = text[m.start(): end]
         unit = detect_unit_factor(chunk[:1500]) or global_unit
         stm, layout = parse_statement(chunk, unit, doc_layout)
-        score = len(stm) + (2 if "PAT" in stm else 0) + (1 if "Revenue" in stm else 0)
+        score = len(stm) - 1 + (2 if "PAT" in stm else 0) + (1 if "Revenue" in stm else 0)
         if score >= 6 and "PAT" in stm:
             cands.append((m.start(), stm, layout, unit is not None, score))
         if score >= best.get(basis, (0,))[0] and score > 0:
@@ -915,7 +957,7 @@ def best_statements(text, global_unit, doc_layout="cum_only"):
         best.pop("Consolidated")                       # the same table read twice: no separate group figures
     if not best and not whole_cons:
         stm, layout = parse_statement(text, global_unit, doc_layout)
-        if stm:
+        if len(stm) > 1:
             best["Unconsolidated"] = (len(stm), stm, layout, global_unit is not None)
     return best
 
@@ -932,6 +974,7 @@ def parse_financial_text(text, default_unit=None):
     unit = detect_unit_factor(text) or default_unit
     doc_layout = column_layout(text[:3000]) or ("quarter_only" if kind == "quarter" else "cum_only")
     best = best_statements(text, unit, doc_layout)
+    lines_by = {k: v[1].pop("_lines", []) for k, v in best.items()}
     stmts = {k: v[1] for k, v in best.items()}
     layouts = {k: v[2] for k, v in best.items()}
     unit_ok = all(v[3] for v in best.values()) if best else False
@@ -942,7 +985,7 @@ def parse_financial_text(text, default_unit=None):
     if n_items and not unit_ok:
         status += " (unit not stated; values as printed)"
     return {"status": status, "period_kind": kind, "period_end": end.isoformat() if end else None,
-            "statements": stmts, "layouts": layouts, "dividends": divs, "bonus": bonus}
+            "statements": stmts, "layouts": layouts, "lines": lines_by, "dividends": divs, "bonus": bonus}
 
 
 def parse_results_pdf(data: bytes, allow_ocr=True):
@@ -1229,7 +1272,7 @@ def current_dividend(text):
     return None
 
 
-STM_VERSION = 6    # 6: two statements side by side detected on any page; 5: 5: latest period date wins, "revenue reserve" is not revenue; 4: figures split by stray spaces rejoined, side-by-side pages, OCR of scanned statement pages; 3: 3: group headings from section title lines (2: line above), column order checked against size
+STM_VERSION = 7    # 7: every statement line kept under the company's own wording; 6: 6: two statements side by side detected on any page; 5: 5: latest period date wins, "revenue reserve" is not revenue; 4: figures split by stray spaces rejoined, side-by-side pages, OCR of scanned statement pages; 3: 3: group headings from section title lines (2: line above), column order checked against size
 
 
 def parse_report_pdf(data: bytes):
