@@ -2210,6 +2210,14 @@ def process_company(http, c, st, full=False, index_eod=None):
     if pdf_ok and latest_rep and needs(latest_rep):
         data = http.get(latest_rep["url"], binary=True, timeout=240)
         record_retry(latest_rep, parse_report_pdf(data), "report")
+        if st.get("logoFrom") != "report":
+            try:
+                png = logo_from_pdf(data, name=c.get("name") or st.get("name") or "")
+                if png:
+                    save_logo(c["symbol"], png, "report")
+                    st["logoFrom"] = "report"
+            except Exception as e:
+                log.info("Logo not taken from %s's report: %s", c["symbol"], e)
     if latest_rep and latest_rep["url"] in hist:
         r = hist[latest_rep["url"]]
         st["review_url"], st["review_points"] = r["url"], r.get("review_points") or []
@@ -2405,6 +2413,96 @@ def main(argv=None):
 # --------------------------------------------------------------------------- portal data
 # --------------------------------------------------------------------------- company logos (from each company's own website)
 LOGO_DIR = None   # set to SITE_DATA / "logos" at first use
+
+
+def _logo_words_ok(im, name):
+    """A logo either has no words or carries the company's own name; a banner saying 'report 2026' is not a logo."""
+    try:
+        import pytesseract
+        txt = pytesseract.image_to_string(im.convert("L"), config="--psm 6").lower()
+    except Exception:
+        return True
+    words = set(re.findall(r"[a-z]{3,}", txt))
+    if not words:
+        return not re.search(r"20\d\d", txt)
+    if words & {"report", "quarterly", "annual", "financial", "statements", "accounts", "interim", "year", "period", "ended",
+                "condensed", "unaudited", "half", "nine", "months", "contents", "directors", "review"} or re.search(r"20\d\d", txt):
+        return False
+    own = set(re.findall(r"[a-z]{3,}", (name or "").lower())) - {"limited", "company", "pakistan", "the", "and", "ltd"}
+    return bool(words & own) or len(words) <= 2
+
+
+def logo_from_pdf(data, pages=2, name=""):
+    """The company's logo from the cover of its own report: an embedded picture near the top of the first pages,
+    logo-shaped (wider than tall, not a full-page photo). Returns PNG bytes (at most 320x160) or None."""
+    import pypdfium2 as pdfium
+    import pypdfium2.raw as pdfium_c
+    from PIL import Image
+    best = None
+    doc = pdfium.PdfDocument(data)
+    try:
+        for pi in range(min(pages, len(doc))):
+            page = doc[pi]
+            pw, ph = page.get_size()
+            for obj in page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_IMAGE], max_depth=3):
+                try:
+                    l, b, r, t = obj.get_bounds() if hasattr(obj, "get_bounds") else obj.get_pos()
+                except Exception:
+                    continue
+                w, h = r - l, t - b
+                if w < 30 or h < 12 or w > pw * 0.6 or h > ph * 0.22 or not (0.7 <= w / h <= 7):
+                    continue
+                top = 1 - t / ph                              # 0 = top edge of the page
+                if top > 0.45 and b > ph * 0.12:             # logos sit at the top (or in the footer band)
+                    continue
+                try:                                         # what actually shows there (masks and overlays included)
+                    im = page.render(scale=4, crop=(max(0, l), max(0, b), max(0, pw - r), max(0, ph - t))).to_pil()
+                except Exception:
+                    continue
+                if im.width < 60 or im.height < 20:
+                    continue
+                g = im.convert("L").resize((40, 20))
+                px = list(g.getdata())
+                if max(px) - min(px) < 40:                   # flat colour block, not a logo
+                    continue
+                score = (pi * 2) + top + abs(w / pw - 0.22)  # first page, near the top, moderate size
+                if (best is None or score < best[0]) and _logo_words_ok(im, name):
+                    best = (score, im)
+            page.close()
+    finally:
+        doc.close()
+    if not best:
+        return None
+    im = best[1].convert("RGBA")
+    im.thumbnail((320, 160))
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return buf.getvalue()
+
+
+def save_logo(sym, png, source):
+    """Keep a logo found in a report (preferred over one from the website)."""
+    if not png:
+        return
+    d = SITE_DATA / "logos"
+    d.mkdir(parents=True, exist_ok=True)
+    f = d / "index.json"
+    try:
+        index = json.loads(f.read_text(encoding="utf-8"))
+    except Exception:
+        index = {}
+    for ext in ("svg",):
+        (d / f"{sym}.{ext}").unlink(missing_ok=True)
+    (d / f"{sym}.png").write_bytes(png)
+    index[sym] = "png"
+    f.write_text(json.dumps(index, sort_keys=True), encoding="utf-8")
+    src = d / "sources.json"
+    try:
+        srcs = json.loads(src.read_text(encoding="utf-8"))
+    except Exception:
+        srcs = {}
+    srcs[sym] = source
+    src.write_text(json.dumps(srcs, sort_keys=True), encoding="utf-8")
 
 
 def fetch_logo(sess, site):
