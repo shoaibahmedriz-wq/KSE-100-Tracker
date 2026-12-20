@@ -2877,6 +2877,7 @@ function repStatus(){
   const n=pktNow(), when=n.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"}).replace(",","")+", "+n.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
   return `<div><span class="pill ${live&&st.k==="open"?"on":"off"}">${live?"Live":"Closed"}</span> ${esc(what)}</div><div>Prepared ${esc(when)} PKT</div>`;
 }
+function repWhen(){ const n=pktNow(); return `<div>${esc(n.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</div><div>${esc(n.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}))} PKT</div>`; }
 function snapshotHTML(){
   const ph=snapPhase(), P=PRIVATE()&&S.pw, C=S.data.companies||[], ix=S.data.index||{}, lv=ix.live||{}, tc=ix.tech||{};
   const now=pktNow(), dstr=now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}), tstr=now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
@@ -2932,7 +2933,7 @@ function snapshotHTML(){
   const s7=snapStrategy(P, C, tc, rows, pc, M, N);
   const srcs=[...new Set((NEWS.data?.sources||[]).filter(x=>x.ok&&x.items).map(x=>x.name))].slice(0,9).join(", ");
   return `<article class="rep" id="snap"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>KSE-100 strategic intelligence</span></div>
-      <div class="tt"><h1>Market snapshot</h1><div>${esc(ph.t)}</div>${repStatus()}</div></header>
+      <div class="tt"><h1>Market snapshot</h1>${repWhen()}</div></header>
     <div class="rb">${(()=>{ const X=snapNarrative(ph,P,C,tc,rows,lv,pc,M,N,secs,lifts,drags), col=(t,ic,o)=>o.h||o.p.length?`<div class="nc"><h2>${ic} ${t}</h2>${o.h?`<div class="nh2">${o.h}</div>`:""}<p class="np">${o.p.slice(0,3).join(" ")}</p></div>`:"";
       const L=X.lab||["What has happened","What's happening now","What to expect next"]; return `<div class="narr">${col(L[0],"◀",X.past)}${col(L[1],"●",X.now)}${col(L[2],"▶",X.next)}</div>`; })()}${kpis}<div class="g2">${s1}<div>${s2}${s3}</div></div>${s7}${s4||s6?`<div class="g2"><div>${s4}</div><div class="half6">${s6}</div></div>`:""}${s5}</div>
     <footer class="rf"><b>Sources:</b> PSX (prices${P&&S.data.priceAsOf?` as of ${esc(S.data.priceAsOf.slice(11,16))}`:""}, index and closing data) · Yahoo Finance (world prices, ~15 min delayed) · ${esc(srcs||"local and international news outlets")}. Volume and value are KSE-100 totals; impact notes are automated readings of headlines.
@@ -3040,7 +3041,7 @@ function indexReportHTML(name){
   const s8=P&&M.length?`<div class="rs"><h2>8 · Global markets &amp; what they mean here <small>~15 min delayed</small></h2>${sig.length?`<table class="sg"><colgroup><col style="width:17%"><col style="width:10%"><col style="width:9%"><col></colgroup><thead><tr><th class="l">Signal</th><th>Last</th><th>Chg</th><th class="l">For ${esc(lab)}</th></tr></thead><tbody>${sig.map(z=>`<tr><td class="l">${STRAT_NAME[z.s]||esc(z.r.n)}</td><td>${fv(z.r)}</td><td>${rpc(z.r.chg)}</td><td class="l" style="white-space:normal">${esc(z.p.act)}${z.fav.length?` <span class="pu">Helps: ${z.fav.map(esc).join(", ")}</span>`:""}${z.cau.length?` <span class="pd">Hurts: ${z.cau.map(esc).join(", ")}</span>`:""}</td></tr>`).join("")}</tbody></table>`:'<div class="sub">No world market moved enough to matter for this index.</div>'}
       <div class="g4" style="margin-top:6px">${["PKR=X","BZ=F","^GSPC","^VIX"].map(pick).filter(Boolean).map(r=>`<div class="wx"><span>${esc({"PKR=X":"USD/PKR","BZ=F":"Brent crude","^GSPC":"S&P 500","^VIX":"VIX"}[r.s])}</span><b>${fv(r)}</b> ${rpc(r.chg)}</div>`).join("")}</div></div>`:"";
   return `<article class="rep" id="snap"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div>
-      <div class="tt"><h1>${esc(lab)} report</h1><div>${mem.length} shares · ${esc(name)}</div>${repStatus()}</div></header>
+      <div class="tt"><h1>${esc(lab)} report</h1>${repWhen()}</div></header>
     <div class="rb"><div class="kt"><h2>Key takeaways</h2><ul>${T.map(t=>`<li>${t}</li>`).join("")}</ul></div>${kpis}
       <div class="g2 eq">${s1}${s3}</div><div class="g2 eq">${s2}${s5}</div><div class="g2 eq">${s6}<div>${sS}${s4}</div></div>${s8}${s7}</div>
     <footer class="rf"><b>Sources:</b> PSX (index level, members and weights${P&&S.data.priceAsOf?`; prices as of ${esc(S.data.priceAsOf.slice(11,16))}`:""}) · company results on PSX · Yahoo Finance (world prices, ~15 min delayed) · news outlets. Weighted figures use each share's weight in the index; points for indices other than the KSE-100 are estimated as weight × move.
