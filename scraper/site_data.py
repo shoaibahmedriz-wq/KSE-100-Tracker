@@ -1187,6 +1187,12 @@ def write_site_data(state, out_dir: Path):
                     d[k] = pd_[k]
             if not st.get("description") and comps.get(par, {}).get("description"):
                 st = {**st, "description": comps[par]["description"]}
+            prow = next((x for x in rows if x["sym"] == par), {})
+            for k in ("fyEnd", "unc", "con", "psx", "period"):
+                if k in ("fyEnd", "period") and prow.get(k) and not r.get(k):
+                    r[k] = prow[k]              # the list row stays the class's own, so index totals don't count it twice
+                if prow.get(k) and not d.get(k):
+                    d[k] = prow[k]
             d["issuer"] = r["issuer"] = par
             d["issuerName"] = next((x["name"] for x in rows if x["sym"] == par), par)
         for k in ("score", "rank", "rankOf", "sectorRank", "sectorOf", "scoreParts"):
