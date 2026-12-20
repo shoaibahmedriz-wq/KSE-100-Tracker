@@ -353,6 +353,83 @@ def _verify(unc_stm, series):
     return None
 
 
+_MONS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def _period_end(lbl):
+    """'Jul–Sep 2026' / 'Jul 2025–Mar 2026' -> (2026, 9)"""
+    m = re.search(r"([A-Z][a-z]{2})\s*(\d{4})?\s*$", (lbl or "").split("–")[-1].strip())
+    y = re.search(r"(\d{4})\s*$", lbl or "")
+    if not m or not y or m.group(1) not in _MONS:
+        return None
+    return int(y.group(1)), _MONS.index(m.group(1)) + 1
+
+
+def proofread(unc, con, check, g, psx_lbl, shares):
+    """Last check of the headline figures before they are shown:
+    - a report older than PSX's latest quarter is not shown as the latest: PSX's own figures are;
+    - for the same quarter, PSX's published sales, profit and EPS win over figures read from a PDF;
+    - an EPS that does not fit the quarter's profit (a year-to-date EPS beside a quarterly profit) is
+      replaced by the quarter's own EPS worked out from profit and shares in issue."""
+    gs, gp, ge = g.get("sales") or {}, g.get("pat") or {}, g.get("eps") or {}
+    pm = ((psx_lbl or {}).get("latest") or {}).get("months")
+    ly = ((psx_lbl or {}).get("ly") or {}).get("months")
+    def psx_block():
+        return {"rev": gs.get("cur"), "revYoY": gs.get("yoy"), "revLY": gs.get("prev_y"),
+                "pat": gp.get("cur"), "patYoY": gp.get("yoy"), "patLY": gp.get("prev_y"),
+                "eps": ge.get("cur"), "epsLY": ge.get("prev_y"), "epsYoY": ge.get("yoy"),
+                "figures": f"PSX {g.get('latest_period')}", "period": pm, "cmpPeriod": ly, "source": "PSX"}
+    if unc and pm and gp.get("cur") is not None and unc.get("period"):
+        a, b = _period_end(pm), _period_end(unc["period"])
+        if a and b and a > b:                       # PSX already has a newer quarter than the report read
+            unc = psx_block()
+            if con and _period_end(con.get("period")) != a:
+                con = None
+            check = "psx"
+        elif unc.get("period") == pm and unc.get("figures") == "Quarter":
+            fixed = []
+            for k, blk in (("rev", gs), ("pat", gp), ("eps", ge)):
+                v = blk.get("cur")
+                if v is None:
+                    continue
+                cur = unc.get(k)
+                bad = cur is None or (abs(v - cur) > 0.015 if k == "eps" else (cur == 0 or abs(v / cur - 1) > 0.015))
+                if bad:
+                    unc[k] = v
+                    if blk.get("prev_y") is not None:
+                        unc[k + "LY"] = blk["prev_y"]
+                    unc[k + "YoY"] = _pct(unc[k], unc.get(k + "LY"))
+                    fixed.append(k)
+            if fixed:
+                unc["psxFixed"] = fixed
+    if unc and not pm and shares and unc.get("eps") and unc.get("pat"):
+        f = unc["eps"] / (unc["pat"] * 1e6 / shares)          # no PSX figures to check against: units from EPS × shares
+        for k in (1e-3, 1e-6):
+            if 0.7 < f / k < 1.4:
+                for x in ("rev", "revLY", "pat", "patLY"):
+                    if isinstance(unc.get(x), (int, float)):
+                        unc[x] = unc[x] * k
+                break
+    if unc and not pm and unc.get("eps") and unc.get("pat") and (unc["eps"] > 0) != (unc["pat"] > 0):
+        unc = dict(unc, pat=None, patLY=None, patYoY=None)      # profit and EPS disagree in sign: a wrong line was read
+    if con and unc and con.get("pat") and unc.get("pat") and not (0.02 < abs(con["pat"] / unc["pat"]) < 50):
+        fit = next((k for k in (1e-3, 1e-6, 1e3) if 0.3 <= abs(con["pat"] * k / unc["pat"]) <= 3), None)
+        con = {x: (v * fit if x in ("rev", "revLY", "pat", "patLY") and isinstance(v, (int, float)) else v) for x, v in con.items()} if fit else None
+    if con and unc:                                             # group figures must be believable beside the company's
+        if con.get("rev") and unc.get("rev") and con.get("period") == unc.get("period") and not (0.5 <= con["rev"] / unc["rev"] <= 60):
+            con = dict(con, rev=None, revLY=None, revYoY=None)
+        if con.get("eps") and unc.get("eps") and abs(unc["eps"]) > 0.2 and not (1 / 8 <= abs(con["eps"] / unc["eps"]) <= 8):
+            con = dict(con, eps=None, epsLY=None, epsYoY=None)
+    if unc and unc.get("figures") == "Quarter" and pm and unc.get("period") == pm and ge.get("cur") is None and shares and unc.get("eps") is not None and unc.get("pat") is not None:
+        imp = unc["pat"] * 1e6 / shares
+        if abs(imp) >= 0.01 and abs(unc["eps"] - imp) > 0.05 and abs(unc["eps"] / imp - 1) > 0.3:
+            unc["eps"] = round(imp, 2)
+            unc["epsLY"] = round(unc["patLY"] * 1e6 / shares, 2) if unc.get("patLY") is not None else None
+            unc["epsYoY"] = _pct(unc["eps"], unc["epsLY"])
+            unc["epsNote"] = "worked out from the quarter's profit and shares in issue"
+    return unc, con, check
+
+
 def _period_label(p):
     k, e = p.get("period_kind"), p.get("period_end")
     if not k and not e:
@@ -1051,6 +1128,7 @@ def write_site_data(state, out_dir: Path):
             if b:
                 b["period"], b["cmpPeriod"] = fig_period(b.get("figures"))
                 b["source"] = "PSX" if (b.get("figures") or "").startswith("PSX") else "Company report"
+        unc, con, check = proofread(unc, con, check, g, psx_lbl, (st.get("equity") or {}).get("shares"))
         if res and dp:
             kind_txt = {"quarter": "Quarter", "half year": "Half year", "nine months": "Nine months", "year": "Full year"}.get(res.get("period_kind") or "", "Period")
             report_period = f"{kind_txt} ended {dp['end']}"
