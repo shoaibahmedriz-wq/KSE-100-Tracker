@@ -775,14 +775,14 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .an-r .an-x{color:inherit} .an-r .an-x:hover{color:var(--accent)} .an-r .an-n{color:var(--ink-2);font-size:12px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
 .an-k{font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;white-space:nowrap;justify-self:start;background:var(--surface-2);color:var(--ink-2)}
 .an-k.k-res{background:#e0f2fe;color:#075985} .an-k.k-pay{background:#dcfce7;color:#166534} .an-k.k-mat{background:#fef3c7;color:#92400e} .an-k.k-tko{background:#fae8ff;color:#86198f} .an-k.k-dir{background:#ede9fe;color:#5b21b6} .an-k.k-unu{background:#fee2e2;color:#991b1b} .an-k.k-brd{background:#e2e8f0;color:#334155}
-.desk .dan{margin-top:12px;border-top:1px solid var(--line);padding-top:8px} .desk .dan h4{margin:0 0 4px;font-size:12.5px} .desk .dan .an-r{grid-template-columns:44px 100px 140px minmax(0,1fr);padding:5px 4px}
+.desk .dan{margin-top:12px;border-top:1px solid var(--line);padding-top:8px} .desk .dan h4{margin:0 0 4px;font-size:12.5px} .desk .dan .an-r{grid-template-columns:96px 150px minmax(0,1fr);padding:5px 4px} .desk .dan .an-t{display:none}
 .cobar a.cbc.hotann{background:#fef3c7;color:#92400e;text-decoration:none;font-weight:600}
 @media (max-width:760px){ .an-r{grid-template-columns:auto 1fr;row-gap:3px} .an-r .an-t{display:none} .an-r .an-x{grid-column:1/-1} .an-r .an-n{display:none} }
 .modesw{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--surface-2);flex:none}
 .modesw button{border:0;background:none;font:600 12.5px/1 inherit;padding:6px 11px;border-radius:999px;color:var(--ink-2);cursor:pointer}
 .modesw button.on{background:var(--accent);color:#fff}
 .desk{padding:14px 16px;margin-bottom:16px} .desk .dh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px} .desk .dh .dt{font-size:16px} .desk .dsw{margin-left:auto;font-size:12.5px;color:var(--ink-2)}
-.desk .dw{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.desk .dw{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .desk .dk{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:inherit;text-decoration:none;background:var(--surface);transition:border-color .15s,transform .15s}
 .desk .dk:hover{border-color:var(--accent);transform:translateY(-1px)}
 .desk .dkl{width:34px;height:34px;flex:none;background:#fff;border-radius:8px;display:grid;place-items:center;border:1px solid rgba(15,23,42,.08)} .desk .dkl img{max-width:28px;max-height:24px;object-fit:contain}
@@ -801,6 +801,14 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 @media (max-width:760px){ .cobar{position:static} .modesw button{padding:5px 8px} }
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @media print{ @page{size:A4;margin:8mm} body>*:not(#snapBg){display:none!important} #snapBg{position:static;background:none;padding:0;overflow:visible} #snapBar{display:none} .rep{box-shadow:none;max-width:none;border-radius:0} .rep .rh,.rep .kt,.rep tbody tr:nth-child(even) td,.rep .pill,.rep .tag,.rep .bars i,.rep .breadth i{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
+
+/* ---- polish: figures line up, closed side panels leave no shadow, tables fit ---- */
+table,.kpi,.kpis,.dkp,.cbp,.cbc,.pr2,.lv,.tape,.an-t{font-variant-numeric:tabular-nums}
+body:not(.news-open) #newsPane,body:not(.mkt-open) #mktPane{box-shadow:none;visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
+body.news-open #newsPane,body.mkt-open #mktPane{visibility:visible}
+@media (max-width:1500px){ #tbl th,#tbl td{padding:9px 8px} #tbl th{font-size:12px} }
+.card>h3,.card .hd{letter-spacing:-.005em}
+h1{letter-spacing:-.015em}
 </style>
 
 <header><div class="wrap top">
@@ -1024,6 +1032,8 @@ document.addEventListener("keydown", e=>{
   if(e.key==="/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); openPalette(); }
   if(e.key==="Escape" && document.activeElement.id==="q"){ S.q=""; document.activeElement.value=""; drawTable(); }
 });
+// empty figure tiles ("–") are dropped so grids stay full and even
+function tidyPage(){ setTimeout(()=>document.querySelectorAll("#app .kpis .kpi").forEach(k=>{ const b=k.querySelector(":scope>b"), v=k.querySelector(":scope>b+span"); if(b&&v&&/^[–-]?$/.test(v.textContent.trim())) k.remove(); }),0); }
 function navBar(active){
   const items=[["#/","Overview"],["#/companies","Companies"],["#/sectors","Sectors"],["#/market","Market"],["#/indices","Indices"],["#/announcements","Announcements"],["#/help","Guide"]];
   const all=(S.data&&S.data.all)||[], cnt=u=>u==="ALLSHR"?all.length:all.filter(r=>(r.idx||[]).includes(u)||(u==="KSE100"&&r.kse)).length;
@@ -1046,7 +1056,7 @@ function route(){
   else if(h.startsWith("#/announcements")) { navBar("#/announcements"); annPage(); }
   else { navBar("#/"); overview(); deskMount(true); }
   if(!/^#\/(c\/|indices|help|announcements)/.test(h)) uniBanner();
-  window.scrollTo(0,0); enterAnim(); buildTape();
+  window.scrollTo(0,0); enterAnim(); buildTape(); tidyPage();
 }
 
 
@@ -2020,7 +2030,7 @@ function asHelpHtml(){
 function asContext(q){
   const C=S.data.companies||[], ix=S.data.index||{}, se=ix.season||{}, lv=ix.live||{}, P=PRIVATE();
   const L=[];
-  L.push(`Now (Pakistan time): ${pktNow().toISOString().slice(0,16).replace("T"," ")}. Portal results data updated ${S.data.generated||"?"}.${P?` Prices as of ${S.data.priceAsOf||"?"} (PSX data, read every 30 seconds).`:" Prices are locked (not available)."}`);
+  L.push(`Now (Pakistan time): ${pktNow().toISOString().slice(0,16).replace("T"," ")}. Portal results data updated ${S.data.generated||"?"}.${P?` Prices as of ${S.data.priceAsOf||"?"} (PSX data, read every 15 seconds).`:" Prices are locked (not available)."}`);
   if(P&&lv.level) L.push(`KSE-100 index: ${fmt(lv.level,2)}, change ${lv.change!=null?fmt(lv.change,2):"?"} pts, day high ${lv.high??"?"}, low ${lv.low??"?"}.`);
   if(ix.tech) L.push(`KSE-100 trend: ${ix.tech.trend||"?"}; returns ${Object.entries(ix.tech.returns||{}).map(([k,v])=>k+" "+pctS(v&&v.value)).join(", ")}.`);
   L.push(`Results season ${se.quarter} vs ${se.compare}: ${se.reported} reported, ${se.up} profit up, ${se.down} down, combined profit ${money(se.patLy)} -> ${money(se.pat)} (${pctS(se.patGrowth)}), sales ${pctS(se.salesGrowth)}. Market mood: ${moodWord(moodScore().t)}.`);
@@ -2046,7 +2056,7 @@ function asContext(q){
 const AS_SYSTEM = `You are the AI analyst inside "Forward Edge", a private strategic-intelligence portal on Pakistan's KSE-100 index, used by its owner (an investor).
 Answer like a sharp equity analyst talking to a client: lead with a one-line verdict, then explain WHY with the specific figures, then give context (sector peers, the index, the trend over recent quarters, valuation/dividends when prices are available), then a short "What to watch" when useful.
 Ground every statement in the PORTAL DATA in the user message; quote exact numbers, periods and dates. If something is not in the data, say so plainly — never invent figures or news. You may reason and connect facts (e.g. oil prices and E&P earnings, interest rates and banks, rupee and importers), clearly labelled as analysis.
-Money figures in the data are in Rs million unless stated: write them as Rs 1.2bn / Rs 350m. PSX prices are read every 30 seconds; world prices ~15 min delayed.
+Money figures in the data are in Rs million unless stated: write them as Rs 1.2bn / Rs 350m. PSX prices are read every 15 seconds; world prices ~15 min delayed.
 Write in clear prose with short paragraphs; use a few bullets or one small markdown table only when it truly helps (comparisons, lists). Keep it under ~250 words unless the user asks for more detail. No preamble, no restating the question.
 Do not tell the user to buy or sell. If asked what to do, set out the case for and against from the data and say the decision is theirs. Reply in the language the user writes in (English or Urdu).`;
 async function asClaude(q, onText){
@@ -3562,7 +3572,7 @@ function liveBadge(){
   return `<span class="livebadge ${on?"on":""} ${stale?"stale":""}" title="${stale?"The live feed has not updated for a while during market hours. It restarts by itself within about 30 minutes; prices shown are from the time given. ":""}Prices are read from PSX every 15 seconds while the market is open, and this page picks them up within about 10–25 seconds.">${on?'<i class="pulse"></i>Live':stale?"⚠ Prices from":"Prices"} ${d===today?t:dateTxt(d).replace(/ 20\d\d$/,"")+" "+t}</span>`;
 }
 // live feed: a small sealed file on the repository's 'live' branch, replaced every minute during market hours.
-// Read through GitHub's API (not cached like the website), roughly every 75 seconds.
+// Published every 15 seconds under a new branch name (lv/HHMMSS) that GitHub serves fresh at once.
 const LIVE_URL = (()=>{ const owner=location.hostname.split(".")[0], repo=location.pathname.split("/").filter(Boolean)[0]||"";
   return owner&&repo ? `https://api.github.com/repos/${owner}/${repo}/contents/live.enc?ref=live` : null; })();
 async function pollLive(force){
@@ -3758,7 +3768,7 @@ function drawIdxIntra(){
   const el=$("#idxIntra"); if(!el) return; const SX=selIx();
   if(!SX){ const I=intraday(), lv=(S.data.index||{}).live;
     if(I&&I.idx&&I.idx.some(v=>v!=null)) intradayChart(el, I.t, I.idx, null, lv&&lv.level!=null&&lv.change!=null?lv.level-lv.change:null, "KSE-100 index", null);
-    else el.innerHTML='<div class="muted small">No index updates yet today. During market hours this fills in every 30 seconds.</div>'; return; }
+    else el.innerHTML='<div class="muted small">No index updates yet today. During market hours this fills in every 15 seconds.</div>'; return; }
   const L=SX.lv;
   if(intraSessions("@"+SX.name).length) intradayChart(el, null, null, null, L.level!=null&&L.change!=null?L.level-L.change:null, SX.label+" index", "@"+SX.name);
   else el.innerHTML=`<div class="muted small" style="padding:10px 0">No minute-by-minute prices for ${esc(SX.label)}'s shares are kept for this session. The chart fills in from the next trading session. Level, change and breadth above are for ${esc(SX.label)}.</div>`;
@@ -3898,7 +3908,7 @@ async function mountPriceAction(d){
   const prevClose = (()=>{ for(let i=c.d.length-1;i>=0;i--) if(!I||c.d[i]<I.date) return c.c[i]; return null; })();
   S.curChart = {d, c, prev: prevClose};
   if(I&&I.px&&I.px[d.sym]) intradayChart($("#intra"), I.t, I.px[d.sym], I.vol[d.sym], prevClose, `${d.sym} share price (Rs)`, d.sym);
-  else $("#intra").innerHTML='<div class="muted small">No price updates yet today. During market hours this fills in every 30 seconds.</div>';
+  else $("#intra").innerHTML='<div class="muted small">No price updates yet today. During market hours this fills in every 15 seconds.</div>';
 }
 /* ---------------- overview ---------------- */
 const lyOf = (x,k) => x[k+"LY"]!=null ? x[k+"LY"] : (x[k]!=null&&x[k+"YoY"]!=null&&x[k+"YoY"]!==-1&&x[k]/(1+x[k+"YoY"])>0 ? x[k]/(1+x[k+"YoY"]) : null);
@@ -4456,7 +4466,7 @@ function marketDataCard(d){
     ["52-week range", q.low52!=null?`${fmt(q.low52,2)} – ${fmt(q.high52,2)}`:""],["P/E (PSX, last 12 months)", q.pe_ttm?fmt(q.pe_ttm,1)+"x":""],
     ["1-year / YTD change", q.chg_1y!=null?`${chg(q.chg_1y)} / ${chg(q.chg_ytd)}`:""],["VAR (margin)", q.var!=null?fmt(q.var*100,0)+"%":""],["Haircut", q.haircut!=null?fmt(q.haircut*100,0)+"%":""]].filter(([,v])=>v);
   return `<div class="card" style="margin-top:14px"><div class="hd">Market data <small>regular market · PSX ${q.asOf?"as of "+esc(q.asOf):""}</small></div><div class="bd"><table class="parts"><tbody>${rows.map(([k,v])=>`<tr><td class="l" style="width:220px"><b>${k}</b></td><td class="l">${v}</td></tr>`).join("")}</tbody></table>
-    <p class="note" style="margin:8px 0 0">Order book, circuit limits, VAR and haircut are read from PSX's company page with each update; the price above updates every 30 seconds in market hours.</p></div></div>`;
+    <p class="note" style="margin:8px 0 0">Order book, circuit limits, VAR and haircut are read from PSX's company page with each update; the price above updates every 15 seconds in market hours.</p></div></div>`;
 }
 function payoutsCard(d){
   const v=d.dividends, ev=(v&&v.events)||[];
@@ -4508,7 +4518,7 @@ function todayMarket(){
   const card=(title,sub,body,full)=>`<div class="card"${full?' style="grid-column:1/-1"':""}><div class="hd">${title} <small>${sub}</small></div><div class="bd">${body}</div></div>`;
   const pct=lv.level&&lv.change!=null?lv.change/(lv.level-lv.change):null;
   const LS=lastSession(), st=psxState();
-  return `<div class="card" style="margin-bottom:14px"><div class="hd">${LS.live?`${esc(IXN)} today`:`${esc(IXN)} · last session`} <small>${LS.live?"PSX prices read every 30 seconds · updates by itself":`figures from ${LS.lbl}`}</small></div><div class="bd">
+  return `<div class="card" style="margin-bottom:14px"><div class="hd">${LS.live?`${esc(IXN)} today`:`${esc(IXN)} · last session`} <small>${LS.live?"PSX prices read every 15 seconds · updates by itself":`figures from ${LS.lbl}`}</small></div><div class="bd">
       ${LS.live?"":`<div class="mclosed">🔒 <b>Market closed</b> · ${esc(st.note)}. Figures below are from <b>${LS.lbl}</b>'s session.</div>`}
       <div id="lmMood">${dayMood()}</div>
       <div id="lmHead" style="display:flex;flex-wrap:wrap;gap:10px 26px;align-items:baseline;margin-bottom:10px">
@@ -4596,10 +4606,11 @@ function dataStatus(){
   const mktNote = !M ? "open the 🌐 Markets panel to load" : `${M.rows.length} prices` + (M.errors&&M.errors.length ? " · missing: "+esc(M.errors.map(e=>e.split(":")[0]).join(", ")) : "");
   const mk=psxState().k==="open"&&pktNow().getHours()*60+pktNow().getMinutes()>=9*60+40;
   return `<div class="card" style="margin-bottom:18px"><div class="hd">Data status <small>how fresh each part of the portal is</small></div><div class="bd" style="overflow-x:auto"><table class="fin dstat" style="min-width:640px"><tbody>
-    ${row("Results and reports", S.data.generated, "checked about every hour", `${rep} of ${C.length} companies have reported ${esc(se.quarter||"")}; ${ranked} ranked; ${divs} with dividends found`, 180)}
-    ${PRIVATE()?row("Live prices", S.data.priceAsOf, "every 30 seconds in market hours", mk?"market open now":"market closed — last prices of the session", mk?12:null):""}
-    ${row("News headlines", NEWS.data&&NEWS.data.generated, "every ~10 min in market hours, ~30 min otherwise", newsNote, 90)}
-    ${PRIVATE()?row("World markets", MKT.data&&MKT.data.generated, "every ~10 min in market hours, ~30 min otherwise", mktNote, 90):""}
+    ${row("Results and reports", S.data.generated, "every 15 min on weekdays 9 AM–10 PM, hourly otherwise", `${rep} of ${C.length} companies have reported ${esc(se.quarter||"")}; ${ranked} ranked; ${divs} with dividends found`, 180)}
+    ${PRIVATE()?row("Live prices", S.data.priceAsOf, "every 15 seconds in market hours", mk?"market open now":"market closed — last prices of the session", mk?12:null):""}
+    ${row("News headlines", NEWS.data&&NEWS.data.generated, "every ~2 minutes", newsNote, 20)}
+    ${row("Announcements", ANN.data&&ANN.data.generated, "every 15 min on weekdays", ANN.data?`${ANN.data.items.length} in the last 30 days`:"loading", 180)}
+    ${PRIVATE()?row("World markets", MKT.data&&MKT.data.generated, "every ~2 minutes (prices ~15 min behind at source)", mktNote, 20):""}
     </tbody></table>
     <p class="small muted" style="margin:10px 0 0">What cannot be fixed from here: PSX's free data portal can trail brokers' trading screens by a few seconds; a few companies (power, holding and insurance firms) have no sales figure on PSX; group (consolidated) history builds up as each company's earlier reports are read, a few each hour.</p></div></div>`;
 }
@@ -4669,7 +4680,7 @@ async function company(sym, tab){
     <div class="tabs">${tabs.map(([k,t])=>`<a href="#/c/${esc(sym)}/${k}" class="${k===tab?"on":""}">${t}</a>`).join("")}</div>${body}`;
   document.querySelectorAll(".keyLink").forEach(a=>a.onclick=e=>{e.preventDefault(); const b=$("#ckey"); b.innerHTML=b.innerHTML?"":rankingKey(true);});
   { const b=$("#coRep"); if(b) b.onclick=()=>openCompanyReport(sym); }
-  coBar(sym, d);
+  coBar(sym, d); tidyPage();
   document.querySelectorAll(".chart[data-m]").forEach(el=>drawBars(el, d.quarterly, el.dataset.m));
   document.querySelectorAll(".toggle-table").forEach(btn=>btn.onclick=()=>{const t=btn.closest(".card").querySelector(".tview"); t.hidden=!t.hidden; btn.textContent=t.hidden?"Table":"Chart only";});
   if(tab==="tech"&&d.tech&&PRIVATE()){ loadChart(d.sym, $("#pxChart"), "Share price"); mountPriceAction(d); }
