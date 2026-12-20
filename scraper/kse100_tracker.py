@@ -315,7 +315,7 @@ def index_members(http, name):
     return out
 
 
-INDEX_NAMES = {"KSE100": "KSE-100", "KSE100PR": "KSE-100 (price return)", "ALLSHR": "All Share", "KSE30": "KSE-30",
+INDEX_NAMES = {"KSE100": "KSE-100", "KSE100PR": "KSE-100 (price return)", "ALLSHR": "KSE All Share", "KSE30": "KSE-30",
                "KMI30": "KMI-30", "BKTI": "Banks Tradable", "OGTI": "Oil & Gas Tradable", "KMIALLSHR": "KMI All Share",
                "PSXDIV20": "PSX Dividend 20", "UPP9": "UBL Pakistan Enterprise", "NITPGI": "NIT Pakistan Gateway",
                "NBPPGI": "NBP Pakistan Growth", "MZNPI": "Meezan Pakistan", "JSMFI": "JS Momentum Factor",

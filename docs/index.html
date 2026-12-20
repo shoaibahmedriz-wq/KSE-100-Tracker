@@ -996,10 +996,10 @@ function route(){
 /* ---------------- sentiment helpers ---------------- */
 const secName = x => !x ? x : x.toLowerCase().replace(/(^|[\s\/(&-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\bP\/e\b/g,"P/E").replace(/\bReit\b/g,"REIT");
 // which shares the pages show: KSE-100 (default), all listed shares, or the members of another PSX index
-const UNIS=[["KSE100","KSE-100"],["ALLSHR","All shares"],["KSE30","KSE-30"],["KMI30","KMI-30"],["KMIALLSHR","KMI All Share"]];
-const IDX_LABEL={KSE100:"KSE-100",KSE100PR:"KSE-100 (price return)",ALLSHR:"All Share",KSE30:"KSE-30",KMI30:"KMI-30",BKTI:"Banks Tradable",OGTI:"Oil & Gas Tradable",KMIALLSHR:"KMI All Share",PSXDIV20:"PSX Dividend 20",UPP9:"UBL Pakistan Enterprise",NITPGI:"NIT Pakistan Gateway",NBPPGI:"NBP Pakistan Growth",MZNPI:"Meezan Pakistan",JSMFI:"JS Momentum Factor",ACI:"Alfalah Consumer",JSGBKTI:"JS Global Banking Tradable",HBLTTI:"HBL Total Treasury",MII30:"Mahaana Islamic 30"};
+const UNIS=[["KSE100","KSE-100"],["ALLSHR","KSE All Share"],["KSE30","KSE-30"],["KMI30","KMI-30"],["KMIALLSHR","KMI All Share"]];
+const IDX_LABEL={KSE100:"KSE-100",KSE100PR:"KSE-100 (price return)",ALLSHR:"KSE All Share",KSE30:"KSE-30",KMI30:"KMI-30",BKTI:"Banks Tradable",OGTI:"Oil & Gas Tradable",KMIALLSHR:"KMI All Share",PSXDIV20:"PSX Dividend 20",UPP9:"UBL Pakistan Enterprise",NITPGI:"NIT Pakistan Gateway",NBPPGI:"NBP Pakistan Growth",MZNPI:"Meezan Pakistan",JSMFI:"JS Momentum Factor",ACI:"Alfalah Consumer",JSGBKTI:"JS Global Banking Tradable",HBLTTI:"HBL Total Treasury",MII30:"Mahaana Islamic 30"};
 const uniGet=()=>{ try{ return localStorage.getItem("fe.uni")||"KSE100"; }catch(e){ return "KSE100"; } };
-const uniName=(u=uniGet())=>u==="ALLSHR"?"All shares":(IDX_LABEL[u]||u);
+const uniName=(u=uniGet())=>u==="ALLSHR"?"KSE All Share":(IDX_LABEL[u]||u);
 function uniApply(D){
   if(!D) return; if(!D.all) D.all=D.companies||[];
   const U=uniGet(), tagged=D.all.some(r=>r.idx&&r.idx.length);
