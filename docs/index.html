@@ -3227,9 +3227,18 @@ function companyReportHTML(sym){
     const ox={a:opx.reduce((s,x)=>s+Math.abs(x[k1]),0),b:opx.every(x=>x[k0]!=null)?opx.reduce((s,x)=>s+Math.abs(x[k0]),0):null};
     const oi=g(find(/^other (income|operating income)|other income/i,/^other (operating )?expenses|comprehensive/i)), asc=find(/share of (profit|loss|result).*(associate|joint)/i);
     const pbt=g(find(/before (income )?tax|before taxation/i,/levy|final tax/i))||g(find(/before (income )?tax|before taxation/i));
-    const pat=g(find(/after tax|after taxation|profit (\/ \(loss\) )?for the (period|quarter|year)|net (profit|loss)/i,/attributable|owners|non-controlling|comprehensive|before/i));
+    const pat=g(find(/after tax|after taxation|profit (\/ \(loss\) )?for the (period|quarter|year)|net (profit|loss)/i,/attributable|owners|non-controlling|comprehensive|before|share of|associate|joint venture|discontinued|from operations/i));
     const tx=L.filter(x=>!x.ps&&/^(taxation|income tax|tax(ation)? (expense|charge)|current|deferred|final tax|levy)/i.test(x.label)&&x[k1]!=null);
-    return {rev,nii,gp,fin,ox:opx.length?ox:null,oi,asc:asc?{sa:asc[k1],sb:asc[k0]}:null,pbt,pat,tax:tx.length?{a:tx.reduce((s,x)=>s+Math.abs(x[k1]),0)}:null,per:useQ?PR.curQ:PR.curCum}; };
+    // proof-read against the checked headline figures: the lines are used only if their profit (and sales, when
+    // given) agree with them for the same period, after allowing for a different unit; otherwise none are used
+    const H=basis==="Unconsolidated"?d.unc:d.con, hq=H&&H.figures==="Quarter";
+    if(!H||H.pat==null||!pat||hq!==useQ) return null;
+    const fit=[1,1e-3,1e-6,1e3].find(f=>Math.abs(pat.sa*f/H.pat-1)<=0.02);
+    if(fit==null) return null;
+    if(fit!==1){ for(const o of [rev,nii,gp,fin,ox,oi,pbt,pat]) if(o){ o.a*=fit; if(o.b!=null) o.b*=fit; if(o.sa!=null) o.sa*=fit; if(o.sb!=null) o.sb*=fit; } }
+    const revOk=!rev||H.rev==null||Math.abs(rev.a/H.rev-1)<=0.02;
+    const tax=tx.length?{a:tx.reduce((s,x)=>s+Math.abs(x[k1]),0)*fit}:null;
+    return {rev:revOk?rev:null,nii,gp:revOk?gp:null,fin,ox:revOk&&opx.length?ox:null,oi,asc:asc?{sa:asc[k1]*fit,sb:asc[k0]!=null?asc[k0]*fit:null}:null,pbt,pat,tax,per:useQ?PR.curQ:PR.curCum}; };
   const EU=EA("Unconsolidated"), EG=EA("Consolidated");
   const ePts=[], E=EU||EG, eBasis=EU?"":" (group)";
   if(E){ const sg=E.rev?pct(E.rev.a,E.rev.b):E.nii?pct(E.nii.a,E.nii.b):null, pg=E.pat?pct(E.pat.sa,E.pat.sb):null;
