@@ -1,0 +1,50 @@
+name: Company logos
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "40 15 * * 0"        # weekly, Sunday 8:40 PM Pakistan time: logos for newly listed companies
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: logos
+  cancel-in-progress: false
+
+jobs:
+  logos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr && pip install -q -r requirements.txt
+      - name: Companies (from the saved data)
+        run: git fetch -q --depth 1 origin store && git show FETCH_HEAD:data/state.json > /tmp/state.json
+      - name: Fetch logos
+        env:
+          MINUTES: "50"
+        run: python tools/logos.py /tmp/state.json
+      - name: Save logos with the site
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git add docs/logos
+          git -c user.name=kse100-bot -c user.email=kse100-bot@users.noreply.github.com commit -qm "Company logos" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main && break; sleep 15; done
+      - name: Publish the site now (with the latest saved data)
+        run: git checkout -q FETCH_HEAD -- docs/data && git reset -q
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+      - uses: actions/deploy-pages@v4
+        continue-on-error: true

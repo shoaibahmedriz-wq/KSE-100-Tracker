@@ -2210,14 +2210,7 @@ def process_company(http, c, st, full=False, index_eod=None):
     if pdf_ok and latest_rep and needs(latest_rep):
         data = http.get(latest_rep["url"], binary=True, timeout=240)
         record_retry(latest_rep, parse_report_pdf(data), "report")
-        if st.get("logoFrom") != "report":
-            try:
-                png = logo_from_pdf(data, name=c.get("name") or st.get("name") or "")
-                if png:
-                    save_logo(c["symbol"], png, "report")
-                    st["logoFrom"] = "report"
-            except Exception as e:
-                log.info("Logo not taken from %s's report: %s", c["symbol"], e)
+
     if latest_rep and latest_rep["url"] in hist:
         r = hist[latest_rep["url"]]
         st["review_url"], st["review_points"] = r["url"], r.get("review_points") or []
@@ -2395,10 +2388,6 @@ def main(argv=None):
         if todo and len(run["failed"]) > 0.8 * len(todo) and not reachable(http):
             log.error("PSX stopped answering during the run - previous data kept.")
             return 3
-        try:
-            update_logos(state)
-        except Exception as e:
-            log.info("Logos not updated: %s", e)
         save_state(state)
     if MODE != "private":
         strip_market_data(state)
