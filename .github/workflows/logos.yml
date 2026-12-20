@@ -26,13 +26,13 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr && pip install -q -r requirements.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr && pip install -q -r requirements.txt cairosvg opencv-python-headless
       - name: Companies (from the saved data)
         run: git fetch -q --depth 1 origin store && git show FETCH_HEAD:data/state.json > /tmp/state.json
       - name: Fetch logos
         env:
           MINUTES: "50"
-          LOGO_REDO: '["KOHP","KOIL","ADAMS"]'      # checked by eye: a regulator's banner was taken instead of the logo
+          LOGO_REDO: '[]'      # symbols whose saved logo should be dropped and fetched again
         run: python tools/logos.py /tmp/state.json
       - name: Save logos with the site
         env:

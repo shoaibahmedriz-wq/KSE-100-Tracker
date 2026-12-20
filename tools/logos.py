@@ -5,6 +5,7 @@ import concurrent.futures as cf, json, os, sys, time, requests
 from pathlib import Path
 sys.path.insert(0, "scraper")
 import kse100_tracker as k
+sys.path.insert(0, "tools")
 
 state = json.load(open(sys.argv[1], encoding="utf-8"))
 D = Path("docs/logos"); D.mkdir(parents=True, exist_ok=True)
@@ -13,29 +14,43 @@ index, sources = rd("index.json"), rd("sources.json")
 C = state.get("companies") or {}
 names = {u["symbol"]: u.get("name") for u in state.get("universe") or []}
 end = time.time() + float(os.environ.get("MINUTES", "50")) * 60
-# re-check logos already saved: drop any that fail the quality check, fix light ones
+# logos checked by eye and turned down: the same picture is never taken again (any company may still get a right one)
+import io
+import logo_polish as P
 from PIL import Image
-BANNED = set(json.loads(os.environ.get("LOGO_REDO", "[]")))   # logos checked by eye and found wrong: fetched again
-for sym, ext in list(index.items()):
-    if ext != "png":
-        continue
+rejected = rd("rejected.json") or {"symbols": [], "dhash": []}
+BANNED = set(json.loads(os.environ.get("LOGO_REDO", "[]")))   # logos to fetch again
+for sym in BANNED:
+    for e in ("png", "svg"):
+        (D / f"{sym}.{e}").unlink(missing_ok=True)
+    index.pop(sym, None); sources.pop(sym, None)
+seen = {}
+for sym in index:
     try:
-        im = None if sym in BANNED else k.logo_quality(Image.open(D / f"{sym}.png"), strict=sources.get(sym) == "report")
+        seen[sym] = P.dhash(Image.open(D / f"{sym}.png"))
     except Exception:
-        im = None
-    if im is None:
-        (D / f"{sym}.png").unlink(missing_ok=True); index.pop(sym, None); sources.pop(sym, None)
-    else:
-        im.save(D / f"{sym}.png", "PNG")
-print(f"{len(index)} saved logos pass the quality check")
+        pass
+print(f"{len(index)} saved logos")
 todo = [s for s in C if s not in index]
 print(f"{len(todo)} companies without a logo")
 
 def keep(sym, ext, data, how):
+    """Tidy the logo (plain background cut away, margins trimmed, smooth common height) and save it, unless it is a
+    picture already turned down or the same picture another company has (a group or portal logo, not this company's)."""
+    try:
+        im, note = P.polish(P.to_image(data, ext))
+    except Exception:
+        return False
+    if im is None:
+        return False
+    h = P.dhash(im)
+    if any(P.close(h, r) for r in rejected.get("dhash", [])) or any(P.close(h, v) for s2, v in seen.items() if s2 != sym):
+        return False
     for e in ("png", "svg"):
         (D / f"{sym}.{e}").unlink(missing_ok=True)
-    (D / f"{sym}.{ext}").write_bytes(data)
-    index[sym], sources[sym] = ext, how
+    im.save(D / f"{sym}.png", "PNG")
+    index[sym], sources[sym], seen[sym] = "png", how, h
+    return True
 
 # 1) the company's own report (PSX), three at a time
 def fetch_report(sym):                 # downloads run three at a time; the PDF library reads one at a time
