@@ -515,7 +515,7 @@ body.mkt-open #mktPane{transform:none}
 #mktPane .lockmsg{padding:24px 16px;color:var(--ink-2);font-size:13.5px;line-height:1.5}
 @media (max-width:900px){ #mktPane{width:100vw} }
 @media (max-width:1500px){ .newsbtn span{display:none} .newsbtn{padding:6px 9px} }
-@media (max-width:1500px){ .qs span,.qs kbd{display:none} .qs{min-width:0} }
+@media (max-width:1500px){ .qs span,.qs kbd{display:none} .qs{min-width:0} nav a{padding:7px 7px!important;font-size:14px} .top{gap:8px!important} .meta{font-size:11.5px;gap:6px} .newsbtn{padding:5px 7px} #lockBtn span{display:none} }
 @media (max-width:1340px){ .top{gap:8px!important} nav a{padding:7px 6px!important;font-size:13.5px} .meta{font-size:12px;gap:6px} .newsbtn{padding:5px 7px} }
 
 /* ---------- Forward Edge brand ---------- */
@@ -764,6 +764,20 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 
 .rep .keep{break-inside:avoid;page-break-inside:avoid} .rep table.fx{table-layout:fixed} .rep table.fx td{overflow-wrap:anywhere}
 @media (max-width:760px){ .rep .kpis{grid-template-columns:repeat(3,1fr)} .rep .g2,.rep .g3{grid-template-columns:1fr} .rep .rh{flex-wrap:wrap} .rep .rh .tt{margin-left:0;text-align:left} .rep .bars .r{grid-template-columns:110px 1fr 52px} }
+.nbadge{display:inline-block;background:#da2862;color:#fff;border-radius:999px;font-size:10.5px;font-weight:700;padding:1px 6px;margin-left:3px;vertical-align:1px}
+.an-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px} .an-not{font-size:13px;color:var(--ink-2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.an-f{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px} .an-f input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:inherit;font-size:14px;background:var(--surface);color:var(--ink)} .an-f select,.an-not select{border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;font-size:13.5px;background:var(--surface);color:var(--ink)}
+.an-g{padding:4px 0 6px;margin-bottom:12px} .an-g h3{padding:8px 14px 6px;margin:0;font-size:14px}
+.an-r{display:grid;grid-template-columns:44px 110px 150px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 14px;border-top:1px solid var(--line);font-size:13.5px}
+.an-r.new{background:color-mix(in srgb,var(--accent) 7%,transparent)} .an-r.new .an-x{font-weight:600}
+.an-r .an-t{color:var(--ink-2);font-size:12px} .an-r .an-s{display:flex;align-items:center;gap:6px;color:inherit;text-decoration:none}
+.anl{width:24px;height:24px;flex:none;background:#fff;border-radius:6px;display:grid;place-items:center;border:1px solid rgba(15,23,42,.08)} .anl img{max-width:20px;max-height:16px;object-fit:contain}
+.an-r .an-x{color:inherit} .an-r .an-x:hover{color:var(--accent)} .an-r .an-n{color:var(--ink-2);font-size:12px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.an-k{font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;white-space:nowrap;justify-self:start;background:var(--surface-2);color:var(--ink-2)}
+.an-k.k-res{background:#e0f2fe;color:#075985} .an-k.k-pay{background:#dcfce7;color:#166534} .an-k.k-mat{background:#fef3c7;color:#92400e} .an-k.k-tko{background:#fae8ff;color:#86198f} .an-k.k-dir{background:#ede9fe;color:#5b21b6} .an-k.k-unu{background:#fee2e2;color:#991b1b} .an-k.k-brd{background:#e2e8f0;color:#334155}
+.desk .dan{margin-top:12px;border-top:1px solid var(--line);padding-top:8px} .desk .dan h4{margin:0 0 4px;font-size:12.5px} .desk .dan .an-r{grid-template-columns:44px 100px 140px minmax(0,1fr);padding:5px 4px}
+.cobar a.cbc.hotann{background:#fef3c7;color:#92400e;text-decoration:none;font-weight:600}
+@media (max-width:760px){ .an-r{grid-template-columns:auto 1fr;row-gap:3px} .an-r .an-t{display:none} .an-r .an-x{grid-column:1/-1} .an-r .an-n{display:none} }
 .modesw{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--surface-2);flex:none}
 .modesw button{border:0;background:none;font:600 12.5px/1 inherit;padding:6px 11px;border-radius:999px;color:var(--ink-2);cursor:pointer}
 .modesw button.on{background:var(--accent);color:#fff}
@@ -904,8 +918,8 @@ async function getJSON(path){                       // private bundle first, the
   const r = await fetch(`data/${path}`,{cache:"no-cache"}); if(!r.ok) throw new Error(r.status); return r.json();
 }
 function lockUI(){
-  const btn = S.vault ? `<button class="lockbtn" id="lockBtn" title="Hide prices and forget the password on this device">🔓 Prices on</button>`
-                      : `<button class="lockbtn" id="unlockBtn" title="Show prices and technical analysis (owner only)">🔒 Show prices</button>`;
+  const btn = S.vault ? `<button class="lockbtn" id="lockBtn" title="Prices are on. Click to hide prices and forget the password on this device">🔓<span> Prices on</span></button>`
+                      : `<button class="lockbtn" id="unlockBtn" title="Show prices and technical analysis (owner only)">🔒<span> Show prices</span></button>`;
   $("#meta").innerHTML = `${liveBadge()||`Updated ${esc(dtTime(S.data.generated))}`} ${btn}`;
   if($("#unlockBtn")) $("#unlockBtn").onclick = showUnlock;
   buildTape();
@@ -978,7 +992,7 @@ async function load(){
   lockUI(); route(); applyTheme();
   const all=await withTimeout(Promise.all([newsP, pricesP]), 8000);     // never keep you waiting more than ~8 s
   lockUI(); const y=scrollY; route(); scrollTo(0,y); applyTheme();
-  asInit(); newsInit(); mktInit();
+  asInit(); newsInit(); mktInit(); loadAnns();
   if(all==="timeout") pricesP.then(()=>{ if(opened){ lockUI(); route(); applyTheme(); toast("Prices loaded"); } });
   S.readyMs=Math.round(performance.now()-T0);
   splash("Ready"); splashDone();
@@ -1011,9 +1025,10 @@ document.addEventListener("keydown", e=>{
   if(e.key==="Escape" && document.activeElement.id==="q"){ S.q=""; document.activeElement.value=""; drawTable(); }
 });
 function navBar(active){
-  const items=[["#/","Overview"],["#/companies","Companies"],["#/sectors","Sectors"],["#/market","Market"],["#/indices","Indices"],["#/help","How to read"]];
+  const items=[["#/","Overview"],["#/companies","Companies"],["#/sectors","Sectors"],["#/market","Market"],["#/indices","Indices"],["#/announcements","Announcements"],["#/help","Guide"]];
   const all=(S.data&&S.data.all)||[], cnt=u=>u==="ALLSHR"?all.length:all.filter(r=>(r.idx||[]).includes(u)||(u==="KSE100"&&r.kse)).length;
   const tagged=all.some(r=>r.idx&&r.idx.length);
+  setTimeout(annBadge,0);
   $("#nav").innerHTML = items.map(([h,t])=>`<a href="${h}" class="${active===h?"on":""}">${t}</a>`).join("")
     + (tagged?`<label class="unisel" title="Which shares every page shows"><select id="uniSel">${UNIS.map(([u,n])=>`<option value="${u}" ${u===uniGet()?"selected":""}>${n} (${cnt(u)})</option>`).join("")}${(((S.data.index||{}).indices)||[]).filter(x=>!UNIS.some(([u])=>u===x.name)&&x.members).map(x=>`<option value="${esc(x.name)}" ${x.name===uniGet()?"selected":""}>${esc(x.label||x.name)} (${x.members})</option>`).join("")}</select></label>`:"");
   const sel=$("#uniSel"); if(sel) sel.onchange=()=>setUni(sel.value);
@@ -1028,8 +1043,9 @@ function route(){
   else if(h.startsWith("#/market")) { navBar("#/market"); PRIVATE()?market():marketPublic(); }
   else if((m = h.match(/^#\/indices(?:\/([A-Z0-9]+))?/))) { navBar("#/indices"); m[1]?indexPage(m[1]):indicesPage(); }
   else if(h.startsWith("#/help")) { navBar("#/help"); help(); }
+  else if(h.startsWith("#/announcements")) { navBar("#/announcements"); annPage(); }
   else { navBar("#/"); overview(); deskMount(true); }
-  if(!/^#\/(c\/|indices|help)/.test(h)) uniBanner();
+  if(!/^#\/(c\/|indices|help|announcements)/.test(h)) uniBanner();
   window.scrollTo(0,0); enterAnim(); buildTape();
 }
 
@@ -3543,7 +3559,7 @@ function liveBadge(){
   const on = psxOpen() && d===today && ageMin!=null && ageMin<=4;
   const h=pktNow().getHours()*60+pktNow().getMinutes(), inSession=psxState().k==="open" && h>=9*60+40;
   const stale = inSession && !on && (ageMin==null || ageMin>12);
-  return `<span class="livebadge ${on?"on":""} ${stale?"stale":""}" title="${stale?"The live feed has not updated for a while during market hours. It restarts by itself within about 30 minutes; prices shown are from the time given. ":""}Prices are read from PSX every 30 seconds while the market is open, and this page picks them up within about 15 seconds.">${on?'<i class="pulse"></i>Live':stale?"⚠ Prices from":"Prices"} ${d===today?t:dateTxt(d)+" "+t}</span>`;
+  return `<span class="livebadge ${on?"on":""} ${stale?"stale":""}" title="${stale?"The live feed has not updated for a while during market hours. It restarts by itself within about 30 minutes; prices shown are from the time given. ":""}Prices are read from PSX every 15 seconds while the market is open, and this page picks them up within about 10–25 seconds.">${on?'<i class="pulse"></i>Live':stale?"⚠ Prices from":"Prices"} ${d===today?t:dateTxt(d).replace(/ 20\d\d$/,"")+" "+t}</span>`;
 }
 // live feed: a small sealed file on the repository's 'live' branch, replaced every minute during market hours.
 // Read through GitHub's API (not cached like the website), roughly every 75 seconds.
@@ -3977,6 +3993,73 @@ function rankedCard(rows){
       <span class="seg" style="margin-left:auto">${low.length?`<button data-sw="rb" class="on">Best</button><button data-sw="rw">Weakest</button>`:""}</span></div>
     <div class="bd"><div class="psub">score out of 100 · <a href="#" id="openKey">how it's scored</a> · <a href="#/companies" id="seeRank">full ranking →</a></div>${pane("rb",top,1)}${low.length?pane("rw",low,0):""}</div></div>`;
 }
+/* ---------------- announcements: every company's PSX announcements in one feed, with notifications for new ones ---------------- */
+const ANN={data:null, kinds:["Results","Payouts","Board meeting","Material information","Takeover / shareholding","Director dealing","Unusual price / volume","Credit rating","General meeting","Management","Briefing","Other"]};
+const annKnown=()=>{ try{ return new Set(JSON.parse(localStorage.getItem("fe.annKnown")||"[]")); }catch(e){ return new Set(); } };
+const annSaveKnown=k=>{ try{ localStorage.setItem("fe.annKnown",JSON.stringify([...k].slice(-4000))); }catch(e){} };
+const annRead=()=>{ try{ return new Set(JSON.parse(localStorage.getItem("fe.annRead")||"[]")); }catch(e){ return new Set(); } };
+const annSaveRead=k=>{ try{ localStorage.setItem("fe.annRead",JSON.stringify([...k].slice(-4000))); }catch(e){} };
+const annScope=()=>{ try{ return localStorage.getItem("fe.annNotify")||"all"; }catch(e){ return "all"; } };
+const annInScope=(a,sc=annScope())=>sc==="all"||(sc==="kse"&&a.kse)||(sc==="mine"&&S.watch.has(a.sym))||false;
+async function loadAnns(){
+  try{
+    const r=await fetch("data/announcements.json?t="+Math.floor(Date.now()/60000),{cache:"no-cache"}); if(!r.ok) return;
+    const d=await r.json(); if(!d||!d.items) return;
+    const first=!localStorage.getItem("fe.annKnown"), known=annKnown(), fresh=d.items.filter(a=>!known.has(a.url));
+    ANN.data=d; d.items.forEach(a=>known.add(a.url)); annSaveKnown(known);
+    if(first){ annSaveRead(new Set(d.items.map(a=>a.url))); }          // first visit: nothing counts as new
+    else if(fresh.length) annNotify(fresh);
+    annBadge();
+    if((location.hash||"").startsWith("#/announcements")) annPage(true);
+    if($("#desk")) deskMount(true);
+  }catch(e){}
+}
+function annNotify(fresh){
+  const sc=annScope(); if(sc==="off") return;
+  const f=fresh.filter(a=>annInScope(a,sc)); if(!f.length) return;
+  const line=a=>`${a.sym}: ${a.title}`;
+  const msg=f.length<=3?f.map(line).join("\n"):`${f.length} new announcements — ${[...new Set(f.map(a=>a.sym))].slice(0,8).join(", ")}${f.length>8?"…":""}`;
+  toast("📢 "+(f.length<=3?f.map(a=>`${a.sym}: ${a.title.slice(0,70)}`).join(" · "):msg));
+  try{ if(window.Notification&&Notification.permission==="granted"){ const n=new Notification(f.length===1?`📢 ${f[0].sym} announcement`:"📢 New PSX announcements",{body:msg.slice(0,300), tag:"fe-ann"}); n.onclick=()=>{ window.focus(); location.hash="#/announcements"; n.close(); }; } }catch(e){}
+}
+function annUnread(){ if(!ANN.data) return []; const rd=annRead(); return ANN.data.items.filter(a=>!rd.has(a.url)); }
+function annBadge(){ const a=document.querySelector('#nav a[href="#/announcements"]'); if(!a) return; const n=annUnread().filter(x=>annInScope(x,annScope()==="off"?"all":annScope())).length;
+  a.innerHTML=`Announcements${n?` <span class="nbadge">${n>99?"99+":n}</span>`:""}`; }
+const annKindCls=k=>({"Results":"k-res","Payouts":"k-pay","Material information":"k-mat","Takeover / shareholding":"k-tko","Director dealing":"k-dir","Unusual price / volume":"k-unu","Board meeting":"k-brd"}[k]||"k-oth");
+function annRow(a, rd, showName=true){
+  const when=a.seen&&a.seen.slice(0,10)===pktNow().toISOString().slice(0,10)?a.seen.slice(11,16):"";
+  return `<div class="an-r ${rd&&!rd.has(a.url)?"new":""}" data-u="${esc(a.url)}"><span class="an-t">${when||""}</span>
+    <a class="an-s" href="#/c/${esc(a.sym)}" title="${esc(a.name||"")}">${logoImg(a.sym,"anl")}<b>${esc(a.sym)}</b></a>
+    <span class="an-k ${annKindCls(a.kind)}">${esc(a.kind)}</span>
+    <a class="an-x" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>${showName?`<span class="an-n">${esc((a.name||"").replace(/ (Limited|Ltd\.?)$/i,""))}</span>`:""}</div>`;
+}
+function annPage(keep){
+  const app=$("#app"); if(!ANN.data){ app.innerHTML='<div class="empty">Loading announcements…</div>'; loadAnns(); return; }
+  if(!LOGOS){ loadLogos().then(()=>{ if((location.hash||"").startsWith("#/announcements")) annPage(true); }); }
+  S.annF=S.annF||{who:"all",kind:"",q:""}; const F=S.annF, rd=annRead(), sc=annScope();
+  let it=ANN.data.items.filter(a=>(F.who==="all"||(F.who==="kse"&&a.kse)||(F.who==="mine"&&S.watch.has(a.sym))||(F.who==="unread"&&!rd.has(a.url)))&&(!F.kind||a.kind===F.kind));
+  if(F.q){ const q=F.q.toLowerCase(); it=it.filter(a=>(a.sym+" "+(a.name||"")+" "+a.title).toLowerCase().includes(q)); }
+  const groups={}; it.slice(0,400).forEach(a=>{ (groups[a.date||"Undated"]=groups[a.date||"Undated"]||[]).push(a); });
+  const cnt=k=>ANN.data.items.filter(a=>a.kind===k).length, unread=annUnread().length;
+  const y=keep?scrollY:0;
+  app.innerHTML=`<div class="an-top"><div><h1 style="margin:0">Announcements</h1><div class="muted small">Every listed company's PSX announcements, last 30 days · checked every 15 minutes on weekdays · updated ${esc(dtTime(ANN.data.generated))}</div></div>
+      <div class="an-not">Notify me about <select id="anSc"><option value="all" ${sc==="all"?"selected":""}>every new announcement</option><option value="kse" ${sc==="kse"?"selected":""}>KSE-100 companies</option><option value="mine" ${sc==="mine"?"selected":""}>companies I follow</option><option value="off" ${sc==="off"?"selected":""}>nothing</option></select>
+      ${window.Notification&&Notification.permission!=="granted"?`<button class="btn" id="anPerm">Allow desktop notifications</button>`:""}</div></div>
+    <div class="an-f"><div class="chips">${[["all","All"],["unread",`Unread${unread?` (${unread})`:""}`],["kse","KSE-100"],["mine","★ My list"]].map(([k,t])=>`<button class="chip ${F.who===k?"on":""}" data-who="${k}">${t}</button>`).join("")}</div>
+      <select id="anK"><option value="">All kinds</option>${ANN.kinds.filter(cnt).map(k=>`<option ${F.kind===k?"selected":""}>${esc(k)}</option>`).join("")}</select>
+      <input id="anQ" placeholder="Search symbol, company or words…" value="${esc(F.q)}">
+      ${unread?`<button class="btn" id="anAll">Mark all as read</button>`:""}</div>
+    ${Object.keys(groups).length?Object.entries(groups).map(([d,l])=>`<div class="card an-g"><h3>${d==="Undated"?d:esc(dateTxt(d))} <small class="muted">${l.length}</small></h3>${l.map(a=>annRow(a,rd)).join("")}</div>`).join(""):`<div class="empty">${F.who==="mine"?"No announcements from the companies you follow in the last 30 days.":"Nothing matches."}</div>`}`;
+  app.querySelectorAll("[data-who]").forEach(b=>b.onclick=()=>{ F.who=b.dataset.who; annPage(); });
+  $("#anK").onchange=e=>{ F.kind=e.target.value; annPage(); };
+  $("#anQ").oninput=e=>{ F.q=e.target.value; clearTimeout(S.anT); S.anT=setTimeout(()=>{ annPage(true); const q=$("#anQ"); q.focus(); q.setSelectionRange(q.value.length,q.value.length); },250); };
+  $("#anSc").onchange=e=>{ try{ localStorage.setItem("fe.annNotify",e.target.value); }catch(x){} annBadge(); toast(e.target.value==="off"?"Announcement notifications off":"Notifications on for "+e.target.selectedOptions[0].text); };
+  if($("#anPerm")) $("#anPerm").onclick=()=>{ try{ Notification.requestPermission().then(()=>annPage(true)); }catch(e){} };
+  if($("#anAll")) $("#anAll").onclick=()=>{ const r=annRead(); ANN.data.items.forEach(a=>r.add(a.url)); annSaveRead(r); annBadge(); annPage(true); };
+  app.onclick=e=>{ const row=e.target.closest(".an-r"); if(row&&e.target.closest("a.an-x")){ const r=annRead(); r.add(row.dataset.u); annSaveRead(r); row.classList.remove("new"); annBadge(); } };
+  if(keep) scrollTo(0,y);
+}
+setInterval(loadAnns, 2*60*1000);
 /* ---------------- investor / trader desk: one switch decides what the portal puts first ---------------- */
 // technical levels on today's price scale only (a level from before a split or bonus would mislead)
 function saneTech(t, price){ t=t||{}; if(price==null) return t; const ok=v=>v!=null&&v>price*0.6&&v<price*1.6;
@@ -4032,6 +4115,8 @@ function coBar(sym, d){
     : [P&&f.pe?chip("P/E",fmt(f.pe,1)+"x"+(f.sectorPe?` <small>sector ${fmt(f.sectorPe,1)}</small>`:""),f.sectorPe&&f.pe<f.sectorPe*0.85?"up":f.sectorPe&&f.pe>f.sectorPe*1.2?"dn":""):"",
        P&&r.div&&r.div.yield?chip("Yield",fmt(r.div.yield*100,1)+"%",r.div.yield>=0.08?"up":""):"", (d.psx||{}).patYoY!=null?chip("Profit YoY",pctS((d.psx||{}).patYoY),(d.psx||{}).patYoY>=0?"up":"dn"):"",
        d.rank?chip("Rank",`#${d.rank} <small>of ${d.rankOf}</small>`):"", f.ttmEps!=null?chip("EPS 12m","Rs "+fmt(f.ttmEps,2)):""];
+  const todayAnn=(ANN.data&&ANN.data.items||[]).filter(a=>a.sym===sym&&a.date===pktNow().toISOString().slice(0,10));
+  if(todayAnn.length) chips.unshift(`<a class="cbc hotann" href="${esc(todayAnn[0].url)}" target="_blank" rel="noopener" title="${esc(todayAnn[0].title)}">📢 ${esc(todayAnn[0].kind)} today</a>`);
   const bar=document.createElement("div"); bar.className="cobar";
   bar.innerHTML=`${px}<div class="cbcs">${chips.join("")}</div><div class="cbb">
     <button class="btn ${on?"on":""}" id="cbStar" title="${on?"Remove from":"Add to"} my list">${on?"★ Following":"☆ Follow"}</button>
@@ -4082,6 +4167,7 @@ function deskMount(replace){
   el.innerHTML=`<div class="dh"><b class="dt">${m==="trader"?"📈 Trader desk":"💼 Investor desk"}</b><span class="muted small">${m==="trader"?"prices update live · click a share for its chart and levels":"value, income and results · click a share for its numbers"}</span>
       <span class="dsw">Switch to <a href="#" id="dkSw">${m==="trader"?"Investor":"Trader"} view</a></span></div>
     <div class="dw">${w.length?w.map(s=>card(by[s])).join(""):`<div class="dke">☆ <b>Follow</b> any company (button under its name, or the star in Companies) and it appears here with ${m==="trader"?"its live price, trend and RSI":"its P/E, yield and profit growth"}.</div>`}</div>
+    ${(()=>{ const rd=annRead(), mine=(ANN.data&&ANN.data.items||[]).filter(a=>S.watch.has(a.sym)).slice(0,4); return mine.length?`<div class="dan"><h4>📢 Latest from companies you follow <a href="#/announcements" class="small" style="font-weight:400" onclick="S.annF={who:'mine',kind:'',q:''}">all</a></h4>${mine.map(a=>annRow(a,rd,false)).join("")}</div>`:""; })()}
     ${L.length?`<div class="dls">${L.join("")}</div>`:(m==="trader"&&!P?`<div class="muted small" style="padding:6px 2px">🔒 Trader lists need your prices — <a href="#" id="dkUnlock">Show prices</a>.</div>`:"")}`;
   if(old) old.replaceWith(el); else app.prepend(el);
   $("#dkSw").onclick=e=>{ e.preventDefault(); setMode(feMode()==="trader"?"investor":"trader"); };

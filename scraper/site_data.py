@@ -1260,9 +1260,44 @@ def write_site_data(state, out_dir: Path):
             for k in ("level", "change", "pct", "high", "low", "closes", "up", "down", "note", "weights"):
                 ix.pop(k, None)
         idx["summary"] = [x for x in idx.get("summary") or [] if x.startswith("Results for")]
+    _write(out_dir / "announcements.json", announcement_feed(comps, rows))
     _write(out_dir / "summary.json", {
         "generated": dt.datetime.now(dt.timezone(dt.timedelta(hours=5))).isoformat(timespec="minutes"),
         "mode": mode, "lastRun": last, "runs": runs[-10:], "index": idx, "companies": rows})
+
+
+# ================================================================ announcements
+ANN_KINDS = [("Board meeting", r"other than financial results|board (of directors? )?meeting|meeting of the board"),
+             ("Credit rating", r"\brating"),
+             ("Results", r"financial result|results? for the|quarterly report|half[- ]?yearly|annual report|accounts for|transmission of (quarterly|annual|half)"),
+             ("Payouts", r"dividend|bonus|right (shares?|issue)|rights? issue|book closure|closure of share transfer|entitlement"),
+             ("Takeover / shareholding", r"intention to acquire|public announcement of (intention|offer)|takeover|acquisition|merger|amalgamation|scheme of arrangement|substantial shareholding|buy-?back"),
+             ("Director dealing", r"disclosure of interest by a director|director.{0,30}(purchase|sale|sell|buy|transaction)|shares? (purchased|sold) by"),
+             ("Unusual price / volume", r"unusual movement|psx letter"),
+             ("Material information", r"material (information|decision)|price sensitive|disclosure of (inside|material)|discovery"),
+             ("General meeting", r"\bagm\b|\beogm\b|general meeting|election of directors"),
+             ("Management", r"change of (director|ceo|chief|company secretary|auditor|cfo)|appointment of|resignation"),
+             ("Briefing", r"corporate briefing|analyst briefing")]
+
+
+def announcement_feed(comps, rows, days=30, cap=1000):
+    """Every company's PSX announcements of the last ~6 weeks in one list, newest first, each with its kind
+    (results, dividend, board meeting, material information...) and when it was first seen here."""
+    import re as _r
+    name = {r["sym"]: r.get("name") for r in rows}
+    kse = {r["sym"] for r in rows if r.get("kse")}
+    cut = (dt.date.today() - dt.timedelta(days=days)).isoformat()
+    out = []
+    for sym, st in comps.items():
+        for a in st.get("announcements") or []:
+            if not a.get("url") or (a.get("date") or "") < cut:
+                continue
+            t = a.get("title") or ""
+            kind = next((k for k, rx in ANN_KINDS if _r.search(rx, t, _r.I)), "Other")
+            out.append({"sym": sym, "name": name.get(sym) or st.get("name"), "kse": sym in kse, "date": a.get("date"),
+                        "seen": a.get("seen"), "title": t, "url": a["url"], "kind": kind})
+    out.sort(key=lambda a: (a["date"] or "", a["seen"] or ""), reverse=True)
+    return {"generated": dt.datetime.now(dt.timezone(dt.timedelta(hours=5))).isoformat(timespec="minutes"), "items": out[:cap]}
 
 
 # ================================================================ dividends

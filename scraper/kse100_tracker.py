@@ -2220,8 +2220,15 @@ def process_company(http, c, st, full=False, index_eod=None):
             st.pop(k, None)
     latest_res, latest_rep, fin_docs = classify_docs(info["docs"])
     docs_sorted = sorted(info["docs"], key=lambda d: d["date"] or dt.date(1900, 1, 1), reverse=True)
+    # when each announcement was first seen here (PSX gives only its date): the portal's announcement feed and
+    # its "new" notifications use it. Announcements already listed before this was recorded keep no time.
+    prev = {a.get("url"): a for a in st.get("announcements") or []}
+    timed = any("seen" in a for a in prev.values())
+    now_s = _pkt_now().isoformat(timespec="minutes")
     st["announcements"] = [{"date": d["date"].isoformat() if d["date"] else None, "title": d["title"][:250],
-                            "tab": d["tab"], "url": d["url"]} for d in docs_sorted[:40]]
+                            "tab": d["tab"], "url": d["url"],
+                            "seen": prev[d["url"]].get("seen") if d["url"] in prev else (now_s if timed else None)}
+                           for d in docs_sorted[:40]]
     st["profile"] = info.get("profile") or st.get("profile")
     hist = st.setdefault("history", {})
 
