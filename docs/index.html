@@ -716,6 +716,9 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .rep .kt{border-left:4px solid #da2862;background:#fdf2f6;padding:7px 12px;border-radius:0 6px 6px 0;margin-bottom:10px}
 .rep .kt h2,.rep .rs h2{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#862878;margin:0 0 4px;font-weight:800}
 .rep .kt ul{margin:0;padding-left:16px} .rep .kt li{margin:1px 0}
+.rep ul.an{margin:2px 0 0;padding-left:15px} .rep ul.an li{margin:2px 0;font-size:11px;line-height:1.45}
+.rep .vd{border:1px solid var(--ln);border-radius:6px;padding:6px 10px} .rep .vd .vh{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#14213d;margin-bottom:3px} .rep .vd .vh b{font-size:12px;letter-spacing:0;text-transform:none;margin-left:6px}
+.rep .vd ul{margin:0;padding:0;list-style:none} .rep .vd li{font-size:11px;margin:1px 0}
 .rep .kpis{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--ln);border-radius:6px;margin-bottom:10px}
 .rep .kpi{padding:5px 9px;border-right:1px solid var(--ln)} .rep .kpi:last-child{border-right:0}
 .rep .kpi>span{display:block;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--n2)} .rep .kpi>b{display:block;font-size:14.5px;margin-top:2px;white-space:nowrap;color:#14213d} .rep .kpi>b span{font-size:inherit} .rep .kpi>i{display:block;font-style:normal;font-size:10px;color:var(--n2)}
@@ -3103,7 +3106,7 @@ function coBrief(desc){                               // the company's own words
 }
 function companyReportHTML(sym){
   const d=S.cache[sym]; if(!d) return `<article class="rep" id="snap"><div class="rb"><div class="sub">Loading ${esc(sym)}…</div></div></article>`;
-  const P=PRIVATE()&&S.pw, r=(S.data.all||[]).find(x=>x.sym===sym)||{}, t=d.tech||{}, f=d.fund||{}, dv=d.dividends||{}, pf=d.profile||{}, eq=d.equityInfo||{}, q=d.quote||{}, ps=d.psx||r.psx||{};
+  const P=PRIVATE()&&S.pw, r=(S.data.all||[]).find(x=>x.sym===sym)||{}; let t=d.tech||{}; const f=d.fund||{}, dv=d.dividends||{}, pf=d.profile||{}, eq=d.equityInfo||{}, q=d.quote||{}, ps=d.psx||r.psx||{};
   const name=(d.name||r.name||sym).replace(/ (Limited|Ltd\.?)$/i,""), LS=lastSession(), today=LS.live, sessWord=today?"today":"in the last session";
   const price=r.price??t.close, dch=r.dayChg??t.dayChange, ret=k=>((t.returns||{})[k]||{}).value;
   const kpi=(l,v,i)=>`<div class="kpi"><span>${l}</span><b>${v}</b>${i?`<i>${i}</i>`:""}</div>`;
@@ -3113,63 +3116,110 @@ function companyReportHTML(sym){
   const tbl1=it=>{ const a=it.filter(([,v])=>has(v)); return a.length?`<table class="kv1"><colgroup><col style="width:34%"><col></colgroup><tbody>${a.map(([k,v])=>`<tr><td class="l">${k}</td><td class="l" style="white-space:normal">${v}</td></tr>`).join("")}</tbody></table>`:""; };
   const pe=f.pe??r.pe, spe=f.sectorPe??r.sectorPe, dy=dv.yield??(dv.ttm&&price?dv.ttm/price:null), mcap=r.mcap??f.mcapFull;
   const U=d.unc||{}, C=d.con||null;
-  // ---- takeaways
+  const pct=(a,b)=>a!=null&&b!=null&&b!==0&&(a>0)===(b>0)?a/b-1:null, pp=v=>`${v>=0?"+":"−"}${fmt(Math.abs(v)*100,1)} pts`;
+  const P1=v=>v==null?"":`${v>=0?"+":"−"}${fmt(Math.abs(v)*100,Math.abs(v)<0.1?1:0)}%`;
+  // ---- earnings analysis from the company's own statement (its wording varies, so lines are found by meaning)
+  const R0=(d.results||[]).find(x=>x.lines&&(x.lines.Unconsolidated||x.lines.Consolidated))||null, LN=R0?R0.lines:{}, PR=(R0&&R0.periods)||{};
+  const EA=(basis)=>{ const L=LN[basis]; if(!L||!L.length) return null;
+    const useQ=L.some(x=>x.curQ!=null), k1=useQ?"curQ":"curCum", k0=useQ?"prevQ":"prevCum";
+    const find=(re,not)=>L.find(x=>!x.ps&&re.test(x.label)&&!(not&&not.test(x.label))&&x[k1]!=null);
+    const g=x=>x?{a:Math.abs(x[k1]),b:x[k0]!=null?Math.abs(x[k0]):null,sa:x[k1],sb:x[k0]}:null;
+    const rev=g(find(/^net (revenue|sales|turnover)|^(revenue|sales|turnover)\b|revenue from contracts|^net premium|total income/i,/cost|gross revenue|less/i))||g(find(/revenue|sales|turnover/i,/cost|less|tax|duty|discount/i));
+    const nii=g(find(/net (mark-?up|interest)( \/ return)? income|net interest income|net spread/i));
+    const gp=g(find(/^gross (profit|loss)/i)), fin=g(find(/finance cost|financial charges|finance expense/i,/income/i));
+    const opx=L.filter(x=>!x.ps&&/distribution|selling|marketing|administrative|general expenses|operating expenses/i.test(x.label)&&x[k1]!=null);
+    const ox={a:opx.reduce((s,x)=>s+Math.abs(x[k1]),0),b:opx.every(x=>x[k0]!=null)?opx.reduce((s,x)=>s+Math.abs(x[k0]),0):null};
+    const oi=g(find(/^other (income|operating income)|other income/i,/^other (operating )?expenses|comprehensive/i)), asc=find(/share of (profit|loss|result).*(associate|joint)/i);
+    const pbt=g(find(/before (income )?tax|before taxation/i,/levy|final tax/i))||g(find(/before (income )?tax|before taxation/i));
+    const pat=g(find(/after tax|after taxation|profit (\/ \(loss\) )?for the (period|quarter|year)|net (profit|loss)/i,/attributable|owners|non-controlling|comprehensive|before/i));
+    const tx=L.filter(x=>!x.ps&&/^(taxation|income tax|tax(ation)? (expense|charge)|current|deferred|final tax|levy)/i.test(x.label)&&x[k1]!=null);
+    return {rev,nii,gp,fin,ox:opx.length?ox:null,oi,asc:asc?{sa:asc[k1],sb:asc[k0]}:null,pbt,pat,tax:tx.length?{a:tx.reduce((s,x)=>s+Math.abs(x[k1]),0)}:null,per:useQ?PR.curQ:PR.curCum}; };
+  const EU=EA("Unconsolidated"), EG=EA("Consolidated");
+  const ePts=[], E=EU||EG, eBasis=EU?"":" (group)";
+  if(E){ const sg=E.rev?pct(E.rev.a,E.rev.b):E.nii?pct(E.nii.a,E.nii.b):null, pg=E.pat?pct(E.pat.sa,E.pat.sb):null;
+    if(sg!=null) ePts.push(`<b>${E.rev?"Sales":"Net interest income"} ${P1(sg)}</b>${pg!=null?`, profit after tax <b>${P1(pg)}</b>`:E.pat&&E.pat.sb!=null?`, profit ${gtxt(E.pat.sa,E.pat.sb)}`:""}${pg!=null&&sg!=null?(pg>sg+0.05?" — profit grew faster than sales, so margins widened.":pg<sg-0.05?" — profit lagged sales, so margins narrowed.":" — profit moved in line with sales."):"."}`);
+    if(E.rev&&E.gp&&E.rev.b&&E.gp.b!=null){ const m1=E.gp.sa/E.rev.a, m0=E.gp.sb/E.rev.b, dm=m1-m0;
+      ePts.push(`Gross margin <b>${fmt(m1*100,1)}%</b> (${pp(dm)} on a year earlier)${Math.abs(dm)>=0.01?(dm<0?" — input costs rose faster than selling prices.":" — better pricing or cheaper inputs."):" — steady."}`); }
+    if(E.ox&&E.ox.b&&E.rev&&E.rev.b){ const og=E.ox.a/E.ox.b-1, sg2=E.rev.a/E.rev.b-1; if(Math.abs(og-sg2)>0.05) ePts.push(`Operating costs ${P1(og)} against sales ${P1(sg2)} — ${og>sg2?"overheads are eating into margins.":"cost control is supporting profit."}`); }
+    if(E.fin&&E.fin.b){ const fg=E.fin.a/E.fin.b-1; if(Math.abs(fg)>=0.1&&E.pbt&&E.fin.a/Math.max(1,E.pbt.a)>0.05) ePts.push(`Finance costs ${P1(fg)}${fg<0?" — lower interest rates / less debt lifted profit.":" — heavier borrowing costs weighed on profit."}`); }
+    if(E.oi&&E.pbt&&E.pbt.sa>0){ const sh=E.oi.a/E.pbt.sa; if(sh>=0.25) ePts.push(`<b>${fmt(sh*100,0)}% of pre-tax profit came from other income</b> (treasury, dividends, one-offs) rather than the core business — check how repeatable it is.`); }
+    if(E.asc&&E.pbt&&E.pbt.sa>0&&Math.abs(E.asc.sa)/E.pbt.sa>=0.1) ePts.push(`Associates / joint ventures contributed ${fmt(E.asc.sa/E.pbt.sa*100,0)}% of pre-tax profit${E.asc.sb?` (${P1(pct(E.asc.sa,E.asc.sb))})`:""}.`);
+    if(E.tax&&E.pbt&&E.pbt.sa>0){ const etr=E.tax.a/E.pbt.sa; if(etr>0.05&&etr<0.7) ePts.push(`Effective tax rate ${fmt(etr*100,0)}%.`); }
+  }
+  if(EU&&EG&&EG.pat&&EU.pat){ const gg=pct(EG.pat.sa,EG.pat.sb), ug=pct(EU.pat.sa,EU.pat.sb); if(gg!=null&&ug!=null&&Math.abs(gg-ug)>0.1) ePts.push(`Group profit ${P1(gg)} vs company ${P1(ug)} — ${gg<ug?"subsidiaries / associates did worse than the parent.":"subsidiaries / associates did better than the parent."}`); }
+  if(!ePts.length&&ps.pat!=null) ePts.push(`Profit ${esc(profitChgText(ps.pat,ps.patLY))} at ${money(ps.pat)}${ps.salesYoY!=null?` on sales ${rp(ps.salesYoY)}`:""}.`);
+  const drv=(d.drivers&&d.drivers.items||[]).filter(x=>x.text&&!(/gross margin/i.test(x.text)&&ePts.some(y=>/Gross margin/.test(y)))).slice(0,2).map(x=>esc(x.text));   // the reader's own driver notes, without repeating a point above
+  // ---- investor and trader readings (signals combined; each with its reasons)
+  const ok=v=>v!=null&&price!=null&&v>price*0.6&&v<price*1.6;     // a level far from today's price is from before a split or bonus: left out
+  if(t.sma200!=null&&!ok(t.sma200)) t={...t,sma200:null}; if(t.sma50!=null&&!ok(t.sma50)) t={...t,sma50:null};
+  if(t.support&&!ok(t.support.value)) t={...t,support:null}; if(t.resistance&&!ok(t.resistance.value)) t={...t,resistance:null};
+  if(t.high52&&!(t.high52.value>=price*0.95&&t.low52.value<=price*1.05)) t={...t,high52:null,low52:null};
+  const inv=[], trd=[];
+  const pg=ps.pat!=null&&ps.patLY?pct(ps.pat,ps.patLY):null;
+  if(ps.pat!=null&&ps.pat<0) inv.push([-1,"latest quarter was a loss"]); else if(pg!=null) inv.push(pg>=0.1?[1,`profit growing (${P1(pg)})`]:pg<=-0.1?[-1,`profit falling (${P1(pg)})`]:[0,`profit flat (${P1(pg)})`]);
+  if(P&&pe>0&&spe>0) inv.push(pe<spe*0.85?[1,`cheaper than its sector (P/E ${fmt(pe,1)}x vs ${fmt(spe,1)}x)`]:pe>spe*1.2?[-1,`dearer than its sector (P/E ${fmt(pe,1)}x vs ${fmt(spe,1)}x)`]:[0,`valued in line with its sector (P/E ${fmt(pe,1)}x)`]);
+  else if(P&&pe!=null&&pe<=0) inv.push([-1,"no earnings to value it on"]);
+  if(P&&dy) inv.push(dy>=0.08?[1,`high dividend yield ${fmt(dy*100,1)}%`]:dy>=0.04?[0.5,`dividend yield ${fmt(dy*100,1)}%`]:[0,`low dividend yield ${fmt(dy*100,1)}%`]);
+  if(f.patCagr!=null) inv.push(f.patCagr>=0.12?[1,`profit compounding ${P1(f.patCagr)} a year`]:f.patCagr<0?[-1,`profit shrinking ${P1(f.patCagr)} a year`]:[0,`profit growth ${P1(f.patCagr)} a year`]);
+  if(f.quartersSeen&&f.lossQuarters>=2) inv.push([-0.5,`${f.lossQuarters} loss quarters of the last ${f.quartersSeen}`]);
+  if(P&&price!=null){
+    if(t.trend) trd.push(t.trend==="Uptrend"?[1,"uptrend (price above rising averages)"]:t.trend==="Downtrend"?[-1,"downtrend (price below falling averages)"]:[0,"no clear trend"]);
+    if(t.rsi14!=null) trd.push(t.rsi14>70?[-0.5,`RSI ${fmt(t.rsi14,0)}: overbought, pullback risk`]:t.rsi14<30?[0.5,`RSI ${fmt(t.rsi14,0)}: oversold, bounce possible`]:[0,`RSI ${fmt(t.rsi14,0)}: neutral`]);
+    if(t.macd&&t.macd.hist!=null) trd.push(t.macd.hist>=0?[0.5,"MACD momentum positive"]:[-0.5,"MACD momentum negative"]);
+    if(t.sma200) trd.push(price>=t.sma200?[0.5,`above its 200-day average (Rs ${fmt(t.sma200,2)})`]:[-0.5,`below its 200-day average (Rs ${fmt(t.sma200,2)})`]);
+    if(r.volX>=2&&dch!=null) trd.push(dch>=0?[0.5,`buying on ${fmt(r.volX,1)}× usual volume`]:[-0.5,`selling on ${fmt(r.volX,1)}× usual volume`]);
+  }
+  const sc=a=>a.reduce((s,[v])=>s+v,0), word=(s,n)=>!n?null:s>=1.5?["Positive","pu"]:s<=-1.5?["Negative","pd"]:["Mixed","mut"];
+  const vBox=(title,a)=>{ const w=word(sc(a),a.length); if(!w) return ""; return `<div class="vd"><div class="vh">${title} <b class="${w[1]}">${w[0]}</b></div><ul>${a.slice().sort((x,y)=>Math.abs(y[0])-Math.abs(x[0])).map(([v,s])=>`<li><span class="${v>0?"pu":v<0?"pd":"mut"}">${v>0?"▲":v<0?"▼":"•"}</span> ${s}</li>`).join("")}</ul></div>`; };
+  // levels a trader acts on
+  const sup=t.support&&t.support.value, res=t.resistance&&t.resistance.value;
+  const lv=[];
+  if(P&&price!=null){ if(res) lv.push(["Resistance",`Rs ${fmt(res,2)} <span class="mut">(${P1(res/price-1)})</span>`]); if(sup) lv.push(["Support",`Rs ${fmt(sup,2)} <span class="mut">(${P1(sup/price-1)})</span>`]);
+    if(res&&sup&&price>sup&&res>price) lv.push(["Reward : risk",`${fmt((res-price)/(price-sup),1)} : 1`]);
+    if(t.sma50) lv.push(["50-day average",`Rs ${fmt(t.sma50,2)}`]); if(t.high52) lv.push(["52-week range",`${fmt(t.low52.value,2)} – ${fmt(t.high52.value,2)}`]);
+    if(t.vol30!=null) lv.push(["Typical daily swing",`±${fmt(t.vol30/Math.sqrt(250)*100,1)}%`]); if(t.beta!=null) lv.push(["Beta vs KSE-100",`${fmt(t.beta,2)}${t.beta>1.2?" (moves more than the market)":t.beta<0.8?" (defensive)":""}`]); }
+  // ---- takeaways: one line each, conclusions only
   const T=[];
-  if(P&&price!=null) T.push(`<b>${esc(sym)} at Rs ${fmt(price,2)}</b>${dch!=null?` (${rp(dch)} ${sessWord})`:""}${ret("1M")!=null?`; ${rp(ret("1M"))} over a month`:""}${ret("YTD")!=null?`, ${rp(ret("YTD"))} this year`:""}${t.high52?`; ${fmt(Math.abs(t.high52.fromHigh)*100,0)}% below its 52-week high`:""}.`);
-  if(ps.pat!=null) T.push(`Latest results (${esc(ps.latest||U.period||"")}): profit ${esc(profitChgText(ps.pat,ps.patLY))} at ${money(ps.pat)}${ps.salesYoY!=null?`, sales ${rp(ps.salesYoY)}`:""}${typeof d.why==="string"&&d.why?` — ${esc(d.why)}`:""}.`);
-  if(P&&(pe||dy)) T.push(`Valuation: ${pe?`P/E <b>${fmt(pe,1)}x</b>${spe?` vs sector ${fmt(spe,1)}x (${pe<spe?"cheaper":"dearer"})`:""}`:""}${dy?`${pe?"; ":""}dividend yield <b>${fmt(dy*100,1)}%</b>`:""}.`);
-  if(P&&t.trend) T.push(`Technicals: <b>${esc(t.trend)}</b>${t.rsi14!=null?`, RSI ${fmt(t.rsi14,0)}${t.rsi14>70?" (overbought)":t.rsi14<30?" (oversold)":""}`:""}${t.support?`; support Rs ${fmt(t.support.value,2)}`:""}${t.resistance?`, resistance Rs ${fmt(t.resistance.value,2)}`:""}.`);
+  if(P&&price!=null) T.push(`<b>Rs ${fmt(price,2)}</b>${dch!=null?` (${rp(dch)} ${sessWord})`:""}${ret("1M")!=null?`, ${rp(ret("1M"))} over a month`:""}${ret("YTD")!=null?`, ${rp(ret("YTD"))} this year`:""}${t.high52?`; ${fmt(Math.abs(t.high52.fromHigh)*100,0)}% below its 52-week high`:""}.`);
+  if(ePts[0]) T.push(`Latest results${E&&E.per?` (${esc(E.per)})`:ps.latest?` (${esc(ps.latest)})`:""}: ${ePts[0]}`);
+  { const wi=word(sc(inv),inv.length), wt=word(sc(trd),trd.length); if(wi||wt) T.push(`${wi?`Investor reading <b class="${wi[1]}">${wi[0].toLowerCase()}</b>`:""}${wi&&wt?"; ":""}${wt?`trader reading <b class="${wt[1]}">${wt[0].toLowerCase()}</b>`:""}${P&&res&&sup?` — watch Rs ${fmt(sup,2)} below and Rs ${fmt(res,2)} above`:""}.`); }
   const ms=new Set([sym]), NN=snapNews(), cases=[...NN.local,...NN.world].map(o=>({o,c:newsCase(o,ms)})).filter(z=>z.c);
   if(cases[0]) T.push(`News: “${esc(cases[0].o.x.t)}” — ${esc(cases[0].c.eff)}`);
   // ---- KPIs
-  const kpis=P&&price!=null?`<div class="kpis">${kpi("Price (Rs)",fmt(price,2),dch!=null?rpc(dch):"")}${kpi("Market value",mcap?money(mcap):"–",eq.free_float_pct!=null?`free float ${fmt(eq.free_float_pct*100,0)}%`:"")}${kpi("P/E",pe?fmt(pe,1)+"x":"–",spe?`sector ${fmt(spe,1)}x`:"")}${kpi("Dividend yield",dy?fmt(dy*100,1)+"%":"–",dv.ttm?`Rs ${fmt(dv.ttm,2)} a share (12m)`:"")}${kpi("52-week range",t.high52?`${fmt(t.low52.value,0)}–${fmt(t.high52.value,0)}`:"–",t.high52?`${fmt(Math.abs(t.high52.fromHigh)*100,0)}% below high`:"")}${kpi("Rank",d.rank?`#${d.rank}`:"–",d.rankOf?`of ${d.rankOf} · score ${fmt(d.score,0)}`:"")}</div>`
+  const kpis=P&&price!=null?`<div class="kpis">${kpi("Price (Rs)",fmt(price,2),dch!=null?rpc(dch):"")}${kpi("Market value",mcap?money(mcap):"–",eq.free_float_pct!=null?`free float ${fmt(eq.free_float_pct*100,0)}%`:"")}${kpi("P/E",pe?fmt(pe,1)+"x":"–",spe?`sector ${fmt(spe,1)}x`:"")}${kpi("Dividend yield",dy?fmt(dy*100,1)+"%":"–",dv.ttm?`Rs ${fmt(dv.ttm,2)} a share (12m)`:"")}${kpi("EPS (12m)",f.ttmEps!=null?"Rs "+fmt(f.ttmEps,2):"–",f.netMarginTtm!=null?`net margin ${fmt(f.netMarginTtm*100,1)}%`:"")}${kpi("Rank",d.rank?`#${d.rank}`:"–",d.rankOf?`of ${d.rankOf} · score ${fmt(d.score,0)}`:"")}</div>`
     :`<div class="lock" style="margin-bottom:18px">🔒 Prices are private — <button class="btn primary" id="snapUnlock">Show prices</button> to include price, valuation and technicals.</div>`;
   // ---- sections
-  const B=coBrief(d.description), boss=(pf.people||[]).filter(p=>/CEO|Chief Executive|Chair|Managing Director/i.test(p.role)).slice(0,2);
-  const s1=`<div class="rs"><h2>1 · Company brief</h2>${B.act?`<p style="margin:0 0 5px;font-size:11.5px"><b>Primary business:</b> ${esc(B.act.replace(/\.$/,""))}.</p>`:""}${B.rest?`<p style="margin:0 0 6px;font-size:11px;color:#475569">${esc(B.rest)}</p>`:""}
-    ${tbl1([["Sector",esc(d.sector||r.sector||"")],["Financial year ends",esc(pf.fyEnd||"")],...boss.map(p=>[esc(p.role),esc(p.name)]),["Shares issued",eq.shares?fmt(eq.shares/1e6,1)+"m":null],["Free float",eq.free_float_pct!=null?fmt(eq.free_float_pct*100,0)+"%":null],["Auditor",pf.auditor?esc(pf.auditor.replace(/ & Co\.?|,? Chartered Accountants/gi,"")):null],["Indices",(d.idx||r.idx||[]).filter(i=>i!=="ALLSHR"&&i!=="KSE100PR").map(i=>esc(IDX_LABEL[i]||i)).slice(0,4).join(", ")||null]])}</div>`;
-  const ref=price!=null&&dch!=null?price/(1+dch):null;
-  const s2=P&&price!=null?`<div class="rs"><h2>2 · Price action</h2>${snapIdxChart(sym, ref, sym)}${tbl([["Day range",q.low!=null&&q.high!=null?`${fmt(q.low,2)} – ${fmt(q.high,2)}`:null],["Open",q.open!=null?fmt(q.open,2):null],["Volume",r.volume?fmtVol(r.volume):null],["vs usual",r.volX!=null?`${fmt(r.volX,1)}× 20-day avg`:null],["Circuit limits",q.circuitLow!=null?`${fmt(q.circuitLow,2)} – ${fmt(q.circuitHigh,2)}`:null],["Bid / ask",q.bid!=null?`${fmt(q.bid,2)} / ${fmt(q.ask,2)}`:null],["1 week",ret("1W")!=null?rpc(ret("1W")):null],["1 month",ret("1M")!=null?rpc(ret("1M")):null],["3 months",ret("3M")!=null?rpc(ret("3M")):null],["1 year",ret("1Y")!=null?rpc(ret("1Y")):null]])}</div>`:"";
-  const lr=(lab,a,b)=>a==null?"":`<tr><td class="l">${lab}</td><td>${money(a)}</td><td class="mut">${b!=null?money(b):"–"}</td><td>${b?rpc(a/b-1):"–"}</td></tr>`;
-  // the profit-and-loss statement as the company itself presents it: its own lines and wording, not a standard template
-  const R0=(d.results||[]).find(x=>x.lines&&(x.lines.Unconsolidated||x.lines.Consolidated))||null, LN=R0?R0.lines:{}, PR=(R0&&R0.periods)||{};
-  const stmtSec=(basis,title)=>{ const L=LN[basis]; if(!L||!L.length) return "";
-    const useQ=L.some(x=>x.curQ!=null), k1=useQ?"curQ":"curCum", k0=useQ?"prevQ":"prevCum", p1=useQ?PR.curQ:PR.curCum, p0=useQ?PR.prevQ:PR.prevCum;
-    const v=(x,k)=>x[k]==null?"":x.ps?fmt(x[k],2):money(x[k]);
-    const ch=x=>{ const a=x[k1], b=x[k0]; if(a==null||b==null||b===0) return ""; if((a>0)===(b>0)) return rpc(a/b-1);
-      return /profit|loss|earnings/i.test(x.label)?`<span${gcol(a,b)}>${gtxt(a,b)}</span>`:'<span class="mut">reversed</span>'; };
-    const key=l=>/profit|loss|per share|net (interest|mark-?up)|total income|revenue|sales|turnover|premium/i.test(l);
-    return `<div class="rs"><h2>${title} <small>${esc(p1||"")}${p0?` vs ${esc(p0)}`:""} · as reported${R0.title?"":""}</small></h2><table class="st"><colgroup><col style="width:46%"><col style="width:19%"><col style="width:19%"><col style="width:16%"></colgroup><thead><tr><th class="l"></th><th>This period</th><th>Year before</th><th>Change</th></tr></thead><tbody>
-      ${L.filter(x=>x[k1]!=null).map(x=>`<tr><td class="l" style="white-space:normal${key(x.label)?";font-weight:600":""}">${esc(x.label)}</td><td>${v(x,k1)}</td><td class="mut">${v(x,k0)}</td><td>${ch(x)}</td></tr>`).join("")}</tbody></table></div>`; };
-  const drv=(d.drivers&&d.drivers.items||[]).filter(x=>x.text).slice(0,3).map(x=>`<div class="sub" style="margin-top:3px">• ${esc(x.text)}</div>`).join("");
-  const sU=stmtSec("Unconsolidated","3 · Profit and loss — company"), sG=stmtSec("Consolidated","0 · Profit and loss — group");
-  const s3=sU? sU.replace(/<\/table><\/div>$/,`</table>${drv}</div>`)
-    : (ps.pat!=null||U.pat!=null?`<div class="rs"><h2>3 · Latest results <small>${esc(ps.latest||U.period||"")} vs a year earlier · Rs</small></h2><table><thead><tr><th class="l"></th><th>This period</th><th>Year before</th><th>Change</th></tr></thead><tbody>
-      ${lr("Sales",ps.sales??U.rev,ps.salesLY??U.revLY)}${lr("Profit after tax",ps.pat??U.pat,ps.patLY??U.patLY)}
-      ${(ps.eps??U.eps)!=null?`<tr><td class="l">EPS (Rs)</td><td>${fmt(ps.eps??U.eps,2)}</td><td class="mut">${(ps.epsLY??U.epsLY)!=null?fmt(ps.epsLY??U.epsLY,2):"–"}</td><td>${(ps.epsLY??U.epsLY)?rpc((ps.eps??U.eps)/(ps.epsLY??U.epsLY)-1):"–"}</td></tr>`:""}
-      ${C&&C.pat!=null?lr("Sales (group)",C.rev,C.revLY)+lr("Profit after tax (group)",C.pat,C.patLY):""}</tbody></table>${drv}</div>`:"");
+  const B=coBrief(d.description);
+  const s1=`<div class="rs"><h2>1 · Business</h2>${B.act?`<p style="margin:0 0 4px;font-size:11.5px">${esc(B.act.replace(/\.$/,""))}.</p>`:""}<div class="sub">${[esc(d.sector||r.sector||""),pf.fyEnd?`year ends ${esc(pf.fyEnd)}`:"",(d.idx||r.idx||[]).filter(i=>i!=="ALLSHR"&&i!=="KSE100PR").map(i=>esc(IDX_LABEL[i]||i)).slice(0,3).join(", ")].filter(Boolean).join(" · ")}</div></div>`;
+  const sV=(inv.length||trd.length)?`<div class="rs"><h2>2 · Reading <small>signals combined · not a recommendation</small></h2><div class="g2">${vBox("Investor",inv)}${vBox("Trader",trd)}</div></div>`:"";
   const Q=d.quarterly||{}, qn=(Q.months||[]).length, qi=[...Array(Math.min(5,qn)).keys()].map(i=>qn-Math.min(5,qn)+i);
-  const s4=qn?`<div class="rs"><h2>4 · Quarterly trend <small>company only · PSX</small></h2><table><thead><tr><th class="l"></th>${qi.map(i=>`<th>${esc(Q.months[i].replace(/ 20(\d\d)$/," ’$1"))}</th>`).join("")}</tr></thead><tbody>
+  const qT=qn?`<table style="margin-top:5px"><thead><tr><th class="l">Quarter</th>${qi.map(i=>`<th>${esc(Q.months[i].replace(/ 20(\d\d)$/," ’$1"))}</th>`).join("")}</tr></thead><tbody>
       <tr><td class="l">Sales</td>${qi.map(i=>`<td>${Q.sales[i]!=null?money(Q.sales[i]).replace("Rs ",""):"–"}</td>`).join("")}</tr>
-      <tr><td class="l">Profit</td>${qi.map(i=>`<td class="${Q.pat[i]<0?"pd":""}">${Q.pat[i]!=null?money(Q.pat[i]).replace("Rs ",""):"–"}</td>`).join("")}</tr>
-      <tr><td class="l">EPS</td>${qi.map(i=>`<td>${Q.eps[i]!=null?fmt(Q.eps[i],2):"–"}</td>`).join("")}</tr></tbody></table></div>`:"";
-  const s5=`<div class="rs"><h2>5 · Fundamentals</h2>${tbl([["EPS, last 12 months",f.ttmEps!=null?"Rs "+fmt(f.ttmEps,2):null],["Profit, last 12 months",f.ttmPat!=null?money(f.ttmPat):null],["Sales, last 12 months",f.ttmSales!=null?money(f.ttmSales):null],["Net margin (12m)",f.netMarginTtm!=null?fmt(f.netMarginTtm*100,1)+"%":null],["Gross margin, last year",(a=>a&&a.value!=null?fmt(a.value,1)+"%":null)(Array.isArray(f.grossMargin)?f.grossMargin[f.grossMargin.length-1]:null)],["Earnings yield",P&&f.earningsYield!=null?fmt(f.earningsYield*100,1)+"%":null],["Sales growth a year",f.salesCagr!=null?rpc(f.salesCagr):null],["Profit growth a year",f.patCagr!=null?rpc(f.patCagr):null],["Payout ratio",dv.payout!=null?fmt(dv.payout*100,0)+"%":null],["Loss quarters",f.quartersSeen?`${f.lossQuarters||0} of ${f.quartersSeen}`:null]])}${f.cagrPeriod?`<div class="sub">Growth rates per year over ${esc(f.cagrPeriod)}.</div>`:""}</div>`;
-  const s6=P&&t.trend!==undefined?`<div class="rs"><h2>6 · Technical analysis</h2>${tbl([["Trend",t.trend?esc(t.trend):null],["RSI (14)",t.rsi14!=null?fmt(t.rsi14,0)+(t.rsi14>70?" (overbought)":t.rsi14<30?" (oversold)":""):null],["50-day average",t.sma50?fmt(t.sma50,2):null],["200-day average",t.sma200?fmt(t.sma200,2):null],["Support",t.support?"Rs "+fmt(t.support.value,2):null],["Resistance",t.resistance?"Rs "+fmt(t.resistance.value,2):null],["MACD",t.macd&&t.macd.hist!=null?(t.macd.hist>=0?'<span class="pu">bullish</span>':'<span class="pd">bearish</span>'):null],["Beta vs KSE-100",t.beta!=null?fmt(t.beta,2):null],["Volatility (yearly)",t.vol30!=null?fmt(t.vol30*100,0)+"%":null],["52-week high / low",t.high52?`${fmt(t.high52.value,2)} / ${fmt(t.low52.value,2)}`:null]])}${t.summary&&t.summary.length?`<div class="sub" style="margin-top:3px">${esc((Array.isArray(t.summary)?t.summary:[t.summary]).slice(0,2).join(" "))}</div>`:""}</div>`:"";
-  const ev=(dv.events||[]).slice(0,4);
-  const s7=dv.ttm||ev.length||dv.latest?`<div class="rs"><h2>7 · Dividends</h2>${tbl([["Latest",dv.latest?`${esc(dv.latest.word||"")} ${esc(dv.latest.kind||"")} · Rs ${fmt(dv.latest.dps,2)}`:null],["Last 12 months",dv.ttm?`Rs ${fmt(dv.ttm,2)} a share`:null],["Yield",dy?fmt(dy*100,1)+"%":null],["Payout ratio",dv.payout!=null?fmt(dv.payout*100,0)+"%":null]])}</div>`:"";
-  const rv=(d.review&&d.review.points||[]).filter(x=>x&&x.length>30&&/\d/.test(x)&&!/^(focused on|in a world|annual report|quarterly report)/i.test(x)).slice(0,3);   // points with figures, not cover-page slogans
-  const s8=rv.length?`<div class="rs"><h2>8 · From the directors' review</h2>${rv.map(x=>`<div class="sub" style="margin:2px 0;font-size:10.5px">• ${esc(x.length>240?x.slice(0,238).replace(/\s\S*$/,"")+"…":x)}</div>`).join("")}</div>`:"";
-  // full width: news about the company + world moves that name it + PSX announcements
+      <tr><td class="l">Profit</td>${qi.map(i=>`<td class="${Q.pat[i]<0?"pd":""}">${Q.pat[i]!=null?money(Q.pat[i]).replace("Rs ",""):"–"}</td>`).join("")}</tr></tbody></table>`:"";
+  const s3=ePts.length||qT?`<div class="rs"><h2>3 · Earnings: what changed <small>${E&&E.per?esc(E.per)+" vs a year earlier":""}${eBasis}</small></h2><ul class="an">${ePts.map(x=>`<li>${x}</li>`).join("")}${drv.map(x=>`<li>${x}</li>`).join("")}</ul>${qT}</div>`:"";
+  const vt=[];
+  if(P&&pe>0) vt.push(`P/E <b>${fmt(pe,1)}x</b>${spe?` vs sector ${fmt(spe,1)}x`:""}${f.earningsYield!=null?` — earnings yield ${fmt(f.earningsYield*100,1)}%`:""}.`);
+  if(dv.ttm) vt.push(`Paid Rs ${fmt(dv.ttm,2)} a share in the last 12 months${dy?` (yield ${fmt(dy*100,1)}%)`:""}${dv.payout!=null?`, ${fmt(dv.payout*100,0)}% of earnings${dv.payout>1?" — more than it earned, not sustainable without growth":dv.payout<0.3?" — room to pay more":""}`:""}.`);
+  if(dv.latest) vt.push(`Latest payout: ${esc(dv.latest.word||"")} ${esc(dv.latest.kind||"")} Rs ${fmt(dv.latest.dps,2)}.`);
+  if(f.salesCagr!=null||f.patCagr!=null) vt.push(`Over ${esc(f.cagrPeriod||"recent years")}: sales ${f.salesCagr!=null?P1(f.salesCagr):"–"} a year, profit ${f.patCagr!=null?P1(f.patCagr):"–"} a year.`);
+  if(f.netMarginTtm!=null) vt.push(`Keeps ${fmt(f.netMarginTtm*100,1)}% of sales as profit (last 12 months)${f.quartersSeen?`; ${f.lossQuarters||0} loss quarters of ${f.quartersSeen}`:""}.`);
+  const s4=vt.length?`<div class="rs"><h2>4 · Valuation and income</h2><ul class="an">${vt.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:"";
+  const ref=price!=null&&dch!=null?price/(1+dch):null;
+  const s5=P&&price!=null?`<div class="rs"><h2>5 · Price and levels</h2>${snapIdxChart(sym, ref, sym)}${tbl(lv)}</div>`:"";
+  // catalysts: world moves naming the company, news with a stated effect, material announcements, directors' outlook
   const M=MKT.data?.rows||[], sig=Object.keys(STRAT).map(s=>{ const m=M.find(x=>x.s===s); if(!m||m.chg==null||Math.abs(m.chg)<(STRAT_MIN[s]||0.01)) return null; const dd=m.chg>0?"up":"dn", p=STRAT[s][dd]; const g=p.fav.includes(sym), b=p.cau.includes(sym); return g||b?{s,m,p,g}:null; }).filter(Boolean);
-  const s9=P&&sig.length?`<div class="rs"><h2>World moves that affect ${esc(sym)}</h2><table class="sg"><colgroup><col style="width:17%"><col style="width:10%"><col style="width:9%"><col></colgroup><tbody>${sig.map(z=>`<tr><td class="l">${STRAT_NAME[z.s]||esc(z.m.n)}</td><td>${fmt(z.m.price,2)}</td><td>${rpc(z.m.chg)}</td><td class="l" style="white-space:normal"><b class="${z.g?"pu":"pd"}">${z.g?"▲ Helps":"▼ Hurts"} ${esc(sym)}:</b> ${esc(z.p.why)}</td></tr>`).join("")}</tbody></table></div>`:"";
-  const s10=`<div class="rs nl"><h2>News with a clear effect on ${esc(sym)} <small>last 36 hours</small></h2>${newsRowsHTML(cases.map(z=>z.o), ms, `No headline in the last 36 hours has a clear, direct effect on ${sym}.`)}</div>`;
-  const an=(d.announcements||[]).slice(0,5);
-  const s11=an.length?`<div class="rs"><h2>Latest PSX announcements</h2><table><tbody>${an.map(a=>`<tr><td class="l" style="width:16%">${esc(dateTxt(a.date))}</td><td class="l" style="white-space:normal"><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></td></tr>`).join("")}</tbody></table></div>`:"";
+  const an=(d.announcements||[]).filter(a=>/dividend|bonus|right|result|board meeting|book closure|acquisition|merger|expansion|material|price sensitive|financial results|agm|eogm/i.test(a.title)).slice(0,3);
+  const rv=(d.review&&d.review.points||[]).filter(x=>x&&x.length>30&&/(expect|outlook|going forward|future|plan|capacity|expansion|demand|ahead|coming)/i.test(x)&&!/^(focused on|in a world|annual report|quarterly report)/i.test(x)).slice(0,2);
+  const cat=[...sig.map(z=>`<li><b class="${z.g?"pu":"pd"}">${z.g?"▲":"▼"} ${STRAT_NAME[z.s]||esc(z.m.n)} ${rp(z.m.chg)}:</b> ${esc(z.p.why)}</li>`),
+    ...cases.slice(0,3).map(z=>`<li>${esc(z.o.x.t)} <span class="mut">(${esc(z.o.x.s)})</span> — ${esc(z.c.eff)}</li>`),
+    ...an.map(a=>`<li>${esc(dateTxt(a.date))}: <a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></li>`),
+    ...rv.map(x=>`<li>Management: ${esc(x.length>220?x.slice(0,218).replace(/\s\S*$/,"")+"…":x)}</li>`)];
+  const s6=`<div class="rs nl"><h2>6 · Catalysts to watch</h2>${cat.length?`<ul class="an">${cat.join("")}</ul>`:`<div class="sub">No news, world move or announcement in view with a clear effect on ${esc(sym)}.</div>`}</div>`;
   return `<article class="rep" id="snap"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div>
       <div class="tt2">${logoImg(sym)}<div class="tt"><h1>${esc(name)} report</h1>${repWhen()}</div></div></header>
     <div class="rb">${T.length?`<div class="kt"><h2>Key takeaways</h2><ul>${T.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}${kpis}
-      <div class="flow">${s1}${s2}${s3}${sG}${s4}${s5}${s6}${s7}${s8}</div>${s9}${s10}${s11}</div>
-    <footer class="rf"><b>Sources:</b> PSX (prices${P&&S.data.priceAsOf?` as of ${esc(S.data.priceAsOf.slice(11,16))}`:""}, results, company profile and announcements) · the company's own reports · Yahoo Finance (world prices, ~15 min delayed) · news outlets.
+      ${sV}<div class="flow">${s1}${s3}${s4}${s5}</div>${s6}</div>
+    <footer class="rf"><b>Sources:</b> PSX (prices${P&&S.data.priceAsOf?` as of ${esc(S.data.priceAsOf.slice(11,16))}`:""}, results, company profile and announcements) · the company's own reports · Yahoo Finance (world prices, ~15 min delayed) · news outlets. Readings combine the signals listed; they are not a recommendation.
       <b>Disclaimer:</b> prepared by Forward Edge for personal information only — not investment advice or a recommendation to buy or sell any security.</footer></article>`;
 }
 let LOGOS=null;   // which companies have a logo saved: {SYM:"png"|"svg"}
