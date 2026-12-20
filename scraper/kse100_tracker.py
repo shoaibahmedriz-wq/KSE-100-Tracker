@@ -2421,6 +2421,39 @@ def _logo_words_ok(im, name):
     return bool(words & own) or len(words) <= 2
 
 
+def logo_quality(im, strict=False):
+    """Is this picture a logo? Rejects photographs (their edges are busy; a logo sits on a plain ground), very wide
+    strips and blank images; puts white artwork on a navy backing so it shows. Returns the image to keep, or None."""
+    from PIL import Image
+    im = im.convert("RGBA")
+    w, h = im.size
+    if w < (40 if strict else 32) or h < 16 or w / h > (6.5 if strict else 13) or h / w > 2.2:   # websites often use wide wordmarks
+        return None
+    data = list(im.getdata())
+    opaque = sum(1 for p in data if p[3] > 200) / len(data)
+    vis = [p for p in data if p[3] > 40]
+    if len(vis) < 0.03 * len(data):
+        return None
+    lum = [0.299 * r + 0.587 * g + 0.114 * b for r, g, b, a in vis]
+    mean = sum(lum) / len(lum)
+    if opaque > 0.6 and max(lum) - min(lum) < 8:     # a filled box of one colour: not a logo
+        return None
+    if opaque > 0.6 and strict:                      # a crop from a report cover: logos have a plain border, photos a busy one
+        rgb = im.convert("RGB"); px = rgb.load()
+        pts = [px[x, 0] for x in range(w)] + [px[x, h - 1] for x in range(w)] + [px[0, y] for y in range(h)] + [px[w - 1, y] for y in range(h)]
+        bl = sorted(0.299 * r + 0.587 * g + 0.114 * b for r, g, b in pts)
+        med = bl[len(bl) // 2]
+        if sum(1 for v in bl if abs(v - med) < 18) / len(bl) < 0.7:
+            return None
+        if mean < 50:                                # nearly all dark
+            return None
+    elif opaque <= 0.6 and mean > 215:               # white artwork on a transparent ground: back it with navy
+        bg = Image.new("RGBA", im.size, (20, 33, 61, 255))
+        bg.alpha_composite(im)
+        im = bg
+    return im
+
+
 def logo_from_pdf(data, pages=2, name=""):
     """The company's logo from the cover of its own report: an embedded picture near the top of the first pages,
     logo-shaped (wider than tall, not a full-page photo). Returns PNG bytes (at most 320x160) or None."""
@@ -2455,14 +2488,16 @@ def logo_from_pdf(data, pages=2, name=""):
                 if max(px) - min(px) < 40:                   # flat colour block, not a logo
                     continue
                 score = (pi * 2) + top + abs(w / pw - 0.22)  # first page, near the top, moderate size
-                if (best is None or score < best[0]) and _logo_words_ok(im, name):
+                if (best is None or score < best[0]) and logo_quality(im, strict=True) is not None and _logo_words_ok(im, name):
                     best = (score, im)
             page.close()
     finally:
         doc.close()
     if not best:
         return None
-    im = best[1].convert("RGBA")
+    im = logo_quality(best[1], strict=True)
+    if im is None:
+        return None
     im.thumbnail((320, 160))
     buf = io.BytesIO()
     im.save(buf, "PNG")
@@ -2507,7 +2542,7 @@ def fetch_logo(sess, site):
     for img in soup.find_all("img")[:60]:
         src = img.get("src") or img.get("data-src") or ""
         tag = " ".join([src, img.get("alt") or "", " ".join(img.get("class") or []), img.get("id") or ""])
-        if src and re.search(r"logo", tag, re.I) and not re.search(r"partner|client|footer|award|cert|sponsor|payment", tag, re.I):
+        if src and re.search(r"logo", tag, re.I) and not re.search(r"partner|client|footer|award|cert|sponsor|payment|secp|psx|complain|jamapunji|sdms|banner|slider", tag, re.I):
             cands.append(src)
     icons = []
     for l in soup.find_all("link"):
@@ -2536,7 +2571,9 @@ def fetch_logo(sess, site):
             im.load()
             if im.width < 32 or im.height < 16:
                 continue
-            im = im.convert("RGBA")
+            im = logo_quality(im)
+            if im is None:
+                continue
             im.thumbnail((320, 160))
             buf = io.BytesIO()
             im.save(buf, "PNG")

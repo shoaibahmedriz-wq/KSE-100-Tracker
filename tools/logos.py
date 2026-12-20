@@ -13,6 +13,21 @@ index, sources = rd("index.json"), rd("sources.json")
 C = state.get("companies") or {}
 names = {u["symbol"]: u.get("name") for u in state.get("universe") or []}
 end = time.time() + float(os.environ.get("MINUTES", "50")) * 60
+# re-check logos already saved: drop any that fail the quality check, fix light ones
+from PIL import Image
+BANNED = set(json.loads(os.environ.get("LOGO_REDO", "[]")))   # logos checked by eye and found wrong: fetched again
+for sym, ext in list(index.items()):
+    if ext != "png":
+        continue
+    try:
+        im = None if sym in BANNED else k.logo_quality(Image.open(D / f"{sym}.png"), strict=sources.get(sym) == "report")
+    except Exception:
+        im = None
+    if im is None:
+        (D / f"{sym}.png").unlink(missing_ok=True); index.pop(sym, None); sources.pop(sym, None)
+    else:
+        im.save(D / f"{sym}.png", "PNG")
+print(f"{len(index)} saved logos pass the quality check")
 todo = [s for s in C if s not in index]
 print(f"{len(todo)} companies without a logo")
 
