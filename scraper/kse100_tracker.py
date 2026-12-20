@@ -1710,7 +1710,7 @@ def save_intraday(data):
         INTRADAY_FILE.write_text(json.dumps(data), encoding="utf-8")
 
 
-def record_snapshot(cons):
+def record_snapshot(cons, indices=None):
     """Add the current price and volume of every constituent (and the index level) to today's intraday series.
     Only during trading hours (9:15-16:45 Pakistan time, Monday-Friday)."""
     now = _pkt_now()
@@ -1731,6 +1731,11 @@ def record_snapshot(cons):
         px, vol = day["px"].setdefault(c["symbol"], [None] * n), day["vol"].setdefault(c["symbol"], [None] * n)
         px.append(c["price"])
         vol.append(c.get("volume"))
+    for x in indices or []:                            # every PSX index's level (read every two minutes in the live loop)
+        if x.get("name") and x.get("level") is not None:
+            day.setdefault("ix", {}).setdefault(x["name"], [None] * n).append(x["level"])
+    for arr in (day.get("ix") or {}).values():
+        arr.extend([None] * (len(day["t"]) - len(arr)))
     for sym in day["px"]:                              # keep every series the same length
         for arr in (day["px"][sym], day["vol"][sym]):
             arr.extend([None] * (len(day["t"]) - len(arr)))
@@ -1823,7 +1828,7 @@ def live_loop(max_minutes=340, every=30):
                 pass
         idx_list = last_idx
         lv = next((c.get("_index") for c in cons if c.get("_index")), None) or {}
-        data = record_snapshot(cons + allrows) or load_intraday()
+        data = record_snapshot(cons + allrows, idx_list) or load_intraday()
         today = (data or {}).get(now.date().isoformat())
         if today:                                      # the live file carries the minute-by-minute series of KSE-100 shares only (size)
             today = {**today, "px": {k: v for k, v in today["px"].items() if k in kse_syms},

@@ -1023,12 +1023,12 @@ function seasonMood(se){
 }
 function dayMood(){
   const rows=(S.data.companies||[]).filter(r=>r.dayChg!=null); if(!rows.length) return "";
-  const lv=(S.data.index||{}).live||{}, up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length;
+  const SX=selIx(), lv=SX?SX.lv:((S.data.index||{}).live||{}), up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length;
   const ich=lv.level&&lv.change!=null?lv.change/(lv.level-lv.change):null, br=up+dn?up/(up+dn):0.5;
   const t=Math.max(-1,Math.min(1,(br-0.5)*2*0.5+(ich==null?0:Math.max(-1,Math.min(1,ich/0.015))*0.5)));
   const LS=lastSession(), sfx=LS.live?" today":` · ${LS.lbl}`;
   const [face,title]= t>=0.45?["🟢","Strong buying"+sfx]:t>=0.15?["📈",(LS.live?"Market leaning positive":"Closed leaning positive")+(LS.live?"":sfx)]:t>-0.15?["⚖️",(LS.live?"Market mixed":"Closed mixed")+sfx]:t>-0.45?["📉",(LS.live?"Market leaning negative":"Closed leaning negative")+(LS.live?"":sfx)]:["🔴","Heavy selling"+sfx];
-  return moodBanner(t, face, title, `${ich!=null?`KSE-100 ${ich>=0?"up":"down"} ${fmt(Math.abs(ich)*100,2)}% · `:""}${up} stocks up, ${dn} down`, "Selling", "Buying");
+  return moodBanner(t, face, title, `${ich!=null?`${esc(SX?SX.label:"KSE-100")} ${ich>=0?"up":"down"} ${fmt(Math.abs(ich)*100,2)}% · `:""}${up} stocks up, ${dn} down`, "Selling", "Buying");
 }
 /* ---------------- ticker tape, heatmaps, count-up ---------------- */
 let TAPE_SIG="";
@@ -3261,7 +3261,7 @@ function liveRefresh(){
   if(h.startsWith("#/market")){
     patchBlocks(todayMarket(), ["lmMood","lmHead","lmBreadth","lmHeat","lmLists"]);
     const I=intraday(), lv=(S.data.index||{}).live;
-    if($("#idxIntra")&&I&&I.idx&&I.idx.some(v=>v!=null)) intradayChart($("#idxIntra"), I.t, I.idx, null, lv&&lv.level!=null&&lv.change!=null?lv.level-lv.change:null, "KSE-100 index", null);
+    drawIdxIntra();
   } else if(/^#\/c\/[^/]+\/tech/.test(h) && S.curChart){
     const d=S.curChart.d, row=(S.data.companies||[]).find(r=>r.sym===d.sym)||{}, live=liveBar(d.sym,row);
     if($("#todayHdr")&&live) setLive($("#todayHdr"), todayText(live), 0);
@@ -3372,12 +3372,27 @@ function priceMarks(B, type, X, Y, w, upCol, dnCol){
   return s;
 }
 // all intraday sessions held (last 3), with today's live feed on top
+function memberSet(U){ const all=(S.data&&S.data.all)||[]; if(!all.some(r=>r.idx&&r.idx.length)) return null;
+  return new Set(all.filter(r=>U==="ALLSHR"||(r.idx||[]).includes(U)||(U==="KSE100"&&r.kse)).map(r=>r.sym)); }
+// the index the page follows: null for the KSE-100, otherwise its name, label and latest level
+function selIx(){ const U=uniGet(); if(U==="KSE100") return null; const x=(((S.data||{}).index||{}).indices||[]).find(i=>i.name===U)||{};
+  return {name:U, label:IDX_LABEL[U]||x.label||U, lv:{level:x.level, change:x.change, high:x.high, low:x.low}}; }
+function drawIdxIntra(){
+  const el=$("#idxIntra"); if(!el) return; const SX=selIx();
+  if(!SX){ const I=intraday(), lv=(S.data.index||{}).live;
+    if(I&&I.idx&&I.idx.some(v=>v!=null)) intradayChart(el, I.t, I.idx, null, lv&&lv.level!=null&&lv.change!=null?lv.level-lv.change:null, "KSE-100 index", null);
+    else el.innerHTML='<div class="muted small">No index updates yet today. During market hours this fills in every 30 seconds.</div>'; return; }
+  const L=SX.lv;
+  if(intraSessions("@"+SX.name).length) intradayChart(el, null, null, null, L.level!=null&&L.change!=null?L.level-L.change:null, SX.label+" index", "@"+SX.name);
+  else el.innerHTML=`<div class="muted small" style="padding:10px 0">The ${esc(SX.label)} minute-by-minute chart builds up from the next trading session (its level is now recorded through the day). Level, change and breadth above are for ${esc(SX.label)}.</div>`;
+}
 function intraSessions(sym){
   const V=(S.vault&&S.vault["intraday.json"])||{}, days=Object.keys(V).sort().map(k=>({date:k,...V[k]}));
   const L=S.liveIntra; if(L&&L.date){ const i=days.findIndex(x=>x.date===L.date); if(i>=0) days[i]={...L}; else days.push({...L}); }
-  const idxVol = x => { const V=x.vol||{}, ks=Object.keys(V); if(!ks.length) return null;
+  const ixn = sym&&sym[0]==="@" ? sym.slice(1) : null, mem = memberSet(ixn||"KSE100");
+  const idxVol = x => { const V=x.vol||{}, ks=Object.keys(V).filter(k=>!mem||mem.has(k)); if(!ks.length) return null;
     const last={}; return (x.t||[]).map((_,j)=>{ let tot=0; for(const k of ks){ const v=V[k][j]; if(v!=null) last[k]=v; tot+=last[k]||0; } return tot; }); };
-  return days.map(x=>({date:x.date, t:x.t||[], px: sym? (x.px||{})[sym]||[] : x.idx||[], vol: sym? (x.vol||{})[sym]||null : idxVol(x)}))
+  return days.map(x=>({date:x.date, t:x.t||[], px: ixn ? ((x.ix||{})[ixn]||[]) : sym? (x.px||{})[sym]||[] : x.idx||[], vol: sym&&!ixn? (x.vol||{})[sym]||null : idxVol(x)}))
              .filter(x=>x.px.some(v=>v!=null));
 }
 // group minute snapshots into OHLC bars of tf minutes; volume = shares traded inside the bar
@@ -3432,7 +3447,7 @@ function intradayChart(el, _t, _px, _vol, ref, label, sym){
     <circle cx="${X(n-1)}" cy="${Y(last.c)}" r="3.5" fill="${col}"/>
     <line id="lcx" y1="${T}" y2="${T+PH+gap+VH}" stroke="var(--ink-2)" stroke-dasharray="3,3" opacity="0"/><line id="lcy" x1="${L}" x2="${W-R}" stroke="var(--ink-2)" stroke-dasharray="3,3" opacity="0"/>
     <rect x="${L}" y="${T}" width="${W-L-R}" height="${PH+gap+VH}" fill="transparent" id="lhit"/></svg><div class="ctip" id="ltip"></div></div>
-    <div class="small muted">${esc(label||"")} · ${(+CP.ltf||5)<60?`${CP.ltf}-minute`:"1-hour"} ${CP.ltype==="line"||CP.ltype==="area"?"closes":"bars"} built from PSX price updates (about every minute) · last update ${esc((()=>{ const d=sess[sess.length-1]; for(let j=d.t.length-1;j>=0;j--) if(d.px[j]!=null) return d.t[j]; return ""; })())}${hasVol?` · bars below: shares traded${sym?"":" in KSE-100 stocks"}`:""}</div>`;
+    <div class="small muted">${esc(label||"")} · ${(+CP.ltf||5)<60?`${CP.ltf}-minute`:"1-hour"} ${CP.ltype==="line"||CP.ltype==="area"?"closes":"bars"} built from PSX price updates (about every minute) · last update ${esc((()=>{ const d=sess[sess.length-1]; for(let j=d.t.length-1;j>=0;j--) if(d.px[j]!=null) return d.t[j]; return ""; })())}${hasVol?` · bars below: shares traded${sym&&sym[0]!=="@"?"":` in ${sym?esc(label.replace(/ index$/,"")):"KSE-100"} stocks`}`:""}</div>`;
   wireChips(el,(g,v)=>{CP[g]=g==="ltf"?+v:v; cpSave(); redraw();});
   const svg=el.querySelector("svg"), tip=el.querySelector("#ltip"), cx=el.querySelector("#lcx"), cy=el.querySelector("#lcy");
   el.querySelector("#lhit").onmousemove=e=>{ const r=svg.getBoundingClientRect(), x=(e.clientX-r.left)*W/r.width, y=(e.clientY-r.top)*H/r.height, slot=(x-L)/bw-.5; let i=0, best=1e9; pos.forEach((p,j)=>{ const d=Math.abs(p-slot); if(d<best){best=d;i=j;} });
@@ -3894,8 +3909,9 @@ function readMove(r){
 function todayMarket(){
   const rows=(S.data.companies||[]).filter(r=>r.price!=null&&r.dayChg!=null);
   if(!rows.length) return "";
-  const lv={...((S.data.index||{}).live||{})}, val=r=>(r.volume||0)*(r.price||0);
-  if(lv.high==null){ const I=intraday(), v=I&&(I.idx||[]).filter(x=>x!=null); if(v&&v.length){ lv.high=Math.max(...v); lv.low=Math.min(...v); } }   // day range from the session's own updates
+  const SX=selIx(), IXN=SX?SX.label:"KSE-100";
+  const lv=SX?{...SX.lv}:{...((S.data.index||{}).live||{})}, val=r=>(r.volume||0)*(r.price||0);
+  if(lv.high==null){ const I=intraday(), v=I&&(SX?((I.ix||{})[SX.name]||[]):(I.idx||[])).filter(x=>x!=null); if(v&&v.length){ lv.high=Math.max(...v); lv.low=Math.min(...v); } }   // day range from the session's own updates
   const liquid=rows.filter(r=>val(r)>=1e7);                                 // at least Rs 10m traded
   const up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length, flat=rows.length-up-dn;
   const turnover=rows.reduce((t,r)=>t+val(r),0), sharesVol=rows.reduce((t,r)=>t+(r.volume||0),0);
@@ -3916,20 +3932,20 @@ function todayMarket(){
   const card=(title,sub,body,full)=>`<div class="card"${full?' style="grid-column:1/-1"':""}><div class="hd">${title} <small>${sub}</small></div><div class="bd">${body}</div></div>`;
   const pct=lv.level&&lv.change!=null?lv.change/(lv.level-lv.change):null;
   const LS=lastSession(), st=psxState();
-  return `<div class="card" style="margin-bottom:14px"><div class="hd">${LS.live?"KSE-100 today":"KSE-100 · last session"} <small>${LS.live?"PSX prices read every 30 seconds · updates by itself":`figures from ${LS.lbl}`}</small></div><div class="bd">
+  return `<div class="card" style="margin-bottom:14px"><div class="hd">${LS.live?`${esc(IXN)} today`:`${esc(IXN)} · last session`} <small>${LS.live?"PSX prices read every 30 seconds · updates by itself":`figures from ${LS.lbl}`}</small></div><div class="bd">
       ${LS.live?"":`<div class="mclosed">🔒 <b>Market closed</b> · ${esc(st.note)}. Figures below are from <b>${LS.lbl}</b>'s session.</div>`}
       <div id="lmMood">${dayMood()}</div>
       <div id="lmHead" style="display:flex;flex-wrap:wrap;gap:10px 26px;align-items:baseline;margin-bottom:10px">
         ${lv.level?`<span class="idx-level">${fmt(lv.level,2)}</span><span style="font-size:18px;color:var(--${lv.change>=0?"up":"down"})"><b>${lv.change>=0?"+":""}${fmt(lv.change,2)}</b> pts ${chg(pct)}</span>`:""}
         ${lv.high?`<span class="muted">Day range <b>${fmt(lv.low,0)} – ${fmt(lv.high,0)}</b></span>`:""}
         <span class="muted">Volume <b>${fmtVol(sharesVol)}</b> shares</span>
-        <span class="muted">Value traded <b>${money(turnover/1e6)}</b> <span class="small">(KSE-100 stocks)</span></span></div>
+        <span class="muted">Value traded <b>${money(turnover/1e6)}</b> <span class="small">(${esc(IXN)} stocks)</span></span></div>
       <div id="lmBreadth" style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="bar" style="flex:1;max-width:420px"><i style="width:${up/rows.length*100}%;background:var(--up)"></i><i style="width:${flat/rows.length*100}%;background:var(--line)"></i><i style="width:${dn/rows.length*100}%;background:var(--down)"></i></div>
         <span class="small"><b style="color:var(--up)">${up} up</b> · ${flat} unchanged · <b style="color:var(--down)">${dn} down</b></span></div>
       <div id="idxIntra"></div></div></div>
     ${marketHeat()}
     <div class="cols2" id="lmLists" style="margin-bottom:14px">
-      ${card("Moving the index",`points each stock added or took away ${LS.word}`,`<div class="ptg"><div><div class="pth u">▲ Added points</div><ul class="list">${pushUp.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul></div><div><div class="pth d">▼ Took points away</div><ul class="list">${pushDn.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul></div></div>`)}
+      ${card(SX?"Moving the KSE-100":"Moving the index",`${SX?"KSE-100 ":""}points each stock added or took away ${LS.word}`,`<div class="ptg"><div><div class="pth u">▲ Added points</div><ul class="list">${pushUp.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul></div><div><div class="pth d">▼ Took points away</div><ul class="list">${pushDn.map(ptsLi).join("")||'<li class="muted">–</li>'}</ul></div></div>`)}
       ${card("Unusual volume","trading at 2× or more its normal pace, at least Rs 20m traded",`<ul class="list rich">${spikes.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||`<li class="muted">${sessionFrac()<0.15?"Shown after the first hour of trading":"Nothing unusual so far today"}</li>`}</ul>`)}
       ${card("Biggest gainers","stocks with at least Rs 10m traded",`<ul class="list rich">${gain.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||'<li class="muted">None</li>'}</ul>`)}
       ${card("Biggest losers","stocks with at least Rs 10m traded",`<ul class="list rich">${lose.map(r=>li(r,x=>`${valTxt(x)}${rng(x)} ${readMove(x)}`)).join("")||'<li class="muted">None</li>'}</ul>`)}
@@ -3945,7 +3961,7 @@ function todayMarket(){
 
 function market(){
   const ix=S.data.index||{}, t=ix.tech, br=ix.breadth||{};
-  $("#app").innerHTML = `<h1>KSE-100 market</h1>${todayMarket()}<p class="lead">${t?`Closing data to ${dateTxt(t.asOf)}. ${t.history?.since?`Index history: PSX's official daily closes since ${dateTxt(t.history.since)}.`:""}`:"The index history builds up daily from the day the private copy was set up; the chart appears after 30 trading sessions."}</p>
+  $("#app").innerHTML = `<h1>${selIx()?`${esc(selIx().label)} market`:"KSE-100 market"}</h1>${todayMarket()}<p class="lead">${t?`Closing data to ${dateTxt(t.asOf)}. ${t.history?.since?`Index history: PSX's official daily closes since ${dateTxt(t.history.since)}.`:""}`:"The index history builds up daily from the day the private copy was set up; the chart appears after 30 trading sessions."}</p>
     ${t?`<div class="card" style="margin-bottom:14px"><div class="bd"><div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline"><b style="font-size:16px">Daily chart and trend</b><span class="badge ${t.trend==="Uptrend"?"ok":t.trend==="Downtrend"?"warn":""}">${esc(t.trend||"")}</span></div>${retChips(t)}
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="legend" style="margin:0"><span style="--c:var(--series)">Index</span><span style="--c:var(--unc)">50-day average</span><span style="--c:var(--con)">200-day average</span><span style="--c:var(--ink-2)">Volume (KSE-100 stocks)</span></div><span class="rng" id="idxRng" style="margin-left:auto"></span></div><div class="chart" id="idxChart"></div>
       <div class="sec">What the chart shows</div><ul class="points">${(t.summary||[]).slice(1,6).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>${historyCard(t.history,"index")}`:""}
@@ -3959,8 +3975,7 @@ function market(){
   if(t) loadChart("KSE100", $("#idxChart"), "Index");
   document.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
   const I=intraday(), lv=(S.data.index||{}).live;
-  if($("#idxIntra")) { if(I&&I.idx&&I.idx.some(v=>v!=null)) intradayChart($("#idxIntra"), I.t, I.idx, null, lv&&lv.level!=null&&lv.change!=null?lv.level-lv.change:null, "KSE-100 index", null);
-    else $("#idxIntra").innerHTML='<div class="muted small">No index updates yet today. During market hours this fills in every 30 seconds.</div>'; }
+  drawIdxIntra();
   document.querySelectorAll("#app [data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
 }
 
