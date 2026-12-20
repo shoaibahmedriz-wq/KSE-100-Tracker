@@ -656,6 +656,17 @@ def fix_split_numbers(text, ref=None):
     return "\n".join(out)
 
 
+def _two_up(pg):
+    """True when a page carries two statements side by side: statement headings start in both halves."""
+    try:
+        hits = pg.search(r"statement\s+of\s+(profit|financial\s+position|comprehensive|other\s+comprehensive|changes\s+in\s+equity|cash\s+flows?)|profit\s+(and|or)\s+loss\s+account",
+                         regex=True, case=False)
+    except Exception:
+        return pg.width > pg.height * 1.15
+    mid = pg.width / 2
+    return any(h["x0"] < mid * 0.9 for h in hits) and any(h["x0"] > mid * 0.98 for h in hits)
+
+
 def refine_statement_pages(data: bytes, pages, limit=12):
     """Re-read pages holding a profit-or-loss statement with pdfplumber, which keeps the gaps
     between number columns that pdfium can run together. Figures broken by stray spaces are rejoined,
@@ -674,7 +685,7 @@ def refine_statement_pages(data: bytes, pages, limit=12):
                         t2 = pg.extract_text(x_tolerance=3, y_tolerance=3) or ""
                         if len(SPLIT_SIGN_RE.findall(t2)) < len(SPLIT_SIGN_RE.findall(t)) and len(NUM_RE.findall(t2)) * 1.3 >= len(NUM_RE.findall(t)) * 0.8:
                             t = t2
-                    if pg.width > pg.height * 1.15 and len(ANY_STMT_RE.findall(t)) >= 2:
+                    if len(ANY_STMT_RE.findall(t)) >= 2 and _two_up(pg):
                         halves = [pg.crop((0, 0, pg.width / 2, pg.height)), pg.crop((pg.width / 2, 0, pg.width, pg.height))]
                         t = "\n".join((h.extract_text(x_tolerance=1.5, y_tolerance=3) or "") for h in halves)
                     t = fix_split_numbers(t, pages[i])
@@ -1218,7 +1229,7 @@ def current_dividend(text):
     return None
 
 
-STM_VERSION = 5    # 5: latest period date wins, "revenue reserve" is not revenue; 4: figures split by stray spaces rejoined, side-by-side pages, OCR of scanned statement pages; 3: 3: group headings from section title lines (2: line above), column order checked against size
+STM_VERSION = 6    # 6: two statements side by side detected on any page; 5: 5: latest period date wins, "revenue reserve" is not revenue; 4: figures split by stray spaces rejoined, side-by-side pages, OCR of scanned statement pages; 3: 3: group headings from section title lines (2: line above), column order checked against size
 
 
 def parse_report_pdf(data: bytes):
