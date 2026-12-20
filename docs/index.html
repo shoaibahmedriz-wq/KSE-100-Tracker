@@ -802,6 +802,30 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @media print{ @page{size:A4;margin:8mm} body>*:not(#snapBg){display:none!important} #snapBg{position:static;background:none;padding:0;overflow:visible} #snapBar{display:none} .rep{box-shadow:none;max-width:none;border-radius:0} .rep .rh,.rep .kt,.rep tbody tr:nth-child(even) td,.rep .pill,.rep .tag,.rep .bars i,.rep .breadth i{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
 
+
+/* ---- top bar, simplified: row 1 = brand, pages, tools · row 2 = which shares, price time, ticker ---- */
+header .top{height:58px;gap:14px!important}
+header nav{margin-left:8px} header nav a{padding:7px 11px!important;font-size:14.5px!important}
+header .tools{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
+header #thBtn{display:none!important}
+header .tools .tsep{width:1px;height:22px;background:var(--line);margin:0 4px}
+header .qs{min-width:0!important;padding:7px 11px;height:36px;box-sizing:border-box} header .qs span{display:inline!important} header .qs kbd{display:inline!important}
+header .newsbtn.ib{width:36px;height:36px;padding:0!important;justify-content:center;font-size:16px;border-radius:9px}
+header .newsbtn.ib.snapbtn{font-size:15px}
+header .modesw{height:36px;box-sizing:border-box;align-items:center}
+header .subbar{border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface-2) 55%,transparent)}
+header .sb{display:flex;align-items:center;gap:12px;height:34px}
+header #uniSlot{flex:none} header .unisel{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2)} header .unisel select{margin:0;padding:3px 8px;font-size:12.5px;height:26px;max-width:200px}
+header .sb .meta{margin:0!important;flex:none;font-size:12px!important;gap:8px!important}
+header .sb .tape{flex:1;min-width:0;border-top:0;height:34px} header .sb .tape .track{height:34px}
+header .lockbtn{padding:3px 9px;font-size:12px}
+.moremenu{position:fixed;z-index:60;width:240px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.18);padding:6px;display:flex;flex-direction:column}
+.moremenu button,.moremenu a{display:block;text-align:left;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);padding:9px 12px;border-radius:8px;cursor:pointer;text-decoration:none}
+.moremenu button:hover,.moremenu a:hover{background:var(--surface-2)} .moremenu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+@media (max-width:1400px){ header .qs span,header .qs kbd{display:none!important} header nav a{padding:7px 8px!important;font-size:14px!important} }
+@media (max-width:1180px){ header .top{gap:8px!important} header nav a{padding:6px 6px!important;font-size:13.5px!important} header .modesw button{padding:6px 8px} }
+@media (max-width:1100px){ header .top{height:auto;flex-wrap:wrap;padding:8px 16px;row-gap:6px} header nav{order:3;width:100%;margin:0;overflow-x:auto;scrollbar-width:none} header .tools{margin-left:auto} }
+@media (max-width:640px){ header .tools .tsep{display:none} header .modesw{order:9} header .sb{gap:8px} header .unisel span{display:none} header .sb .meta .livebadge{display:none} }
 /* ---- polish: figures line up, closed side panels leave no shadow, tables fit ---- */
 table,.kpi,.kpis,.dkp,.cbp,.cbc,.pr2,.lv,.tape,.an-t{font-variant-numeric:tabular-nums}
 body:not(.news-open) #newsPane,body:not(.mkt-open) #mktPane{box-shadow:none;visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
@@ -814,14 +838,17 @@ h1{letter-spacing:-.015em}
 <header><div class="wrap top">
   <a class="brand" href="#/" title="Forward Edge · KSE-100 strategic intelligence"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><defs><linearGradient id="feg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#862878"/><stop offset=".55" stop-color="#b02868"/><stop offset="1" stop-color="#da2862"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#feg)"/><path d="M6 22 L13 15 L17 19 L25 10" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 10 H25 V15.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bw"><b>Forward</b><span>Edge</span><small>KSE-100 strategic intelligence</small></span></a>
   <nav id="nav"></nav>
-  <button class="qs" id="qsBtn" title="Find any company and see its financials (Ctrl+K or /)">🔍 <span>Find a company…</span><kbd>Ctrl K</kbd></button>
-  <button class="newsbtn thbtn" id="thBtn" title="Themes - pick a look, or let it follow the market mood">🎨</button>
-  <button class="newsbtn snapbtn" id="snapBtn" title="Market snapshot: index, movers, sectors, news and world markets right now (press S)">⚡ <span>Snapshot</span></button>
-  <button class="newsbtn" id="mktBtn" title="Commodities, Asian and world indices, currencies">🌐 <span>Markets</span></button>
-  <button class="newsbtn" id="newsBtn" title="Market news from Pakistan and around the world">📰 <span>News</span></button>
-  <div class="modesw" id="modeSw" title="Choose what the portal puts first"></div>
-  <div class="meta" id="meta"></div>
-</div><div class="tape" id="tape" hidden></div></header>
+  <div class="tools">
+    <button class="qs" id="qsBtn" title="Find any company (Ctrl+K or /)">🔍 <span>Search</span><kbd>Ctrl K</kbd></button>
+    <div class="modesw" id="modeSw" title="Choose what the portal puts first"></div>
+    <span class="tsep"></span>
+    <button class="newsbtn ib snapbtn" id="snapBtn" title="Snapshot report: the market right now on one page (press S)">⚡</button>
+    <button class="newsbtn ib" id="mktBtn" title="World markets: commodities, Asian and world indices, currencies">🌐</button>
+    <button class="newsbtn ib" id="newsBtn" title="Market news from Pakistan and around the world">📰</button>
+    <button class="newsbtn ib" id="moreBtn" title="More: theme, guide, prices" aria-haspopup="menu">⋯</button>
+    <button class="newsbtn thbtn" id="thBtn" hidden></button>
+  </div>
+</div><div class="subbar"><div class="wrap sb"><div id="uniSlot"></div><div class="meta" id="meta"></div><div class="tape" id="tape" hidden></div></div></div></header>
 <aside id="newsPane" aria-label="Market news"></aside>
 <aside id="mktPane" aria-label="World markets"></aside>
 <main class="wrap" id="app"><div class="empty">Loading…</div></main>
@@ -1035,12 +1062,13 @@ document.addEventListener("keydown", e=>{
 // empty figure tiles ("–") are dropped so grids stay full and even
 function tidyPage(){ setTimeout(()=>document.querySelectorAll("#app .kpis .kpi").forEach(k=>{ const b=k.querySelector(":scope>b"), v=k.querySelector(":scope>b+span"); if(b&&v&&/^[–-]?$/.test(v.textContent.trim())) k.remove(); }),0); }
 function navBar(active){
-  const items=[["#/","Overview"],["#/companies","Companies"],["#/sectors","Sectors"],["#/market","Market"],["#/indices","Indices"],["#/announcements","Announcements"],["#/help","Guide"]];
+  const items=[["#/","Overview"],["#/companies","Companies"],["#/sectors","Sectors"],["#/market","Market"],["#/indices","Indices"],["#/announcements","Announcements"]];
   const all=(S.data&&S.data.all)||[], cnt=u=>u==="ALLSHR"?all.length:all.filter(r=>(r.idx||[]).includes(u)||(u==="KSE100"&&r.kse)).length;
   const tagged=all.some(r=>r.idx&&r.idx.length);
   setTimeout(annBadge,0);
   $("#nav").innerHTML = items.map(([h,t])=>`<a href="${h}" class="${active===h?"on":""}">${t}</a>`).join("")
-    + (tagged?`<label class="unisel" title="Which shares every page shows"><select id="uniSel">${UNIS.map(([u,n])=>`<option value="${u}" ${u===uniGet()?"selected":""}>${n} (${cnt(u)})</option>`).join("")}${(((S.data.index||{}).indices)||[]).filter(x=>!UNIS.some(([u])=>u===x.name)&&x.members).map(x=>`<option value="${esc(x.name)}" ${x.name===uniGet()?"selected":""}>${esc(x.label||x.name)} (${x.members})</option>`).join("")}</select></label>`:"");
+    ;
+  const slot=$("#uniSlot"); if(slot) slot.innerHTML = (tagged?`<label class="unisel" title="Which shares every page shows"><span>Showing</span><select id="uniSel">${UNIS.map(([u,n])=>`<option value="${u}" ${u===uniGet()?"selected":""}>${n} (${cnt(u)})</option>`).join("")}${(((S.data.index||{}).indices)||[]).filter(x=>!UNIS.some(([u])=>u===x.name)&&x.members).map(x=>`<option value="${esc(x.name)}" ${x.name===uniGet()?"selected":""}>${esc(x.label||x.name)} (${x.members})</option>`).join("")}</select></label>`:"");
   const sel=$("#uniSel"); if(sel) sel.onchange=()=>setUni(sel.value);
 }
 function route(){
@@ -1498,7 +1526,7 @@ function drawNews(){
 function newsBadge(){
   const b=$("#newsBtn"); if(!b||!NEWS.data) return; const open=document.body.classList.contains("news-open");
   const n=open?0:NEWS.data.items.filter(x=>new Date(x.at)>NEWS.seen&&x.pk).length;
-  b.classList.toggle("on",open); b.innerHTML=`📰 <span>News</span>${n?`<i class="nb">${n>99?"99+":n}</i>`:""}`;
+  b.classList.toggle("on",open); b.innerHTML=`📰${n?`<i class="nb">${n>99?"99+":n}</i>`:""}`;
 }
 function setNews(open){
   document.body.classList.toggle("news-open",open);
@@ -1619,7 +1647,7 @@ function themePicker(){
     <div class="moodnow">Market mood now: <b>${moodWord(ms.t)}</b> (from ${ms.src}) → mood theme <b>${THEMES.find(x=>x[0]===moodTheme(ms.t))[1]}</b><br>
     <span class="small">Mood themes: Bull run (strong) · Ocean calm (positive) · Desert sand (mixed) · Midnight (negative) · Bear market (weak)</span></div>`;
   document.body.appendChild(p);
-  const r=$("#thBtn").getBoundingClientRect(); p.style.top=(r.bottom+8)+"px"; p.style.left=Math.max(8,Math.min(innerWidth-338, r.right-330))+"px";
+  const r=($("#moreBtn")||$("#thBtn")).getBoundingClientRect(); p.style.top=(r.bottom+8)+"px"; p.style.left=Math.max(8,Math.min(innerWidth-338, r.right-330))+"px";
 }
 document.addEventListener("click", e=>{
   if(e.target.closest("#thBtn")){ themePicker(); return; }
@@ -3503,6 +3531,22 @@ function closeSnapshot(){ $("#snapBg")?.remove(); }
 window.addEventListener("beforeprint", ()=>{ const r=$("#snapBg .rep"); if(!r) return; r.style.width="860px"; r.style.maxWidth="none"; r.style.zoom=""; const h=r.scrollHeight; r.style.zoom=String(Math.min(733/860, 1050/h)); });
 window.addEventListener("afterprint", ()=>{ const r=$("#snapBg .rep"); if(r){ r.style.width=""; r.style.maxWidth=""; r.style.zoom=""; } });
 document.addEventListener("click", e=>{ if(e.target.closest("#snapBtn")) openSnapshot(); });
+// "More" menu in the top bar: theme, guide, data status, prices on/off
+function moreMenu(){
+  const old=$("#moreMenu"); if(old){ old.remove(); return; }
+  const m=document.createElement("div"); m.id="moreMenu"; m.className="moremenu"; m.setAttribute("role","menu");
+  const pw=!!S.vault;
+  m.innerHTML=`<button data-a="theme">🎨 Theme and colours</button><a href="#/help" data-a="go">📖 Guide: how to read the portal</a><a href="#/help" data-a="go">🩺 Data status</a>
+    <hr><button data-a="lock">${pw?"🔒 Hide prices on this device":"🔓 Show prices"}</button>`;
+  document.body.appendChild(m);
+  const r=$("#moreBtn").getBoundingClientRect(); m.style.top=(r.bottom+6)+"px"; m.style.left=Math.max(8,Math.min(innerWidth-250,r.right-240))+"px";
+  m.onclick=e=>{ const b=e.target.closest("[data-a]"); if(!b) return; m.remove();
+    if(b.dataset.a==="theme") themePicker();
+    if(b.dataset.a==="lock"){ const x=$("#lockBtn")||$("#unlockBtn"); if(x) x.click(); } };
+  setTimeout(()=>document.addEventListener("click",function h(e){ if(!e.target.closest("#moreMenu,#moreBtn")){ m.remove(); document.removeEventListener("click",h); } }),0);
+}
+document.addEventListener("click", e=>{ if(e.target.closest("#moreBtn")) moreMenu(); });
+
 document.addEventListener("keydown", e=>{
   if(e.key==="Escape" && $("#snapBg")){ closeSnapshot(); return; }
   if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey) return;
