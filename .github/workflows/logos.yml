@@ -40,7 +40,7 @@ jobs:
         run: |
           git add docs/logos
           git -c user.name=kse100-bot -c user.email=kse100-bot@users.noreply.github.com commit -qm "Company logos" || exit 0
-          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main && break; sleep 15; done
+          for i in 1 2 3 4; do git pull -q --rebase --autostash origin main && git push -q "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main && break; sleep 15; done
       - name: Publish the site now (with the latest saved data)
         run: git fetch -q --depth 1 origin store && git checkout -q FETCH_HEAD -- docs/data && git reset -q
       - uses: actions/configure-pages@v5
