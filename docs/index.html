@@ -3384,7 +3384,7 @@ function drawIdxIntra(){
     else el.innerHTML='<div class="muted small">No index updates yet today. During market hours this fills in every 30 seconds.</div>'; return; }
   const L=SX.lv;
   if(intraSessions("@"+SX.name).length) intradayChart(el, null, null, null, L.level!=null&&L.change!=null?L.level-L.change:null, SX.label+" index", "@"+SX.name);
-  else el.innerHTML=`<div class="muted small" style="padding:10px 0">The ${esc(SX.label)} minute-by-minute chart builds up from the next trading session (its level is now recorded through the day). Level, change and breadth above are for ${esc(SX.label)}.</div>`;
+  else el.innerHTML=`<div class="muted small" style="padding:10px 0">No minute-by-minute prices for ${esc(SX.label)}'s shares are kept for this session. The chart fills in from the next trading session. Level, change and breadth above are for ${esc(SX.label)}.</div>`;
 }
 function intraSessions(sym){
   const V=(S.vault&&S.vault["intraday.json"])||{}, days=Object.keys(V).sort().map(k=>({date:k,...V[k]}));
@@ -3392,7 +3392,17 @@ function intraSessions(sym){
   const ixn = sym&&sym[0]==="@" ? sym.slice(1) : null, mem = memberSet(ixn||"KSE100");
   const idxVol = x => { const V=x.vol||{}, ks=Object.keys(V).filter(k=>!mem||mem.has(k)); if(!ks.length) return null;
     const last={}; return (x.t||[]).map((_,j)=>{ let tot=0; for(const k of ks){ const v=V[k][j]; if(v!=null) last[k]=v; tot+=last[k]||0; } return tot; }); };
-  return days.map(x=>({date:x.date, t:x.t||[], px: ixn ? ((x.ix||{})[ixn]||[]) : sym? (x.px||{})[sym]||[] : x.idx||[], vol: sym&&!ixn? (x.vol||{})[sym]||null : idxVol(x)}))
+  const IX = ixn ? ((((S.data||{}).index||{}).indices||[]).find(i=>i.name===ixn)||{}) : null, lastDay = days.length?days[days.length-1].date:null;
+  // a day recorded before index levels were kept: rebuild the line from the members' prices and index weights,
+  // anchored on that day's official close (exact at the close, very close to PSX's own level during the day)
+  const rebuild = x => { const W=IX.weights||{}, close=(IX.closes||{})[x.date] ?? (x.date===lastDay?IX.level:null), P=x.px||{};
+    if(close==null) return null; const syms=Object.keys(W).filter(k=>P[k]&&P[k].some(v=>v!=null)); const tw=syms.reduce((a,k)=>a+W[k],0), all=Object.values(W).reduce((a,v)=>a+v,0);
+    if(!syms.length || tw < all*0.6) return null;
+    const fin={}, seen={}; for(const k of syms){ const a=P[k]; for(let j=a.length-1;j>=0;j--) if(a[j]!=null){ fin[k]=a[j]; break; } seen[k]=a.find(v=>v!=null); }
+    return (x.t||[]).map((_,j)=>{ let s=0; for(const k of syms){ const v=P[k][j]; if(v!=null) seen[k]=v; s+=W[k]*seen[k]/fin[k]; } return close*s/tw; }); };
+  return days.map(x=>{ let px = ixn ? ((x.ix||{})[ixn]||[]) : sym? (x.px||{})[sym]||[] : x.idx||[], rebuilt=false;
+      if(ixn && !px.some(v=>v!=null)){ const r=rebuild(x); if(r){ px=r; rebuilt=true; } }
+      return {date:x.date, t:x.t||[], px, rebuilt, vol: sym&&!ixn? (x.vol||{})[sym]||null : idxVol(x)}; })
              .filter(x=>x.px.some(v=>v!=null));
 }
 // group minute snapshots into OHLC bars of tf minutes; volume = shares traded inside the bar
@@ -3447,7 +3457,7 @@ function intradayChart(el, _t, _px, _vol, ref, label, sym){
     <circle cx="${X(n-1)}" cy="${Y(last.c)}" r="3.5" fill="${col}"/>
     <line id="lcx" y1="${T}" y2="${T+PH+gap+VH}" stroke="var(--ink-2)" stroke-dasharray="3,3" opacity="0"/><line id="lcy" x1="${L}" x2="${W-R}" stroke="var(--ink-2)" stroke-dasharray="3,3" opacity="0"/>
     <rect x="${L}" y="${T}" width="${W-L-R}" height="${PH+gap+VH}" fill="transparent" id="lhit"/></svg><div class="ctip" id="ltip"></div></div>
-    <div class="small muted">${esc(label||"")} · ${(+CP.ltf||5)<60?`${CP.ltf}-minute`:"1-hour"} ${CP.ltype==="line"||CP.ltype==="area"?"closes":"bars"} built from PSX price updates (about every minute) · last update ${esc((()=>{ const d=sess[sess.length-1]; for(let j=d.t.length-1;j>=0;j--) if(d.px[j]!=null) return d.t[j]; return ""; })())}${hasVol?` · bars below: shares traded${sym&&sym[0]!=="@"?"":` in ${sym?esc(label.replace(/ index$/,"")):"KSE-100"} stocks`}`:""}</div>`;
+    <div class="small muted">${esc(label||"")} · ${(+CP.ltf||5)<60?`${CP.ltf}-minute`:"1-hour"} ${CP.ltype==="line"||CP.ltype==="area"?"closes":"bars"} built from PSX price updates (about every minute)${sess.some(d=>d.rebuilt)?" · rebuilt from its member shares' prices and index weights, ending at the official close":""} · last update ${esc((()=>{ const d=sess[sess.length-1]; for(let j=d.t.length-1;j>=0;j--) if(d.px[j]!=null) return d.t[j]; return ""; })())}${hasVol?` · bars below: shares traded${sym&&sym[0]!=="@"?"":` in ${sym?esc(label.replace(/ index$/,"")):"KSE-100"} stocks`}`:""}</div>`;
   wireChips(el,(g,v)=>{CP[g]=g==="ltf"?+v:v; cpSave(); redraw();});
   const svg=el.querySelector("svg"), tip=el.querySelector("#ltip"), cx=el.querySelector("#lcx"), cy=el.querySelector("#lcy");
   el.querySelector("#lhit").onmousemove=e=>{ const r=svg.getBoundingClientRect(), x=(e.clientX-r.left)*W/r.width, y=(e.clientY-r.top)*H/r.height, slot=(x-L)/bw-.5; let i=0, best=1e9; pos.forEach((p,j)=>{ const d=Math.abs(p-slot); if(d<best){best=d;i=j;} });
