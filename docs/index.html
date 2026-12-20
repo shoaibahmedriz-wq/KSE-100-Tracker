@@ -1260,9 +1260,11 @@ function finBoth(d){
     // the report's own statement differs from PSX on profit, but its middle lines are still usable when the statement
     // was read in the right columns: its sales equal PSX's, or (no sales line read) gross profit sits below PSX's sales
     const all=rowsOf("Unconsolidated"), R=all.Revenue, G=all["Gross profit"], rk=qk(R)[0], gk=qk(G)[0];
-    const salesOk = R && R[rk]!=null && Math.abs(R[rk]/p.sales-1)<0.01;
+    const f = R && R[rk]!=null ? [1,1e-3,1e-6,1e3].find(f=>Math.abs(R[rk]*f/p.sales-1)<0.01) : undefined;   // units not stated in some reports
     const gpOk = !R && G && G[gk]!=null && G[gk]>0 && G[gk]<p.sales && (p.salesLY==null || G[qk(G)[1]]==null || G[qk(G)[1]]<p.salesLY);
-    if(salesOk||gpOk) uRows=Object.fromEntries(["Gross profit","Operating profit","PBT"].filter(k=>all[k]).map(k=>[k,all[k]]));
+    const sc = r => f===1||f===undefined ? r : Object.fromEntries(Object.entries(r).map(([k,v])=>[k,typeof v==="number"&&k!=="item"?v*f:v]));
+    const sane = r => { const v=r[qk(r)[0]]; return v!=null && (!R || R[rk]==null || v===0 || Math.abs(v) >= Math.abs(R[rk])*1e-4) && Math.abs(v*(f||1)) <= p.sales*3; };   // a line read in another unit is dropped
+    if(f!==undefined||gpOk) uRows=Object.fromEntries(["Gross profit","Operating profit","PBT"].filter(k=>all[k]&&sane(all[k])).map(k=>[k,sc(all[k])]));
   }
   const items=[["Revenue","Sales / income",money,u.rev??p.sales,u.revLY??p.salesLY],["Gross profit","Gross profit",money],["Operating profit","Operating profit",money],["PBT","Profit before tax",money],["PAT","Profit after tax",money,u.pat??p.pat,u.patLY??p.patLY],["EPS","EPS (Rs)",v=>v==null?"–":fmt(v,2),u.eps??p.eps,u.epsLY??p.epsLY]];
   const cell=(a,b,fm)=>`<td>${fm(a)}</td><td class="muted">${fm(b)}</td><td${gcol(a,b)}>${gtxt(a,b)}</td>`;
