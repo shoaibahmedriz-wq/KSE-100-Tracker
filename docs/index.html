@@ -797,8 +797,8 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .cobar .cbp b{font-size:18px;margin-right:4px} .cobar .cbcs{display:flex;gap:6px;flex-wrap:wrap;flex:1}
 .cobar .cbc{font-size:12.5px;background:var(--surface-2);border-radius:999px;padding:3px 10px;white-space:nowrap} .cobar .cbc i{font-style:normal;color:var(--ink-2);margin-right:5px} .cobar .cbc small{color:var(--ink-2)}
 .cobar .cbc.up{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--up) 45%,transparent)} .cobar .cbc.dn{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--down) 45%,transparent)}
-.cobar .cbb{display:flex;gap:6px} .cobar .btn.on{border-color:#d4a017;color:#a16207}
-@media (max-width:760px){ .cobar{position:static} .modesw button{padding:5px 8px} }
+.cobar .cbb{display:flex;gap:6px} .cobar .cbb .btn{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 12px;white-space:nowrap;text-decoration:none;box-sizing:border-box;font-size:13.5px} .cobar .btn.on{border-color:#d4a017;color:#a16207}
+@media (max-width:760px){ .cobar{position:static} .cobar .cbcs{flex:1 1 100%;order:2} .cobar .cbb{order:3;flex:1 1 100%} .cobar .cbb .btn{flex:1;justify-content:center} .modesw button{padding:5px 8px} }
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @media print{ @page{size:A4;margin:8mm} body>*:not(#snapBg){display:none!important} #snapBg{position:static;background:none;padding:0;overflow:visible} #snapBar{display:none} .rep{box-shadow:none;max-width:none;border-radius:0} .rep .rh,.rep .kt,.rep tbody tr:nth-child(even) td,.rep .pill,.rep .tag,.rep .bars i,.rep .breadth i{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
 
