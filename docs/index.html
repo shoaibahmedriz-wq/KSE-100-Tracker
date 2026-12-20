@@ -2706,8 +2706,6 @@ const STRAT = {
             dn:{why:"Lower US yields support flows into emerging markets.", act:"Supportive for foreign buying of large caps.", fav:["SYS","MCB","UBL"], cau:[]}},
   "DX-Y.NYB":{up:{why:"A strong dollar pressures emerging-market currencies, including the rupee.", act:"Favour dollar earners over importers.", fav:["SYS","TRG","OGDC"], cau:["INDU","PSO"]},
             dn:{why:"A weaker dollar eases pressure on the rupee and other emerging currencies.", act:"Relief for importers and the wider market.", fav:["INDU","PSO"], cau:[]}},
-  "GC=F":  {up:{why:"Gold rising signals investors seeking safety.", act:"A mild risk-off signal — no need to act on its own.", fav:[], cau:[]},
-            dn:{why:"Gold slipping suggests calmer markets.", act:"Mildly supportive of risk appetite.", fav:[], cau:[]}},
 };
 const STRAT_MIN = {"^VIX":0.03, "COAL-RB":0.012, "BZ=F":0.01, "CL=F":0.01, "PKR=X":0.002, "^GSPC":0.007, "CT=F":0.012, "NG=F":0.02, "^TNX":0.015, "DX-Y.NYB":0.004, "GC=F":0.01};
 // what each signal means for the PSX: [+ / − / ± , who it affects]
@@ -2879,6 +2877,26 @@ function repStatus(){
   return `<div><span class="pill ${live&&st.k==="open"?"on":"off"}">${live?"Live":"Closed"}</span> ${esc(what)}</div><div>Prepared ${esc(when)} PKT</div>`;
 }
 // lay a report's half-width sections in two columns, each into whichever column is shorter, so no column ends with a gap
+// what a headline concretely means for the shares in a report — or null when there is no clear, direct effect
+const MACRO_K=new Set(["rate","rupee","inflation","imf","reserves","fed","oil"]);
+function newsCase(o, ms){
+  const inSet=a=>[...new Set(a)].filter(z=>!ms||ms.has(z));
+  const named=inSet(o.x.syms||[]), h=o.hits.find(h=>h.dir&&h.rule.k!=="psx");
+  if(h){ const side=h.rule[h.dir]||{}, helps=inSet(side.pos||[]), hurts=inSet(side.neg||[]);
+    if(helps.length||hurts.length||named.length||MACRO_K.has(h.rule.k))
+      return {arrow:h.dir==="up"?"▲":"▼", cls:"", topic:(t=>t.charAt(0).toUpperCase()+t.slice(1))(String(TOPIC[h.rule.k]||h.rule.k).replace(/^the /i,""))+(h.dir==="up"?" up":" down"), eff:(side.eff||"").split(" — ")[0].replace(/\.$/,"")+".", helps, hurts, named, whole:!helps.length&&!hurts.length&&!named.length}; }
+  if(named.length) return {arrow:"", cls:"", topic:"Company news", eff:`Directly about ${named.slice(0,3).join(", ")}.`, helps:[], hurts:[], named};
+  return null;
+}
+function newsRowsHTML(list, ms, emptyTxt){
+  const L=list.map(o=>({o,c:newsCase(o,ms)})).filter(z=>z.c).slice(0,7);
+  const lk=(a,cl)=>a.slice(0,5).map(z=>`<a href="#/c/${esc(z)}" data-snapgo class="${cl}">${esc(z)}</a>`).join(" ");
+  return `<table class="fx"><colgroup><col style="width:46%"><col style="width:34%"><col style="width:20%"></colgroup><thead><tr><th class="l">Headline</th><th class="l">What it means</th><th class="l">Shares affected</th></tr></thead><tbody>${
+    L.map(({o,c})=>`<tr><td class="l"><a href="${esc(o.x.u)}" target="_blank" rel="noopener" title="${esc(o.x.t)}">${esc(o.x.t.length>90?o.x.t.slice(0,88).replace(/\s\S*$/,"")+"…":o.x.t)}</a> <span class="br">· ${esc(o.x.s)}, ${ago(o.x.at)}</span></td>
+      <td class="l" style="white-space:normal">${c.arrow?`<b class="${c.cls}">${c.arrow} ${esc(c.topic)}:</b> `:`<b>${esc(c.topic)}:</b> `}${esc(c.eff)}</td>
+      <td class="l" style="white-space:normal">${c.helps.length?`<span class="pu">▲</span> ${lk(c.helps,"pu")} `:""}${c.hurts.length?`<span class="pd">▼</span> ${lk(c.hurts,"pd")} `:""}${!c.helps.length&&!c.hurts.length&&c.named.length?lk(c.named,"sym"):""}${c.whole?'<span class="mut">Whole market</span>':""}</td></tr>`).join("")
+    ||`<tr><td class="l mut" colspan="3">${esc(emptyTxt)}</td></tr>`}</tbody></table>`;
+}
 function balanceFlow(root){
   (root||document).querySelectorAll(".rep .flow").forEach(fl=>{
     const secs=[...fl.querySelectorAll(":scope > .rs, :scope > .fcol > .rs")]; if(!secs.length) return;
@@ -2914,7 +2932,7 @@ function snapshotHTML(){
     if(lifts.length||drags.length) K.push(`${lifts.length?`Support ${sessWord} came mainly from ${lifts.slice(0,3).map(r=>`<b>${esc(r.sym)}</b> (+${fmt(r.idxPts,0)} pts)`).join(", ")}`:"No stock added meaningfully"}${drags.length?`; the main drags were ${drags.slice(0,3).map(r=>`<b>${esc(r.sym)}</b> (${fmt(r.idxPts,0)})`).join(", ")}`:""}.`);
     if(secs.length>1) K.push(`Sector leadership: <b>${esc(secs[0].k)}</b> (${rp(secs[0].v)}) led, while <b>${esc(secs[secs.length-1].k)}</b> (${rp(secs[secs.length-1].v)}) lagged.`);
   }
-  if(N.local[0]){ const im=snapImpact(N.local[0]); K.push(`Top story: “${esc(N.local[0].x.t)}” (${esc(N.local[0].x.s)}).`); }
+  { const t0=[...N.local,...N.world].map(o=>({o,c:newsCase(o,null)})).find(z=>z.c); if(t0) K.push(`Top story: “${esc(t0.o.x.t)}” (${esc(t0.o.x.s)}) — ${esc(t0.c.eff)}${t0.c.helps.length?` Helps ${t0.c.helps.slice(0,3).join(", ")}.`:""}${t0.c.hurts.length?` Hurts ${t0.c.hurts.slice(0,3).join(", ")}.`:""}`); }
   if(P&&M.length){ const b=pick("BZ=F"), d=pick("PKR=X"), asia=M.filter(r=>r.g==="Asia"&&r.chg!=null), au=asia.filter(r=>r.chg>0).length;
     K.push(`Global cues: Asia ${au>asia.length*.7?"broadly higher":au<asia.length*.3?"broadly lower":"mixed"} (${au}/${asia.length} up)${b?`; Brent $${fmt(b.price,2)} (${rp(b.chg)})`:""}${d?`; USD/PKR ${fmt(d.price,2)} (${rp(d.chg)})`:""}.`); }
   // ---- sections
@@ -2941,9 +2959,7 @@ function snapshotHTML(){
   const sv=secs.length>10?[...secs.slice(0,5),...secs.slice(-5)]:secs, mx=Math.max(0.005,...sv.map(x=>Math.abs(x.v)));
   const s4=P&&secs.length?`<div class="rs"><h2>5 · Sectors <small>${secs.length>10?"best 5 and worst 5, ":""}weighted move</small></h2><div class="bars">${sv.map(x=>`<div class="r"><span>${esc(x.k.replace(/ Companies$| \/ .*$/,""))} <span class="sub">${x.up}/${x.n}</span></span><span class="t"><i style="${x.v>=0?`left:50%;width:${Math.abs(x.v)/mx*50}%;background:#0f7b3f`:`right:50%;width:${Math.abs(x.v)/mx*50}%;background:#c0392b`}"></i></span><span style="text-align:right">${rpc(x.v)}</span></div>`).join("")}</div></div>`:"";
   const nrow=o=>{ const im=snapImpact(o); return `<tr><td class="l"><a href="${esc(o.x.u)}" target="_blank" rel="noopener" title="${esc(o.x.t)}">${esc(o.x.t.length>92?o.x.t.slice(0,90).replace(/\s\S*$/,"")+"…":o.x.t)}</a> <span class="br">· ${esc(o.x.s)}, ${ago(o.x.at)}</span></td><td class="l">${im.tag}</td><td class="l">${im.stocks||'<span class="mut">–</span>'}</td></tr>`; };
-  const s5=`<div class="rs nl"><h2>7 · News &amp; market impact <small>last 36 hours, most relevant first</small></h2>
-      <table class="fx"><colgroup><col style="width:66%"><col style="width:15%"><col style="width:19%"></colgroup><thead><tr><th class="l">🇵🇰 Pakistan &amp; market-moving</th><th class="l">Theme</th><th class="l">Stocks</th></tr></thead><tbody>${N.local.slice(0,5).map(nrow).join("")||'<tr><td class="l mut" colspan="3">No headlines loaded yet.</td></tr>'}
-      ${N.world.length?`<tr><th class="l" colspan="3" style="padding-top:6px">🌍 Global</th></tr>${N.world.slice(0,3).map(nrow).join("")}`:""}</tbody></table></div>`;
+  const s5=`<div class="rs nl"><h2>7 · News with a clear market effect <small>last 36 hours · only headlines with a direct, stated effect</small></h2>${newsRowsHTML([...N.local,...N.world], null, "No headline in the last 36 hours has a clear, direct effect on Pakistani shares.")}</div>`;
   const fv=r=>r.u==="%"?fmt(r.price,2)+"%":fmt(r.price, r.price>=1000?0:(r.d??2));
   const SHORT={"PKR=X":"USD/PKR","AEDPKR=X":"AED/PKR","GOLD-PKR":"Gold (Rs/tola)","BZ=F":"Brent","GC=F":"Gold ($/oz)","COAL-RB":"Coal, Richards Bay API4","CT=F":"Cotton","^N225":"Nikkei","^HSI":"Hang Seng","000001.SS":"Shanghai","^BSESN":"Sensex","^KS11":"KOSPI","^TASI.SR":"Tadawul","^GSPC":"S&P 500","^IXIC":"Nasdaq","^FTSE":"FTSE 100","^GDAXI":"DAX","DX-Y.NYB":"Dollar index","^TNX":"US 10Y yield","^VIX":"VIX"};
   const gtab=(title,syms)=>{ const rs=syms.map(pick).filter(Boolean); return rs.length?`<table><thead><tr><th class="l">${title}</th><th>Last</th><th>Chg</th></tr></thead><tbody>${rs.map(r=>`<tr><td class="l">${esc(SHORT[r.s]||r.n)}${r.open?' <span class="pu" title="open now">●</span>':""}</td><td>${fv(r)}</td><td>${rpc(r.chg)}</td></tr>`).join("")}</tbody></table>`:""; };
@@ -3005,12 +3021,13 @@ function indexReportHTML(name){
   // news that touches the index: named members, themes that hit its members, then the market as a whole
   const ms=new Set(mem), NN=snapNews(), pool=[...NN.local,...NN.world];
   const touch=o=>{ const named=(o.x.syms||[]).filter(s=>ms.has(s)); const side=o.hits.flatMap(h=>h.dir?[...h.rule[h.dir].pos,...h.rule[h.dir].neg]:[]).filter(s=>ms.has(s)); return named.length*3+side.length+(o.rel==="High"?1:0); };
-  const news=pool.map(o=>({o,t:touch(o)})).sort((a,b)=>b.t-a.t||b.o.sc-a.o.sc).filter((z,i)=>z.t>0||i<4).slice(0,7).map(z=>z.o);
+  const news=pool.map(o=>({o,t:touch(o)})).sort((a,b)=>b.t-a.t||b.o.sc-a.o.sc).map(z=>z.o);
   const M=MKT.data?.rows||[], pick=s=>M.find(r=>r.s===s);
   // world signals that bear on this index's members
   const sig=Object.keys(STRAT).map(s=>{ const r=pick(s); if(!r||r.chg==null||Math.abs(r.chg)<(STRAT_MIN[s]||0.01)) return null; const d=r.chg>0?"up":"dn", p=STRAT[s][d];
       const fav=p.fav.filter(z=>ms.has(z)), cau=p.cau.filter(z=>ms.has(z)), broad=["^VIX","^GSPC","^TNX","DX-Y.NYB","PKR=X"].includes(s);
-      return (fav.length||cau.length||broad)?{s,r,d,p,fav,cau,score:(fav.length+cau.length)*2+(broad?1:0)+Math.abs(r.chg)*10}:null; }).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,4);
+      const strong=broad&&Math.abs(r.chg)>=(STRAT_MIN[s]||0.01)*1.5;
+      return (fav.length||cau.length||strong)?{s,r,d,p,fav,cau,score:(fav.length+cau.length)*2+(strong?1:0)+Math.abs(r.chg)*10}:null; }).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,4);
   // ---- takeaways
   const T=[];
   if(P&&lv.level){ T.push(today&&pc!=null?`<b>${esc(lab)} ${pc>=0?"up":"down"} ${rp(Math.abs(pc)).replace(/^[+−]/,"")} at ${fmt(lv.level,2)}</b> (${lv.change>=0?"+":""}${fmt(lv.change,2)} pts) with ${up} of ${moved.length} members up and ${dn} down.`
@@ -3019,7 +3036,7 @@ function indexReportHTML(name){
     if(peW||patG!=null) T.push(`Valuation and earnings: ${peW?`weighted P/E <b>${fmt(peW.v,1)}x</b>`:""}${dyW?`, dividend yield <b>${fmt(dyW.v*100,1)}%</b>`:""}${patG!=null?`; latest-quarter profits of its members ${patG>=0?"up":"down"} <b>${rp(Math.abs(patG)).replace(/^[+−]/,"")}</b> on a year earlier (${grew} of ${withP.length} grew)`:""}.`);
     if(techWord) T.push(`${techWord} (${tUp} up, ${tDn} down of ${tr.length})${r1m!=null?`; ${rp(r1m)} over a month`:""}${rYtd!=null?`, ${rp(rYtd)} this year`:""}${ob||os?`; ${ob} overbought, ${os} oversold on RSI`:""}.`);
   }
-  if(news[0]) T.push(`Most relevant news: “${esc(news[0].x.t)}” (${esc(news[0].x.s)}).`);
+  { const t0=news.map(o=>({o,c:newsCase(o,ms)})).find(z=>z.c); if(t0) T.push(`Most relevant news: “${esc(t0.o.x.t)}” (${esc(t0.o.x.s)}) — ${esc(t0.c.eff)}${t0.c.helps.length?` Helps ${t0.c.helps.slice(0,3).join(", ")}.`:""}${t0.c.hurts.length?` Hurts ${t0.c.hurts.slice(0,3).join(", ")}.`:""}`); }
   if(sig[0]) T.push(`World cue: ${STRAT_NAME[sig[0].s]||sig[0].s} ${sig[0].d==="up"?"up":"down"} ${rp(Math.abs(sig[0].r.chg)).replace(/^[+−]/,"")} — ${esc(sig[0].p.why)}`);
   // ---- sections
   const kpi=(l,v,i)=>`<div class="kpi"><span>${l}</span><b>${v}</b>${i?`<i>${i}</i>`:""}</div>`;
@@ -3054,10 +3071,9 @@ function indexReportHTML(name){
   const top=mem.slice().sort((a,b)=>wt(b)-wt(a)).slice(0,10);
   const s6=`<div class="rs"><h2>6 · Composition <small>${mem.length} shares · top 10 by weight</small></h2><table class="cp"><thead><tr><th class="l">Share</th><th>Weight</th>${P?"<th>Price</th><th>Today</th><th>P/E</th>":""}<th>Profit YoY</th></tr></thead><tbody>${top.map(s=>{ const r=by[s]; return `<tr><td class="l"><a href="#/c/${esc(s)}" data-snapgo class="sym">${esc(s)}</a> <span class="br">${esc((r.name||"").replace(/ (Limited|Ltd\.?)$/i,"").replace(/ (Company|Corporation|Pakistan)$/i,"").replace(/\s*\(.*$/,"").slice(0,18))}</span></td><td>${fmt(wt(s)/tw*100,1)}%</td>${P?`<td>${r.price!=null?fmt(r.price,2):"–"}</td><td>${rpc(r.dayChg)}</td><td>${r.pe>0?fmt(r.pe,1):"–"}</td>`:""}<td>${r.psx&&r.psx.patYoY!=null?rpc(r.psx.patYoY):"–"}</td></tr>`; }).join("")}</tbody></table></div>`;
   const sS=`<div class="rs"><h2>7 · Sectors <small>share of the index${P?` · move ${sessWord}`:""}</small></h2><div class="bars sx">${secs.slice(0,8).map(o=>`<div class="r"><span title="${esc(o.k)} · ${o.n} shares"><b style="font-weight:600">${fmt(o.share*100,0)}%</b> ${esc(o.k.replace(/ Companies$| \/ .*$|Assembler$/,"").replace(/Generation & Distribution/,"Generation").replace(/ Products$/,""))}</span><span class="t">${o.v!=null&&P?`<i style="${o.v>=0?`left:50%;width:${Math.min(50,Math.abs(o.v)/0.03*50)}%;background:#0f7b3f`:`right:50%;width:${Math.min(50,Math.abs(o.v)/0.03*50)}%;background:#c0392b`}"></i>`:""}</span><span style="text-align:right">${P?rpc(o.v):""}</span></div>`).join("")}</div></div>`;
-  const nrow=o=>{ const im=snapImpact(o), inIx=[...new Set([...(o.x.syms||[])])].filter(s=>ms.has(s)); return `<tr><td class="l"><a href="${esc(o.x.u)}" target="_blank" rel="noopener" title="${esc(o.x.t)}">${esc(o.x.t.length>92?o.x.t.slice(0,90).replace(/\s\S*$/,"")+"…":o.x.t)}</a> <span class="br">· ${esc(o.x.s)}, ${ago(o.x.at)}</span></td><td class="l">${im.tag}</td><td class="l">${inIx.length?inIx.slice(0,4).map(s=>`<a href="#/c/${esc(s)}" data-snapgo class="sym">${esc(s)}</a>`).join(" "):(im.stocks||'<span class="mut">–</span>')}</td></tr>`; };
-  const s7=`<div class="rs nl"><h2>9 · News that can move ${esc(lab)} <small>last 36 hours · members named first</small></h2><table class="fx"><colgroup><col style="width:66%"><col style="width:15%"><col style="width:19%"></colgroup><thead><tr><th class="l">Headline</th><th class="l">Theme</th><th class="l">Members</th></tr></thead><tbody>${news.map(nrow).join("")||'<tr><td class="l mut" colspan="3">No headlines loaded yet.</td></tr>'}</tbody></table></div>`;
+  const s7=`<div class="rs nl"><h2>9 · News with a clear effect on ${esc(lab)} <small>last 36 hours · only headlines that name its members or have a stated effect</small></h2>${newsRowsHTML(news, ms, `No headline in the last 36 hours has a clear, direct effect on ${lab}'s shares.`)}</div>`;
   const fv=r=>r.u==="%"?fmt(r.price,2)+"%":fmt(r.price, r.price>=1000?0:(r.d??2));
-  const s8=P&&M.length?`<div class="rs"><h2>8 · Global markets &amp; what they mean here <small>~15 min delayed</small></h2>${sig.length?`<table class="sg"><colgroup><col style="width:17%"><col style="width:10%"><col style="width:9%"><col></colgroup><thead><tr><th class="l">Signal</th><th>Last</th><th>Chg</th><th class="l">For ${esc(lab)}</th></tr></thead><tbody>${sig.map(z=>`<tr><td class="l">${STRAT_NAME[z.s]||esc(z.r.n)}</td><td>${fv(z.r)}</td><td>${rpc(z.r.chg)}</td><td class="l" style="white-space:normal">${esc(z.p.act)}${z.fav.length?` <span class="pu">Helps: ${z.fav.map(esc).join(", ")}</span>`:""}${z.cau.length?` <span class="pd">Hurts: ${z.cau.map(esc).join(", ")}</span>`:""}</td></tr>`).join("")}</tbody></table>`:'<div class="sub">No world market moved enough to matter for this index. Main prices:</div>'}
+  const s8=P&&M.length?`<div class="rs"><h2>8 · Global markets that matter here <small>only moves big enough to act on · ~15 min delayed</small></h2>${sig.length?`<table class="sg"><colgroup><col style="width:17%"><col style="width:10%"><col style="width:9%"><col></colgroup><thead><tr><th class="l">Signal</th><th>Last</th><th>Chg</th><th class="l">For ${esc(lab)}</th></tr></thead><tbody>${sig.map(z=>`<tr><td class="l">${STRAT_NAME[z.s]||esc(z.r.n)}</td><td>${fv(z.r)}</td><td>${rpc(z.r.chg)}</td><td class="l" style="white-space:normal">${esc(z.p.why)} <b>${esc(z.p.act)}</b>${z.fav.length?` <span class="pu">▲ ${z.fav.map(esc).join(", ")}</span>`:""}${z.cau.length?` <span class="pd">▼ ${z.cau.map(esc).join(", ")}</span>`:""}${!z.fav.length&&!z.cau.length?' <span class="mut">(whole market)</span>':""}</td></tr>`).join("")}</tbody></table>`:`<div class="sub">No world market moved enough to have a clear effect on ${esc(lab)}. Main prices for reference:</div>`}
       ${sig.length?"":`<div class="g4" style="margin-top:6px">${["PKR=X","BZ=F","^GSPC","^VIX"].map(pick).filter(Boolean).map(r=>`<div class="wx"><span>${esc({"PKR=X":"USD/PKR","BZ=F":"Brent crude","^GSPC":"S&P 500","^VIX":"VIX"}[r.s])}</span><b>${fv(r)}</b> ${rpc(r.chg)}</div>`).join("")}</div>`}</div>`:"";
   return `<article class="rep" id="snap"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div>
       <div class="tt"><h1>${esc(lab)} report</h1>${repWhen()}</div></header>
