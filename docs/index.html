@@ -3174,7 +3174,7 @@ function companyReportHTML(sym){
 }
 let LOGOS=null;   // which companies have a logo saved: {SYM:"png"|"svg"}
 async function loadLogos(){ if(LOGOS) return LOGOS; try{ const r=await fetch("logos/index.json",{cache:"no-cache"}); LOGOS=r.ok?await r.json():{}; }catch(e){ LOGOS={}; } return LOGOS; }
-const logoImg=(sym,cls="clogo")=>LOGOS&&LOGOS[sym]?`<span class="${cls}"><img src="logos/${esc(sym)}.${LOGOS[sym]}" alt="${esc(sym)} logo" onerror="this.parentNode.remove()"></span>`:"";
+const logoImg=(sym,cls="clogo")=>LOGOS&&LOGOS[sym]?`<span class="${cls}"><img src="logos/${esc(sym)}.${LOGOS[sym]}?v=${encodeURIComponent((document.querySelector('meta[name=fe-build]')||{}).content||"")}" alt="${esc(sym)} logo" onerror="this.parentNode.remove()"></span>`:"";
 async function openCompanyReport(sym){ try{ await Promise.all([getCo(sym), loadLogos()]); }catch(e){} SNAPK="c:"+sym; openSnapshot(true); }
 function snapFileName(){ const n=pktNow(), p2=x=>String(x).padStart(2,"0"); return `Forward-Edge-${SNAPK.startsWith("c:")?`${SNAPK.slice(2)}-Company-Report`:SNAPK?`${SNAPK}-Index-Report`:"Market-Snapshot"}-${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())}-${p2(n.getHours())}${p2(n.getMinutes())}.pdf`; }
 function loadScript(src){ return new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src=src; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); }); }
