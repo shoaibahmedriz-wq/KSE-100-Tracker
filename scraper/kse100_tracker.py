@@ -2314,7 +2314,7 @@ def process_company(http, c, st, full=False, index_eod=None):
     for d in sorted((d for d in info["docs"] if d.get("date") and d["date"] >= ncut and is_note(d)
                      and (d["url"] not in hist or (hist[d["url"]].get("div_v", 0) < dividends.VERSION and hist[d["url"]].get("attempts", 1) < 4))),
                     key=lambda d: d["date"], reverse=True)[:6]:
-        if NOTICE_LEFT <= 0 or not pdf_ok:
+        if NOTICE_LEFT <= 0:                       # small one- or two-page notices: read even when the report budget is spent
             break
         NOTICE_LEFT -= 1
         try:
