@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 
 MIN_SHOWN = 6        # documents read with this version or later are shown while newer reading catches up
-VERSION = 8          # 8: "1st & 2nd interim @ Rs 20 & Rs 5", per-unit payouts (REITs, funds); 7: 7: "@ 5.00 per share" without Rs, NCI blocks end at "transactions with owners", "at Rs 5.00" declarations; bump when the reading rules change, so documents are read again
+VERSION = 9          # 9: "Final cash dividend - December 31, 2025 declared ..." (banks); 8: 8: "1st & 2nd interim @ Rs 20 & Rs 5", per-unit payouts (REITs, funds); 7: 7: "@ 5.00 per share" without Rs, NCI blocks end at "transactions with owners", "at Rs 5.00" declarations; bump when the reading rules change, so documents are read again
 
 ORD = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "fourth": 4, "4th": 4}
 MON = {m: i for i, m in enumerate("january february march april may june july august september october november december".split(), 1)}
@@ -149,7 +149,8 @@ def dividend_events(text, fv=10.0, fy_end_month=None):
         sub = re.search(r"subsequent\s+to\s+the\s+year\s+ended\s+(?:\w+\s+\d{1,2},?\s+)?(20\d\d)", mid, re.I)
         fy = int(sub.group(1)) if sub else _fy_of(mid, fy_end_month)
         pe = re.search(r"(?:quarter|period|half[-\s]year|nine\s+months|three\s+months|six\s+months)\s+(?:ended|ending)\s+(?:on\s+)?(?:(\d{1,2})(?:st|nd|rd|th)?\s+)?([a-z]+)\s*(\d{1,2})?,?\s*(20\d\d)", mid, re.I) \
-            or re.match(r"\s*\)?\s*(?:per\s+share\s*\)?\s*)?[-–]\s*(?:(\d{1,2})\s+)?([A-Za-z]+)\s+(\d{1,2})?,?\s*(20\d\d)", after)       # "... Rs 9.0 per share - March 31, 2026"
+            or re.match(r"\s*\)?\s*(?:per\s+share\s*\)?\s*)?[-–]\s*(?:(\d{1,2})\s+)?([A-Za-z]+)\s+(\d{1,2})?,?\s*(20\d\d)", after) \
+            or re.match(r"\s*[-–:]\s*(?:(\d{1,2})\s+)?([A-Za-z]+)\s+(\d{1,2})?,?\s*(20\d\d)\b", m.group("mid"))   # "Interim cash dividend - March 31, 2025 declared at Rs. 11"
         if pe and pe.group(2).lower() not in MON:
             pe = None
         qw = re.search(r"\b(first|second|third|fourth|1st|2nd|3rd|4th)\s+quarter\b", mid, re.I)
@@ -158,6 +159,8 @@ def dividend_events(text, fv=10.0, fy_end_month=None):
         if fy is None and pe and pe.group(2).lower() in MON and fy_end_month:
             mon, yr = MON[pe.group(2).lower()], int(pe.group(4))
             fy = yr if mon <= fy_end_month else yr + 1
+            if not n and kind != "final" and not sub:   # the quarter it was paid for gives its number
+                n = (mon - fy_end_month - 1) % 12 // 3 + 1
         if sub and not kind:
             kind = "final"
         if kind == "final" and fy:
