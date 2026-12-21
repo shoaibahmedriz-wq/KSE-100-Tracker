@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 
 MIN_SHOWN = 6        # documents read with this version or later are shown while newer reading catches up
-VERSION = 7          # 7: "@ 5.00 per share" without Rs, NCI blocks end at "transactions with owners", "at Rs 5.00" declarations; bump when the reading rules change, so documents are read again
+VERSION = 8          # 8: "1st & 2nd interim @ Rs 20 & Rs 5", per-unit payouts (REITs, funds); 7: 7: "@ 5.00 per share" without Rs, NCI blocks end at "transactions with owners", "at Rs 5.00" declarations; bump when the reading rules change, so documents are read again
 
 ORD = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "fourth": 4, "4th": 4}
 MON = {m: i for i, m in enumerate("january february march april may june july august september october november december".split(), 1)}
@@ -65,6 +65,22 @@ def dividend_events(text, fv=10.0, fy_end_month=None):
     """All cash dividends mentioned as declared/paid for the company itself."""
     body = re.sub(r"\s+", " ", text or "")
     out, last_final_fy, last_fy, prev_end, nci = [], None, None, 0, False
+    # "1st & 2nd interim cash dividend @ Rs. 20 & Rs. 5 per share for the six months ended March 31, 2026": two payments
+    pair = re.compile(r"(first|1st)\s*(?:&|and)\s*(second|2nd)\s+interim\s+(?:cash\s+)?dividends?\s*(?:@|of|at\s+the\s+rate\s+of)?\s*(?:rs\.?|pkr)\s*(\d{1,4}(?:\.\d{1,2})?)\s*(?:/-)?\s*(?:&|and)\s*(?:rs\.?|pkr)\s*(\d{1,4}(?:\.\d{1,2})?)", re.I)
+    for pm in pair.finditer(body):
+        after = body[pm.end(): pm.end() + 120]
+        fy = _fy_of(after, fy_end_month)
+        pe = re.search(r"(?:period|months|quarter|half[-\s]year)\s+(?:ended|ending)\s+(?:(\d{1,2})(?:st|nd|rd|th)?\s+)?([a-z]+)\s*(\d{1,2})?,?\s*(20\d\d)", after, re.I)
+        pe_s = f"{pe.group(4)}-{MON.get(pe.group(2).lower(), 0):02d}" if pe and pe.group(2).lower() in MON else None
+        if pe_s:
+            fy = None                                   # the year is worked out from the date and the year-end later
+        if fy is None and not pe_s:
+            continue
+        for n_, amt in ((1, pm.group(3)), (2, pm.group(4))):
+            out.append({"fy": fy, "explicit": True, "stmt": bool(STATEMENT_ROW.search(after[:90])), "kind": "interim", "kindSaid": True, "n": n_,
+                        "dps": float(amt), "pct": None, "new": False, "periodEnd": pe_s, "text": body[pm.start(): pm.end() + 40][:220]})
+    if out:
+        body = pair.sub(lambda m: " " * len(m.group(0)), body)
     for m in DIV_RE.finditer(body):
         gap = body[prev_end: m.start()] if prev_end else body[max(0, m.start() - 200): m.start()]
         # a block of dividends paid by a subsidiary to its minority holders (NCI) - it ends where the owners' own
@@ -99,7 +115,7 @@ def dividend_events(text, fv=10.0, fy_end_month=None):
         if m.group(5) and BIG_AMOUNT.search(tail):
             continue                                        # "Rs 21,505 million" is a total, not per share
         # the amount must be stated per share: "@ Rs 7", "Rs 6 per share", "Rs 18.7/-", "Rs 8 (80%)"
-        if m.group(5) and not (m.group(6) or re.search(r"@|at\s+the\s+rate|\bat\s+(?:rs|pkr|re)\b|per\s+(?:ordinary\s+)?share|/share|/-|/–", m.group(0) + tail[:25], re.I)):
+        if m.group(5) and not (m.group(6) or re.search(r"@|at\s+the\s+rate|\bat\s+(?:rs|pkr|re)\b|per\s+(?:ordinary\s+)?(?:share|unit)|/share|/-|/–", m.group(0) + tail[:25], re.I)):
             continue
         if not m.group(5) and not m.group(8) and not re.search(r"\b(declar|recommend|approv|propos|announc)\w*", body[max(0, m.start() - 160): m.end()], re.I):
             continue                                        # bare percentage without a declaration

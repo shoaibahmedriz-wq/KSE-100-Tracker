@@ -1423,7 +1423,12 @@ def dividend_summary(st, fy_end, fv, eps_ttm, price=None, stated_text=None):
                 if e["kind"] == "interim" and not e.get("n"):
                     e["n"] = ((mo - fy_end - 1) % 12) // 3 + 1
             e["undated"] = e.get("fy") is None
-            if e["undated"] and e.get("new"):
+            pe_ = doc.get("period_end") or ""
+            if e["undated"] and e.get("new") and fy_end and re.match(r"\d{4}-\d{2}", pe_):
+                # a declaration with no year belongs to the year of the document it was read from
+                y, mo = int(pe_[:4]), int(pe_[5:7])
+                e["fy"] = y if mo <= fy_end else y + 1
+            elif e["undated"] and e.get("new"):
                 e["fy"] = (prev_fy if (q or 4) < 4 else cfy) if e["kind"] == "final" else cfy
             if e.get("fy") is None:
                 continue
@@ -1485,24 +1490,50 @@ def dividend_summary(st, fy_end, fv, eps_ttm, price=None, stated_text=None):
     # 4) PSX's own notices that a dividend was credited, one per payment: where they show more payments of an amount
     #    in a year than the reports gave, the missing ones are added
     from collections import defaultdict
-    nn = defaultdict(set)
+    nn = defaultdict(list)
     for h in notices:
+        cand = None
         for e in h.get("div_events") or []:
             dps = e.get("dps") or (round(e["pct"] * fv / 100, 4) if e.get("pct") else None)
-            fy_ = e.get("fy")
-            if fy_ is None and e.get("periodEnd") and fy_end:
-                y, mo = map(int, e["periodEnd"].split("-"))
+            if dps and e.get("kind") in ("interim", "final"):
+                cand = (e.get("fy"), e["kind"], dps, e.get("periodEnd"))
+                break
+        if not cand and h.get("current_dividend"):      # "Final cash dividend @ 150%", "Interim ... @ Rs. 20.00"
+            t = h["current_dividend"]
+            a_ = re.search(r"rs\.?\s*([\d.]+)", t, re.I)
+            pc = re.search(r"([\d.]+)\s*%", t)
+            dps = float(a_.group(1)) if a_ else (round(float(pc.group(1)) * fv / 100, 4) if pc else None)
+            if dps:
+                cand = (None, "final" if re.search(r"final", t + " " + (h.get("title") or ""), re.I) else "interim", dps, None)
+        if not cand:
+            continue
+        fy_, kind, dps, pe = cand
+        if fy_ is None and pe and fy_end:
+            y, mo = map(int, pe.split("-"))
+            fy_ = y if mo <= fy_end else y + 1
+        if fy_ is None and fy_end and re.match(r"\d{4}-\d{2}", h.get("date") or ""):
+            y, mo = int(h["date"][:4]), int(h["date"][5:7])
+            if kind == "interim":                       # paid during the year it belongs to
                 fy_ = y if mo <= fy_end else y + 1
-            if dps and fy_ and e.get("kind") in ("interim", "final"):
-                nn[(fy_, e["kind"], round(dps, 4))].add(h.get("url"))
-                break                                   # one payment per notice
-    for (fy_, kind, dps), urls in nn.items():
+            else:                                       # a final is paid after its year has ended
+                fy_ = y if mo > fy_end else y - 1
+        if fy_:
+            nn[(fy_, kind, round(dps, 4))].append(h.get("date") or "")
+    def payments(dates):                                # notices of one payment come within days of each other
+        ds = sorted(_dt.date.fromisoformat(d) for d in dates if d)
+        n, last = 0, None
+        for d in ds:
+            if last is None or (d - last).days > 20:
+                n += 1
+            last = d
+        return n or 1
+    for (fy_, kind, dps), dates in nn.items():
         have = [e for e in evs if e["fy"] == fy_ and e["kind"] == kind and same(e["dps"], dps)]
         if kind == "final":
             if not any(e["fy"] == fy_ and e["kind"] == "final" for e in evs):
                 evs.append({"fy": fy_, "kind": "final", "n": None, "dps": dps, "new": False, "notice": True})
             continue
-        for _ in range(len(urls) - len(have)):
+        for _ in range(payments(dates) - len(have)):
             evs.append({"fy": fy_, "kind": "interim", "n": None, "dps": dps, "new": False, "notice": True})
     slot = lambda e: 4 if e["kind"] == "final" else (e.get("n") or 2)
     evs.sort(key=lambda e: (e["fy"], slot(e)))

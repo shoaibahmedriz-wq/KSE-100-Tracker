@@ -2311,7 +2311,8 @@ def process_company(http, c, st, full=False, index_eod=None):
     is_note = lambda d: re.search(r"(credit|payment|dispatch|disbursement)\s+of\s+.{0,30}dividend", d["title"], re.I) \
         and not re.search(r"unclaimed|unpaid|bonus\s+shares?\s+only", d["title"], re.I)
     ncut = dt.date.today() - dt.timedelta(days=400)
-    for d in sorted((d for d in info["docs"] if d.get("date") and d["date"] >= ncut and is_note(d) and d["url"] not in hist),
+    for d in sorted((d for d in info["docs"] if d.get("date") and d["date"] >= ncut and is_note(d)
+                     and (d["url"] not in hist or (hist[d["url"]].get("div_v", 0) < dividends.VERSION and hist[d["url"]].get("attempts", 1) < 4))),
                     key=lambda d: d["date"], reverse=True)[:6]:
         if NOTICE_LEFT <= 0 or not pdf_ok:
             break

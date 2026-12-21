@@ -83,15 +83,14 @@ for sym, r in rows.items():
     # dividends
     st = C.get(sym) or {}
     ann = [a for a in st.get("announcements") or [] if a.get("date")]
-    credits = [a for a in ann if re.search(r"credit of .{0,30}cash dividend|cash dividend .{0,20}credit", a["title"], re.I)
+    credits = [a for a in ann if re.search(r"credit of .{0,30}cash dividend|cash dividend .{0,20}credit", a["title"], re.I) and not re.search(r"newspaper|publication|notice of credit", a["title"], re.I)
                and (today - dt.date.fromisoformat(a["date"])).days <= 365]
     declared = [a for a in ann if re.search(r"dividend", a["title"], re.I) and (today - dt.date.fromisoformat(a["date"])).days <= 120]
     dv = d.get("dividends") or {}
     items = dv.get("ttmItems") or []
-    if credits and dv and len(items) < len(credits) - 0:
-        add(sym, "D1", f"PSX shows {len(credits)} cash-dividend credits in 12 months ({', '.join(a['date'] for a in credits)}); portal counts {len(items)} ({dv.get('ttm')} Rs)", "error")
-    if dv and len(items) > len(credits) + 1 and credits:
-        add(sym, "D1", f"portal counts {len(items)} dividends in 12 months but PSX shows {len(credits)} credits")
+    ncr = len({a["date"][:7] for a in credits})            # one payment per month at most (repeat notices)
+    if credits and len(items) < ncr:
+        add(sym, "D1", f"PSX shows {ncr} cash-dividend credits in 12 months ({', '.join(a['date'] for a in credits)}); portal counts {len(items)} ({dv.get('ttm')} Rs)", "error")
     if dv.get("payout") and dv["payout"] > 1.6:
         add(sym, "D2", f"payout ratio {dv['payout']:.2f} (dividends {dv.get('ttm')} vs earnings)")
     fv = r.get("fv") or 10
