@@ -770,11 +770,11 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .cmp-chips{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%} .cmp-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 8px;font-size:13px;background:var(--surface)}
 .cmp-chip>i{width:10px;height:10px;border-radius:50%;background:var(--c)} .cmp-chip button{border:0;background:var(--surface-2);border-radius:50%;width:20px;height:20px;cursor:pointer;color:var(--ink-2);line-height:1}
 .cmp-rng{margin-left:auto} .cmp-chart{position:relative} .cmp-chart svg{display:block;width:100%;height:auto}
-.cmp-tip{position:absolute;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;box-shadow:0 8px 24px rgba(15,23,42,.14);pointer-events:none;min-width:170px;font-variant-numeric:tabular-nums}
-.cmp-tip div{display:flex;align-items:center;gap:6px;margin-top:3px} .cmp-tip div span{margin-left:auto;font-weight:700} .cmp-tip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.cmp-tip{position:absolute;min-width:230px!important;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;box-shadow:0 8px 24px rgba(15,23,42,.14);pointer-events:none;min-width:170px;font-variant-numeric:tabular-nums}
+.cmp-tip div{display:flex;align-items:center;gap:6px;margin-top:3px} .cmp-tip div span{margin-left:10px;font-weight:700;min-width:48px;text-align:right} .cmp-tip div em{font-style:normal;color:var(--ink-2);margin-left:auto} .cmp-tip i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .cmp-t{width:100%;border-collapse:collapse;font-size:13.5px} .cmp-t th,.cmp-t td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap} .cmp-t th.l,.cmp-t td.l{text-align:left} .cmp-t th{font-size:12px;color:var(--ink-2);font-weight:600}
 .cmp-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:0}
-@media (max-width:760px){ .cmp-rng{margin-left:0} .cmp-t{font-size:12.5px} .cmp-t th:nth-child(n+5),.cmp-t td:nth-child(n+5){display:none} }
+@media (max-width:760px){ .cmp-rng{margin-left:0} .cmp-t{font-size:12.5px} .cmp-t th:nth-child(n+7),.cmp-t td:nth-child(n+7){display:none} .cmp-t th:nth-child(2),.cmp-t td:nth-child(2){display:none} }
 .nbadge{display:inline-block;background:#da2862;color:#fff;border-radius:999px;font-size:10.5px;font-weight:700;padding:1px 6px;margin-left:3px;vertical-align:1px}
 .an-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px} .an-not{font-size:13px;color:var(--ink-2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .an-f{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px} .an-f input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:inherit;font-size:14px;background:var(--surface);color:var(--ink)} .an-f select,.an-not select{border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;font-size:13.5px;background:var(--surface);color:var(--ink)}
@@ -4128,27 +4128,29 @@ async function cmpDraw(){
     const label=k.startsWith("@")?(IDX_LABEL[k.slice(1)]||k.slice(1)):k; const ci=k.startsWith("@")?0:(st.syms.indexOf(k)+1);
     return {k,label,color:CMP_COLORS[ci%CMP_COLORS.length],ix:k.startsWith("@"),vals,raw:dates.map(d=>m.get(d)??null),first:v.d[0]}; });
   // chart
-  const W=Math.max(360,ch.clientWidth||800), H=Math.round(Math.min(380,Math.max(240,W*0.36))), L=52, R=86, T=12, B=26, n=dates.length;
+  const W=Math.max(360,ch.clientWidth||800), H=Math.round(Math.min(380,Math.max(240,W*0.36))), L=52, R=104, T=12, B=26, n=dates.length;
   const allv=lines.flatMap(l=>l.vals.filter(v=>v!=null)); let mn=Math.min(0,...allv), mx=Math.max(0,...allv); const pad=(mx-mn)*0.08||0.02; mn-=pad; mx+=pad;
   const x=i=>L+(W-L-R)*i/(n-1), y=v=>T+(H-T-B)*(mx-v)/(mx-mn);
   const pth=a=>{ let d="",on=false; a.forEach((v,i)=>{ if(v==null){on=false;return;} d+=(on?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1); on=true; }); return d; };
   const tk=niceTicks(mn,mx,5), pc=v=>`${v>0?"+":""}${fmt(v*100,Math.abs(v)<0.1?1:0)}%`;
+  const lv=(l,v)=>v==null?"–":l.ix?`${fmt(v,0)} pts`:`Rs ${fmt(v,v<100?2:1)}`;   // index level or share price
   let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Performance comparison">`;
   tk.forEach(t=>{ svg+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="${Math.abs(t)<1e-9?"var(--ink-2)":"var(--line)"}" ${Math.abs(t)<1e-9?'stroke-dasharray="3 3"':""}/><text x="${L-6}" y="${y(t)+4}" font-size="10.5" text-anchor="end" fill="var(--ink-2)">${pc(t)}</text>`; });
   const xt=[0,Math.floor(n/4),Math.floor(n/2),Math.floor(3*n/4),n-1], fd=d=>{ const t=new Date(d); return t.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:n>300?"2-digit":undefined}); };
   xt.forEach(i=>{ svg+=`<text x="${x(i)}" y="${H-8}" font-size="10.5" text-anchor="${i===0?"start":i===n-1?"end":"middle"}" fill="var(--ink-2)">${fd(dates[i])}</text>`; });
   // end labels, nudged apart
   const ends=lines.map(l=>{ let j=n-1; while(j>0&&l.vals[j]==null) j--; return {l,v:l.vals[j],yy:y(l.vals[j]??0)}; }).sort((a,b)=>a.yy-b.yy);
-  for(let i=1;i<ends.length;i++) if(ends[i].yy-ends[i-1].yy<14) ends[i].yy=ends[i-1].yy+14;
+  for(let i=1;i<ends.length;i++) if(ends[i].yy-ends[i-1].yy<26) ends[i].yy=ends[i-1].yy+26;
   lines.slice().sort((a,b)=>a.ix-b.ix).forEach(l=>{ svg+=`<path d="${pth(l.vals)}" fill="none" stroke="${l.color}" stroke-width="${l.ix?2.6:1.8}" stroke-linejoin="round" ${l.ix?"":'opacity=".95"'}/>`; });
-  ends.forEach(e=>{ if(e.v==null) return; svg+=`<text x="${W-R+6}" y="${e.yy+4}" font-size="11.5" font-weight="700" fill="${e.l.color}">${esc(e.l.ix?"Index":e.l.k)} ${pc(e.v)}</text>`; });
+  ends.forEach(e=>{ if(e.v==null) return; let j=n-1; while(j>0&&e.l.raw[j]==null) j--;
+    svg+=`<text x="${W-R+6}" y="${e.yy}" font-size="11.5" font-weight="700" fill="${e.l.color}">${esc(e.l.ix?"Index":e.l.k)} ${pc(e.v)}</text><text x="${W-R+6}" y="${e.yy+12}" font-size="10.5" fill="var(--ink-2)">${lv(e.l,e.l.raw[j])}</text>`; });
   svg+=`<line id="cmpX" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--ink-2)" stroke-width="1" opacity="0"/><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" id="cmpHit"/></svg><div class="cmp-tip" id="cmpTip" hidden></div>`;
   ch.innerHTML=svg;
   const hit=$("#cmpHit"), tip=$("#cmpTip"), xl=$("#cmpX");
   hit.onmousemove=e=>{ const r=hit.getBoundingClientRect(), i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left)/r.width*(n-1))));
     xl.setAttribute("x1",x(i)); xl.setAttribute("x2",x(i)); xl.setAttribute("opacity",".5");
-    tip.hidden=false; tip.innerHTML=`<b>${new Date(dates[i]).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}</b>`+lines.map(l=>`<div><i style="background:${l.color}"></i>${esc(l.label)} <span>${l.vals[i]!=null?pc(l.vals[i]):"–"}</span></div>`).join("");
-    const cr=ch.getBoundingClientRect(); tip.style.left=Math.min(cr.width-190,e.clientX-cr.left+14)+"px"; tip.style.top="10px"; };
+    tip.hidden=false; tip.innerHTML=`<b>${new Date(dates[i]).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}</b>`+lines.map(l=>`<div><i style="background:${l.color}"></i>${esc(l.label)} <em>${lv(l,l.raw[i]??(()=>{ for(let j=i;j>=0;j--) if(l.raw[j]!=null) return l.raw[j]; return null; })())}</em><span>${l.vals[i]!=null?pc(l.vals[i]):"–"}</span></div>`).join("");
+    const cr=ch.getBoundingClientRect(); tip.style.left=Math.min(cr.width-250,e.clientX-cr.left+14)+"px"; tip.style.top="10px"; };
   hit.onmouseleave=()=>{ tip.hidden=true; xl.setAttribute("opacity","0"); };
   // table: return, vs index, volatility, worst fall, beta and correlation to the index
   const rets=a=>a.map((v,i)=>i&&a[i]!=null&&a[i-1]!=null?a[i]/a[i-1]-1:null);
@@ -4160,12 +4162,13 @@ async function cmpDraw(){
     let beta=null, corr=null; if(ixr&&!l.ix){ const pr=r.map((v,i)=>[v,ixr[i]]).filter(([a,b])=>a!=null&&b!=null); if(pr.length>10){ const ma=pr.reduce((s,[a])=>s+a,0)/pr.length, mb=pr.reduce((s,[,b])=>s+b,0)/pr.length; let cv=0,va=0,vb=0; pr.forEach(([a,b])=>{cv+=(a-ma)*(b-mb);va+=(a-ma)**2;vb+=(b-mb)**2;}); beta=vb?cv/vb:null; corr=va&&vb?cv/Math.sqrt(va*vb):null; } }
     const ann=tot!=null&&yrs>=0.95?Math.pow(1+tot,1/yrs)-1:null, short=l.first>dates[0];
     return `<tr><td class="l"><span class="cmp-dot" style="background:${l.color}"></span>${l.ix?`<b>${esc(l.label)}</b>`:`<a href="#/c/${esc(l.k)}/tech"><b>${esc(l.k)}</b></a>`}${short?` <span class="muted small" title="Listed or history starts ${esc(l.first)}">since ${esc(dateTxt(l.first))}</span>`:""}</td>
+      <td>${lv(l,l.raw.find(v=>v!=null))}</td><td>${lv(l,[...l.raw].reverse().find(v=>v!=null))}</td>
       <td class="${tot>=0?"pu":"pd"}"><b>${tot!=null?pc(tot):"–"}</b></td><td>${ann!=null?pc(ann):"–"}</td>
       <td class="${!l.ix&&ixTot!=null&&tot!=null?(tot-ixTot>=0?"pu":"pd"):""}">${!l.ix&&ixTot!=null&&tot!=null?`${tot-ixTot>=0?"+":"−"}${fmt(Math.abs(tot-ixTot)*100,1)} pts`:"–"}</td>
       <td>${vol!=null?fmt(vol*100,0)+"%":"–"}</td><td class="pd">${fmt(dd*100,1)}%</td><td>${beta!=null?fmt(beta,2):"–"}</td><td>${corr!=null?fmt(corr,2):"–"}</td></tr>`; };
   const ordered=[...lines.filter(l=>l.ix), ...lines.filter(l=>!l.ix).sort((a,b)=>(b.vals[n-1]??-9)-(a.vals[n-1]??-9))];
-  tb.innerHTML=`<table class="cmp-t"><thead><tr><th class="l">${esc(st.rng)} · ${esc(dateTxt(dates[0]))} – ${esc(dateTxt(dates[n-1]))}</th><th>Return</th><th title="Average yearly return over the range (ranges of a year or more)">A year</th><th title="Return minus the index's return, in percentage points">Vs index</th><th title="How much the price swings, as a yearly figure">Volatility</th><th title="Largest fall from a peak inside the range">Worst fall</th><th title="How much it tends to move when the index moves 1%">Beta</th><th title="How closely its daily moves follow the index (1 = always together)">Correlation</th></tr></thead><tbody>${ordered.map(row).join("")}</tbody></table>
-    <div class="muted small" style="padding:8px 14px 12px">Price returns, adjusted for bonus issues, rights and splits; dividends are not added back.${st.ix&&st.ix!=="KSE100"?` The ${esc(IDX_LABEL[st.ix]||st.ix)} before its first recorded close is rebuilt from today's members and weights.`:""}${missing.length?` No price history yet for ${esc(missing.join(", "))}.`:""}</div>`;
+  tb.innerHTML=`<table class="cmp-t"><thead><tr><th class="l">${esc(st.rng)} · ${esc(dateTxt(dates[0]))} – ${esc(dateTxt(dates[n-1]))}</th><th title="Index level or share price on the first day of the range">Start</th><th title="Index level or share price on the last day">Latest</th><th>Return</th><th title="Average yearly return over the range (ranges of a year or more)">A year</th><th title="Return minus the index's return, in percentage points">Vs index</th><th title="How much the price swings, as a yearly figure">Volatility</th><th title="Largest fall from a peak inside the range">Worst fall</th><th title="How much it tends to move when the index moves 1%">Beta</th><th title="How closely its daily moves follow the index (1 = always together)">Correlation</th></tr></thead><tbody>${ordered.map(row).join("")}</tbody></table>
+    <div class="muted small" style="padding:8px 14px 12px">Price returns; dividends are not added back. Prices before a bonus issue, rights issue or split are adjusted to today's share count, so an older "Start" price can differ from what traded that day.${st.ix&&st.ix!=="KSE100"?` The ${esc(IDX_LABEL[st.ix]||st.ix)} before its first recorded close is rebuilt from today's members and weights.`:""}${missing.length?` No price history yet for ${esc(missing.join(", "))}.`:""}</div>`;
 }
 /* ---------------- announcements: every company's PSX announcements in one feed, with notifications for new ones ---------------- */
 const ANN={data:null, kinds:["Results","Payouts","Board meeting","Material information","Takeover / shareholding","Director dealing","Unusual price / volume","Credit rating","General meeting","Management","Briefing","Other"]};
