@@ -768,8 +768,8 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .cmp-ctl label{font-size:13px;color:var(--ink-2);display:flex;gap:6px;align-items:center} .cmp-ctl select,.cmp-add input{border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;font-size:14px;background:var(--surface);color:var(--ink)}
 .cmp-add{display:flex;gap:6px;flex:1;min-width:240px} .cmp-add input{flex:1}
 .cmp-chips{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%} .cmp-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 8px;font-size:13px;background:var(--surface)}
-.cmp-chip>i{width:10px;height:10px;border-radius:50%;background:var(--c)} .cmp-chip button{border:0;background:var(--surface-2);border-radius:50%;width:20px;height:20px;cursor:pointer;color:var(--ink-2);line-height:1}
-.cmp-rng{margin-left:auto} .cmp-chart{position:relative} .cmp-chart svg{display:block;width:100%;height:auto}
+.cmp-chip>i{width:10px;height:10px;border-radius:50%;background:var(--c)} .cmp-chip.ix{padding-right:10px;background:var(--surface-2)} .cmp-chip.ix small{color:var(--ink-2)} .cmp-chip button{border:0;background:var(--surface-2);border-radius:50%;width:20px;height:20px;cursor:pointer;color:var(--ink-2);line-height:1}
+.cmp-rng{margin-left:auto} .cmp-chart{position:relative} .cmp-h{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px;margin:0 0 6px 4px} .cmp-h span{display:inline-flex;align-items:center;gap:6px} .cmp-h i{width:14px;height:3px;border-radius:2px;display:inline-block} .cmp-h em{margin-left:auto;font-style:normal;color:var(--ink-2);font-size:12px} .cmp-chart svg{display:block;width:100%;height:auto}
 .cmp-tip{position:absolute;min-width:230px!important;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;box-shadow:0 8px 24px rgba(15,23,42,.14);pointer-events:none;min-width:170px;font-variant-numeric:tabular-nums}
 .cmp-tip div{display:flex;align-items:center;gap:6px;margin-top:3px} .cmp-tip div span{margin-left:10px;font-weight:700;min-width:48px;text-align:right} .cmp-tip div em{font-style:normal;color:var(--ink-2);margin-left:auto} .cmp-tip i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .cmp-t{width:100%;border-collapse:collapse;font-size:13.5px} .cmp-t th,.cmp-t td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap} .cmp-t th.l,.cmp-t td.l{text-align:left} .cmp-t th{font-size:12px;color:var(--ink-2);font-weight:600}
@@ -4117,7 +4117,7 @@ async function comparePage(){
   cmpDraw();
 }
 function cmpChips(){ const st=cmpState(), el=$("#cmpChips"); if(!el) return;
-  el.innerHTML=st.syms.map((s,i)=>`<span class="cmp-chip" style="--c:${CMP_COLORS[(i+1)%CMP_COLORS.length]}"><i></i>${s.startsWith("~")?"":logoImg(s,"anl")}<b>${esc(cmpName(s))}</b><button data-rm="${esc(s)}" title="Remove">×</button></span>`).join("")||`<span class="muted small">Add one or more shares to compare${st.ix?" with the index":""}.</span>`;
+  el.innerHTML=(st.ix?`<span class="cmp-chip ix" style="--c:${CMP_COLORS[0]}" title="The index every line is measured against"><i></i><b>${esc(IDX_LABEL[st.ix]||st.ix)}</b><small>index</small></span>`:"")+st.syms.map((s,i)=>`<span class="cmp-chip" style="--c:${CMP_COLORS[(i+1)%CMP_COLORS.length]}"><i></i>${s.startsWith("~")?"":logoImg(s,"anl")}<b>${esc(cmpName(s))}</b><button data-rm="${esc(s)}" title="Remove">×</button></span>`).join("")||`<span class="muted small">Add one or more shares to compare${st.ix?" with the index":""}.</span>`;
   el.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ st.syms=st.syms.filter(x=>x!==b.dataset.rm); cmpSave(); cmpDraw(); }); }
 async function cmpDraw(){
   const st=cmpState(); cmpChips();
@@ -4153,9 +4153,9 @@ async function cmpDraw(){
   for(let i=1;i<ends.length;i++) if(ends[i].yy-ends[i-1].yy<26) ends[i].yy=ends[i-1].yy+26;
   lines.slice().sort((a,b)=>a.ix-b.ix).forEach(l=>{ svg+=`<path d="${pth(l.vals)}" fill="none" stroke="${l.color}" stroke-width="${l.ix?2.6:1.8}" stroke-linejoin="round" ${l.ix?"":'opacity=".95"'}/>`; });
   ends.forEach(e=>{ if(e.v==null) return; let j=n-1; while(j>0&&e.l.raw[j]==null) j--;
-    svg+=`<text x="${W-R+6}" y="${e.yy}" font-size="11.5" font-weight="700" fill="${e.l.color}">${esc(e.l.ix?"Index":e.l.mk?(e.l.sh||e.l.label).slice(0,11):e.l.k)} ${pc(e.v)}</text><text x="${W-R+6}" y="${e.yy+12}" font-size="10.5" fill="var(--ink-2)">${lv(e.l,e.l.raw[j])}</text>`; });
+    svg+=`<text x="${W-R+6}" y="${e.yy}" font-size="11.5" font-weight="700" fill="${e.l.color}">${esc(e.l.ix?e.l.label.replace(" (price return)"," PR"):e.l.mk?(e.l.sh||e.l.label).slice(0,11):e.l.k)} ${pc(e.v)}</text><text x="${W-R+6}" y="${e.yy+12}" font-size="10.5" fill="var(--ink-2)">${lv(e.l,e.l.raw[j])}</text>`; });
   svg+=`<line id="cmpX" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--ink-2)" stroke-width="1" opacity="0"/><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" id="cmpHit"/></svg><div class="cmp-tip" id="cmpTip" hidden></div>`;
-  ch.innerHTML=svg;
+  ch.innerHTML=`<div class="cmp-h">${lines.map(l=>`<span><i style="background:${l.color}"></i>${l.ix?`<b>${esc(l.label)}</b>`:esc(l.mk?l.label:l.k)}</span>`).join("")}<em>${esc(st.rng)} · ${esc(dateTxt(dates[0]))} – ${esc(dateTxt(dates[n-1]))}</em></div>`+svg;
   const hit=$("#cmpHit"), tip=$("#cmpTip"), xl=$("#cmpX");
   hit.onmousemove=e=>{ const r=hit.getBoundingClientRect(), i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left)/r.width*(n-1))));
     xl.setAttribute("x1",x(i)); xl.setAttribute("x2",x(i)); xl.setAttribute("opacity",".5");
