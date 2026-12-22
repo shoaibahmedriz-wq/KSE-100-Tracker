@@ -2281,14 +2281,28 @@ def write_index_charts(state):
 
 
 
-def write_market_charts():
-    """Commodities, currencies and world indices for the Compare page (daily, ~10 years), one file each."""
-    try:
-        import markets
-        hs = markets.histories()
-    except Exception as e:
-        log.info("Market histories not read: %s", e)
-        return
+MKHIST_ENC = ROOT / "data" / "markets_hist.enc"
+
+
+def write_market_charts(fetch=True):
+    """Commodities, currencies and world indices for the Compare page (daily, ~10 years), one file each.
+    The histories are kept sealed in data/ so every site rebuild (not only full runs) still has them."""
+    import vault
+    hs = None
+    if fetch:
+        try:
+            import markets
+            hs = markets.histories()
+            if hs and os.environ.get("PORTAL_PASSWORD"):
+                MKHIST_ENC.write_text(vault.seal(hs, os.environ["PORTAL_PASSWORD"]), encoding="utf-8")
+        except Exception as e:
+            log.info("Market histories not read: %s", e)
+    if not hs:
+        try:
+            hs = vault.open_sealed(MKHIST_ENC.read_text(encoding="utf-8"), os.environ["PORTAL_PASSWORD"])
+        except Exception as e:
+            log.info("No saved market histories: %s", e)
+            return
     base = (VAULT_SITE if VAULT else SITE_DATA) / "charts"
     base.mkdir(parents=True, exist_ok=True)
     for k, h in hs.items():
@@ -2927,6 +2941,11 @@ def build_site(state):
             itech = an.technicals(idx, noun="index", cur="")
             write_chart("KSE100", itech)
             full.setdefault("index", {})["tech"] = itech
+        try:
+            write_index_charts(full)
+        except Exception as e:
+            log.info("Index charts not rebuilt: %s", e)
+        write_market_charts(fetch=False)
         for sym, st in (full.get("companies") or {}).items():
             eod = price_history_for(sym)
             if eod:

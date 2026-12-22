@@ -112,7 +112,7 @@ jobs:
           TOKEN: ${{ github.token }}
         run: |
           rm -rf /tmp/store && mkdir -p /tmp/store/data /tmp/store/docs
-          for f in state.json market.enc prices.enc prices_archive.enc; do [ -f data/$f ] && cp data/$f /tmp/store/data/; done
+          for f in state.json market.enc prices.enc prices_archive.enc markets_hist.enc; do [ -f data/$f ] && cp data/$f /tmp/store/data/; done
           cp -r docs/data /tmp/store/docs/
           cd /tmp/store && git init -q -b store && git add -A
           git -c user.name=kse100-bot -c user.email=kse100-bot@users.noreply.github.com commit -qm "Data $(date +'%Y-%m-%d %H:%M')"
