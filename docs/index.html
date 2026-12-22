@@ -719,14 +719,14 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .rep{--n:#14213d;--n2:#475569;--ln:#e2e8f0;--up:#0f7b3f;--dn:#c0392b;--b1:#da2862;--b2:#862878;--bg:#f8fafc;
   max-width:900px;margin:0 auto;background:#fff;color:var(--n);font:11.5px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.3);overflow:hidden}
 .rep *{box-sizing:border-box} .rep a{color:inherit;text-decoration:none} .rep a:hover{text-decoration:underline}
-.rep .rh{display:flex;align-items:center;gap:12px;padding:12px 20px;background:#14213d;color:#fff;border-bottom:4px solid #da2862}
+.rep .rh{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--hd,#14213d);color:#fff;border-bottom:4px solid var(--ac,#da2862)}
 .rep .rh .wm b{font-size:19px;letter-spacing:.01em} .rep .rh .wm span{display:block;font-size:11px;opacity:.75;letter-spacing:.06em;text-transform:uppercase}
 .rep .rh .tt{margin-left:auto;text-align:right} .rep .rh .tt h1{margin:0;font-size:16px;letter-spacing:.08em;text-transform:uppercase;font-weight:800}
 .rep .rh .tt div{font-size:12px;opacity:.85} .rep .pill{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:1px 7px;border-radius:20px;margin-right:4px;vertical-align:1px}
 .rep .pill.on{background:#16a34a;color:#fff} .rep .pill.off{background:rgba(255,255,255,.18);color:#fff}
 .rep .rb{padding:12px 20px 2px}
-.rep .kt{border-left:4px solid #da2862;background:#fdf2f6;padding:7px 12px;border-radius:0 6px 6px 0;margin-bottom:10px}
-.rep .kt h2,.rep .rs h2{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#862878;margin:0 0 4px;font-weight:800}
+.rep .kt{border-left:4px solid var(--ac,#da2862);background:var(--acl,#fdf2f6);padding:7px 12px;border-radius:0 6px 6px 0;margin-bottom:10px}
+.rep .kt h2,.rep .rs h2{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ac2,#862878);margin:0 0 4px;font-weight:800}
 .rep .kt ul{margin:0;padding-left:16px} .rep .kt li{margin:1px 0}
 .rep ul.an{margin:2px 0 0;padding-left:15px} .rep ul.an li{margin:2px 0;font-size:11px;line-height:1.45}
 .rep .vd{border:1px solid var(--ln);border-radius:6px;padding:6px 10px} .rep .vd .vh{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#14213d;margin-bottom:3px} .rep .vd .vh b{font-size:12px;letter-spacing:0;text-transform:none;margin-left:6px}
@@ -734,7 +734,7 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .rep .kpis{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--ln);border-radius:6px;margin-bottom:10px}
 .rep .kpi{padding:5px 9px;border-right:1px solid var(--ln)} .rep .kpi:last-child{border-right:0}
 .rep .kpi>span{display:block;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--n2)} .rep .kpi>b{display:block;font-size:14.5px;margin-top:2px;white-space:nowrap;color:#14213d} .rep .kpi>b span{font-size:inherit} .rep .kpi>i{display:block;font-style:normal;font-size:10px;color:var(--n2)}
-.rep .rs{margin:0 0 10px} .rep .rs h2{break-after:avoid;page-break-after:avoid} .rep .rs h2{border-bottom:2px solid #14213d;padding-bottom:3px;color:#14213d}
+.rep .rs{margin:0 0 10px} .rep .rs h2{break-after:avoid;page-break-after:avoid} .rep .rs h2{border-bottom:2px solid var(--hd,#14213d);padding-bottom:3px;color:var(--hd,#14213d)}
 .rep .rs h2 small{font-weight:500;letter-spacing:0;text-transform:none;color:var(--n2);font-size:10px;margin-left:5px}
 .rep .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px} .rep .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px} .rep .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .rep table{width:100%;border-collapse:collapse;font-size:11px} .rep th{font-size:9px;letter-spacing:.04em;text-transform:uppercase;color:var(--n2);text-align:right;font-weight:700;border-bottom:1px solid #94a3b8;padding:2px 4px}
@@ -745,15 +745,15 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .rep .bars .r{display:grid;grid-template-columns:138px 1fr 50px;gap:6px;align-items:center;padding:1.5px 0;font-size:10.5px;line-height:1.2}
 .rep .bars .t{position:relative;height:9px;background:#f1f5f9;border-radius:2px} .rep .bars .t i{position:absolute;top:0;bottom:0;border-radius:2px} .rep .bars .t:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;border-left:1px solid #94a3b8}
 .rep .tag{display:inline-block;font-size:9.5px;font-weight:700;border-radius:4px;padding:1px 6px;margin:2px 4px 0 0;white-space:nowrap;background:#eef2f7;color:#334155}
-.rep .tag.pu{background:#e7f5ee;color:var(--up)} .rep .tag.pd{background:#fbeceb;color:var(--dn)} .rep .tag.hi{background:#fdf2f6;color:#b02868}
+.rep .tag.pu{background:#e7f5ee;color:var(--up)} .rep .tag.pd{background:#fbeceb;color:var(--dn)} .rep .tag.hi{background:var(--acl,#fdf2f6);color:var(--ac2,#b02868)}
 .rep .nl td.l a{font-weight:700} .rep .nl .br{font-size:10px;color:var(--n2)} .rep .nl td.l a{font-weight:600}
 .rep ol.w{margin:0;padding-left:18px;columns:2;column-gap:22px} .rep .g2 ol.w{columns:1} .rep ol.w li{margin:0 0 4px;break-inside:avoid}
 .rep .breadth{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:6px 0 4px} .rep .breadth i{display:block}
 .rep .rf{padding:6px 20px 8px;border-top:1px solid var(--ln);font-size:8.5px;line-height:1.35;color:var(--n2);background:#f8fafc}
 .rep .lock{padding:12px;background:#f1f5f9;border-radius:6px}
-.rep .narr{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:0;border:1px solid var(--ln);border-top:3px solid #da2862;border-radius:6px;margin-bottom:10px;background:#fff}
+.rep .narr{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:0;border:1px solid var(--ln);border-top:3px solid var(--ac,#da2862);border-radius:6px;margin-bottom:10px;background:#fff}
 .rep .narr .nc{padding:7px 11px;border-right:1px solid var(--ln)} .rep .narr .nc:last-child{border-right:0}
-.rep .narr .nc:nth-child(2){background:#fdf2f6;box-shadow:inset 0 3px 0 #da2862} .rep .narr h2{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#862878;margin:0 0 4px;font-weight:800}
+.rep .narr .nc:nth-child(2){background:var(--acl,#fdf2f6);box-shadow:inset 0 3px 0 var(--ac,#da2862)} .rep .narr h2{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ac2,#862878);margin:0 0 4px;font-weight:800}
 .rep .narr .nh2{font-size:13.5px;font-weight:800;color:#14213d;line-height:1.25;margin:0 0 4px} .rep .narr .np{margin:0;font-size:11.3px;line-height:1.42;color:#1e293b}
 @media (max-width:760px){ .rep .narr{grid-template-columns:1fr} .rep .narr .nc{border-right:0;border-bottom:1px solid var(--ln)} }
 .rep .half6 .g4{grid-template-columns:1fr 1fr;gap:8px 12px}
@@ -3103,7 +3103,7 @@ function snapshotHTML(){
       ${gtab("Pakistan",["PKR=X","GOLD-PKR","BZ=F","GC=F"])}${gtab("Asia",["^N225","^HSI","000001.SS","^BSESN"])}${gtab("Gulf &amp; West",["^TASI.SR","^GSPC","^IXIC","^FTSE"])}${gtab("Costs &amp; risk",["COAL-RB","CT=F","DX-Y.NYB","^VIX"])}</div></div>`:"";
   const s7=snapStrategy(P, C, tc, rows, pc, M, N);
   const srcs=[...new Set((NEWS.data?.sources||[]).filter(x=>x.ok&&x.items).map(x=>x.name))].slice(0,9).join(", ");
-  return `<article class="rep" id="snap"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>KSE-100 strategic intelligence</span></div>
+  return `<article class="rep" id="snap" style="${repThemeStyle()}"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>KSE-100 strategic intelligence</span></div>
       <div class="tt"><h1>Market snapshot</h1>${repWhen()}</div></header>
     <div class="rb">${(()=>{ const X=snapNarrative(ph,P,C,tc,rows,lv,pc,M,N,secs,lifts,drags), col=(t,ic,o)=>o.h||o.p.length?`<div class="nc"><h2>${ic} ${t}</h2>${o.h?`<div class="nh2">${o.h}</div>`:""}<p class="np">${o.p.slice(0,3).join(" ")}</p></div>`:"";
       const L=X.lab||["What has happened","What's happening now","What to expect next"]; return `<div class="narr">${col(L[0],"◀",X.past)}${col(L[1],"●",X.now)}${col(L[2],"▶",X.next)}</div>`; })()}${kpis}<div class="flow">${s1}${s2}${s3}${s4}${s6?s6.replace('<div class="rs">','<div class="rs half6">'):""}</div>${s7}${s5}</div>
@@ -3211,7 +3211,7 @@ function indexReportHTML(name){
   const fv=r=>r.u==="%"?fmt(r.price,2)+"%":fmt(r.price, r.price>=1000?0:(r.d??2));
   const s8=P&&M.length?`<div class="rs"><h2>8 · Global markets that matter here <small>only moves big enough to act on · ~15 min delayed</small></h2>${sig.length?`<table class="sg"><colgroup><col style="width:17%"><col style="width:10%"><col style="width:9%"><col></colgroup><thead><tr><th class="l">Signal</th><th>Last</th><th>Chg</th><th class="l">For ${esc(lab)}</th></tr></thead><tbody>${sig.map(z=>`<tr><td class="l">${STRAT_NAME[z.s]||esc(z.r.n)}</td><td>${fv(z.r)}</td><td>${rpc(z.r.chg)}</td><td class="l" style="white-space:normal">${esc(z.p.why)} <b>${esc(z.p.act)}</b>${z.fav.length?` <span class="pu">▲ ${z.fav.map(esc).join(", ")}</span>`:""}${z.cau.length?` <span class="pd">▼ ${z.cau.map(esc).join(", ")}</span>`:""}${!z.fav.length&&!z.cau.length?' <span class="mut">(whole market)</span>':""}</td></tr>`).join("")}</tbody></table>`:`<div class="sub">No world market moved enough to have a clear effect on ${esc(lab)}. Main prices for reference:</div>`}
       ${sig.length?"":`<div class="g4" style="margin-top:6px">${["PKR=X","BZ=F","^GSPC","^VIX"].map(pick).filter(Boolean).map(r=>`<div class="wx"><span>${esc({"PKR=X":"USD/PKR","BZ=F":"Brent crude","^GSPC":"S&P 500","^VIX":"VIX"}[r.s])}</span><b>${fv(r)}</b> ${rpc(r.chg)}</div>`).join("")}</div>`}</div>`:"";
-  return `<article class="rep" id="snap"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div>
+  return `<article class="rep" id="snap" style="${repThemeStyle()}"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div>
       <div class="tt"><h1>${esc(lab)} report</h1>${repWhen()}</div></header>
     <div class="rb"><div class="kt"><h2>Key takeaways</h2><ul>${T.map(t=>`<li>${t}</li>`).join("")}</ul></div>${kpis}
       <div class="flow">${s1}${s3}${s2}${s5}${s6}${sS}${s4}</div>${s8}${s7}</div>
@@ -3226,7 +3226,7 @@ function coBrief(desc){                               // the company's own words
   return {act: act?act.charAt(0).toUpperCase()+act.slice(1):"", rest: sents.filter((_,j)=>j!==i).slice(0,2).join(" ")};
 }
 function companyReportHTML(sym){
-  const d=S.cache[sym]; if(!d) return `<article class="rep" id="snap"><div class="rb"><div class="sub">Loading ${esc(sym)}…</div></div></article>`;
+  const d=S.cache[sym]; if(!d) return `<article class="rep" id="snap" style="${repThemeStyle()}"><div class="rb"><div class="sub">Loading ${esc(sym)}…</div></div></article>`;
   const P=PRIVATE()&&S.pw, r=(S.data.all||[]).find(x=>x.sym===sym)||{}; let t=d.tech||{}; const f=d.fund||{}, dv=d.dividends||{}, pf=d.profile||{}, eq=d.equityInfo||{}, q=d.quote||{}, ps=d.psx||r.psx||{};
   const name=(d.name||r.name||sym).replace(/ (Limited|Ltd\.?)$/i,""), LS=lastSession(), today=LS.live, sessWord=today?"today":"in the last session";
   const price=r.price??t.close, dch=r.dayChg??t.dayChange, ret=k=>((t.returns||{})[k]||{}).value;
@@ -3345,7 +3345,7 @@ function companyReportHTML(sym){
     ...an.map(a=>`<li>${esc(dateTxt(a.date))}: <a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></li>`),
     ...rv.map(x=>`<li>Management: ${esc(x.length>220?x.slice(0,218).replace(/\s\S*$/,"")+"…":x)}</li>`)];
   const s6=`<div class="rs nl"><h2>6 · Catalysts to watch</h2>${cat.length?`<ul class="an">${cat.join("")}</ul>`:`<div class="sub">No news, world move or announcement in view with a clear effect on ${esc(sym)}.</div>`}</div>`;
-  return `<article class="rep" id="snap"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div>
+  return `<article class="rep" id="snap" style="${repThemeStyle()}"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div>
       <div class="tt2">${logoImg(sym)}<div class="tt"><h1>${esc(name)} report</h1>${repWhen()}</div></div></header>
     <div class="rb">${T.length?`<div class="kt"><h2>Key takeaways</h2><ul>${T.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}${kpis}
       ${sV}<div class="flow">${s1}${s3}${s4}${s5}</div>${s6}</div>
@@ -4330,7 +4330,7 @@ function cmpBackdrop(L){ const {lines,dates}=L, n=dates.length, IX=lines.find(l=
   const items=pick.map(e=>({e, m:mv(e)})), r0=rateAt(t0), r1=rateAt(t1);
   return {items, marks:items.map((x,j)=>({j, i:Math.max(0,dates.findIndex(d=>cmpT(d)>=cmpT(x.e.d))), num:j+1})).filter(m=>m.i>=0), rate:r0!=null&&r1!=null?{r0,r1}:null}; }
 function compareReportHTML(){
-  const L=CMP.last; if(!L||!L.lines.length) return `<article class="rep" id="snap"><div class="rb"><div class="kt">Open the Compare page and choose what to compare first.</div></div></article>`;
+  const L=CMP.last; if(!L||!L.lines.length) return `<article class="rep" id="snap" style="${repThemeStyle()}"><div class="rb"><div class="kt">Open the Compare page and choose what to compare first.</div></div></article>`;
   const {lines,dates,st}=L, n=dates.length, M=cmpMetrics(L), IXm=M.find(m=>m.l.ix), oth=M.filter(m=>!m.l.ix&&m.tot!=null);
   const period=`${dateTxt(dates[0])} – ${dateTxt(dates[n-1])}`, ixName=IXm?IXm.l.label:null, est=st.ix&&st.ix!=="KSE100";
   const BD=cmpBackdrop(L);
@@ -4353,7 +4353,7 @@ function compareReportHTML(){
     lines.some(l=>l.mk)?"Commodities, currencies and world indices: daily closes from Yahoo Finance, each carried onto PSX trading days; Richards Bay coal is the API4 benchmark kept on the portal.":"",
     "Reasons: market events are from dated news reports (Dawn, Business Recorder, Express Tribune, Arab News, the State Bank and others), headlines from the portal's news archive, and company results and announcements from PSX; they are what coincided with each move, not a claim of sole cause.",
     "Volatility: yearly spread of daily moves. Worst fall: largest drop from a peak within the period. Beta and correlation: daily moves against the index."].filter(Boolean);
-  return `<article class="rep" id="snap"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div>
+  return `<article class="rep" id="snap" style="${repThemeStyle()}"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div>
       <div class="tt2"><div class="tt"><h1>Performance comparison${ixName?` vs ${esc(ixName)}`:""}</h1>${repWhen()}</div></div></header>
     <div class="rb"><div class="cmp-rh">${lines.map(l=>`<span><i style="background:${l.color}"></i>${esc(cmpNm(l))}${l.ix&&est?" (estimate)":""}</span>`).join("")}<em>${esc(st.rng)} · ${esc(period)} · every line starts at 0%</em></div>
       <div class="rs nl"><h2>1 · Performance, rebased to 0%</h2>${cmpStaticSvg(L,760,290,BD.marks)}${BD.marks.length?`<div class="muted" style="font-size:9.5px;margin-top:2px">Numbered markers: market events listed in section 3.</div>`:""}</div>
@@ -5289,7 +5289,7 @@ load();
 </script>
 <script>
 /* ---------------- social posts: a branded image and a ready caption for LinkedIn or Instagram, for any view ---------------- */
-const POST={kind:"mkt", arg:null, fmt:"sq", rng:"3M", tone:"li", data:null};
+const POST={kind:"mkt", arg:null, fmt:"sq", rng:"3M", tone:"li", data:null, style:"auto"};
 const POST_FMT={sq:[1080,1080,"Square 1080×1080 — Instagram and LinkedIn feed"], pt:[1080,1350,"Portrait 1080×1350 — Instagram feed"], ls:[1200,627,"Landscape 1200×627 — LinkedIn"], st:[1080,1920,"Story 1080×1920 — Instagram story"]};
 const POST_KINDS=[["mkt","Market today (KSE-100)"],["movers","Top movers"],["ix","An index"],["co","A company"],["sec","A sector"],["season","Results season"],["cmp","Comparison chart"]];
 const POST_RNG=[["1M",31],["3M",92],["6M",183],["1Y",366],["3Y",1096],["5Y",1827]];
@@ -5510,36 +5510,80 @@ function postFit(g,t,w){ t=String(t); if(g.measureText(t).width<=w) return t; wh
 function postWrap(g,t,w,max){ const words=String(t).split(/\s+/), out=[]; let line="";
   for(const wd of words){ const tryL=line?line+" "+wd:wd; if(g.measureText(tryL).width<=w) line=tryL; else { if(line) out.push(line); line=wd; } }
   if(line) out.push(line); if(out.length>max){ out.length=max; out[max-1]=postFit(g,out[max-1]+" …",w); } return out; }
-function postDraw(cv, P, fk){
-  const [W,H]=POST_FMT[fk]; cv.width=W; cv.height=H; const g=cv.getContext("2d"), FF=getComputedStyle(document.body).fontFamily||"system-ui,sans-serif";
-  const font=(px,w=400)=>`${w} ${Math.round(px)}px ${FF}`, land=W/H>1.5, s=land?H/900:W/1080, pad=Math.round((land?44:64)*(land?1:s));
-  const UP="#34d399", DN="#fb7185", TX="#f8fafc", MU="#94a3b8", AC="#e2367a", col=d=>d>0?UP:d<0?DN:TX;
-  // background
-  const bg=g.createLinearGradient(0,0,W,H); bg.addColorStop(0,"#0b1224"); bg.addColorStop(.6,"#111733"); bg.addColorStop(1,"#22123a"); g.fillStyle=bg; g.fillRect(0,0,W,H);
-  const glow=g.createRadialGradient(W*.92,H*.05,0,W*.92,H*.05,W*.55); glow.addColorStop(0,"rgba(218,40,98,.22)"); glow.addColorStop(1,"rgba(218,40,98,0)"); g.fillStyle=glow; g.fillRect(0,0,W,H);
-  const bar=g.createLinearGradient(0,0,W,0); bar.addColorStop(0,"#862878"); bar.addColorStop(.55,"#b02868"); bar.addColorStop(1,"#da2862"); g.fillStyle=bar; g.fillRect(0,0,W,Math.max(6,8*s));
+/* ---- themes: each post and report gets a look that suits its subject and the day's mood ---- */
+const FE_THEMES={
+  brand:{n:"Forward Edge (brand)", bg:["#0b1224","#111733","#22123a"], ac:"#e2367a", ac2:"#862878", hd:"#14213d", acl:"#fdf2f6", motif:"grid"},
+  bull:{n:"Bull — up day (green)", bg:["#03201b","#05362d","#0a4a38"], ac:"#10b981", ac2:"#047857", hd:"#064e3b", acl:"#ecfdf5", motif:"up"},
+  bear:{n:"Bear — down day (red)", bg:["#1a0508","#330a12","#4a0c1b"], ac:"#f43f5e", ac2:"#9f1239", hd:"#4c0519", acl:"#fff1f2", motif:"down"},
+  energy:{n:"Energy (amber on black)", bg:["#0d0a04","#1c1407","#33230a"], ac:"#f59e0b", ac2:"#b45309", hd:"#292009", acl:"#fffbeb", motif:"dots"},
+  finance:{n:"Banking (navy and gold)", bg:["#061226","#0b1f3a","#14305a"], ac:"#e0b341", ac2:"#1e3a8a", hd:"#0b1f3a", acl:"#fefce8", motif:"grid"},
+  industry:{n:"Industry (steel and orange)", bg:["#0f1215","#1f2937","#2d3644"], ac:"#fb923c", ac2:"#c2410c", hd:"#1f2937", acl:"#fff7ed", motif:"dots"},
+  agri:{n:"Agri and chemicals (green)", bg:["#08180e","#12301d","#1b4428"], ac:"#a3e635", ac2:"#3f6212", hd:"#14321f", acl:"#f7fee7", motif:"dots"},
+  tech:{n:"Technology (indigo and cyan)", bg:["#0a0826","#1a1750","#2a2475"], ac:"#22d3ee", ac2:"#4338ca", hd:"#1e1b4b", acl:"#ecfeff", motif:"grid"},
+  health:{n:"Healthcare (teal)", bg:["#031c22","#073542","#0d4a57"], ac:"#2dd4bf", ac2:"#0f766e", hd:"#083344", acl:"#f0fdfa", motif:"dots"},
+  consumer:{n:"Consumer (plum)", bg:["#170428","#2e0a4f","#45106c"], ac:"#e879f9", ac2:"#86198f", hd:"#3b0764", acl:"#fdf4ff", motif:"dots"},
+  paper:{n:"Research paper (light)", light:true, bg:["#ffffff","#f8fafc","#eef2ff"], ac:"#2563eb", ac2:"#1e3a8a", hd:"#0f172a", acl:"#eff6ff", motif:"rule"},
+  ledger:{n:"Earnings ledger (cream, serif)", light:true, serif:true, bg:["#fffdf7","#fbf6e9","#f3ebd6"], ac:"#b45309", ac2:"#78350f", hd:"#292524", acl:"#fffbeb", motif:"rule"},
+};
+function themeOfSector(sec){ const t=String(sec||"").toLowerCase();
+  if(/oil|gas|refin|petrol|power|energy/.test(t)) return "energy";
+  if(/bank|insur|invest|leas|modaraba|mutual|fund|securit/.test(t)) return "finance";
+  if(/cement|steel|engineer|glass|ceramic|auto|cable|electrical|paper|board|transport/.test(t)) return "industry";
+  if(/fertili|chemical|sugar|vanaspati|agri/.test(t)) return "agri";
+  if(/tech|communic/.test(t)) return "tech";
+  if(/pharma/.test(t)) return "health";
+  if(/food|textile|tobacco|apparel|leather|woollen|synthetic|jute|personal care/.test(t)) return "consumer";
+  return "brand"; }
+const themeOfMood=v=>v==null?"brand":v>0.004?"bull":v<-0.004?"bear":"brand";
+function themeOfIndex(name, pct){ const n=String(name||""); if(/OGTI/.test(n)) return "energy"; if(/BKTI/.test(n)) return "finance"; return themeOfMood(pct); }
+// the theme a report gets, from what it covers
+function repTheme(){ try{ const ix=S.data.index||{}, lv=ix.live||{}, tc=ix.tech||{}, kc=lv.level&&lv.change!=null?lv.change/(lv.level-lv.change):tc.dayChange;
+  if(SNAPK==="cmp") return "paper";
+  if(SNAPK.startsWith("c:")){ const r=(S.data.all||[]).find(x=>x.sym===SNAPK.slice(2)); return themeOfSector(r&&r.sector); }
+  if(SNAPK){ const x=(ix.indices||[]).find(i=>i.name===SNAPK)||{}; return themeOfIndex(SNAPK, SNAPK==="KSE100"?kc:x.pct!=null?(Math.abs(x.pct)>1?x.pct/100:x.pct):null); }
+  return themeOfMood(kc); }catch(e){ return "brand"; } }
+function repThemeStyle(){ const T=FE_THEMES[repTheme()]||FE_THEMES.brand; return `--hd:${T.light?T.ac2:T.hd};--ac:${T.ac};--ac2:${T.ac2};--acl:${T.acl}`; }
+const rgba=(hex,a)=>{ const h=hex.replace("#",""), n=parseInt(h.length===3?h.split("").map(c=>c+c).join(""):h,16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; };
+
+function postDraw(cv, P, fk, themeKey){
+  const TH=FE_THEMES[themeKey||P.theme]||FE_THEMES.brand, LT=!!TH.light;
+  const [W,H]=POST_FMT[fk]; cv.width=W; cv.height=H; const g=cv.getContext("2d"), FF=getComputedStyle(document.body).fontFamily||"system-ui,sans-serif", SF='Georgia,"Times New Roman",serif';
+  const font=(px,w=400,serif)=>`${w} ${Math.round(px)}px ${serif&&TH.serif?SF:FF}`, land=W/H>1.5, s=land?H/900:W/1080, pad=Math.round((land?44:64)*(land?1:s));
+  const UP=LT?"#047857":"#34d399", DN=LT?"#dc2626":"#fb7185", TX=LT?"#0f172a":"#f8fafc", MU=LT?"#64748b":"#94a3b8", SUB=LT?"#1e293b":"#e2e8f0", AC=TH.ac, col=d=>d>0?UP:d<0?DN:TX;
+  const C={UP,DN,TX,MU,SUB,AC,LT,panel:LT?"rgba(15,23,42,.035)":"rgba(255,255,255,.055)",edge:LT?"rgba(15,23,42,.09)":"rgba(255,255,255,.08)",grid:LT?"rgba(15,23,42,.08)":"rgba(255,255,255,.08)",zero:LT?"rgba(15,23,42,.35)":"rgba(255,255,255,.3)",ixc:LT?"#0f172a":"#f8fafc",line:TH.ac};
+  // background, glow and the theme's motif
+  const bg=g.createLinearGradient(0,0,W,H); bg.addColorStop(0,TH.bg[0]); bg.addColorStop(.6,TH.bg[1]); bg.addColorStop(1,TH.bg[2]); g.fillStyle=bg; g.fillRect(0,0,W,H);
+  const glow=g.createRadialGradient(W*.92,H*.05,0,W*.92,H*.05,W*.6); glow.addColorStop(0,rgba(TH.ac,LT?.10:.22)); glow.addColorStop(1,rgba(TH.ac,0)); g.fillStyle=glow; g.fillRect(0,0,W,H);
+  g.save(); g.strokeStyle=rgba(TH.ac,LT?.05:.07); g.fillStyle=rgba(TH.ac,LT?.08:.10);
+  if(TH.motif==="grid"){ g.lineWidth=1; for(let gx=0;gx<W;gx+=60*s){ g.beginPath(); g.moveTo(gx,0); g.lineTo(gx,H); g.stroke(); } for(let gy=0;gy<H;gy+=60*s){ g.beginPath(); g.moveTo(0,gy); g.lineTo(W,gy); g.stroke(); } }
+  else if(TH.motif==="dots"){ for(let gx=W*.55;gx<W;gx+=26*s) for(let gy=12*s;gy<H*.42;gy+=26*s){ g.beginPath(); g.arc(gx,gy,2.2*s,0,7); g.fill(); } }
+  else if(TH.motif==="up"||TH.motif==="down"){ g.lineWidth=26*s; g.lineJoin="round"; g.lineCap="round"; g.strokeStyle=rgba(TH.ac,.07); const pts=[[.42,.40],[.58,.30],[.68,.34],[.84,.16],[1.02,.04]]; g.beginPath(); pts.forEach(([a,b],i)=>{ const px=W*a, py=TH.motif==="up"?H*b:H*(.46-b); i?g.lineTo(px,py):g.moveTo(px,py); }); g.stroke(); }
+  g.restore();
+  const bar=g.createLinearGradient(0,0,W,0); bar.addColorStop(0,TH.ac2); bar.addColorStop(1,TH.ac); g.fillStyle=bar; g.fillRect(0,0,W,Math.max(6,8*s));
   // header: logo, brand, date
   const L=Math.round(54*s), hy=pad+6*s; const lg=g.createLinearGradient(pad,hy+L,pad+L,hy); lg.addColorStop(0,"#862878"); lg.addColorStop(.55,"#b02868"); lg.addColorStop(1,"#da2862");
   postRR(g,pad,hy,L,L,L*.25); g.fillStyle=lg; g.fill(); g.strokeStyle="#fff"; g.lineWidth=L*.088; g.lineCap="round"; g.lineJoin="round";
   const k=L/32; g.beginPath(); g.moveTo(pad+6*k,hy+22*k); g.lineTo(pad+13*k,hy+15*k); g.lineTo(pad+17*k,hy+19*k); g.lineTo(pad+25*k,hy+10*k); g.stroke(); g.beginPath(); g.moveTo(pad+19.5*k,hy+10*k); g.lineTo(pad+25*k,hy+10*k); g.lineTo(pad+25*k,hy+15.5*k); g.stroke();
   g.textBaseline="alphabetic"; g.fillStyle=TX; g.font=font(30*s,800); g.fillText("Forward Edge",pad+L+16*s,hy+L*.5+11*s);
   g.textAlign="right"; g.fillStyle=MU; g.font=font(20*s,600); g.fillText(P.when.live?P.when.day:P.when.lbl,W-pad,hy+L*.5+8*s); g.textAlign="left";
+  if(TH.motif==="rule"){ g.fillStyle=TX; g.fillRect(pad,hy+L+16*s,W-2*pad,3*s); g.fillRect(pad,hy+L+22*s,W-2*pad,1*s); }
   // left column (or the whole width): tag, title, hero
-  const colW=land?W*.42:W-2*pad; let y=hy+L+(land?40:56)*s;
-  g.font=font(18*s,800); const tw=g.measureText(P.tag).width+28*s; postRR(g,pad,y-22*s,tw,34*s,17*s); g.fillStyle="rgba(226,54,122,.18)"; g.fill(); g.fillStyle="#fb6fa6"; g.fillText(P.tag,pad+14*s,y+1*s); y+=(land?52:62)*s;
-  g.fillStyle=TX; g.font=font((land?40:54)*s,800); const tl=postWrap(g,P.title,colW,2); tl.forEach((t,i)=>g.fillText(t,pad,y+i*(land?46:60)*s)); y+=(tl.length-1)*(land?46:60)*s+(land?34:40)*s;
+  const colW=land?W*.42:W-2*pad; let y=hy+L+(land?40:56)*s+(TH.motif==="rule"?14*s:0);
+  g.font=font(18*s,800); const tw=g.measureText(P.tag).width+28*s; postRR(g,pad,y-22*s,tw,34*s,17*s);
+  if(LT){ g.fillStyle=TH.ac2; g.fill(); g.fillStyle="#fff"; } else { g.fillStyle=rgba(TH.ac,.2); g.fill(); g.fillStyle=TH.ac; } g.fillText(P.tag,pad+14*s,y+1*s); y+=(land?52:62)*s;
+  g.fillStyle=TX; g.font=font((land?40:54)*s,800,true); const tl=postWrap(g,P.title,colW,2); tl.forEach((t,i)=>g.fillText(t,pad,y+i*(land?46:60)*s)); y+=(tl.length-1)*(land?46:60)*s+(land?34:40)*s;
   g.fillStyle=MU; g.font=font(24*s,500); g.fillText(postFit(g,P.sub,colW),pad,y); y+=(land?30:28)*s;
-  if(P.hero){ y+=(land?62:84)*s; g.font=font((P.hero.big?(land?58:80):(land?64:92))*s,800); g.fillStyle=P.hero.big?col(P.hero.dir):TX; const hv=postFit(g,P.hero.v,colW*.72); g.fillText(hv,pad,y); const hw=g.measureText(hv).width;
+  if(P.hero){ y+=(land?62:84)*s; g.font=font((P.hero.big?(land?58:80):(land?64:92))*s,800,true); g.fillStyle=P.hero.big?col(P.hero.dir):TX; const hv=postFit(g,P.hero.v,colW*.72); g.fillText(hv,pad,y); const hw=g.measureText(hv).width;
     if(P.hero.chg){ g.font=font(26*s,800); const cw=g.measureText(P.hero.chg).width+30*s, cx=land&&hw+cw>colW?pad:pad+hw+20*s, cy=land&&hw+cw>colW?y+16*s:y-38*s;
-      postRR(g,cx,cy,cw,46*s,23*s); const cd=P.hero.cdir??P.hero.dir; g.fillStyle=cd>0?"rgba(52,211,153,.16)":cd<0?"rgba(251,113,133,.16)":"rgba(148,163,184,.16)"; g.fill(); g.fillStyle=col(cd); g.fillText(P.hero.chg,cx+15*s,cy+32*s); if(land&&hw+cw>colW) y+=56*s; }
+      postRR(g,cx,cy,cw,46*s,23*s); const cd=P.hero.cdir??P.hero.dir; g.fillStyle=cd>0?rgba(UP,.14):cd<0?rgba(DN,.14):rgba("#94a3b8",.16); g.fill(); g.fillStyle=col(cd); g.fillText(P.hero.chg,cx+15*s,cy+32*s); if(land&&hw+cw>colW) y+=56*s; }
     y+=32*s; g.fillStyle=MU; g.font=font(19*s,500); g.fillText(P.hero.unit,pad,y); }
   // stat tiles
   const st=(P.stats||[]).slice(0,4), foot=Math.round(64*s);
   const tiles=(x0,y0,w,cols,th)=>{ const gap=14*s, tw2=(w-gap*(cols-1))/cols; st.forEach((t,i)=>{ const cx=x0+(i%cols)*(tw2+gap), cy=y0+Math.floor(i/cols)*(th+gap);
-      postRR(g,cx,cy,tw2,th,14*s); g.fillStyle="rgba(255,255,255,.055)"; g.fill(); g.strokeStyle="rgba(255,255,255,.08)"; g.lineWidth=1; g.stroke();
-      if(t.c){ g.fillStyle=t.c; g.fillRect(cx,cy+14*s,4*s,th-28*s); }
+      postRR(g,cx,cy,tw2,th,14*s); g.fillStyle=C.panel; g.fill(); g.strokeStyle=C.edge; g.lineWidth=1; g.stroke();
+      g.fillStyle=t.c||TH.ac; g.fillRect(cx,cy+14*s,4*s,th-28*s);
       g.fillStyle=MU; g.font=font(16*s,700); g.fillText(postFit(g,t.l.toUpperCase(),tw2-28*s),cx+16*s,cy+30*s);
-      g.fillStyle=col(t.dir); g.font=font(31*s,800); g.fillText(postFit(g,t.v,tw2-28*s),cx+16*s,cy+th-22*s); }); };
+      g.fillStyle=col(t.dir); g.font=font(31*s,800,true); g.fillText(postFit(g,t.v,tw2-28*s),cx+16*s,cy+th-22*s); }); };
   // chart area
   let cx0, cy0, cw0, ch0;
   if(land){ tiles(pad,H-foot-2*(96*s)-14*s-12*s,colW,2,96*s); cx0=pad+colW+40*s; cy0=hy+L+30*s; cw0=W-pad-cx0; ch0=H-foot-cy0-20*s; }
@@ -5547,48 +5591,57 @@ function postDraw(cv, P, fk){
     const th=112*s, tilesH=st.length?th:0, bottom=H-foot-24*s; let nb=Math.min((P.bullets||[]).length,H/W>1.6?4:H/W>1.2?3:2);
     const chH=k=>bottom-(k?k*44*s+16*s:0)-tilesH-22*s-(y+36*s)-30*s; while(nb>0&&chH(nb)<330*s) nb--;
     const bl=(P.bullets||[]).slice(0,nb), bulH=bl.length?bl.length*44*s+16*s:0, by0=bottom-bulH; tiles(pad,by0-tilesH-22*s,W-2*pad,Math.min(4,st.length||1),th);
-    g.font=font(24*s,500); bl.forEach((b,i)=>{ const yy=by0+16*s+i*44*s+24*s; g.fillStyle=AC; g.beginPath(); g.arc(pad+7*s,yy-8*s,5*s,0,7); g.fill(); g.fillStyle="#e2e8f0"; g.fillText(postFit(g,b,W-2*pad-26*s),pad+24*s,yy); });
+    g.font=font(24*s,500); bl.forEach((b,i)=>{ const yy=by0+16*s+i*44*s+24*s; g.fillStyle=AC; g.beginPath(); g.arc(pad+7*s,yy-8*s,5*s,0,7); g.fill(); g.fillStyle=SUB; g.fillText(postFit(g,b,W-2*pad-26*s),pad+24*s,yy); });
     cx0=pad; cy0=y+36*s; cw0=W-2*pad; ch0=by0-tilesH-22*s-cy0-30*s; }
-  if(P.chart&&ch0>120*s) postChart(g,P.chart,cx0,cy0,cw0,ch0,s,font);
+  if(P.chart&&ch0>120*s) postChart(g,P.chart,cx0,cy0,cw0,ch0,s,font,C);
   // footer
-  g.strokeStyle="rgba(255,255,255,.1)"; g.lineWidth=1; g.beginPath(); g.moveTo(pad,H-foot); g.lineTo(W-pad,H-foot); g.stroke();
+  g.strokeStyle=C.edge; g.lineWidth=1; g.beginPath(); g.moveTo(pad,H-foot); g.lineTo(W-pad,H-foot); g.stroke();
   g.font=font(17*s,600); g.fillStyle=MU; g.fillText("Data: PSX · Forward Edge analysis",pad,H-foot+38*s); g.textAlign="right"; g.fillText("Not investment advice",W-pad,H-foot+38*s); g.textAlign="left";
 }
-function postChart(g,C,x,y,w,h,s,font){
-  const MU="#94a3b8", GR="rgba(255,255,255,.08)";
-  postRR(g,x,y,w,h,18*s); g.fillStyle="rgba(255,255,255,.035)"; g.fill();
+function postChart(g,Ch,x,y,w,h,s,font,C){
+  const MU=C.MU, GR=C.grid;
+  postRR(g,x,y,w,h,18*s); g.fillStyle=C.LT?"rgba(255,255,255,.75)":"rgba(255,255,255,.035)"; g.fill(); if(C.LT){ g.strokeStyle=C.edge; g.lineWidth=1; g.stroke(); }
   const ip=18*s; x+=ip; y+=ip; w-=2*ip; h-=2*ip;
-  if(C.title){ g.fillStyle=MU; g.font=font(17*s,700); g.fillText(C.title.toUpperCase(),x,y+14*s); y+=30*s; h-=30*s; }
-  if(C.type==="bar"){
-    const it=C.items.slice(0,12); if(!it.length) return; const n=it.length, rowH=h/n, av=it.map(i=>Math.abs(i.v||0)).sort((a,b)=>a-b), med=av[Math.floor(av.length/2)]||0.001, mx=Math.max(0.001,Math.min(av[av.length-1],Math.max(med*3,0.05))), neg=it.some(i=>i.v<0), pos=it.some(i=>i.v>0);
+  if(Ch.title){ g.fillStyle=MU; g.font=font(17*s,700); g.fillText(Ch.title.toUpperCase(),x,y+14*s); y+=30*s; h-=30*s; }
+  if(Ch.type==="bar"){
+    const it=Ch.items.slice(0,12); if(!it.length) return; const n=it.length, rowH=h/n, av=it.map(i=>Math.abs(i.v||0)).sort((a,b)=>a-b), med=av[Math.floor(av.length/2)]||0.001, mx=Math.max(0.001,Math.min(av[av.length-1],Math.max(med*3,0.05))), neg=it.some(i=>i.v<0), pos=it.some(i=>i.v>0);
     const lw=Math.min(w*.32,190*s), vw=104*s, bx=x+lw, bw=w-lw-vw, zero=neg&&pos?bx+bw/2:neg?bx+bw:bx, half=neg&&pos?bw/2:bw;
-    g.strokeStyle="rgba(255,255,255,.25)"; g.beginPath(); g.moveTo(zero,y); g.lineTo(zero,y+h); g.stroke();
+    g.strokeStyle=C.zero; g.beginPath(); g.moveTo(zero,y); g.lineTo(zero,y+h); g.stroke();
     it.forEach((i,k)=>{ const yy=y+k*rowH, bh=Math.min(rowH*.62,34*s), over=Math.abs(i.v||0)>mx, len=Math.min(1,Math.abs(i.v||0)/mx)*half, x0=i.v>=0?zero:zero-len;
-      g.fillStyle=i.v>=0?"#34d399":"#fb7185"; postRR(g,x0,yy+(rowH-bh)/2,Math.max(len,2),bh,Math.min(6*s,bh/2)); g.fill(); if(over){ g.fillStyle="rgba(11,18,36,.9)"; const zx=i.v>=0?x0+len-14*s:x0+8*s; g.fillRect(zx,yy+(rowH-bh)/2-1,3*s,bh+2); g.fillRect(zx+5*s,yy+(rowH-bh)/2-1,3*s,bh+2); }
-      g.fillStyle="#e2e8f0"; g.font=font(Math.max(15,Math.min(22,rowH/s*.5))*s,700); g.textBaseline="middle"; g.fillText(postFit(g,i.label,lw-12*s),x,yy+rowH/2);
-      g.textAlign="right"; g.fillStyle=i.v>=0?"#34d399":"#fb7185"; g.fillText(postPc(i.v),x+w,yy+rowH/2); g.textAlign="left"; g.textBaseline="alphabetic"; });
+      g.fillStyle=i.v>=0?C.UP:C.DN; postRR(g,x0,yy+(rowH-bh)/2,Math.max(len,2),bh,Math.min(6*s,bh/2)); g.fill(); if(over){ g.fillStyle=C.LT?"#fff":"rgba(11,18,36,.9)"; const zx=i.v>=0?x0+len-14*s:x0+8*s; g.fillRect(zx,yy+(rowH-bh)/2-1,3*s,bh+2); g.fillRect(zx+5*s,yy+(rowH-bh)/2-1,3*s,bh+2); }
+      g.fillStyle=C.SUB; g.font=font(Math.max(15,Math.min(22,rowH/s*.5))*s,700); g.textBaseline="middle"; g.fillText(postFit(g,i.label,lw-12*s),x,yy+rowH/2);
+      g.textAlign="right"; g.fillStyle=i.v>=0?C.UP:C.DN; g.fillText(postPc(i.v),x+w,yy+rowH/2); g.textAlign="left"; g.textBaseline="alphabetic"; });
     return; }
-  // line chart
-  const ser=C.series.filter(z=>z.v&&z.v.some(v=>v!=null)); if(!ser.length) return; const n=ser[0].v.length;
-  const all=ser.flatMap(z=>z.v.filter(v=>v!=null)); let mn=Math.min(...all), mx=Math.max(...all); if(C.pct){ mn=Math.min(mn,0); mx=Math.max(mx,0); } const pd=(mx-mn)*.08||Math.abs(mx)*.02||1; mn-=pd; mx+=pd;
-  const lab=v=>C.pct?`${v>0?"+":""}${fmt(v*100,0)}%`:(C.pre||"")+fmt(v,Math.abs(mx-mn)<20?C.dec??1:0);
-  g.font=font(16*s,600); const yl=Math.max(...niceTicks(mn,mx,4).map(t=>g.measureText(lab(t)).width))+12*s, endW=C.pct?200*s:0;
-  const top=C.pct?0:44*s, X=i=>x+yl+(w-yl-endW)*i/Math.max(1,n-1), Y=v=>y+top+(h-26*s-top)*(mx-v)/(mx-mn);
-  let lastY=-1e9; niceTicks(mn,mx,4).slice().reverse().forEach(t=>{ const yy=Y(t); if(yy-lastY<24*s) return; lastY=yy; if(yy<y-2||yy>y+h-26*s+2) return; g.strokeStyle=C.pct&&Math.abs(t)<1e-9?"rgba(255,255,255,.3)":GR; g.lineWidth=1; g.beginPath(); g.moveTo(x+yl,yy); g.lineTo(x+w-endW,yy); g.stroke(); g.fillStyle=MU; g.textAlign="right"; g.fillText(lab(t),x+yl-10*s,yy+5*s); g.textAlign="left"; });
+  const ser=Ch.series.filter(z=>z.v&&z.v.some(v=>v!=null)); if(!ser.length) return; const n=ser[0].v.length, one=ser.length===1;
+  const all=ser.flatMap(z=>z.v.filter(v=>v!=null)); let mn=Math.min(...all), mx=Math.max(...all); if(Ch.pct){ mn=Math.min(mn,0); mx=Math.max(mx,0); } const pd=(mx-mn)*.08||Math.abs(mx)*.02||1; mn-=pd; mx+=pd;
+  const lab=v=>Ch.pct?`${v>0?"+":""}${fmt(v*100,0)}%`:(Ch.pre||"")+fmt(v,Math.abs(mx-mn)<20?Ch.dec??1:0);
+  g.font=font(16*s,600); const yl=Math.max(...niceTicks(mn,mx,4).map(t=>g.measureText(lab(t)).width))+12*s, endW=Ch.pct?200*s:0;
+  const top=Ch.pct?0:44*s, X=i=>x+yl+(w-yl-endW)*i/Math.max(1,n-1), Y=v=>y+top+(h-26*s-top)*(mx-v)/(mx-mn);
+  let lastY=-1e9; niceTicks(mn,mx,4).slice().reverse().forEach(t=>{ const yy=Y(t); if(yy-lastY<24*s) return; lastY=yy; if(yy<y-2||yy>y+h-26*s+2) return; g.strokeStyle=Ch.pct&&Math.abs(t)<1e-9?C.zero:GR; g.lineWidth=1; g.beginPath(); g.moveTo(x+yl,yy); g.lineTo(x+w-endW,yy); g.stroke(); g.fillStyle=MU; g.textAlign="right"; g.fillText(lab(t),x+yl-10*s,yy+5*s); g.textAlign="left"; });
   const ds=ser[0].d; [0,Math.floor((n-1)/2),n-1].forEach((i,k)=>{ g.fillStyle=MU; g.textAlign=k===0?"left":k===2?"right":"center"; g.fillText(new Date(ds[i]).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}).replace("Sept","Sep"),X(i),y+h); }); g.textAlign="left";
   const path=z=>{ g.beginPath(); let on=false; z.v.forEach((v,i)=>{ if(v==null){on=false;return;} on?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)); on=true; }); };
-  if(ser.length===1){ const z=ser[0]; path(z); const i1=z.v.length-1; g.lineTo(X(i1),y+h-26*s); g.lineTo(X(z.v.findIndex(v=>v!=null)),y+h-26*s); g.closePath();
-    const ar=g.createLinearGradient(0,y,0,y+h); ar.addColorStop(0,"rgba(226,54,122,.38)"); ar.addColorStop(1,"rgba(226,54,122,0)"); g.fillStyle=ar; g.fill(); }
-  ser.slice().sort((a,b)=>(a.ix?1:0)-(b.ix?1:0)).forEach(z=>{ path(z); g.strokeStyle=z.ix?"#f8fafc":z.color; g.lineWidth=(z.ix?4:3.2)*s; g.lineJoin="round"; g.lineCap="round"; g.stroke(); });
-  if(C.pct){ const ends=ser.map(z=>{ let j=z.v.length-1; while(j>0&&z.v[j]==null) j--; return {z,v:z.v[j],yy:Y(z.v[j])}; }).sort((a,b)=>a.yy-b.yy);
+  if(one){ const z=ser[0]; path(z); const i1=z.v.length-1; g.lineTo(X(i1),y+h-26*s); g.lineTo(X(z.v.findIndex(v=>v!=null)),y+h-26*s); g.closePath();
+    const ar=g.createLinearGradient(0,y,0,y+h); ar.addColorStop(0,rgba(C.line,C.LT?.22:.38)); ar.addColorStop(1,rgba(C.line,0)); g.fillStyle=ar; g.fill(); }
+  ser.slice().sort((a,b)=>(a.ix?1:0)-(b.ix?1:0)).forEach(z=>{ path(z); g.strokeStyle=one?C.line:z.ix?C.ixc:z.color; g.lineWidth=(z.ix?4:3.2)*s; g.lineJoin="round"; g.lineCap="round"; g.stroke(); });
+  if(Ch.pct){ const ends=ser.map(z=>{ let j=z.v.length-1; while(j>0&&z.v[j]==null) j--; return {z,v:z.v[j],yy:Y(z.v[j])}; }).sort((a,b)=>a.yy-b.yy);
     const gp=(ends.length>8?Math.max(14,Math.min(26,(h-30*s)/s/ends.length)):26)*s; for(let i=1;i<ends.length;i++) if(ends[i].yy-ends[i-1].yy<gp) ends[i].yy=ends[i-1].yy+gp; { const ov=ends.length?ends[ends.length-1].yy-(y+h-30*s):0; if(ov>0) ends.forEach((e,i)=>e.yy=Math.max(y+10*s+i*gp,e.yy-ov)); }
-    ends.forEach(e=>{ g.fillStyle=e.z.ix?"#f8fafc":e.z.color; g.font=font((ends.length>8?Math.min(17,gp/s*.85):17)*s,800); g.fillText(postFit(g,`${e.z.label} ${postPc(e.v,0)}`,endW-14*s),x+w-endW+12*s,e.yy+6*s); }); }
+    ends.forEach(e=>{ g.fillStyle=e.z.ix?C.ixc:e.z.color; g.font=font((ends.length>8?Math.min(17,gp/s*.85):17)*s,800); g.fillText(postFit(g,`${e.z.label} ${postPc(e.v,0)}`,endW-14*s),x+w-endW+12*s,e.yy+6*s); }); }
   else { const z=ser[0]; let j=z.v.length-1; while(j>0&&z.v[j]==null) j--; const px=X(j), py=Y(z.v[j]);
-    g.fillStyle="#fff"; g.beginPath(); g.arc(px,py,7*s,0,7); g.fill(); g.fillStyle="#e2367a"; g.beginPath(); g.arc(px,py,4*s,0,7); g.fill();
-    const f=z.v.find(v=>v!=null), ch=f?z.v[j]/f-1:null; if(ch!=null){ g.font=font(19*s,800); const t=`${C.rng||""} ${postPc(ch)}`.trim(), tw=g.measureText(t).width+22*s; const cxp=x+yl+8*s; postRR(g,cxp,y,tw,34*s,17*s); g.fillStyle=ch>=0?"rgba(52,211,153,.18)":"rgba(251,113,133,.18)"; g.fill(); g.fillStyle=ch>=0?"#34d399":"#fb7185"; g.fillText(t,cxp+11*s,y+24*s); } }
-  if(C.note){ g.fillStyle=MU; g.font=font(15*s,500); g.textAlign="right"; g.fillText(C.note,x+w,y+h-30*s); g.textAlign="left"; }
+    g.fillStyle=C.LT?"#0f172a":"#fff"; g.beginPath(); g.arc(px,py,7*s,0,7); g.fill(); g.fillStyle=C.line; g.beginPath(); g.arc(px,py,4*s,0,7); g.fill();
+    const f=z.v.find(v=>v!=null), ch=f?z.v[j]/f-1:null; if(ch!=null){ g.font=font(19*s,800); const t=`${Ch.rng||""} ${postPc(ch)}`.trim(), tw=g.measureText(t).width+22*s; const cxp=x+yl+8*s; postRR(g,cxp,y,tw,34*s,17*s); g.fillStyle=rgba(ch>=0?C.UP:C.DN,.16); g.fill(); g.fillStyle=ch>=0?C.UP:C.DN; g.fillText(t,cxp+11*s,y+24*s); } }
+  if(Ch.note){ g.fillStyle=MU; g.font=font(15*s,500); g.textAlign="right"; g.fillText(Ch.note,x+w,y+h-30*s); g.textAlign="left"; }
 }
 
+function postAutoTheme(kind, arg){ try{
+  const ix=S.data.index||{}, lv=ix.live||{}, tc=ix.tech||{}, kc=lv.level&&lv.change!=null?lv.change/(lv.level-lv.change):tc.dayChange, all=postRows();
+  if(kind==="mkt") return themeOfMood(kc);
+  if(kind==="movers"){ const rows=(S.data.companies||[]).filter(r=>r.dayChg!=null), up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length; return up+dn?(up/(up+dn)>0.6?"bull":up/(up+dn)<0.4?"bear":"brand"):"brand"; }
+  if(kind==="ix"){ const x=(ix.indices||[]).find(i=>i.name===arg)||{}; return themeOfIndex(arg, arg==="KSE100"||!arg?kc:x.pct!=null?(Math.abs(x.pct)>1?x.pct/100:x.pct):null); }
+  if(kind==="co"){ const r=all.find(x=>x.sym===arg); return themeOfSector(r&&r.sector); }
+  if(kind==="sec") return themeOfSector(arg||((ix.sectors||[])[0]||{}).sector);
+  if(kind==="season") return "ledger";
+  if(kind==="cmp"){ const L=CMP.last; const secs=L?[...new Set(L.lines.filter(l=>!l.ix&&!l.mk).map(l=>((all.find(r=>r.sym===l.k)||{}).sector)).filter(Boolean))]:[]; return secs.length===1&&L.lines.filter(l=>!l.ix&&!l.mk).length>=2?themeOfSector(secs[0]):"paper"; }
+  }catch(e){} return "brand"; }
 /* ---- the dialog ---- */
 async function openPost(ctx){
   if(!S.data) return; if(!(PRIVATE()&&S.pw)) return toast("Unlock prices first (⋯ → Show prices) to make posts with figures");
@@ -5601,6 +5654,7 @@ async function openPost(ctx){
       <label>What to post<select id="postKind">${POST_KINDS.map(([k,t])=>`<option value="${k}">${t}</option>`).join("")}</select></label>
       <label id="postArgL">Which<input id="postArg" list="postArgList" autocomplete="off"><datalist id="postArgList"></datalist></label>
       <label id="postRngL">Chart period<span class="chips">${POST_RNG.map(([r])=>`<button class="chip" data-prng="${r}">${r}</button>`).join("")}</span></label>
+      <label>Style<select id="postTh"></select></label>
       <label>Size<select id="postFmt">${Object.entries(POST_FMT).map(([k,v])=>`<option value="${k}">${v[2]}</option>`).join("")}</select></label>
       <label>Caption for<span class="chips"><button class="chip" data-tone="li">LinkedIn</button><button class="chip" data-tone="ig">Instagram</button></span></label>
       <textarea id="postCap" rows="11" spellcheck="true"></textarea>
@@ -5616,11 +5670,14 @@ async function openPost(ctx){
     argIn.value=POST.arg||""; };
   const paint=()=>{ document.querySelectorAll("[data-prng]").forEach(b=>b.classList.toggle("on",b.dataset.prng===POST.rng)); document.querySelectorAll("[data-tone]").forEach(b=>b.classList.toggle("on",b.dataset.tone===POST.tone)); };
   const draw=async()=>{ paint(); const cv=$("#postCv"); if(!cv) return; $("#postSz").textContent="Building…";
-    try{ await document.fonts?.ready; const P=await postBuild(POST.kind,POST.arg,POST.rng); POST.data=P; postDraw(cv,P,POST.fmt); $("#postCap").value=postCaption(P,POST.tone); const f=POST_FMT[POST.fmt]; $("#postSz").textContent=`${f[0]}×${f[1]} PNG`; }
+    try{ await document.fonts?.ready; const P=await postBuild(POST.kind,POST.arg,POST.rng); POST.data=P; const auto=postAutoTheme(POST.kind,POST.arg);
+      const ts=$("#postTh"); ts.innerHTML=`<option value="auto">Auto — ${esc(FE_THEMES[auto].n)}</option>`+Object.entries(FE_THEMES).map(([k,t])=>`<option value="${k}">${esc(t.n)}</option>`).join(""); ts.value=POST.style||"auto";
+      P.theme=POST.style&&POST.style!=="auto"?POST.style:auto; postDraw(cv,P,POST.fmt); $("#postCap").value=postCaption(P,POST.tone); const f=POST_FMT[POST.fmt]; $("#postSz").textContent=`${f[0]}×${f[1]} PNG`; }
     catch(e){ $("#postSz").textContent=e.message||String(e); } };
   kindSel.value=POST.kind; $("#postFmt").value=POST.fmt; fillArgs();
-  kindSel.onchange=()=>{ POST.kind=kindSel.value; POST.arg=null; fillArgs(); draw(); };
+  kindSel.onchange=()=>{ POST.kind=kindSel.value; POST.arg=null; POST.style="auto"; fillArgs(); draw(); };
   argIn.onchange=()=>{ let v=argIn.value.trim(); if(POST.kind!=="sec") v=v.toUpperCase(); if(POST.kind==="sec"){ const m=secs.find(x=>x.toLowerCase()===v.toLowerCase())||secs.find(x=>x.toLowerCase().includes(v.toLowerCase())); if(m) v=m; } POST.arg=v; draw(); };
+  $("#postTh").onchange=e=>{ POST.style=e.target.value; if(POST.data){ POST.data.theme=POST.style==="auto"?postAutoTheme(POST.kind,POST.arg):POST.style; postDraw($("#postCv"),POST.data,POST.fmt); } };
   $("#postFmt").onchange=e=>{ POST.fmt=e.target.value; if(POST.fmt==="ls"&&POST.tone==="ig") POST.tone="li"; draw(); };
   bg.querySelectorAll("[data-prng]").forEach(b=>b.onclick=e=>{ e.preventDefault(); POST.rng=b.dataset.prng; draw(); });
   bg.querySelectorAll("[data-tone]").forEach(b=>b.onclick=e=>{ e.preventDefault(); POST.tone=b.dataset.tone; if(POST.data) $("#postCap").value=postCaption(POST.data,POST.tone); paint(); });
