@@ -3749,6 +3749,26 @@ function applyLive(){ if(S.data) normData(S.data);
 setInterval(()=>pollLive(false), 4000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) pollLive(false); });
 
+/* ---------------- smooth view: charts drawn as clean averaged curves (figures and returns always use actual prices) ---------------- */
+const SMOOTH={on:(()=>{ try{ return localStorage.getItem("fe.smooth")==="1"; }catch(e){ return false; } })(), fns:new Map()};
+const smoothWin=n=>{ const w=Math.max(3,Math.round(n/45)); return w%2?w:w+1; };
+function smoothVals(a, w){ w=w||smoothWin(a.length); const h=Math.floor(w/2), out=a.map((v,i)=>{ if(v==null) return null; let s=0,c=0;
+    for(let j=Math.max(0,i-h);j<=Math.min(a.length-1,i+h);j++){ if(a[j]==null) continue; const k=1-Math.abs(j-i)/(h+1); s+=a[j]*k; c+=k; } return c?s/c:v; });
+  // the first and last points stay exact, so the line still starts and ends at the real prices
+  const f=a.findIndex(v=>v!=null); let l=a.length-1; while(l>=0&&a[l]==null) l--; if(f>=0) out[f]=a[f]; if(l>=0) out[l]=a[l]; return out; }
+function curvePath(pts){ let d="", seg=[]; const f=v=>v.toFixed(1);
+  const flush=()=>{ if(!seg.length) return; d+=`M${f(seg[0][0])},${f(seg[0][1])}`;
+    for(let i=0;i<seg.length-1;i++){ const p0=seg[i-1]||seg[i], p1=seg[i], p2=seg[i+1], p3=seg[i+2]||p2;
+      d+=`C${f(p1[0]+(p2[0]-p0[0])/6)},${f(p1[1]+(p2[1]-p0[1])/6)} ${f(p2[0]-(p3[0]-p1[0])/6)},${f(p2[1]-(p3[1]-p1[1])/6)} ${f(p2[0])},${f(p2[1])}`; } seg=[]; };
+  pts.forEach(p=>{ if(!p) flush(); else seg.push(p); }); flush(); return d; }
+function curveCanvas(g, pts){ let seg=[]; const flush=()=>{ if(!seg.length) return; g.moveTo(seg[0][0],seg[0][1]);
+    for(let i=0;i<seg.length-1;i++){ const p0=seg[i-1]||seg[i], p1=seg[i], p2=seg[i+1], p3=seg[i+2]||p2; g.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1]); } seg=[]; };
+  pts.forEach(p=>{ if(!p) flush(); else seg.push(p); }); flush(); }
+const smoothBtn=()=>`<button class="chip2 smb ${SMOOTH.on?"on":""}" data-smooth title="Smooth view: draw the lines as clean averaged curves to see the trend. Prices, returns and tables are not changed.">〰 Smooth</button>`;
+const smoothNote=n=>SMOOTH.on?`<div class="muted small" style="margin-top:4px">〰 Smooth view: lines averaged over about ${smoothWin(n)} trading days to show the trend. Hover values, returns and tables use actual prices.</div>`:"";
+document.addEventListener("click", e=>{ const b=e.target.closest("[data-smooth]"); if(!b) return; e.preventDefault(); SMOOTH.on=!SMOOTH.on;
+  try{ localStorage.setItem("fe.smooth",SMOOTH.on?"1":"0"); }catch(_){} document.querySelectorAll("[data-smooth]").forEach(x=>x.classList.toggle("on",SMOOTH.on));
+  SMOOTH.fns.forEach((fn,k)=>{ try{ if(fn()===false) SMOOTH.fns.delete(k); }catch(_){ SMOOTH.fns.delete(k); } }); toast(SMOOTH.on?"Smooth view on — lines show the trend; figures are unchanged":"Smooth view off — actual daily prices"); });
 // candlestick chart with volume bars; ranges 1M..2Y; hover shows the day's bar
 function candleChart(el, c, days, live){
   if(!el) return;
@@ -3788,8 +3808,10 @@ function candleChart(el, c, days, live){
   let BB=D.map((d,i)=>({o:O[i]??(i?C[i-1]:C[i]), h:Hh[i]??C[i], l:Lw[i]??C[i], c:C[i]}));
   if(typ==="ha") BB=heikin(BB);
   Y.base=T+PH;
-  body+=priceMarks(BB, typ, X, Y, bw, "var(--up)", "var(--down)");
-  const capt=$("#candleCap"); if(capt) capt.innerHTML=`${per==="day"?"Daily":per==="week"?"Weekly":"Monthly"} ${({candles:"candles",bars:"OHLC bars",ha:"Heikin-Ashi candles",line:"closes",area:"closes"})[CP.dtype]||"candles"} · ${dateTxt(c.d[k])} – ${dateTxt(D[n-1])}${spanChg!=null?` · ${chg(spanChg)} over this period`:""}`;
+  if(SMOOTH.on){ const sm=smoothVals(C), pts=sm.map((v,i)=>v==null?null:[X(i),Y(v)]), d=curvePath(pts), f0=pts.find(Boolean), f1=[...pts].reverse().find(Boolean);
+    body+=`<defs><linearGradient id="smg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--series)" stop-opacity=".28"/><stop offset="1" stop-color="var(--series)" stop-opacity="0"/></linearGradient></defs>`+(f0?`<path d="${d}L${f1[0].toFixed(1)},${T+PH}L${f0[0].toFixed(1)},${T+PH}Z" fill="url(#smg)"/>`:"")+`<path d="${d}" fill="none" stroke="var(--series)" stroke-width="2.6" stroke-linejoin="round"/>`; }
+  else body+=priceMarks(BB, typ, X, Y, bw, "var(--up)", "var(--down)");
+  const capt=$("#candleCap"); if(capt) capt.innerHTML=`${SMOOTH.on?`〰 Smooth view (about ${smoothWin(n)}-bar average; hover shows actual prices) · `:""}${per==="day"?"Daily":per==="week"?"Weekly":"Monthly"} ${SMOOTH.on?"closes":({candles:"candles",bars:"OHLC bars",ha:"Heikin-Ashi candles",line:"closes",area:"closes"})[CP.dtype]||"candles"} · ${dateTxt(c.d[k])} – ${dateTxt(D[n-1])}${spanChg!=null?` · ${chg(spanChg)} over this period`:""}`;
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">
     ${yt.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="var(--ink-2)">${fmt(v,v<100?1:0)}</text>`).join("")}
     ${months.filter((_,j)=>j%every===0).map(i=>`<text x="${X(i)}" y="${H-4}" font-size="11" text-anchor="middle" fill="var(--ink-2)">${byYear?D[i].slice(0,4):`${MON3[+D[i].slice(5,7)-1]} '${D[i].slice(2,4)}`}</text>`).join("")}
@@ -3967,7 +3989,7 @@ function priceActionCard(d){
   const ranges=rangeList(t.history);
   return `<div class="card" style="margin-bottom:14px"><div class="hd">Price & volume <small>PSX closing files${t.history?.since?` since ${dateTxt(t.history.since)}`:""} · adjusted for bonus shares, rights and splits${live?" · today's bar is live":""}</small>
       <span class="rng" style="margin-left:auto">${ranges.map(([k,n])=>`<button class="chip2 ${(S.rng||130)===n?"on":""}" data-rng="${n}">${k}</button>`).join("")}</span></div>
-    <div class="bd"><div class="lctl">${chipRow("dper",[["auto","Auto"],["day","Daily"],["week","Weekly"],["month","Monthly"]],CP.dper)}${chipRow("dtype",CHART_TYPES,CP.dtype)}</div>
+    <div class="bd"><div class="lctl">${chipRow("dper",[["auto","Auto"],["day","Daily"],["week","Weekly"],["month","Monthly"]],CP.dper)}${chipRow("dtype",CHART_TYPES,CP.dtype)}${smoothBtn()}</div>
       <div class="legend"><span style="--c:var(--up)">Up day</span><span style="--c:var(--down)">Down day</span><span style="--c:var(--unc)">50-day average</span><span style="--c:var(--con)">200-day average</span><span style="--c:var(--ink-2)">Volume</span></div>
       <div class="chart" id="candle" style="position:relative"></div><div class="small muted" id="candleCap" style="margin-top:4px"></div></div></div>
     ${historyCard(t.history, "share")}
@@ -3980,6 +4002,7 @@ async function mountPriceAction(d){
   let c; try{ c=await getJSON(`charts/${d.sym}.json`); }catch(e){ el.innerHTML='<div class="muted small">Price history not available yet.</div>'; return; }
   const row=(S.data.companies||[]).find(r=>r.sym===d.sym)||{}, live=liveBar(d.sym,row);
   const draw=()=>candleChart(el, c, S.rng||130, live);
+  SMOOTH.fns.set("candle",()=>{ if(!el.isConnected) return false; draw(); });
   draw();
   wireChips(el.closest(".card"),(g,v)=>{CP[g]=v; cpSave(); draw();});
   document.querySelectorAll("[data-rng]").forEach(b=>b.onclick=()=>{S.rng=+b.dataset.rng; document.querySelectorAll("[data-rng]").forEach(x=>x.classList.toggle("on",x===b)); draw();});
@@ -4120,7 +4143,7 @@ async function comparePage(){
       <label>Sector <select id="cmpSec" title="Add every company of a sector that is in the chosen index"><option value="">Add a whole sector…</option></select></label>
       <label>Markets <select id="cmpMk"><option value="">Add a commodity, currency or world index…</option></select></label>
       <div class="cmp-chips" id="cmpChips"></div>
-      <div class="chips cmp-rng">${CMP_RANGES.map(([k])=>`<button class="chip ${st.rng===k?"on":""}" data-rng="${k}">${k}</button>`).join("")}</div>
+      <div class="chips cmp-rng">${CMP_RANGES.map(([k])=>`<button class="chip ${st.rng===k?"on":""}" data-rng="${k}">${k}</button>`).join("")}${smoothBtn()}</div>
       <button class="btn primary" id="cmpRep" title="A one-page report of this comparison: findings, chart and table — save as PDF, print or share">📄 Report</button>
       <button class="btn" data-post="cmp" title="Make a LinkedIn or Instagram post of this comparison">📣 Post</button>
     </div>
@@ -4146,6 +4169,7 @@ async function comparePage(){
     sel.onchange=e=>{ const v=e.target.value; e.target.value=""; if(!v||st.syms.includes(v)) return; if(st.syms.length>=CMP_MAX) return toast(`Up to ${CMP_MAX} lines at a time`); st.syms.push(v); cmpSave(); cmpDraw(); }; cmpChips(); });
   app.querySelectorAll("[data-rng]").forEach(b=>b.onclick=()=>{ st.rng=b.dataset.rng; cmpSave(); app.querySelectorAll("[data-rng]").forEach(x=>x.classList.toggle("on",x===b)); cmpDraw(); });
   if(!LOGOS) loadLogos().then(()=>cmpChips());
+  SMOOTH.fns.set("cmp",()=>{ if(!$("#cmpChart")) return false; cmpDraw(); });
   cmpDraw();
 }
 function cmpChips(){ const st=cmpState(), el=$("#cmpChips"); if(!el) return;
@@ -4175,7 +4199,7 @@ async function cmpDraw(){
   const many=lines.length>8, GAP=many?15:26, W=Math.max(360,ch.clientWidth||800), H=Math.max(Math.round(Math.min(380,Math.max(240,W*0.36))), many?lines.length*GAP+50:0), L=52, R=112, T=12, B=26, n=dates.length;
   const allv=lines.flatMap(l=>l.vals.filter(v=>v!=null)); let mn=Math.min(0,...allv), mx=Math.max(0,...allv); const pad=(mx-mn)*0.08||0.02; mn-=pad; mx+=pad;
   const x=i=>L+(W-L-R)*i/(n-1), y=v=>T+(H-T-B)*(mx-v)/(mx-mn);
-  const pth=a=>{ let d="",on=false; a.forEach((v,i)=>{ if(v==null){on=false;return;} d+=(on?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1); on=true; }); return d; };
+  const pth=a=>{ if(SMOOTH.on) return curvePath(smoothVals(a).map((v,i)=>v==null?null:[x(i),y(v)])); let d="",on=false; a.forEach((v,i)=>{ if(v==null){on=false;return;} d+=(on?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1); on=true; }); return d; };
   const tk=niceTicks(mn,mx,5), pc=v=>`${v>0?"+":""}${fmt(v*100,Math.abs(v)<0.1?1:0)}%`;
   const lv=(l,v)=>v==null?"–":l.ix?`${fmt(v,0)} pts`:l.mk?`${fmt(v,l.dec??2)}${l.u?" "+l.u.replace(/^(\$|Rs|US cents) per /,(a,b)=>b+"/"):""}`:`Rs ${fmt(v,v<100?2:1)}`;   // index level, share price or market price
   let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Performance comparison">`;
@@ -4190,7 +4214,7 @@ async function cmpDraw(){
   ends.forEach(e=>{ if(e.v==null) return; let j=n-1; while(j>0&&e.l.raw[j]==null) j--;
     svg+=`<text x="${W-R+6}" y="${e.yy}" font-size="11.5" font-weight="700" fill="${e.l.color}">${esc(e.l.ix?e.l.label.replace(" (price return)"," PR"):e.l.mk?(e.l.sh||e.l.label).slice(0,11):e.l.k)} ${pc(e.v)}</text>${many?"":`<text x="${W-R+6}" y="${e.yy+12}" font-size="10.5" fill="var(--ink-2)">${lv(e.l,e.l.raw[j])}</text>`}`; });
   svg+=`<line id="cmpX" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--ink-2)" stroke-width="1" opacity="0"/><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" id="cmpHit"/></svg><div class="cmp-tip" id="cmpTip" hidden></div>`;
-  ch.innerHTML=`<div class="cmp-h">${lines.map(l=>`<span><i style="background:${l.color}"></i>${l.ix?`<b>${esc(l.label)}</b>${st.ix!=="KSE100"?' <small class="muted">(estimate)</small>':""}`:esc(l.mk?l.label:l.k)}</span>`).join("")}<em>${esc(st.rng)} · ${esc(dateTxt(dates[0]))} – ${esc(dateTxt(dates[n-1]))}</em></div>`+svg;
+  ch.innerHTML=`<div class="cmp-h">${lines.map(l=>`<span><i style="background:${l.color}"></i>${l.ix?`<b>${esc(l.label)}</b>${st.ix!=="KSE100"?' <small class="muted">(estimate)</small>':""}`:esc(l.mk?l.label:l.k)}</span>`).join("")}<em>${esc(st.rng)} · ${esc(dateTxt(dates[0]))} – ${esc(dateTxt(dates[n-1]))}</em></div>`+svg+smoothNote(n);
   const hit=$("#cmpHit"), tip=$("#cmpTip"), xl=$("#cmpX");
   hit.onmousemove=e=>{ const r=hit.getBoundingClientRect(), i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left)/r.width*(n-1))));
     xl.setAttribute("x1",x(i)); xl.setAttribute("x2",x(i)); xl.setAttribute("opacity",".5");
@@ -4266,7 +4290,7 @@ function cmpBrent(ds){ const b=(CMP.ev||{}).brent; if(!b||!b.d.length) return nu
 function cmpStaticSvg(L, W=760, H=290, marks=[]){ const {lines,dates}=L, n=dates.length, Lm=50, R=118, T=marks.length?22:10, B=24;
   const allv=lines.flatMap(l=>l.vals.filter(v=>v!=null)); let mn=Math.min(0,...allv), mx=Math.max(0,...allv); const pad=(mx-mn)*0.08||0.02; mn-=pad; mx+=pad;
   const x=i=>Lm+(W-Lm-R)*i/(n-1), y=v=>T+(H-T-B)*(mx-v)/(mx-mn);
-  const pth=a=>{ let d="",on=false; a.forEach((v,i)=>{ if(v==null){on=false;return;} d+=(on?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1); on=true; }); return d; };
+  const pth=a=>{ if(SMOOTH.on) return curvePath(smoothVals(a).map((v,i)=>v==null?null:[x(i),y(v)])); let d="",on=false; a.forEach((v,i)=>{ if(v==null){on=false;return;} d+=(on?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1); on=true; }); return d; };
   let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" role="img" aria-label="Performance comparison">`;
   niceTicks(mn,mx,5).forEach(t=>{ const z=Math.abs(t)<1e-9; s+=`<line x1="${Lm}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="${z?"#64748b":"#e5e7eb"}" ${z?'stroke-dasharray="3 3"':""}/><text x="${Lm-5}" y="${y(t)+3.5}" font-size="9.5" text-anchor="end" fill="#64748b">${t>0?"+":""}${fmt(t*100,0)}%</text>`; });
   [0,Math.floor(n/4),Math.floor(n/2),Math.floor(3*n/4),n-1].forEach(i=>{ s+=`<text x="${x(i)}" y="${H-6}" font-size="9.5" text-anchor="${i===0?"start":i===n-1?"end":"middle"}" fill="#64748b">${new Date(dates[i]).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"2-digit"})}</text>`; });
@@ -4352,6 +4376,7 @@ function compareReportHTML(){
     lines.some(l=>!l.ix&&!l.mk)?"Shares: PSX closing prices, adjusted for bonus issues, rights issues and splits (earlier prices restated to today's share count); price returns, dividends not added back.":"",
     lines.some(l=>l.mk)?"Commodities, currencies and world indices: daily closes from Yahoo Finance, each carried onto PSX trading days; Richards Bay coal is the API4 benchmark kept on the portal.":"",
     "Reasons: market events are from dated news reports (Dawn, Business Recorder, Express Tribune, Arab News, the State Bank and others), headlines from the portal's news archive, and company results and announcements from PSX; they are what coincided with each move, not a claim of sole cause.",
+    SMOOTH.on?`Chart: smooth view — lines averaged over about ${smoothWin(n)} trading days to show the trend; every figure and return uses actual prices.`:"",
     "Volatility: yearly spread of daily moves. Worst fall: largest drop from a peak within the period. Beta and correlation: daily moves against the index."].filter(Boolean);
   return `<article class="rep" id="snap" style="${repThemeStyle()}"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div>
       <div class="tt2"><div class="tt"><h1>Performance comparison${ixName?` vs ${esc(ixName)}`:""}</h1>${repWhen()}</div></div></header>
@@ -5142,7 +5167,8 @@ async function loadChart(sym, el, name){
     const bar=$("#idxRng"), h=(S.data.index||{}).tech?.history;
     const draw=()=>{ const n=S.irng||520, k=Math.max(0,c.c.length-n), sl=a=>(a||[]).slice(k);
       drawLines(el, {d:sl(c.d), c:sl(c.c), s50:sl(c.s50), s200:sl(c.s200), rsi:sl(c.rsi), v:sl(c.v)}, name); };
-    if(bar){ bar.innerHTML=rangeList(h).map(([k,n])=>`<button class="chip2 ${(S.irng||520)===n?"on":""}" data-irng="${n}">${k}</button>`).join("");
+    SMOOTH.fns.set("lines:"+(el.id||sym),()=>{ if(!el.isConnected) return false; draw(); });
+    if(bar){ bar.innerHTML=rangeList(h).map(([k,n])=>`<button class="chip2 ${(S.irng||520)===n?"on":""}" data-irng="${n}">${k}</button>`).join("")+smoothBtn();
       bar.querySelectorAll("[data-irng]").forEach(b=>b.onclick=()=>{S.irng=+b.dataset.irng; bar.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); draw();}); }
     draw();
   }
@@ -5156,7 +5182,7 @@ function drawLines(el, c, name){
   const all=[...c.c,...c.s50.filter(v=>v!=null),...c.s200.filter(v=>v!=null)];
   let mn=Math.min(...all), mx=Math.max(...all); const pad=(mx-mn)*0.06||1; mn-=pad; mx+=pad;
   const x=i=>L+(W-L-R)*i/(n-1), y=v=>T+(H-T-B)*(mx-v)/(mx-mn);
-  const path=(arr)=>{let d="",on=false; arr.forEach((v,i)=>{ if(v==null){on=false;return;} d+=(on?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1); on=true;}); return d;};
+  const path=(arr,sm)=>{ if(SMOOTH.on) return curvePath((sm?smoothVals(arr):arr).map((v,i)=>v==null?null:[x(i),y(v)])); let d="",on=false; arr.forEach((v,i)=>{ if(v==null){on=false;return;} d+=(on?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1); on=true;}); return d;};
   const ticks=niceTicks(mn,mx,4);
   let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(name)} with 50 and 200 day averages">`;
   ticks.forEach(t=>{svg+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" font-size="10" text-anchor="end" fill="var(--ink-2)">${fmt(t,t>=1000?0:0)}</text>`;});
@@ -5170,7 +5196,7 @@ function drawLines(el, c, name){
     let bars=""; c.v.forEach((v,i)=>{ if(!v) return; const h=v/vmax*VH, up=i===0||c.c[i]>=c.c[i-1];
       bars+=`<rect x="${(x(i)-bwv/2).toFixed(1)}" y="${(vb-h).toFixed(1)}" width="${bwv.toFixed(1)}" height="${h.toFixed(1)}" fill="var(--${up?"up":"down"})" opacity=".45"/>`; });
     svg+=`<text x="${L-6}" y="${vb-VH+9}" font-size="10" text-anchor="end" fill="var(--ink-2)">${fmtVol(vmax)}</text><text x="${L-6}" y="${vb}" font-size="10" text-anchor="end" fill="var(--ink-2)">Vol</text>${bars}`; }
-  svg+=`<path d="${path(c.s200)}" fill="none" stroke="var(--con)" stroke-width="1.5"/><path d="${path(c.s50)}" fill="none" stroke="var(--unc)" stroke-width="1.5"/><path d="${path(c.c)}" fill="none" stroke="var(--series)" stroke-width="2"/>`;
+  svg+=`<path d="${path(c.s200)}" fill="none" stroke="var(--con)" stroke-width="1.5"/><path d="${path(c.s50)}" fill="none" stroke="var(--unc)" stroke-width="1.5"/><path d="${path(c.c,true)}" fill="none" stroke="var(--series)" stroke-width="${SMOOTH.on?2.6:2}"/>`;
   svg+=`<line id="xh" x1="0" x2="0" y1="${T}" y2="${H-28}" stroke="var(--ink-2)" stroke-dasharray="3 3" visibility="hidden"/><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" id="hit"/></svg><div class="tip"></div>`;
   el.innerHTML=svg;
   const tip=$(".tip",el), xh=$("#xh",el), hit=$("#hit",el), sv=$("svg",el);
@@ -5619,7 +5645,7 @@ function postChart(g,Ch,x,y,w,h,s,font,C){
   const top=Ch.pct?0:44*s, X=i=>x+yl+(w-yl-endW)*i/Math.max(1,n-1), Y=v=>y+top+(h-26*s-top)*(mx-v)/(mx-mn);
   let lastY=-1e9; niceTicks(mn,mx,4).slice().reverse().forEach(t=>{ const yy=Y(t); if(yy-lastY<24*s) return; lastY=yy; if(yy<y-2||yy>y+h-26*s+2) return; g.strokeStyle=Ch.pct&&Math.abs(t)<1e-9?C.zero:GR; g.lineWidth=1; g.beginPath(); g.moveTo(x+yl,yy); g.lineTo(x+w-endW,yy); g.stroke(); g.fillStyle=MU; g.textAlign="right"; g.fillText(lab(t),x+yl-10*s,yy+5*s); g.textAlign="left"; });
   const ds=ser[0].d; [0,Math.floor((n-1)/2),n-1].forEach((i,k)=>{ g.fillStyle=MU; g.textAlign=k===0?"left":k===2?"right":"center"; g.fillText(new Date(ds[i]).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}).replace("Sept","Sep"),X(i),y+h); }); g.textAlign="left";
-  const path=z=>{ g.beginPath(); let on=false; z.v.forEach((v,i)=>{ if(v==null){on=false;return;} on?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)); on=true; }); };
+  const path=z=>{ g.beginPath(); if(SMOOTH.on){ curveCanvas(g, smoothVals(z.v).map((v,i)=>v==null?null:[X(i),Y(v)])); return; } let on=false; z.v.forEach((v,i)=>{ if(v==null){on=false;return;} on?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)); on=true; }); };
   if(one){ const z=ser[0]; path(z); const i1=z.v.length-1; g.lineTo(X(i1),y+h-26*s); g.lineTo(X(z.v.findIndex(v=>v!=null)),y+h-26*s); g.closePath();
     const ar=g.createLinearGradient(0,y,0,y+h); ar.addColorStop(0,rgba(C.line,C.LT?.22:.38)); ar.addColorStop(1,rgba(C.line,0)); g.fillStyle=ar; g.fill(); }
   ser.slice().sort((a,b)=>(a.ix?1:0)-(b.ix?1:0)).forEach(z=>{ path(z); g.strokeStyle=one?C.line:z.ix?C.ixc:z.color; g.lineWidth=(z.ix?4:3.2)*s; g.lineJoin="round"; g.lineCap="round"; g.stroke(); });
@@ -5655,6 +5681,7 @@ async function openPost(ctx){
       <label id="postArgL">Which<input id="postArg" list="postArgList" autocomplete="off"><datalist id="postArgList"></datalist></label>
       <label id="postRngL">Chart period<span class="chips">${POST_RNG.map(([r])=>`<button class="chip" data-prng="${r}">${r}</button>`).join("")}</span></label>
       <label>Style<select id="postTh"></select></label>
+      <label>Lines<span class="chips">${smoothBtn()}</span></label>
       <label>Size<select id="postFmt">${Object.entries(POST_FMT).map(([k,v])=>`<option value="${k}">${v[2]}</option>`).join("")}</select></label>
       <label>Caption for<span class="chips"><button class="chip" data-tone="li">LinkedIn</button><button class="chip" data-tone="ig">Instagram</button></span></label>
       <textarea id="postCap" rows="11" spellcheck="true"></textarea>
@@ -5677,6 +5704,7 @@ async function openPost(ctx){
   kindSel.value=POST.kind; $("#postFmt").value=POST.fmt; fillArgs();
   kindSel.onchange=()=>{ POST.kind=kindSel.value; POST.arg=null; POST.style="auto"; fillArgs(); draw(); };
   argIn.onchange=()=>{ let v=argIn.value.trim(); if(POST.kind!=="sec") v=v.toUpperCase(); if(POST.kind==="sec"){ const m=secs.find(x=>x.toLowerCase()===v.toLowerCase())||secs.find(x=>x.toLowerCase().includes(v.toLowerCase())); if(m) v=m; } POST.arg=v; draw(); };
+  SMOOTH.fns.set("post",()=>{ if(!$("#postCv")) return false; if(POST.data) postDraw($("#postCv"),POST.data,POST.fmt); });
   $("#postTh").onchange=e=>{ POST.style=e.target.value; if(POST.data){ POST.data.theme=POST.style==="auto"?postAutoTheme(POST.kind,POST.arg):POST.style; postDraw($("#postCv"),POST.data,POST.fmt); } };
   $("#postFmt").onchange=e=>{ POST.fmt=e.target.value; if(POST.fmt==="ls"&&POST.tone==="ig") POST.tone="li"; draw(); };
   bg.querySelectorAll("[data-prng]").forEach(b=>b.onclick=e=>{ e.preventDefault(); POST.rng=b.dataset.prng; draw(); });
