@@ -2176,6 +2176,71 @@ def index_history(cons=None):
     return [{"d": d, "c": round(real.get(d) or rebuilt[d], 2), "v": int(vol.get(d, 0)), "r": d not in real} for d in days]
 
 
+def write_index_charts(state):
+    """Daily history for every PSX index other than the KSE-100 (which has its own), for the Compare page.
+    Each index is rebuilt the way it is built: today's members weighted by their weight in it, each day's move
+    from the members that traded on both days, chained back from the index's latest recorded close (and using
+    recorded closes wherever they exist). Going back years it tracks today's members."""
+    ix = state.get("indices") or {}
+    mem, closes = ix.get("members") or {}, ix.get("closes") or {}
+    levels = {o["name"]: o.get("level") for o in ix.get("list") or [] if o.get("level")}
+    cache, n = {}, 0
+    def adj(sym):
+        if sym not in cache:
+            cache[sym] = {r["d"]: r["c"] for r in price_history_for(sym) if r.get("c")}
+        return cache[sym]
+    for code, w in mem.items():
+        if code == "KSE100" or not w:
+            continue
+        try:
+            q = {}
+            for sym, wt in w.items():
+                h = adj(sym)
+                if wt and h:
+                    q[sym] = wt / h[max(h)]
+            if len(q) < 3:
+                continue
+            tot = sum(w[s_] for s_ in q)
+            cover = {}
+            for sym in q:
+                for d in adj(sym):
+                    cover[d] = cover.get(d, 0) + w[sym]
+            dates = sorted(d for d, c in cover.items() if c >= 0.5 * tot)
+            if len(dates) < 30:
+                continue
+            real = {d: v for d, v in (closes.get(code) or {}).items() if v and d in set(dates)}
+            moves = {}
+            for p_d, d in zip(dates, dates[1:]):
+                a = b = 0.0
+                for sym, f in q.items():
+                    x, y = adj(sym).get(p_d), adj(sym).get(d)
+                    if x and y:
+                        a += f * x
+                        b += f * y
+                moves[d] = b / a if a else 1.0
+            anchor = max(real) if real else dates[-1]
+            lvl0 = real.get(anchor) or levels.get(code) or 1000.0
+            val = {anchor: lvl0}
+            i = dates.index(anchor)
+            for j in range(i, 0, -1):
+                val[dates[j - 1]] = val[dates[j]] / moves[dates[j]]
+            for j in range(i + 1, len(dates)):
+                d = dates[j]
+                val[d] = real.get(d) or val[dates[j - 1]] * moves[d]
+            for d in real:
+                val[d] = real[d]
+            ds = sorted(val)
+            path = (VAULT_SITE if VAULT else SITE_DATA) / "charts" / f"IX_{code}.json"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            body = json.dumps({"d": ds, "c": [round(val[d], 2) for d in ds], "rebuiltBefore": min(real) if real else None}, separators=(",", ":"))
+            if not path.exists() or path.read_text(encoding="utf-8") != body:
+                path.write_text(body, encoding="utf-8")
+            n += 1
+        except Exception as e:
+            log.info("Index history for %s not built: %s", code, e)
+    log.info("Index histories written for %d indices", n)
+
+
 def _n_items(p):
     return sum(len(v) for v in (p.get("statements") or {}).values())
 
@@ -2411,6 +2476,7 @@ def main(argv=None):
                 index_eod = index_history(cons)
                 itech = an.technicals(index_eod, noun="index", cur="") if len(index_eod) >= 30 else None
                 write_chart("KSE100", itech)
+                write_index_charts(state)
                 state["index"] = {**(state.get("index") or {}), "tech": itech, "sessions": len(index_eod),
                                   "since": index_eod[0]["d"] if index_eod else None,
                                   "updated": dt.datetime.now().isoformat(timespec="minutes")}

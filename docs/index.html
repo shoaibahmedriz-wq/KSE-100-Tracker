@@ -764,6 +764,17 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 
 .rep .keep{break-inside:avoid;page-break-inside:avoid} .rep table.fx{table-layout:fixed} .rep table.fx td{overflow-wrap:anywhere}
 @media (max-width:760px){ .rep .kpis{grid-template-columns:repeat(3,1fr)} .rep .g2,.rep .g3{grid-template-columns:1fr} .rep .rh{flex-wrap:wrap} .rep .rh .tt{margin-left:0;text-align:left} .rep .bars .r{grid-template-columns:110px 1fr 52px} }
+.cmp-ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 14px;margin:12px 0}
+.cmp-ctl label{font-size:13px;color:var(--ink-2);display:flex;gap:6px;align-items:center} .cmp-ctl select,.cmp-add input{border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;font-size:14px;background:var(--surface);color:var(--ink)}
+.cmp-add{display:flex;gap:6px;flex:1;min-width:240px} .cmp-add input{flex:1}
+.cmp-chips{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%} .cmp-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 8px;font-size:13px;background:var(--surface)}
+.cmp-chip>i{width:10px;height:10px;border-radius:50%;background:var(--c)} .cmp-chip button{border:0;background:var(--surface-2);border-radius:50%;width:20px;height:20px;cursor:pointer;color:var(--ink-2);line-height:1}
+.cmp-rng{margin-left:auto} .cmp-chart{position:relative} .cmp-chart svg{display:block;width:100%;height:auto}
+.cmp-tip{position:absolute;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;box-shadow:0 8px 24px rgba(15,23,42,.14);pointer-events:none;min-width:170px;font-variant-numeric:tabular-nums}
+.cmp-tip div{display:flex;align-items:center;gap:6px;margin-top:3px} .cmp-tip div span{margin-left:auto;font-weight:700} .cmp-tip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.cmp-t{width:100%;border-collapse:collapse;font-size:13.5px} .cmp-t th,.cmp-t td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap} .cmp-t th.l,.cmp-t td.l{text-align:left} .cmp-t th{font-size:12px;color:var(--ink-2);font-weight:600}
+.cmp-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:0}
+@media (max-width:760px){ .cmp-rng{margin-left:0} .cmp-t{font-size:12.5px} .cmp-t th:nth-child(n+5),.cmp-t td:nth-child(n+5){display:none} }
 .nbadge{display:inline-block;background:#da2862;color:#fff;border-radius:999px;font-size:10.5px;font-weight:700;padding:1px 6px;margin-left:3px;vertical-align:1px}
 .an-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px} .an-not{font-size:13px;color:var(--ink-2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .an-f{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px} .an-f input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:inherit;font-size:14px;background:var(--surface);color:var(--ink)} .an-f select,.an-not select{border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;font-size:13.5px;background:var(--surface);color:var(--ink)}
@@ -1062,7 +1073,7 @@ document.addEventListener("keydown", e=>{
 // empty figure tiles ("–") are dropped so grids stay full and even
 function tidyPage(){ setTimeout(()=>document.querySelectorAll("#app .kpis .kpi").forEach(k=>{ const b=k.querySelector(":scope>b"), v=k.querySelector(":scope>b+span"); if(b&&v&&/^[–-]?$/.test(v.textContent.trim())) k.remove(); }),0); }
 function navBar(active){
-  const items=[["#/","Overview"],["#/companies","Companies"],["#/sectors","Sectors"],["#/market","Market"],["#/indices","Indices"],["#/announcements","Announcements"]];
+  const items=[["#/","Overview"],["#/companies","Companies"],["#/sectors","Sectors"],["#/market","Market"],["#/indices","Indices"],["#/compare","Compare"],["#/announcements","Announcements"]];
   const all=(S.data&&S.data.all)||[], cnt=u=>u==="ALLSHR"?all.length:all.filter(r=>(r.idx||[]).includes(u)||(u==="KSE100"&&r.kse)).length;
   const tagged=all.some(r=>r.idx&&r.idx.length);
   setTimeout(annBadge,0);
@@ -1082,8 +1093,9 @@ function route(){
   else if((m = h.match(/^#\/indices(?:\/([A-Z0-9]+))?/))) { navBar("#/indices"); m[1]?indexPage(m[1]):indicesPage(); }
   else if(h.startsWith("#/help")) { navBar("#/help"); help(); }
   else if(h.startsWith("#/announcements")) { navBar("#/announcements"); annPage(); }
+  else if(h.startsWith("#/compare")) { navBar("#/compare"); const q=h.split("?")[1]||""; const add=(q.match(/s=([A-Z0-9,\-]+)/)||[])[1]; if(add){ const st=cmpState(); add.split(",").forEach(x=>{ if(!st.syms.includes(x)&&st.syms.length<8) st.syms.push(x); }); cmpSave(); } comparePage(); }
   else { navBar("#/"); overview(); deskMount(true); }
-  if(!/^#\/(c\/|indices|help|announcements)/.test(h)) uniBanner();
+  if(!/^#\/(c\/|indices|help|announcements|compare)/.test(h)) uniBanner();
   window.scrollTo(0,0); enterAnim(); buildTape(); tidyPage();
 }
 
@@ -4056,6 +4068,105 @@ function rankedCard(rows){
       <span class="seg" style="margin-left:auto">${low.length?`<button data-sw="rb" class="on">Best</button><button data-sw="rw">Weakest</button>`:""}</span></div>
     <div class="bd"><div class="psub">score out of 100 · <a href="#" id="openKey">how it's scored</a> · <a href="#/companies" id="seeRank">full ranking →</a></div>${pane("rb",top,1)}${low.length?pane("rw",low,0):""}</div></div>`;
 }
+/* ---------------- Compare: shares against an index (or each other), rebased to 0% at the start of the range ---------------- */
+const CMP_COLORS=["#0f172a","#2563eb","#da2862","#16a34a","#d97706","#7c3aed","#0891b2","#be123c","#4d7c0f"];
+const CMP={cache:{}};
+function cmpState(){ if(!S.cmp){ let q={}; try{ q=JSON.parse(localStorage.getItem("fe.cmp")||"{}"); }catch(e){} S.cmp={ix:q.ix||"KSE100", syms:q.syms||[], rng:q.rng||"1Y"}; } return S.cmp; }
+function cmpSave(){ try{ localStorage.setItem("fe.cmp",JSON.stringify(S.cmp)); }catch(e){} }
+async function cmpSeries(key){
+  if(CMP.cache[key]) return CMP.cache[key];
+  const file=key.startsWith("@")?(key==="@KSE100"?"charts/KSE100.json":`charts/IX_${key.slice(1)}.json`):`charts/${key}.json`;
+  const c=await getJSON(file); const out={d:c.d||[], c:c.c||[]}; CMP.cache[key]=out; return out;
+}
+const CMP_RANGES=[["1M",21],["3M",63],["6M",126],["YTD","ytd"],["1Y",252],["3Y",756],["5Y",1260],["Max",0]];
+function cmpStart(dates, rng){
+  const last=dates[dates.length-1]; if(!last) return "";
+  if(rng==="Max") return dates[0];
+  if(rng==="YTD") return last.slice(0,4)+"-01-01";
+  const n=CMP_RANGES.find(r=>r[0]===rng)[1], dt=new Date(last); dt.setDate(dt.getDate()-Math.round(n*365/252)); return dt.toISOString().slice(0,10);
+}
+async function comparePage(){
+  const app=$("#app"), st=cmpState();
+  if(!(PRIVATE()&&S.pw)){ app.innerHTML=`<h1>Compare performance</h1><div class="lock" style="margin-top:12px">🔒 Comparing price performance needs your prices — <button class="btn primary" id="cmpUnlock">Show prices</button></div>`; $("#cmpUnlock").onclick=()=>showUnlock(); return; }
+  const ixList=Object.keys(IDX_LABEL).filter(k=>k!=="HBLTTI");
+  const all=(S.data.all||S.data.companies||[]);
+  app.innerHTML=`<div class="cmp-top"><div><h1 style="margin:0">Compare performance</h1><div class="muted small">Every line starts at 0% on the first day of the range, so you see who gained or lost more — adjusted for bonus issues and splits.</div></div></div>
+    <div class="card cmp-ctl">
+      <label>Index <select id="cmpIx"><option value="">None</option>${ixList.map(k=>`<option value="${k}" ${st.ix===k?"selected":""}>${esc(IDX_LABEL[k]||k)}</option>`).join("")}</select></label>
+      <div class="cmp-add"><input id="cmpQ" list="cmpL" placeholder="Add a share: symbol or name…" autocomplete="off"><datalist id="cmpL">${all.map(r=>`<option value="${esc(r.sym)}">${esc(r.name||"")}</option>`).join("")}</datalist>
+        ${S.watch.size?`<button class="btn" id="cmpMine" title="Add the shares you follow">★ My list</button>`:""}</div>
+      <div class="cmp-chips" id="cmpChips"></div>
+      <div class="chips cmp-rng">${CMP_RANGES.map(([k])=>`<button class="chip ${st.rng===k?"on":""}" data-rng="${k}">${k}</button>`).join("")}</div>
+    </div>
+    <div class="card" style="padding:12px 14px"><div id="cmpChart" class="cmp-chart"><div class="muted small">Loading…</div></div></div>
+    <div class="card" style="padding:0"><div id="cmpTbl"></div></div>`;
+  const add=s=>{ s=(s||"").trim().toUpperCase(); const r=all.find(x=>x.sym===s)||all.find(x=>(x.name||"").toUpperCase()===s); if(!r) return toast("No share called "+s);
+    if(st.syms.includes(r.sym)) return; if(st.syms.length>=8) return toast("Up to 8 shares at a time"); st.syms.push(r.sym); cmpSave(); cmpDraw(); };
+  $("#cmpQ").onchange=e=>{ add(e.target.value); e.target.value=""; };
+  $("#cmpQ").onkeydown=e=>{ if(e.key==="Enter"){ add(e.target.value); e.target.value=""; } };
+  if($("#cmpMine")) $("#cmpMine").onclick=()=>{ [...S.watch].forEach(s=>{ if(!st.syms.includes(s)&&st.syms.length<8) st.syms.push(s); }); cmpSave(); cmpDraw(); };
+  $("#cmpIx").onchange=e=>{ st.ix=e.target.value; cmpSave(); cmpDraw(); };
+  app.querySelectorAll("[data-rng]").forEach(b=>b.onclick=()=>{ st.rng=b.dataset.rng; cmpSave(); app.querySelectorAll("[data-rng]").forEach(x=>x.classList.toggle("on",x===b)); cmpDraw(); });
+  if(!LOGOS) loadLogos().then(()=>cmpChips());
+  cmpDraw();
+}
+function cmpChips(){ const st=cmpState(), el=$("#cmpChips"); if(!el) return;
+  el.innerHTML=st.syms.map((s,i)=>`<span class="cmp-chip" style="--c:${CMP_COLORS[(i+1)%CMP_COLORS.length]}"><i></i>${logoImg(s,"anl")}<b>${esc(s)}</b><button data-rm="${esc(s)}" title="Remove">×</button></span>`).join("")||`<span class="muted small">Add one or more shares to compare${st.ix?" with the index":""}.</span>`;
+  el.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ st.syms=st.syms.filter(x=>x!==b.dataset.rm); cmpSave(); cmpDraw(); }); }
+async function cmpDraw(){
+  const st=cmpState(); cmpChips();
+  const keys=[...(st.ix?["@"+st.ix]:[]), ...st.syms]; const ch=$("#cmpChart"), tb=$("#cmpTbl");
+  if(!keys.length){ ch.innerHTML='<div class="muted small" style="padding:30px 0;text-align:center">Pick an index and add shares to compare.</div>'; tb.innerHTML=""; return; }
+  ch.innerHTML='<div class="muted small">Loading…</div>';
+  const got=await Promise.all(keys.map(k=>cmpSeries(k).then(v=>[k,v]).catch(()=>[k,null])));
+  const ser=got.filter(([,v])=>v&&v.d.length>1), missing=got.filter(([,v])=>!v||v.d.length<2).map(([k])=>k.replace("@",""));
+  if(!ser.length){ ch.innerHTML=`<div class="muted small">No price history for ${esc(missing.join(", "))} yet.</div>`; tb.innerHTML=""; return; }
+  // common calendar: the dates of the first series (index if chosen), others carried forward
+  const base=ser[0][1].d, lastD=base[base.length-1], start=cmpStart(base,st.rng);
+  const dates=base.filter(d=>d>=start); if(dates.length<2){ ch.innerHTML='<div class="muted small">Not enough history for this range.</div>'; return; }
+  const lines=ser.map(([k,v],i)=>{ const m=new Map(v.d.map((d,j)=>[d,v.c[j]])); let last=null, b=null; const vals=dates.map(d=>{ const x=m.get(d); if(x!=null) last=x; if(b==null&&last!=null) b=last; return last!=null&&b?last/b-1:null; });
+    const label=k.startsWith("@")?(IDX_LABEL[k.slice(1)]||k.slice(1)):k; const ci=k.startsWith("@")?0:(st.syms.indexOf(k)+1);
+    return {k,label,color:CMP_COLORS[ci%CMP_COLORS.length],ix:k.startsWith("@"),vals,raw:dates.map(d=>m.get(d)??null),first:v.d[0]}; });
+  // chart
+  const W=Math.max(360,ch.clientWidth||800), H=Math.round(Math.min(380,Math.max(240,W*0.36))), L=52, R=86, T=12, B=26, n=dates.length;
+  const allv=lines.flatMap(l=>l.vals.filter(v=>v!=null)); let mn=Math.min(0,...allv), mx=Math.max(0,...allv); const pad=(mx-mn)*0.08||0.02; mn-=pad; mx+=pad;
+  const x=i=>L+(W-L-R)*i/(n-1), y=v=>T+(H-T-B)*(mx-v)/(mx-mn);
+  const pth=a=>{ let d="",on=false; a.forEach((v,i)=>{ if(v==null){on=false;return;} d+=(on?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1); on=true; }); return d; };
+  const tk=niceTicks(mn,mx,5), pc=v=>`${v>0?"+":""}${fmt(v*100,Math.abs(v)<0.1?1:0)}%`;
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Performance comparison">`;
+  tk.forEach(t=>{ svg+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="${Math.abs(t)<1e-9?"var(--ink-2)":"var(--line)"}" ${Math.abs(t)<1e-9?'stroke-dasharray="3 3"':""}/><text x="${L-6}" y="${y(t)+4}" font-size="10.5" text-anchor="end" fill="var(--ink-2)">${pc(t)}</text>`; });
+  const xt=[0,Math.floor(n/4),Math.floor(n/2),Math.floor(3*n/4),n-1], fd=d=>{ const t=new Date(d); return t.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:n>300?"2-digit":undefined}); };
+  xt.forEach(i=>{ svg+=`<text x="${x(i)}" y="${H-8}" font-size="10.5" text-anchor="${i===0?"start":i===n-1?"end":"middle"}" fill="var(--ink-2)">${fd(dates[i])}</text>`; });
+  // end labels, nudged apart
+  const ends=lines.map(l=>{ let j=n-1; while(j>0&&l.vals[j]==null) j--; return {l,v:l.vals[j],yy:y(l.vals[j]??0)}; }).sort((a,b)=>a.yy-b.yy);
+  for(let i=1;i<ends.length;i++) if(ends[i].yy-ends[i-1].yy<14) ends[i].yy=ends[i-1].yy+14;
+  lines.slice().sort((a,b)=>a.ix-b.ix).forEach(l=>{ svg+=`<path d="${pth(l.vals)}" fill="none" stroke="${l.color}" stroke-width="${l.ix?2.6:1.8}" stroke-linejoin="round" ${l.ix?"":'opacity=".95"'}/>`; });
+  ends.forEach(e=>{ if(e.v==null) return; svg+=`<text x="${W-R+6}" y="${e.yy+4}" font-size="11.5" font-weight="700" fill="${e.l.color}">${esc(e.l.ix?"Index":e.l.k)} ${pc(e.v)}</text>`; });
+  svg+=`<line id="cmpX" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--ink-2)" stroke-width="1" opacity="0"/><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" id="cmpHit"/></svg><div class="cmp-tip" id="cmpTip" hidden></div>`;
+  ch.innerHTML=svg;
+  const hit=$("#cmpHit"), tip=$("#cmpTip"), xl=$("#cmpX");
+  hit.onmousemove=e=>{ const r=hit.getBoundingClientRect(), i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left)/r.width*(n-1))));
+    xl.setAttribute("x1",x(i)); xl.setAttribute("x2",x(i)); xl.setAttribute("opacity",".5");
+    tip.hidden=false; tip.innerHTML=`<b>${new Date(dates[i]).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}</b>`+lines.map(l=>`<div><i style="background:${l.color}"></i>${esc(l.label)} <span>${l.vals[i]!=null?pc(l.vals[i]):"–"}</span></div>`).join("");
+    const cr=ch.getBoundingClientRect(); tip.style.left=Math.min(cr.width-190,e.clientX-cr.left+14)+"px"; tip.style.top="10px"; };
+  hit.onmouseleave=()=>{ tip.hidden=true; xl.setAttribute("opacity","0"); };
+  // table: return, vs index, volatility, worst fall, beta and correlation to the index
+  const rets=a=>a.map((v,i)=>i&&a[i]!=null&&a[i-1]!=null?a[i]/a[i-1]-1:null);
+  const IX=lines.find(l=>l.ix), ixr=IX?rets(IX.raw):null, ixTot=IX?IX.vals[n-1]:null;
+  const yrs=Math.max(1/12,(new Date(dates[n-1])-new Date(dates[0]))/3.156e10);
+  const row=l=>{ const r=rets(l.raw), ok=r.filter(v=>v!=null), tot=l.vals[n-1];
+    const vol=ok.length>5?Math.sqrt(ok.reduce((s,v)=>s+v*v,0)/ok.length-(ok.reduce((s,v)=>s+v,0)/ok.length)**2)*Math.sqrt(250):null;
+    let peak=-1e9, dd=0; l.raw.forEach(v=>{ if(v==null) return; peak=Math.max(peak,v); dd=Math.min(dd,v/peak-1); });
+    let beta=null, corr=null; if(ixr&&!l.ix){ const pr=r.map((v,i)=>[v,ixr[i]]).filter(([a,b])=>a!=null&&b!=null); if(pr.length>10){ const ma=pr.reduce((s,[a])=>s+a,0)/pr.length, mb=pr.reduce((s,[,b])=>s+b,0)/pr.length; let cv=0,va=0,vb=0; pr.forEach(([a,b])=>{cv+=(a-ma)*(b-mb);va+=(a-ma)**2;vb+=(b-mb)**2;}); beta=vb?cv/vb:null; corr=va&&vb?cv/Math.sqrt(va*vb):null; } }
+    const ann=tot!=null&&yrs>=0.95?Math.pow(1+tot,1/yrs)-1:null, short=l.first>dates[0];
+    return `<tr><td class="l"><span class="cmp-dot" style="background:${l.color}"></span>${l.ix?`<b>${esc(l.label)}</b>`:`<a href="#/c/${esc(l.k)}/tech"><b>${esc(l.k)}</b></a>`}${short?` <span class="muted small" title="Listed or history starts ${esc(l.first)}">since ${esc(dateTxt(l.first))}</span>`:""}</td>
+      <td class="${tot>=0?"pu":"pd"}"><b>${tot!=null?pc(tot):"–"}</b></td><td>${ann!=null?pc(ann):"–"}</td>
+      <td class="${!l.ix&&ixTot!=null&&tot!=null?(tot-ixTot>=0?"pu":"pd"):""}">${!l.ix&&ixTot!=null&&tot!=null?`${tot-ixTot>=0?"+":"−"}${fmt(Math.abs(tot-ixTot)*100,1)} pts`:"–"}</td>
+      <td>${vol!=null?fmt(vol*100,0)+"%":"–"}</td><td class="pd">${fmt(dd*100,1)}%</td><td>${beta!=null?fmt(beta,2):"–"}</td><td>${corr!=null?fmt(corr,2):"–"}</td></tr>`; };
+  const ordered=[...lines.filter(l=>l.ix), ...lines.filter(l=>!l.ix).sort((a,b)=>(b.vals[n-1]??-9)-(a.vals[n-1]??-9))];
+  tb.innerHTML=`<table class="cmp-t"><thead><tr><th class="l">${esc(st.rng)} · ${esc(dateTxt(dates[0]))} – ${esc(dateTxt(dates[n-1]))}</th><th>Return</th><th title="Average yearly return over the range (ranges of a year or more)">A year</th><th title="Return minus the index's return, in percentage points">Vs index</th><th title="How much the price swings, as a yearly figure">Volatility</th><th title="Largest fall from a peak inside the range">Worst fall</th><th title="How much it tends to move when the index moves 1%">Beta</th><th title="How closely its daily moves follow the index (1 = always together)">Correlation</th></tr></thead><tbody>${ordered.map(row).join("")}</tbody></table>
+    <div class="muted small" style="padding:8px 14px 12px">Price returns, adjusted for bonus issues, rights and splits; dividends are not added back.${st.ix&&st.ix!=="KSE100"?` The ${esc(IDX_LABEL[st.ix]||st.ix)} before its first recorded close is rebuilt from today's members and weights.`:""}${missing.length?` No price history yet for ${esc(missing.join(", "))}.`:""}</div>`;
+}
 /* ---------------- announcements: every company's PSX announcements in one feed, with notifications for new ones ---------------- */
 const ANN={data:null, kinds:["Results","Payouts","Board meeting","Material information","Takeover / shareholding","Director dealing","Unusual price / volume","Credit rating","General meeting","Management","Briefing","Other"]};
 const annKnown=()=>{ try{ return new Set(JSON.parse(localStorage.getItem("fe.annKnown")||"[]")); }catch(e){ return new Set(); } };
@@ -4184,6 +4295,7 @@ function coBar(sym, d){
   bar.innerHTML=`${px}<div class="cbcs">${chips.join("")}</div><div class="cbb">
     <button class="btn ${on?"on":""}" id="cbStar" title="${on?"Remove from":"Add to"} my list">${on?"★ Following":"☆ Follow"}</button>
     ${P?`<button class="btn" id="cbAl" title="Get told when the price crosses a level">🔔 Alert${na?` <small>(${na})</small>`:""}</button>`:""}
+    ${P?`<a class="btn" href="#/compare?s=${esc(sym)}" title="Compare its price performance with the index and other shares">⚖ Compare</a>`:""}
     <a class="btn" href="#/c/${esc(sym)}/${m==="trader"?"summary":"tech"}">${m==="trader"?"📊 Results":"📈 Chart"}</a></div>`;
   head.after(bar); { const hd=document.querySelector("header"); if(hd) bar.style.top=(hd.offsetHeight+6)+"px"; }
   $("#cbStar").onclick=()=>{ S.watch.has(sym)?S.watch.delete(sym):S.watch.add(sym); saveWatch(); toast(S.watch.has(sym)?`${sym} added to your list (it leads the Overview)`:`${sym} removed from your list`); bar.remove(); coBar(sym,d); };
