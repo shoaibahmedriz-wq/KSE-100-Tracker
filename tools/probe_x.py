@@ -1,18 +1,17 @@
-import re, sys, json, requests
+import re, sys, json, io, requests, collections
 s = requests.Session(); s.headers.update({"User-Agent": "Mozilla/5.0 (KSE-100 tracker)"})
 for u in sys.argv[1].split(","):
-    r = s.get(u, timeout=40); t = r.text
+    r = s.get(u, timeout=40); t = r.text.replace('\\"', '"')
     print("=" * 80, "\n", u, r.status_code, len(t))
-    print("NEXT_DATA" if "__NEXT_DATA__" in t else "no NEXT_DATA", "| RSC pushes:", t.count("self.__next_f.push"))
-    txt = re.sub(r"<script.*?</script>|<style.*?</style>", " ", t, flags=re.S); txt = re.sub(r"<[^>]+>", " ", txt); txt = re.sub(r"\s+", " ", txt)
-    for key in ["Daily", "by day", "Date", "Foreign corporates", "Overseas Pakistanis", "Mutual funds", "Net"]:
-        i = txt.find(key)
-        if i >= 0: print("--", key, ":", txt[i:i+700]); 
-    # json-ish arrays with dates in the RSC payload
-    for m in re.findall(r'\{[^{}]{0,300}"date"\s*:\s*"20\d\d-\d\d-\d\d"[^{}]{0,400}\}', t.replace('\\"', '"'))[:6]: print("JSON", m[:600])
-    print("tables", t.count("<table"), "rows", t.count("<tr"))
+    keys = collections.Counter()
+    ex = {}
+    for m in re.finditer(r'\{"[a-zA-Z_]+":[^{}]{0,600}\}', t):
+        try: o = json.loads(m.group(0))
+        except Exception: continue
+        k = ",".join(sorted(o)); keys[k] += 1; ex.setdefault(k, m.group(0)[:400])
+    for k, n in keys.most_common(25): print(n, k, "|", ex[k])
 if len(sys.argv) > 2:
-    sys.path.insert(0, "scraper"); import macro, pathlib
-    print("MACRO", macro.update(pathlib.Path("/tmp/macro.json")))
-    d = json.load(open("/tmp/macro.json")); c = d.get("cpi", {}); f = d.get("reserves", {})
-    print("CPI last", sorted(c.items())[-14:]); print("RES", sorted(f.items())[:3], sorted(f.items())[-8:])
+    import pdfplumber
+    r = s.get("https://www.sbp.org.pk/assets/document/forex.pdf", timeout=60)
+    with pdfplumber.open(io.BytesIO(r.content)) as pdf:
+        print("PDFTEXT", "\n".join((p.extract_text() or "") for p in pdf.pages)[:5000])
