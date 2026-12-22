@@ -1,49 +1,341 @@
 {
-  "note": "Market-moving events for the Compare report: dates, one-line description, kind, and a source. Kinds: geo (geopolitics/war), policy (SBP policy rate; r = new rate %), imf, budget, rating, politics, market (record moves). 'major' events are drawn on the report chart.",
-  "updated": "2026-12-22",
-  "events": [
-    {"d": "2022-04-10", "k": "politics", "major": true, "t": "PM Imran Khan removed in a no-confidence vote; political uncertainty", "src": ""},
-    {"d": "2023-06-26", "k": "policy", "r": 22, "t": "SBP raises the policy rate to a record 22%", "src": "https://www.sbp.org.pk"},
-    {"d": "2023-06-30", "k": "imf", "major": true, "t": "IMF staff-level agreement on a $3bn Stand-By Arrangement; PSX posts a record rally on 3 July", "src": ""},
-    {"d": "2024-02-08", "k": "politics", "major": true, "t": "General elections", "src": ""},
-    {"d": "2024-06-10", "k": "policy", "r": 20.5, "t": "SBP starts cutting: policy rate 22% → 20.5%", "src": "https://www.sbp.org.pk"},
-    {"d": "2024-07-12", "k": "imf", "t": "IMF staff-level agreement on a $7bn Extended Fund Facility", "src": ""},
-    {"d": "2024-07-29", "k": "policy", "r": 19.5, "t": "SBP cuts the policy rate to 19.5%", "src": "https://www.sbp.org.pk"},
-    {"d": "2024-09-12", "k": "policy", "r": 17.5, "t": "SBP cuts the policy rate to 17.5%", "src": "https://www.sbp.org.pk"},
-    {"d": "2024-09-25", "k": "imf", "major": true, "t": "IMF board approves the $7bn Extended Fund Facility", "src": ""},
-    {"d": "2024-11-04", "k": "policy", "r": 15, "t": "SBP cuts the policy rate to 15%", "src": "https://www.sbp.org.pk"},
-    {"d": "2024-12-16", "k": "policy", "r": 13, "t": "SBP cuts the policy rate to 13%", "src": "https://www.sbp.org.pk"},
-    {"d": "2025-01-27", "k": "policy", "r": 12, "t": "SBP cuts the policy rate to 12%", "src": "https://www.sbp.org.pk"},
-    {"d": "2025-05-05", "k": "policy", "r": 11, "t": "SBP cuts the policy rate to 11%", "src": "https://www.sbp.org.pk"},
-    {"d": "2025-05-07", "k": "geo", "major": true, "t": "India–Pakistan military conflict begins", "src": ""},
-    {"d": "2025-05-09", "k": "imf", "t": "IMF completes the first review of the EFF (about $1bn released)", "src": ""},
-    {"d": "2025-05-10", "k": "geo", "major": true, "t": "India–Pakistan ceasefire; KSE-100 gains 9.45% on the next trading day, then its largest one-day rise", "src": "https://tribune.com.pk/story/2601773/psx-cheers-peace-with-record-spike"},
-    {"d": "2025-06-10", "k": "budget", "t": "Federal budget FY26 presented", "src": ""},
-    {"d": "2025-06-13", "k": "geo", "t": "Israel–Iran war begins; oil prices jump", "src": ""},
-    {"d": "2025-06-24", "k": "geo", "t": "Israel–Iran ceasefire", "src": ""},
-    {"d": "2025-07-28", "k": "rating", "t": "S&P upgrades Pakistan to B-", "src": ""},
-    {"d": "2025-08-29", "k": "rating", "t": "Moody's upgrades Pakistan to Caa1", "src": ""},
-    {"d": "2025-10-14", "k": "imf", "t": "IMF staff-level agreement on the second EFF review and first RSF review", "src": "https://www.dawn.com/news/1955353"},
-    {"d": "2025-12-15", "k": "policy", "r": 10.5, "t": "SBP surprises with a 50bp cut to 10.5%", "src": "https://www.dawn.com/news/amp/1961265"},
-    {"d": "2026-01-23", "k": "market", "t": "KSE-100 record close of 189,167", "src": "https://www.dawn.com/news/1968733"},
-    {"d": "2026-01-26", "k": "policy", "r": 10.5, "major": true, "t": "KSE-100 tops 190,000 intraday; SBP holds 10.5% against expectations of a cut", "src": "https://www.brecorder.com/news/amp/40403801"},
-    {"d": "2026-02-28", "k": "geo", "major": true, "t": "US–Israel strikes on Iran; Iran's supreme leader killed, Tehran retaliates; oil and gold surge", "src": "https://www.dawn.com/news/1977694/bloodbath-at-psx-as-region-reels-from-fallout-of-war"},
-    {"d": "2026-03-02", "k": "market", "t": "KSE-100 falls 9.57% (16,089 points), its largest one-day fall, in the first session after the strikes on Iran", "src": "https://www.brecorder.com/news/amp/40409668"},
-    {"d": "2026-03-09", "k": "geo", "t": "Oil jumps about 30% as the war enters a second week; KSE-100 falls 6.99%; SBP holds 10.5%", "src": "https://www.arabnews.pk/node/2635787"},
-    {"d": "2026-03-27", "k": "imf", "t": "Staff-level agreement reached with the IMF", "src": "https://www.sbp.org.pk/press/2026/Pr-27-Apr-2026.pdf"},
-    {"d": "2026-04-01", "k": "geo", "t": "Hopes of Middle East de-escalation; KSE-100 +4.55% after its worst month in six years", "src": "https://www.dawn.com/news/1987473/psx-gains-over-6700-points-to-rebound-past-155000"},
-    {"d": "2026-04-08", "k": "geo", "major": true, "t": "US–Iran two-week ceasefire brokered by Pakistan; oil falls; KSE-100 +9.32%", "src": "https://www.arabnews.pk/node/2639210"},
-    {"d": "2026-04-13", "k": "geo", "t": "Islamabad peace talks inconclusive; oil back above $100; KSE-100 sheds 6,000+ points", "src": "https://www.dawn.com/news/amp/1991483"},
-    {"d": "2026-04-27", "k": "policy", "r": 11.5, "major": true, "t": "SBP raises the policy rate by 100bp to 11.5% on oil-driven inflation risk", "src": "https://www.dawn.com/news/2008043/central-bank-keeps-policy-rate-unchanged-at-115pc"},
-    {"d": "2026-06-08", "k": "geo", "t": "Renewed Iran escalation lifts oil; PSX falls before the budget", "src": "https://www.geo.tv/latest/667722-psx-falls-as-middle-east-tensions-oil-spike-hit-sentiment"},
-    {"d": "2026-06-12", "k": "budget", "major": true, "t": "Federal budget FY27 (Rs18.8tr, 4% growth target, relief for salaried and exporters)", "src": "https://www.geo.tv/latest/668536-key-takeaways-from-federal-budget-2026-27"},
-    {"d": "2026-06-15", "k": "policy", "r": 11.5, "t": "SBP holds the policy rate at 11.5%", "src": "https://www.dawn.com/news/2008043/central-bank-keeps-policy-rate-unchanged-at-115pc"},
-    {"d": "2026-07-27", "k": "policy", "r": 11.5, "t": "SBP holds 11.5% as US–Iran tensions return", "src": "https://www.arabnews.com/node/2652466/pakistan"},
-    {"d": "2026-08-04", "k": "geo", "t": "Middle East tensions and an oil spike: KSE-100 sheds 6,400 points", "src": "https://tribune.com.pk/story/2618286/psx-plunges-6400-points-on-me-tensions"},
-    {"d": "2026-09-14", "k": "policy", "r": 11.5, "t": "SBP holds 11.5% (7 of 10 votes); PSX falls 1.5% as oil surges", "src": "https://tribune.com.pk/story/2629312/psx-slides-2541-points-as-oil-dents-interest"},
-    {"d": "2026-10-01", "k": "geo", "t": "US military build-up in the Gulf and China's halt of oil product exports lift crude; PSX sells off", "src": "https://tribune.com.pk/story/2632434/psx-loses-1332-points-in-sharp-sell-off"},
-    {"d": "2026-10-26", "k": "policy", "r": 12, "major": true, "t": "SBP raises the policy rate by 50bp to 12% as the Middle East conflict intensifies", "src": "https://www.sbp.org.pk/assets/documents/press-release/PR-26-Oct-2026.pdf"},
-    {"d": "2026-11-13", "k": "market", "t": "KSE-100 gains 2.3% in the week as oil prices fall", "src": "https://pkrevenue.com/kse-100-index-weekly-performance-psx-rally-november-2026/"},
-    {"d": "2026-12-14", "k": "policy", "r": 12, "t": "SBP holds 12%; November inflation 9.7%", "src": "https://www.techjuice.pk/sbp-keeps-policy-rate-unchanged-at-12-amid-inflation-concerns/"}
-  ]
+ "note": "Market-moving events for the Compare report: dates, one-line description, kind, and a source. Kinds: geo (geopolitics/war), policy (SBP policy rate; r = new rate %), imf, budget, rating, politics, market (record moves). 'major' events are drawn on the report chart.",
+ "updated": "2026-12-22",
+ "events": [
+  {
+   "d": "2021-12-14",
+   "k": "policy",
+   "r": 9.75,
+   "t": "SBP raises the policy rate to 9.75%",
+   "src": "https://www.sbp.org.pk"
+  },
+  {
+   "d": "2022-04-07",
+   "k": "policy",
+   "r": 12.25,
+   "t": "SBP raises the policy rate by 250bp to 12.25% in an emergency meeting",
+   "src": "https://www.sbp.org.pk"
+  },
+  {
+   "d": "2022-04-10",
+   "k": "politics",
+   "major": true,
+   "t": "PM Imran Khan removed in a no-confidence vote; political uncertainty",
+   "src": ""
+  },
+  {
+   "d": "2022-05-23",
+   "k": "policy",
+   "r": 13.75,
+   "t": "SBP raises the policy rate to 13.75%",
+   "src": "https://www.sbp.org.pk"
+  },
+  {
+   "d": "2022-07-07",
+   "k": "policy",
+   "r": 15,
+   "t": "SBP raises the policy rate to 15%",
+   "src": "https://www.sbp.org.pk"
+  },
+  {
+   "d": "2022-11-25",
+   "k": "policy",
+   "r": 16,
+   "t": "SBP raises the policy rate to 16%",
+   "src": "https://www.sbp.org.pk"
+  },
+  {
+   "d": "2023-01-23",
+   "k": "policy",
+   "r": 17,
+   "t": "SBP raises the policy rate to 17%",
+   "src": "https://www.sbp.org.pk"
+  },
+  {
+   "d": "2023-03-02",
+   "k": "policy",
+   "r": 20,
+   "t": "SBP raises the policy rate by 300bp to 20%",
+   "src": "https://www.sbp.org.pk"
+  },
+  {
+   "d": "2023-06-26",
+   "k": "policy",
+   "r": 22,
+   "t": "SBP raises the policy rate to a record 22%",
+   "src": "https://www.sbp.org.pk"
+  },
+  {
+   "d": "2023-06-30",
+   "k": "imf",
+   "major": true,
+   "t": "IMF staff-level agreement on a $3bn Stand-By Arrangement; PSX posts a record rally on 3 July",
+   "src": ""
+  },
+  {
+   "d": "2024-02-08",
+   "k": "politics",
+   "major": true,
+   "t": "General elections",
+   "src": ""
+  },
+  {
+   "d": "2024-06-10",
+   "k": "policy",
+   "r": 20.5,
+   "t": "SBP starts cutting: policy rate 22% → 20.5%",
+   "src": "https://www.sbp.org.pk"
+  },
+  {
+   "d": "2024-07-12",
+   "k": "imf",
+   "t": "IMF staff-level agreement on a $7bn Extended Fund Facility",
+   "src": ""
+  },
+  {
+   "d": "2024-07-29",
+   "k": "policy",
+   "r": 19.5,
+   "t": "SBP cuts the policy rate to 19.5%",
+   "src": "https://www.sbp.org.pk"
+  },
+  {
+   "d": "2024-09-12",
+   "k": "policy",
+   "r": 17.5,
+   "t": "SBP cuts the policy rate to 17.5%",
+   "src": "https://www.sbp.org.pk"
+  },
+  {
+   "d": "2024-09-25",
+   "k": "imf",
+   "major": true,
+   "t": "IMF board approves the $7bn Extended Fund Facility",
+   "src": ""
+  },
+  {
+   "d": "2024-11-04",
+   "k": "policy",
+   "r": 15,
+   "t": "SBP cuts the policy rate to 15%",
+   "src": "https://www.sbp.org.pk"
+  },
+  {
+   "d": "2024-12-16",
+   "k": "policy",
+   "r": 13,
+   "t": "SBP cuts the policy rate to 13%",
+   "src": "https://www.sbp.org.pk"
+  },
+  {
+   "d": "2025-01-27",
+   "k": "policy",
+   "r": 12,
+   "t": "SBP cuts the policy rate to 12%",
+   "src": "https://www.sbp.org.pk"
+  },
+  {
+   "d": "2025-05-05",
+   "k": "policy",
+   "r": 11,
+   "t": "SBP cuts the policy rate to 11%",
+   "src": "https://www.sbp.org.pk"
+  },
+  {
+   "d": "2025-05-07",
+   "k": "geo",
+   "major": true,
+   "t": "India–Pakistan military conflict begins",
+   "src": ""
+  },
+  {
+   "d": "2025-05-09",
+   "k": "imf",
+   "t": "IMF completes the first review of the EFF (about $1bn released)",
+   "src": ""
+  },
+  {
+   "d": "2025-05-10",
+   "k": "geo",
+   "major": true,
+   "t": "India–Pakistan ceasefire; KSE-100 gains 9.45% on the next trading day, then its largest one-day rise",
+   "src": "https://tribune.com.pk/story/2601773/psx-cheers-peace-with-record-spike"
+  },
+  {
+   "d": "2025-06-10",
+   "k": "budget",
+   "t": "Federal budget FY26 presented",
+   "src": ""
+  },
+  {
+   "d": "2025-06-13",
+   "k": "geo",
+   "t": "Israel–Iran war begins; oil prices jump",
+   "src": ""
+  },
+  {
+   "d": "2025-06-24",
+   "k": "geo",
+   "t": "Israel–Iran ceasefire",
+   "src": ""
+  },
+  {
+   "d": "2025-07-28",
+   "k": "rating",
+   "t": "S&P upgrades Pakistan to B-",
+   "src": ""
+  },
+  {
+   "d": "2025-08-29",
+   "k": "rating",
+   "t": "Moody's upgrades Pakistan to Caa1",
+   "src": ""
+  },
+  {
+   "d": "2025-10-14",
+   "k": "imf",
+   "t": "IMF staff-level agreement on the second EFF review and first RSF review",
+   "src": "https://www.dawn.com/news/1955353"
+  },
+  {
+   "d": "2025-12-15",
+   "k": "policy",
+   "r": 10.5,
+   "t": "SBP surprises with a 50bp cut to 10.5%",
+   "src": "https://www.dawn.com/news/amp/1961265"
+  },
+  {
+   "d": "2026-01-23",
+   "k": "market",
+   "t": "KSE-100 record close of 189,167",
+   "src": "https://www.dawn.com/news/1968733"
+  },
+  {
+   "d": "2026-01-26",
+   "k": "policy",
+   "r": 10.5,
+   "major": true,
+   "t": "KSE-100 tops 190,000 intraday; SBP holds 10.5% against expectations of a cut",
+   "src": "https://www.brecorder.com/news/amp/40403801"
+  },
+  {
+   "d": "2026-02-28",
+   "k": "geo",
+   "major": true,
+   "t": "US–Israel strikes on Iran; Iran's supreme leader killed, Tehran retaliates; oil and gold surge",
+   "src": "https://www.dawn.com/news/1977694/bloodbath-at-psx-as-region-reels-from-fallout-of-war"
+  },
+  {
+   "d": "2026-03-02",
+   "k": "market",
+   "t": "KSE-100 falls 9.57% (16,089 points), its largest one-day fall, in the first session after the strikes on Iran",
+   "src": "https://www.brecorder.com/news/amp/40409668"
+  },
+  {
+   "d": "2026-03-09",
+   "k": "geo",
+   "t": "Oil jumps about 30% as the war enters a second week; KSE-100 falls 6.99%; SBP holds 10.5%",
+   "src": "https://www.arabnews.pk/node/2635787"
+  },
+  {
+   "d": "2026-03-27",
+   "k": "imf",
+   "t": "Staff-level agreement reached with the IMF",
+   "src": "https://www.sbp.org.pk/press/2026/Pr-27-Apr-2026.pdf"
+  },
+  {
+   "d": "2026-04-01",
+   "k": "geo",
+   "t": "Hopes of Middle East de-escalation; KSE-100 +4.55% after its worst month in six years",
+   "src": "https://www.dawn.com/news/1987473/psx-gains-over-6700-points-to-rebound-past-155000"
+  },
+  {
+   "d": "2026-04-08",
+   "k": "geo",
+   "major": true,
+   "t": "US–Iran two-week ceasefire brokered by Pakistan; oil falls; KSE-100 +9.32%",
+   "src": "https://www.arabnews.pk/node/2639210"
+  },
+  {
+   "d": "2026-04-13",
+   "k": "geo",
+   "t": "Islamabad peace talks inconclusive; oil back above $100; KSE-100 sheds 6,000+ points",
+   "src": "https://www.dawn.com/news/amp/1991483"
+  },
+  {
+   "d": "2026-04-27",
+   "k": "policy",
+   "r": 11.5,
+   "major": true,
+   "t": "SBP raises the policy rate by 100bp to 11.5% on oil-driven inflation risk",
+   "src": "https://www.dawn.com/news/2008043/central-bank-keeps-policy-rate-unchanged-at-115pc"
+  },
+  {
+   "d": "2026-06-08",
+   "k": "geo",
+   "t": "Renewed Iran escalation lifts oil; PSX falls before the budget",
+   "src": "https://www.geo.tv/latest/667722-psx-falls-as-middle-east-tensions-oil-spike-hit-sentiment"
+  },
+  {
+   "d": "2026-06-12",
+   "k": "budget",
+   "major": true,
+   "t": "Federal budget FY27 (Rs18.8tr, 4% growth target, relief for salaried and exporters)",
+   "src": "https://www.geo.tv/latest/668536-key-takeaways-from-federal-budget-2026-27"
+  },
+  {
+   "d": "2026-06-15",
+   "k": "policy",
+   "r": 11.5,
+   "t": "SBP holds the policy rate at 11.5%",
+   "src": "https://www.dawn.com/news/2008043/central-bank-keeps-policy-rate-unchanged-at-115pc"
+  },
+  {
+   "d": "2026-07-27",
+   "k": "policy",
+   "r": 11.5,
+   "t": "SBP holds 11.5% as US–Iran tensions return",
+   "src": "https://www.arabnews.com/node/2652466/pakistan"
+  },
+  {
+   "d": "2026-08-04",
+   "k": "geo",
+   "t": "Middle East tensions and an oil spike: KSE-100 sheds 6,400 points",
+   "src": "https://tribune.com.pk/story/2618286/psx-plunges-6400-points-on-me-tensions"
+  },
+  {
+   "d": "2026-09-14",
+   "k": "policy",
+   "r": 11.5,
+   "t": "SBP holds 11.5% (7 of 10 votes); PSX falls 1.5% as oil surges",
+   "src": "https://tribune.com.pk/story/2629312/psx-slides-2541-points-as-oil-dents-interest"
+  },
+  {
+   "d": "2026-10-01",
+   "k": "geo",
+   "t": "US military build-up in the Gulf and China's halt of oil product exports lift crude; PSX sells off",
+   "src": "https://tribune.com.pk/story/2632434/psx-loses-1332-points-in-sharp-sell-off"
+  },
+  {
+   "d": "2026-10-26",
+   "k": "policy",
+   "r": 12,
+   "major": true,
+   "t": "SBP raises the policy rate by 50bp to 12% as the Middle East conflict intensifies",
+   "src": "https://www.sbp.org.pk/assets/documents/press-release/PR-26-Oct-2026.pdf"
+  },
+  {
+   "d": "2026-11-13",
+   "k": "market",
+   "t": "KSE-100 gains 2.3% in the week as oil prices fall",
+   "src": "https://pkrevenue.com/kse-100-index-weekly-performance-psx-rally-november-2026/"
+  },
+  {
+   "d": "2026-12-14",
+   "k": "policy",
+   "r": 12,
+   "t": "SBP holds 12%; November inflation 9.7%",
+   "src": "https://www.techjuice.pk/sbp-keeps-policy-rate-unchanged-at-12-amid-inflation-concerns/"
+  }
+ ]
 }

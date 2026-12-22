@@ -2283,6 +2283,174 @@ def write_index_charts(state):
 
 
 
+def write_analytics(state):
+    """Series for the analysis pages, built from the adjusted daily closes of every company:
+    - SC_<sector>.json: each sector as an index (free-float market-cap weighted, one name capped at 25%), for the rotation map
+    - BREADTH.json: share of KSE-100 members above their 50- and 200-day averages, and advancers/decliners, each day
+    - VAL__all.json: each company's P/E and dividend-yield history (price against the earnings and dividends known at the time)"""
+    import site_data
+    comps = state.get("companies") or {}
+    base = (VAULT_SITE if VAULT else SITE_DATA) / "charts"
+    base.mkdir(parents=True, exist_ok=True)
+    hist = {}
+    for sym in comps:
+        try:
+            h = [(r["d"], r["c"]) for r in price_history_for(sym) if r.get("c")]
+        except Exception:
+            h = []
+        if len(h) >= 60:
+            hist[sym] = h
+    if not hist:
+        log.info("Analytics: no price histories")
+        return
+    def put(name, obj):
+        path = base / name
+        body = json.dumps(obj, separators=(",", ":"))
+        if not path.exists() or path.read_text(encoding="utf-8") != body:
+            path.write_text(body, encoding="utf-8")
+    # ---- sectors
+    by_sec = {}
+    for sym, st in comps.items():
+        if sym in hist and st.get("sector"):
+            eq = st.get("equity") or {}
+            last = hist[sym][-1][1]
+            w = (eq.get("shares") or 0) * (eq.get("free_float_pct") or 0.25) * last
+            if w > 0:
+                by_sec.setdefault(st["sector"], []).append((sym, w))
+    lst = []
+    for sec, mem in by_sec.items():
+        if len(mem) < 2:
+            continue
+        tot = sum(w for _, w in mem)
+        cap = 0.25 * tot if len(mem) >= 4 else tot
+        wts = {sym: min(w, cap) for sym, w in mem}
+        tot = sum(wts.values())
+        maps = {sym: dict(hist[sym]) for sym in wts}
+        cover = {}
+        for sym in wts:
+            for d in maps[sym]:
+                cover[d] = cover.get(d, 0) + wts[sym]
+        dates = sorted(d for d, c in cover.items() if c >= 0.5 * tot)
+        if len(dates) < 60:
+            continue
+        val, v = [], 100.0
+        for i, d in enumerate(dates):
+            if i:
+                a = b = 0.0
+                for sym, w in wts.items():
+                    x, y = maps[sym].get(dates[i - 1]), maps[sym].get(d)
+                    if x and y:
+                        a += w
+                        b += w * y / x
+                v = v * (b / a) if a else v
+            val.append(round(v, 3))
+        key = re.sub(r"[^A-Za-z0-9]+", "_", sec).strip("_")[:40]
+        put(f"SC_{key}.json", {"d": dates, "c": val, "n": sec, "members": len(wts)})
+        lst.append({"k": key, "n": sec, "members": len(wts), "kse": sum(1 for sym in wts if comps[sym].get("kse"))})
+    put("SC__list.json", lst)
+    # ---- breadth (KSE-100 members as they are today)
+    kse = [sym for sym, st in comps.items() if st.get("kse") and sym in hist]
+    cnt = {}
+    for sym in kse:
+        for d, _ in hist[sym]:
+            cnt[d] = cnt.get(d, 0) + 1
+    days = sorted(d for d, k in cnt.items() if k >= 0.6 * len(kse))[-760:]     # sessions most members traded
+    above50, above200, adv, dec, n_ = [], [], [], [], []
+    ser = {sym: dict(hist[sym]) for sym in kse}
+    idx = {sym: [d for d, _ in hist[sym]] for sym in kse}
+    roll = {}
+    for sym in kse:
+        cl = [c for _, c in hist[sym]]
+        ds = idx[sym]
+        s50, s200, acc = {}, {}, 0.0
+        pref = [0.0]
+        for c in cl:
+            pref.append(pref[-1] + c)
+        for i, d in enumerate(ds):
+            if i >= 49:
+                s50[d] = (pref[i + 1] - pref[i - 49]) / 50
+            if i >= 199:
+                s200[d] = (pref[i + 1] - pref[i - 199]) / 200
+        roll[sym] = (s50, s200)
+    prev = None
+    for d in days:
+        a5 = a2 = c5 = c2 = up = dn = 0
+        for sym in kse:
+            c = ser[sym].get(d)
+            if c is None:
+                continue
+            s50, s200 = roll[sym]
+            if d in s50:
+                c5 += 1
+                a5 += c > s50[d]
+            if d in s200:
+                c2 += 1
+                a2 += c > s200[d]
+            if prev:
+                p = ser[sym].get(prev)
+                if p:
+                    up += c > p
+                    dn += c < p
+        above50.append(round(100 * a5 / c5, 1) if c5 >= 20 else None)
+        above200.append(round(100 * a2 / c2, 1) if c2 >= 20 else None)
+        adv.append(up)
+        dec.append(dn)
+        prev = d
+    put("BREADTH.json", {"d": days, "a50": above50, "a200": above200, "adv": adv, "dec": dec, "members": len(kse)})
+    # ---- valuation history: P/E on the earnings known at each date, yield on the last full year's dividends
+    vals = {}
+    for sym, st in comps.items():
+        if sym not in hist:
+            continue
+        try:
+            try:
+                fym = site_data.fy_end_month(st, None, st.get("series") or [], sym) or 6
+            except Exception:
+                fym = 6
+            def q_end(fy, qn):                       # last day of fiscal quarter qn of fiscal year fy
+                m = fym - 3 * (4 - qn)
+                y = fy
+                while m <= 0:
+                    m += 12
+                    y -= 1
+                nxt = dt.date(y + (m == 12), m % 12 + 1, 1)
+                return nxt - dt.timedelta(days=1)
+            steps = []   # (date the figure became known, earnings per share over the 12 months)
+            an = st.get("annual") or {}
+            for per, eps in zip(an.get("periods") or [], an.get("eps") or []):
+                if eps is None or not str(per).isdigit():
+                    continue
+                steps.append(((q_end(int(per), 4) + dt.timedelta(days=75)).isoformat(), float(eps)))
+            ser = [x for x in (st.get("series") or []) if x.get("eps") is not None and x.get("key")]
+            ser.sort(key=lambda x: tuple(x["key"]))
+            for i in range(3, len(ser)):
+                four = ser[i - 3:i + 1]
+                ks = [tuple(x["key"]) for x in four]
+                seq = all((b[0] * 4 + b[1]) - (a[0] * 4 + a[1]) == 1 for a, b in zip(ks, ks[1:]))
+                if seq:
+                    fy, qn = ks[-1]
+                    steps.append(((q_end(fy, qn) + dt.timedelta(days=75 if qn == 4 else 45)).isoformat(), sum(float(x["eps"]) for x in four)))
+            steps.sort()
+            if len(steps) < 1:
+                continue
+            out_d, out_pe = [], []
+            j = -1
+            for d, c in hist[sym][-1300:][::5]:
+                while j + 1 < len(steps) and steps[j + 1][0] <= d:
+                    j += 1
+                if j < 0:
+                    continue
+                e = steps[j][1]
+                out_d.append(d)
+                out_pe.append(round(c / e, 2) if e > 0 else None)
+            if sum(1 for v in out_pe if v) >= 20:
+                vals[sym] = {"d": out_d, "pe": out_pe}
+        except Exception:
+            continue
+    put("VAL__all.json", vals)
+    log.info("Analytics written: %d sectors, breadth %d days, valuation history for %d companies", len(lst), len(days), len(vals))
+
+
 MKHIST_ENC = ROOT / "data" / "markets_hist.enc"
 
 
@@ -2591,6 +2759,16 @@ def main(argv=None):
                 write_index_charts(state)
                 write_market_charts()
                 update_news_archive()
+                try:
+                    import macro
+                    log.info("Economy: %s", macro.update(SITE_DATA / "macro.json"))
+                except Exception as e:
+                    log.info("Economy data not updated: %s", e)
+                try:
+                    import flows
+                    log.info("%s", flows.update(SITE_DATA / "flows.json"))
+                except Exception as e:
+                    log.info("Investor flows not updated: %s", e)
                 state["index"] = {**(state.get("index") or {}), "tech": itech, "sessions": len(index_eod),
                                   "since": index_eod[0]["d"] if index_eod else None,
                                   "updated": dt.datetime.now().isoformat(timespec="minutes")}
@@ -2947,6 +3125,10 @@ def build_site(state):
             write_index_charts(full)
         except Exception as e:
             log.info("Index charts not rebuilt: %s", e)
+        try:
+            write_analytics(full)
+        except Exception as e:
+            log.warning("Analytics not built: %s", e)
         write_market_charts(fetch=False)
         for sym, st in (full.get("companies") or {}).items():
             eod = price_history_for(sym)

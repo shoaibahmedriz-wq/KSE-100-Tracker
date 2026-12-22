@@ -667,6 +667,15 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 
 /* ---------- market snapshot (report) ---------- */
 .snapbtn{background:linear-gradient(135deg,#da2862,#862878)!important;color:#fff!important;border-color:transparent!important}
+.scr-pre{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px} .scr-conds{display:flex;flex-direction:column;gap:6px}
+.scr-c{display:flex;flex-wrap:wrap;gap:6px;align-items:center} .scr-c select,.scr-c input,.scr-row select,.scr-row input{font:inherit;font-size:13.5px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)} .scr-c input{width:96px}
+.scr-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px} .scr-row label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink-2)}
+.scr-saved{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px} .scr-sv{display:inline-flex;align-items:center;gap:2px;background:var(--surface-2);border-radius:999px;padding:2px 4px 2px 10px;font-size:13px}
+.scr-sv button{border:0;background:none;cursor:pointer;opacity:.45;font-size:12px} .scr-sv button.on{opacity:1}
+.scr-t td,.scr-t th{white-space:nowrap} .scr-t td.up,span.up{color:var(--up)} .scr-t td.dn,span.dn{color:var(--down)} .kpi span.up{color:var(--up)} .kpi span.dn{color:var(--down)}
+.antip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 6px 18px rgba(0,0,0,.15);min-width:150px;z-index:3}
+.antip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+#anBody .bars .r{display:grid;grid-template-columns:minmax(160px,220px) 1fr 90px;gap:10px;align-items:center;padding:3px 0;font-size:13.5px} #anBody .bars .r i{display:block;height:12px;border-radius:6px;background:var(--c);width:var(--w)} #anBody .bars .r b{text-align:right}
 #postBg{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:96;overflow:auto;padding:22px 12px}
 #postBox{max-width:1080px;margin:0 auto;background:var(--surface,#fff);color:var(--ink,#14213d);border-radius:14px;padding:14px 18px 18px;box-shadow:0 16px 48px rgba(0,0,0,.35)}
 #postBox .ph{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;font-size:17px} #postBox .ph .x{margin-left:auto;border:0;background:none;font-size:16px;cursor:pointer;color:inherit;opacity:.7}
@@ -1087,7 +1096,7 @@ document.addEventListener("keydown", e=>{
 // empty figure tiles ("–") are dropped so grids stay full and even
 function tidyPage(){ setTimeout(()=>document.querySelectorAll("#app .kpis .kpi").forEach(k=>{ const b=k.querySelector(":scope>b"), v=k.querySelector(":scope>b+span"); if(b&&v&&/^[–-]?$/.test(v.textContent.trim())) k.remove(); }),0); }
 function navBar(active){
-  const items=[["#/","Overview"],["#/companies","Companies"],["#/sectors","Sectors"],["#/market","Market"],["#/indices","Indices"],["#/compare","Compare"],["#/announcements","Announcements"]];
+  const items=[["#/","Overview"],["#/companies","Companies"],["#/sectors","Sectors"],["#/market","Market"],["#/indices","Indices"],["#/compare","Compare"],["#/analysis","Analysis"],["#/announcements","Announcements"]];
   const all=(S.data&&S.data.all)||[], cnt=u=>u==="ALLSHR"?all.length:all.filter(r=>(r.idx||[]).includes(u)||(u==="KSE100"&&r.kse)).length;
   const tagged=all.some(r=>r.idx&&r.idx.length);
   setTimeout(annBadge,0);
@@ -1107,6 +1116,7 @@ function route(){
   else if((m = h.match(/^#\/indices(?:\/([A-Z0-9]+))?/))) { navBar("#/indices"); m[1]?indexPage(m[1]):indicesPage(); }
   else if(h.startsWith("#/help")) { navBar("#/help"); help(); }
   else if(h.startsWith("#/announcements")) { navBar("#/announcements"); annPage(); }
+  else if((m = h.match(/^#\/analysis(?:\/(\w+))?/))) { navBar("#/analysis"); analysisPage(m[1]); }
   else if(h.startsWith("#/compare")) { navBar("#/compare"); const q=h.split("?")[1]||""; const add=(q.match(/s=([A-Z0-9,\-]+)/)||[])[1]; if(add){ const st=cmpState(); add.split(",").forEach(x=>{ if(!st.syms.includes(x)&&st.syms.length<CMP_MAX) st.syms.push(x); }); cmpSave(); } comparePage(); }
   else { navBar("#/"); overview(); deskMount(true); }
   if(!/^#\/(c\/|indices|help|announcements|compare)/.test(h)) uniBanner();
@@ -3756,6 +3766,7 @@ function applyLive(){ if(S.data) normData(S.data);
     [r.price, r.dayChg, r.volume, r.idxPts, r.ldcp]=x; r.volX = r.volume!=null&&r.avgVol20 ? r.volume/r.avgVol20 : null; }
   S.data.priceAsOf=(L.at||"").slice(0,16); S.data.index=S.data.index||{}; S.data.index.live={...L.index, at:L.at};
   if(L.indices) for(const o of L.indices){ const x=(S.data.index.indices||[]).find(i=>i.name===o.name); if(x) Object.assign(x,{level:o.level,change:o.change,pct:o.pct,high:o.high,low:o.low}); }
+  setTimeout(()=>{ try{ screensCheck(); }catch(e){} },0);
   if(L.intraday) S.liveIntra=L.intraday;
   else if(S.liveIntra&&L.at&&S.liveIntra.date===L.at.slice(0,10)){ const I=S.liveIntra, hm=L.at.slice(11,16);   // between full series: add this minute from the prices
     if(I.t&&I.t[I.t.length-1]!==hm&&hm>(I.t[I.t.length-1]||"")){ I.t.push(hm); I.idx&&I.idx.push(L.index&&L.index.level!=null?L.index.level:null);
@@ -5076,7 +5087,7 @@ async function company(sym, tab){
   else if(tab==="results" && !(latest?.rows?.Unconsolidated?.length || latest?.rows?.Consolidated?.length)) body=psxOnlyCard(d);
   else if(tab==="results") body=`${d.check==="psx-corrected"?`<div class="alert" style="margin-bottom:14px">These figures were read from the PDF but differ from PSX, so treat them as reference only.</div>`:""}<div class="grid2">${stmtCard(latest,"Unconsolidated","unc","company only")}${stmtCard(latest,"Consolidated","con","group")}</div>`;
   else if(tab==="why") body=whyCard(d)||'<div class="empty">No explanation could be read for this period.</div>';
-  else if(tab==="fund") body=fundCard(d)+divCard(d)+`<p class="note">Automatically generated from published figures; not investment advice.</p>`;
+  else if(tab==="fund") body=fundCard(d)+(PRIVATE()&&S.pw?`<div id="valHist"></div>`:"")+divCard(d)+`<p class="note">Automatically generated from published figures; not investment advice.</p>`;
   else if(tab==="tech") body=(PRIVATE()&&d.tech?priceActionCard(d)+techCard(d)+`<p class="note">Automatically generated from daily closing prices; not investment advice.</p>`:"")+externalTech(d.sym, d.name);
   else if(tab==="review") body=`<div class="card"><h3>Directors' review: key points ${d.review?.url?`<a class="small" style="margin-left:auto;font-weight:400" href="${esc(d.review.url)}" target="_blank" rel="noopener">Full report (PDF)</a>`:""}</h3><div class="body">${d.review?.points?.length?`<div class="src">From the report for the period ended ${esc(d.review.periods?.end||dateTxt(d.review.date))}${d.review.filed?`, filed ${dateTxt(d.review.filed)}`:""}</div><ul class="points">${d.review.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:'<div class="muted">Key points could not be read from the report.</div>'}</div></div>`;
   else if(tab==="news") body=`<div class="card"><div class="body">${(d.announcements||[]).length?`<table><tbody>${d.announcements.map(a=>`<tr><td class="l muted small" style="width:110px">${dateTxt(a.date)}</td><td class="l" style="white-space:normal">${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title||"Document")}</a>`:esc(a.title)}</td></tr>`).join("")}</tbody></table>`:'<div class="muted">None found.</div>'}</div></div>`;
@@ -5092,6 +5103,7 @@ async function company(sym, tab){
   document.querySelectorAll(".toggle-table").forEach(btn=>btn.onclick=()=>{const t=btn.closest(".card").querySelector(".tview"); t.hidden=!t.hidden; btn.textContent=t.hidden?"Table":"Chart only";});
   if(tab==="tech"&&d.tech&&PRIVATE()){ loadChart(d.sym, $("#pxChart"), "Share price"); mountPriceAction(d); }
   if(tab==="tech") mountTV(d.sym);
+  if(tab==="fund"&&PRIVATE()&&S.pw) mountValHist(d);
 }
 function retChips(t){
   const names={"1W":"1 week","1M":"1 month","3M":"3 months","6M":"6 months","YTD":"Year to date","1Y":"1 year"};
@@ -5744,6 +5756,321 @@ async function openPost(ctx){
   draw();
 }
 document.addEventListener("click", e=>{ const b=e.target.closest("[data-post]"); if(!b) return; e.preventDefault(); const [k,a]=(b.dataset.post||"").split(":"); openPost(k?{kind:k,arg:a||null}:null); });
+</script>
+<script>
+/* ================= Analysis: screener, sector rotation, market breadth, investor flows, economy ================= */
+const AN_TABS=[["screener","Screener"],["rotation","Sector rotation"],["breadth","Market breadth"],["flows","Foreign & local flows"],["economy","Economy"]];
+const anPc=(v,d=1)=>v==null||isNaN(v)?"–":`${v>0?"+":v<0?"−":""}${fmt(Math.abs(v),d)}%`;
+const anCls=v=>v==null?"":v>0?"up":v<0?"dn":"";
+const anDate=d=>new Date(String(d).slice(0,10)+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).replace("Sept","Sep");
+async function anGet(path){ try{ return await getJSON(path); }catch(e){ return null; } }
+
+function analysisPage(tab){
+  tab=AN_TABS.some(t=>t[0]===tab)?tab:"screener";
+  const P=PRIVATE()&&S.pw, needPx=["screener","rotation","breadth"].includes(tab);
+  $("#app").innerHTML=`<h1>Analysis</h1><p class="lead">Find shares, follow sector leadership, read the market's internal strength, track who is buying and selling, and see the economy behind the market.</p>
+    <div class="tabs">${AN_TABS.map(([k,t])=>`<a href="#/analysis/${k}" class="${k===tab?"on":""}">${t}</a>`).join("")}</div>
+    <div id="anBody">${needPx&&!P?`<div class="lock">🔒 This view needs your prices — <button class="btn primary" onclick="showUnlock()">Show prices</button></div>`:'<div class="muted small">Loading…</div>'}</div>`;
+  if(needPx&&!P) return;
+  ({screener:anScreener, rotation:anRotation, breadth:anBreadth, flows:anFlows, economy:anEconomy})[tab]();
+}
+
+/* ---------- a small, reusable time chart: lines, steps, bars and bands on one date axis ---------- */
+function anChart(el, series, o={}){
+  if(!el) return; const W=Math.max(320,el.clientWidth||700), H=o.h||220, L=o.left||54, R=o.right||14, T=12, B=24;
+  const all=series.flatMap(s=>s.v.filter(v=>v!=null)); if(!all.length){ el.innerHTML='<div class="muted small">No data yet.</div>'; return; }
+  const dates=[...new Set(series.flatMap(s=>s.d))].sort(), t0=o.start||dates[0], t1=o.end||dates[dates.length-1];
+  const tt=d=>Date.parse(String(d).slice(0,10)), x0=tt(t0), x1=tt(t1)||x0+1;
+  let mn=o.min??Math.min(...all, ...(o.zero?[0]:[])), mx=o.max??Math.max(...all, ...(o.zero?[0]:[])); const pad=(mx-mn)*0.08||Math.abs(mx)*0.05||1; if(o.min==null) mn-=pad; if(o.max==null) mx+=pad;
+  const X=d=>L+(W-L-R)*(tt(d)-x0)/(x1-x0||1), Y=v=>T+(H-T-B)*(mx-v)/(mx-mn), f=o.fmt||(v=>fmt(v,Math.abs(mx-mn)<10?1:0));
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" role="img" aria-label="${esc(o.label||"chart")}">`;
+  niceTicks(mn,mx,4).forEach(t=>{ if(t<mn||t>mx) return; s+=`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="${Math.abs(t)<1e-9&&o.zero?"var(--ink-2)":"var(--line)"}"/><text x="${L-6}" y="${Y(t)+4}" font-size="10.5" text-anchor="end" fill="var(--ink-2)">${f(t)}</text>`; });
+  (o.guides||[]).forEach(g=>{ if(g.v<mn||g.v>mx) return; s+=`<line x1="${L}" x2="${W-R}" y1="${Y(g.v)}" y2="${Y(g.v)}" stroke="${g.c||"var(--ink-2)"}" stroke-dasharray="4 4" opacity=".7"/><text x="${W-R-4}" y="${Y(g.v)-4}" font-size="10" text-anchor="end" fill="${g.c||"var(--ink-2)"}">${esc(g.t||"")}</text>`; });
+  const yrs=(x1-x0)/3.156e10, step=yrs>2.5?"y":"m", ticks=[]; { const a=new Date(x0), b=new Date(x1); let c=new Date(Date.UTC(a.getUTCFullYear(), step==="y"?0:a.getUTCMonth()+1,1)); const every=step==="y"?1:Math.max(1,Math.ceil(yrs*12/8)); let i=0; while(c<=b){ if(step==="y"||i%every===0) ticks.push(c.toISOString().slice(0,10)); c=step==="y"?new Date(Date.UTC(c.getUTCFullYear()+1,0,1)):new Date(Date.UTC(c.getUTCFullYear(),c.getUTCMonth()+1,1)); i++; } }
+  ticks.forEach(d=>{ s+=`<text x="${X(d)}" y="${H-7}" font-size="10.5" text-anchor="middle" fill="var(--ink-2)">${step==="y"?d.slice(0,4):new Date(d).toLocaleDateString("en-GB",{month:"short",year:"2-digit",timeZone:"UTC"})}</text>`; });
+  series.forEach(se=>{ const pts=se.d.map((d,i)=>se.v[i]==null||tt(d)<x0||tt(d)>x1?null:[X(d),Y(se.v[i])]);
+    if(se.band){ const lo=se.band[0], hi=se.band[1]; s+=`<rect x="${L}" y="${Y(hi)}" width="${W-L-R}" height="${Math.max(0,Y(lo)-Y(hi))}" fill="${se.color}" opacity=".10"/>`; return; }
+    if(se.bars){ const n=pts.filter(Boolean).length, bw=Math.max(1.5,Math.min(14,(W-L-R)/Math.max(n,1)*0.7)), z=Y(Math.max(mn,Math.min(mx,0)));
+      pts.forEach((p,i)=>{ if(!p) return; const v=se.v[i]; s+=`<rect x="${(p[0]-bw/2).toFixed(1)}" y="${Math.min(p[1],z).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.abs(z-p[1]).toFixed(1)}" fill="${se.colorFn?se.colorFn(v):se.color}" opacity="${se.op||.85}"><title>${esc(anDate(se.d[i]))}: ${esc((se.tip||f)(v))}</title></rect>`; }); return; }
+    let d=""; if(se.step){ let last=null; pts.forEach(p=>{ if(!p) return; d+=last?`L${p[0].toFixed(1)},${last[1].toFixed(1)}L${p[0].toFixed(1)},${p[1].toFixed(1)}`:`M${p[0].toFixed(1)},${p[1].toFixed(1)}`; last=p; }); if(last&&o.stepToEnd) d+=`L${W-R},${last[1].toFixed(1)}`; }
+    else d=SMOOTH.on&&!se.raw?curvePath(pts):(()=>{ let q="",on=false; pts.forEach(p=>{ if(!p){on=false;return;} q+=(on?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1); on=true; }); return q; })();
+    if(se.area){ const f0=pts.find(Boolean), f1=[...pts].reverse().find(Boolean); if(f0) s+=`<path d="${d}L${f1[0].toFixed(1)},${Y(Math.max(mn,0))}L${f0[0].toFixed(1)},${Y(Math.max(mn,0))}Z" fill="${se.color}" opacity=".12"/>`; }
+    s+=`<path d="${d}" fill="none" stroke="${se.color}" stroke-width="${se.w||2}" ${se.dash?`stroke-dasharray="${se.dash}"`:""} stroke-linejoin="round"/>`; });
+  s+=`<line class="anx" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--ink-2)" stroke-dasharray="3 3" opacity="0"/><rect class="anhit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg><div class="antip" hidden></div>`;
+  el.innerHTML=s; el.style.position="relative";
+  const hit=el.querySelector(".anhit"), ln=el.querySelector(".anx"), tip=el.querySelector(".antip"), svg=el.querySelector("svg");
+  const lines=series.filter(se=>!se.band);
+  hit.onmousemove=e=>{ const r=svg.getBoundingClientRect(), px=(e.clientX-r.left)*W/r.width, t=x0+(px-L)/(W-L-R)*(x1-x0);
+    const rows=lines.map(se=>{ let bi=-1,bd=1e18; se.d.forEach((d,i)=>{ if(se.v[i]==null) return; const k=Math.abs(tt(d)-t); if(k<bd){bd=k;bi=i;} }); return bi<0?null:{se,i:bi}; }).filter(Boolean);
+    if(!rows.length) return; const d0=rows[0].se.d[rows[0].i]; ln.setAttribute("x1",X(d0)); ln.setAttribute("x2",X(d0)); ln.setAttribute("opacity",".6");
+    tip.hidden=false; tip.innerHTML=`<b>${esc(anDate(d0))}</b>`+rows.map(({se,i})=>`<div><i style="background:${se.color}"></i>${esc(se.label||"")} <b>${esc((se.tip||f)(se.v[i]))}</b></div>`).join("");
+    const left=(X(d0)/W)*r.width; tip.style.left=Math.min(r.width-170,Math.max(0,left+12))+"px"; tip.style.top="8px"; };
+  hit.onmouseleave=()=>{ tip.hidden=true; ln.setAttribute("opacity","0"); };
+}
+const anLegend=items=>`<div class="legend" style="margin:0 0 6px">${items.map(([c,t])=>`<span style="--c:${c}">${esc(t)}</span>`).join("")}</div>`;
+
+/* ================= 1. Screener ================= */
+const SCR_F=[
+  ["pe","P/E (times earnings)",r=>r.pe>0?r.pe:null,"x",1,"P/E"],
+  ["peVsSec","P/E vs its sector median",r=>{ const sx=((S.data.index||{}).sectors||[]).find(x=>x.sector===r.sector); return r.pe>0&&sx&&sx.peMedian?(r.pe/sx.peMedian-1)*100:null; },"%",0,"P/E vs sector"],
+  ["yield","Dividend yield",r=>r.div&&r.div.yield!=null?r.div.yield*100:null,"%",1,"Yield"],
+  ["patYoY","Profit growth, latest quarter vs a year before",r=>{ const v=(r.psx||{}).patYoY??(r.unc||{}).patYoY; return v==null?null:v*100; },"%",0,"Profit growth"],
+  ["salesYoY","Sales growth, latest quarter",r=>{ const v=(r.psx||{}).salesYoY??(r.unc||{}).revYoY; return v==null?null:v*100; },"%",0,"Sales growth"],
+  ["epsYoY","EPS growth, latest quarter",r=>{ const v=(r.psx||{}).epsYoY??(r.unc||{}).epsYoY; return v==null?null:v*100; },"%",0,"EPS growth"],
+  ["ret1m","Share price, 1 month",r=>r.ret1m==null?null:r.ret1m*100,"%",1,"1 month"],
+  ["retYtd","Share price, this year",r=>r.retYtd==null?null:r.retYtd*100,"%",1,"This year"],
+  ["fromHigh","Below 52-week high",r=>r.fromHigh==null?null:r.fromHigh*100,"%",1,"From 52-wk high"],
+  ["rsi","RSI (14 days)",r=>r.rsi,"",0,"RSI"],
+  ["volX","Volume vs 20-day average",r=>r.volX,"×",1,"Volume ×"],
+  ["dayChg","Change today",r=>r.dayChg==null?null:r.dayChg*100,"%",2,"Today"],
+  ["mcap","Market value (Rs bn)",r=>r.mcap==null?null:r.mcap/1000,"",1,"Value Rs bn"],
+  ["price","Share price (Rs)",r=>r.price,"",2,"Price"],
+  ["score","Portal score (0–100)",r=>r.score,"",0,"Score"],
+];
+const SCR_PRESETS=[
+  ["Value with growth",{c:[["pe","<",8],["patYoY",">",20]]}],
+  ["Dividend income",{c:[["yield",">",8],["pe","<",12]]}],
+  ["Momentum leaders",{c:[["ret1m",">",5],["rsi","<",75]],trend:"Uptrend"}],
+  ["Oversold but growing",{c:[["rsi","<",35],["patYoY",">",0]]}],
+  ["Cheap vs its sector",{c:[["peVsSec","<",-25],["patYoY",">",0]]}],
+  ["Volume breakouts",{c:[["volX",">",2],["dayChg",">",2]]}],
+  ["Near 52-week high",{c:[["fromHigh",">",-5]],trend:"Uptrend"}],
+];
+const SCR={c:[["pe","<",8],["patYoY",">",20]], sec:"", trend:"", sort:"patYoY", dir:-1};
+const scrSaved=()=>{ try{ return JSON.parse(localStorage.getItem("fe.screens")||"[]"); }catch(e){ return []; } };
+const scrStore=a=>{ try{ localStorage.setItem("fe.screens",JSON.stringify(a)); }catch(e){} };
+function scrRun(q, rows){ const F=Object.fromEntries(SCR_F.map(f=>[f[0],f]));
+  return rows.filter(r=>{ if(q.sec&&r.sector!==q.sec) return false; if(q.trend&&r.trend!==q.trend) return false;
+    return (q.c||[]).every(([k,op,a,b])=>{ const f=F[k]; if(!f) return true; const v=f[2](r); if(v==null||isNaN(v)) return false; a=+a; b=+b;
+      return op===">"?v>a:op==="<"?v<a:op==="between"?v>=Math.min(a,b)&&v<=Math.max(a,b):true; }); }); }
+function anScreener(){
+  const el=$("#anBody"), rows=S.data.companies||[], secs=[...new Set(rows.map(r=>r.sector).filter(Boolean))].sort();
+  const draw=()=>{
+    const res=scrRun(SCR,rows), F=Object.fromEntries(SCR_F.map(f=>[f[0],f]));
+    const cols=[...new Set([...SCR.c.map(c=>c[0]),"pe","yield","patYoY","ret1m"])].filter(k=>F[k]).slice(0,7);
+    const sk=F[SCR.sort]?SCR.sort:cols[0]; res.sort((a,b)=>{ const x=F[sk][2](a), y=F[sk][2](b); return ((x??-1e18)-(y??-1e18))*SCR.dir; });
+    const saved=scrSaved();
+    el.innerHTML=`<div class="card"><div class="bd">
+      <div class="scr-pre"><span class="muted small">Start from:</span>${SCR_PRESETS.map(([n],i)=>`<button class="chip2" data-pre="${i}">${esc(n)}</button>`).join("")}</div>
+      <div class="scr-conds">${SCR.c.map(([k,op,a,b],i)=>`<div class="scr-c"><select data-ck="${i}">${SCR_F.map(f=>`<option value="${f[0]}" ${f[0]===k?"selected":""}>${esc(f[1])}</option>`).join("")}</select>
+        <select data-co="${i}">${[">","<","between"].map(o=>`<option ${o===op?"selected":""} value="${o}">${o==="between"?"between":o===">"?"above":"below"}</option>`).join("")}</select>
+        <input type="number" step="any" data-ca="${i}" value="${a??""}">${op==="between"?`<span>and</span><input type="number" step="any" data-cb="${i}" value="${b??""}">`:""}<span class="muted small">${esc(F[k][3])}</span>
+        <button class="btn" data-cx="${i}" title="Remove">✕</button></div>`).join("")}</div>
+      <div class="scr-row"><button class="btn" id="scrAdd">+ Add a condition</button>
+        <label>Sector <select id="scrSec"><option value="">Any sector</option>${secs.map(x=>`<option ${x===SCR.sec?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
+        <label>Trend <select id="scrTr">${[["","Any"],["Uptrend","Uptrend"],["Downtrend","Downtrend"],["Mixed / sideways","Sideways"]].map(([v,t])=>`<option value="${v}" ${v===SCR.trend?"selected":""}>${t}</option>`).join("")}</select></label>
+        <span style="margin-left:auto;display:flex;gap:6px;align-items:center"><input id="scrName" placeholder="Name this screen" style="width:160px"><button class="btn" id="scrSave">💾 Save</button><button class="btn" id="scrCsv">⬇ CSV</button></span></div>
+      ${saved.length?`<div class="scr-saved"><span class="muted small">Saved:</span>${saved.map((x,i)=>`<span class="scr-sv"><a href="#" data-sl="${i}">${esc(x.name)}</a><button title="${x.alert?"Alerts on: you are told when a share newly meets this screen":"Turn on alerts for new matches"}" data-sa="${i}" class="${x.alert?"on":""}">🔔</button><button title="Delete" data-sd="${i}">✕</button></span>`).join("")}</div>`:""}
+    </div></div>
+    <div class="card tablewrap" style="margin-top:12px"><div class="hd">${res.length} of ${rows.length} ${esc(uniName())} shares match <small>click a heading to sort · click a share to open it</small></div>
+      <table class="scr-t"><thead><tr><th class="l">Share</th><th class="l">Sector</th>${cols.map(k=>`<th data-sort="${k}" style="cursor:pointer">${esc(F[k][5]||F[k][1])}${sk===k?(SCR.dir<0?" ▼":" ▲"):""}</th>`).join("")}</tr></thead>
+      <tbody>${res.slice(0,300).map(r=>`<tr data-go="${esc(r.sym)}" style="cursor:pointer"><td class="l">${logoImg(r.sym,"anl")}<b>${esc(r.sym)}</b> <span class="muted small">${esc((r.name||"").slice(0,32))}</span></td><td class="l small">${esc(r.sector||"")}</td>${cols.map(k=>{ const v=F[k][2](r); return `<td class="${F[k][3]==="%"?anCls(v):""}">${v==null?"–":F[k][3]==="%"&&!["yield","fromHigh"].includes(k)?anPc(v,F[k][4]):fmt(v,F[k][4])+(F[k][3]==="%"?"%":F[k][3])}</td>`; }).join("")}</tr>`).join("")||`<tr><td colspan="9" class="muted">No share meets every condition. Loosen one of them.</td></tr>`}</tbody></table></div>
+    <p class="note">Figures are the portal's latest: prices update live; profit growth is the latest reported quarter against the same quarter a year before (company-only figures from PSX). Screens are a starting point for research, not recommendations.</p>`;
+    const upd=()=>{ draw(); };
+    el.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{ const p=SCR_PRESETS[+b.dataset.pre][1]; SCR.c=p.c.map(x=>[...x]); SCR.trend=p.trend||""; SCR.sec=""; SCR.sort=p.c[0][0]; SCR.dir=p.c[0][1]==="<"?1:-1; upd(); });
+    el.querySelectorAll("[data-ck]").forEach(s=>s.onchange=()=>{ SCR.c[+s.dataset.ck][0]=s.value; upd(); });
+    el.querySelectorAll("[data-co]").forEach(s=>s.onchange=()=>{ SCR.c[+s.dataset.co][1]=s.value; upd(); });
+    el.querySelectorAll("[data-ca]").forEach(s=>s.onchange=()=>{ SCR.c[+s.dataset.ca][2]=s.value===""?null:+s.value; upd(); });
+    el.querySelectorAll("[data-cb]").forEach(s=>s.onchange=()=>{ SCR.c[+s.dataset.cb][3]=s.value===""?null:+s.value; upd(); });
+    el.querySelectorAll("[data-cx]").forEach(b=>b.onclick=()=>{ SCR.c.splice(+b.dataset.cx,1); upd(); });
+    $("#scrAdd").onclick=()=>{ SCR.c.push(["yield",">",5]); upd(); };
+    $("#scrSec").onchange=e=>{ SCR.sec=e.target.value; upd(); }; $("#scrTr").onchange=e=>{ SCR.trend=e.target.value; upd(); };
+    el.querySelectorAll("[data-sort]").forEach(th=>th.onclick=()=>{ const k=th.dataset.sort; SCR.dir=SCR.sort===k?-SCR.dir:-1; SCR.sort=k; upd(); });
+    el.querySelectorAll("[data-go]").forEach(tr=>tr.onclick=()=>location.hash="#/c/"+tr.dataset.go);
+    $("#scrSave").onclick=()=>{ const n=($("#scrName").value||"").trim()||`Screen ${saved.length+1}`, a=scrSaved(); const q={name:n,c:SCR.c.map(x=>[...x]),sec:SCR.sec,trend:SCR.trend,alert:false,last:res.map(r=>r.sym)}; const i=a.findIndex(x=>x.name===n); if(i>=0) a[i]=q; else a.push(q); scrStore(a); toast(`Saved "${n}" — turn on 🔔 to be told when a share newly meets it`); upd(); };
+    el.querySelectorAll("[data-sl]").forEach(b=>b.onclick=e=>{ e.preventDefault(); const q=scrSaved()[+b.dataset.sl]; SCR.c=q.c.map(x=>[...x]); SCR.sec=q.sec||""; SCR.trend=q.trend||""; upd(); });
+    el.querySelectorAll("[data-sa]").forEach(b=>b.onclick=()=>{ const a=scrSaved(), q=a[+b.dataset.sa]; q.alert=!q.alert; q.last=scrRun(q,S.data.companies||[]).map(r=>r.sym); scrStore(a); if(q.alert&&window.Notification&&Notification.permission==="default") Notification.requestPermission(); toast(q.alert?`Alerts on for "${q.name}"`:`Alerts off for "${q.name}"`); upd(); });
+    el.querySelectorAll("[data-sd]").forEach(b=>b.onclick=()=>{ const a=scrSaved(); a.splice(+b.dataset.sd,1); scrStore(a); upd(); });
+    $("#scrCsv").onclick=()=>{ const head=["Symbol","Name","Sector",...cols.map(k=>F[k][1])], lines=[head,...res.map(r=>[r.sym,r.name||"",r.sector||"",...cols.map(k=>{ const v=F[k][2](r); return v==null?"":Math.round(v*100)/100; })])];
+      const csv=lines.map(l=>l.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n"), a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download=`Forward-Edge-screen-${pktNow().toISOString().slice(0,10)}.csv`; a.click(); };
+  };
+  draw();
+}
+// saved screens with alerts: tell the owner when a share newly meets one (once a day per share and screen)
+function screensCheck(){ try{ if(!S.vault||!S.data) return; const a=scrSaved(); if(!a.some(q=>q.alert)) return; const today=pktNow().toISOString().slice(0,10); let changed=false;
+  a.forEach(q=>{ if(!q.alert) return; const now=scrRun(q,S.data.companies||[]).map(r=>r.sym), prev=new Set(q.last||[]); q.told=q.told||{};
+    const fresh=now.filter(s=>!prev.has(s)&&q.told[s]!==today); if(q.last&&fresh.length){ fresh.forEach(s=>q.told[s]=today); const msg=`${fresh.slice(0,5).join(", ")}${fresh.length>5?` and ${fresh.length-5} more`:""} now meet${fresh.length===1?"s":""} your screen "${q.name}"`;
+      toast("🔎 "+msg); try{ if(window.Notification&&Notification.permission==="granted") new Notification("Forward Edge screen",{body:msg}); }catch(e){} }
+    if((q.last||[]).join()!==now.join()){ q.last=now; changed=true; } });
+  if(changed) scrStore(a); }catch(e){} }
+
+/* ================= 2. Sector rotation ================= */
+async function anRotation(){
+  const el=$("#anBody"), lst=await anGet("charts/SC__list.json"), K=await cmpSeries("@KSE100").catch(()=>null);
+  if(!lst||!lst.length||!K){ el.innerHTML='<div class="empty">Sector histories arrive with the next update.</div>'; return; }
+  const ser=await Promise.all(lst.map(x=>anGet(`charts/SC_${x.k}.json`).then(s=>s&&({...x,...s}))));
+  const km=new Map(K.d.map((d,i)=>[d,K.c[i]]));
+  const kRet=days=>{ const n=K.d.length-1, cut=new Date(Date.parse(K.d[n])-days*864e5).toISOString().slice(0,10); const i=K.d.findIndex(d=>d>=cut); return i>=0?K.c[n]/K.c[i]-1:null; };
+  const rows=ser.filter(Boolean).map(s=>{ const ds=s.d.filter(d=>km.has(d)), si=new Map(s.d.map((d,i)=>[d,i])), rs0=ds.map(d=>s.c[si.get(d)]/km.get(d)*100), rs=rs0.map((v,i)=>{ const a=rs0.slice(Math.max(0,i-4),i+1); return a.reduce((t,x)=>t+x,0)/a.length; });
+    const sma=(a,i,n)=>{ if(i<n-1) return null; let t=0; for(let j=i-n+1;j<=i;j++) t+=a[j]; return t/n; };
+    const ratio=rs.map((v,i)=>{ const m=sma(rs,i,50); return m?100*v/m:null; }), mom=ratio.map((v,i)=>v!=null&&i>=10&&ratio[i-10]?100*v/ratio[i-10]:null);
+    const n=ds.length-1, tail=[20,15,10,5,0].map(k=>n-k>=0&&ratio[n-k]!=null&&mom[n-k]!=null?[ratio[n-k],mom[n-k]]:null).filter(Boolean);
+    const ret=days=>{ const cut=new Date(Date.parse(s.d[s.d.length-1])-days*864e5).toISOString().slice(0,10); const i=s.d.findIndex(d=>d>=cut); return i>=0?s.c[s.c.length-1]/s.c[i]-1:null; };
+    const last=tail[tail.length-1], q=last?(last[0]>=100?(last[1]>=100?"Leading":"Weakening"):(last[1]>=100?"Improving":"Lagging")):null;
+    return {...s, tail, q, r1:ret(31), r3:ret(92), r6:ret(183), r12:ret(366)}; }).filter(r=>r.tail.length);
+  const only=AN.rotAll?rows:rows.filter(r=>r.kse>=2);
+  const QC={Leading:"#16a34a",Weakening:"#d97706",Lagging:"#dc2626",Improving:"#2563eb"};
+  el.innerHTML=`<div class="card"><div class="hd">Relative rotation: which sectors lead the KSE-100 <small>each dot is a sector today, its tail the last four weeks</small>
+      <label class="small" style="margin-left:auto"><input type="checkbox" id="rotAll" ${AN.rotAll?"checked":""}> Show every sector</label></div><div class="bd"><div id="rrg"></div>
+      <p class="small muted" style="margin:6px 0 0">Right of centre: the sector is outperforming the KSE-100 (relative strength above its 10-week average). Above centre: that outperformance is gaining pace. Sectors usually travel clockwise: Improving → Leading → Weakening → Lagging.</p></div></div>
+    <div class="card tablewrap" style="margin-top:12px"><table class="scr-t"><thead><tr><th class="l">Sector</th><th>Quadrant</th><th>1 month</th><th>3 months</th><th>6 months</th><th>1 year</th><th>vs KSE-100, 3 months</th><th>Companies</th></tr></thead><tbody>
+      ${only.sort((a,b)=>(b.r3??-9)-(a.r3??-9)).map(r=>`<tr data-sec="${esc(r.n)}" style="cursor:pointer"><td class="l"><b>${esc(secName(r.n))}</b></td><td><span class="badge" style="background:${QC[r.q]}22;color:${QC[r.q]}">${r.q}</span></td>${[r.r1,r.r3,r.r6,r.r12].map(v=>`<td class="${anCls(v)}">${pctS(v)}</td>`).join("")}<td class="${anCls(r.r3!=null&&kRet(92)!=null?r.r3-kRet(92):null)}">${r.r3!=null&&kRet(92)!=null?`${r.r3-kRet(92)>=0?"+":"−"}${fmt(Math.abs(r.r3-kRet(92))*100,1)} pts`:"–"}</td><td>${r.members}${r.kse?` <span class="muted small">(${r.kse} in KSE-100)</span>`:""}</td></tr>`).join("")}</tbody></table></div>
+    <p class="note">Each sector is a free-float market-value weighted index of its listed companies (one company capped at 25%), built from adjusted daily closes. KSE-100 for comparison: ${pctS(kRet(31))} over 1 month, ${pctS(kRet(92))} over 3 months.</p>`;
+  $("#rotAll").onchange=e=>{ AN.rotAll=e.target.checked; anRotation(); };
+  el.querySelectorAll("[data-sec]").forEach(tr=>tr.onclick=()=>{ S.sector=secName(tr.dataset.sec); S.chip="all"; location.hash="#/companies"; });
+  // quadrant chart
+  const box=$("#rrg"), W=Math.max(340,box.clientWidth||700), H=Math.min(520,Math.max(340,W*0.62)), pad=36;
+  const xs=only.flatMap(r=>r.tail.map(p=>p[0])), ys=only.flatMap(r=>r.tail.map(p=>p[1]));
+  const dx=Math.max(1.5,...xs.map(v=>Math.abs(v-100)))*1.15, dy=Math.max(1,...ys.map(v=>Math.abs(v-100)))*1.15;
+  const X=v=>pad+(W-2*pad)*(v-(100-dx))/(2*dx), Y=v=>pad+(H-2*pad)*((100+dy)-v)/(2*dy);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">`;
+  [["Improving",0,0,QC.Improving],["Leading",1,0,QC.Leading],["Lagging",0,1,QC.Lagging],["Weakening",1,1,QC.Weakening]].forEach(([t,i,j,c])=>{ const x=i?X(100):pad, y=j?Y(100):pad;
+    s+=`<rect x="${x}" y="${y}" width="${X(100)-pad}" height="${Y(100)-pad}" fill="${c}" opacity=".06"/><text x="${i?W-pad-6:pad+6}" y="${j?H-pad-8:pad+16}" font-size="12" font-weight="700" text-anchor="${i?"end":"start"}" fill="${c}">${t}</text>`; });
+  s+=`<line x1="${X(100)}" x2="${X(100)}" y1="${pad}" y2="${H-pad}" stroke="var(--ink-2)" opacity=".5"/><line x1="${pad}" x2="${W-pad}" y1="${Y(100)}" y2="${Y(100)}" stroke="var(--ink-2)" opacity=".5"/>
+    <text x="${W/2}" y="${H-8}" font-size="11" text-anchor="middle" fill="var(--ink-2)">Relative strength vs KSE-100 →</text><text x="12" y="${H/2}" font-size="11" text-anchor="middle" fill="var(--ink-2)" transform="rotate(-90 12 ${H/2})">Momentum of relative strength →</text>`;
+  only.forEach(r=>{ const c=QC[r.q], p=r.tail.map(t=>[X(t[0]),Y(t[1])]), e=p[p.length-1];
+    s+=`<path d="${p.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1)).join("")}" fill="none" stroke="${c}" stroke-width="1.6" opacity=".55"/>`+p.slice(0,-1).map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="2" fill="${c}" opacity=".5"/>`).join("")+
+      `<circle cx="${e[0]}" cy="${e[1]}" r="6" fill="${c}"><title>${esc(secName(r.n))}: ${r.q} · 3 months ${pctS(r.r3)}</title></circle><text x="${e[0]+8}" y="${e[1]+4}" font-size="11" font-weight="600" fill="var(--ink)">${esc(secName(r.n).replace(/ Companies$/,"").slice(0,22))}</text>`; });
+  box.innerHTML=s+"</svg>";
+}
+
+/* ================= 3. Market breadth ================= */
+async function anBreadth(){
+  const el=$("#anBody"), B=await anGet("charts/BREADTH.json"), K=await cmpSeries("@KSE100").catch(()=>null);
+  if(!B||!B.d||!B.d.length){ el.innerHTML='<div class="empty">Breadth history arrives with the next update.</div>'; return; }
+  const rng=AN.brRng||"1Y", days={"6M":183,"1Y":366,"3Y":1100}[rng], start=new Date(Date.parse(B.d[B.d.length-1])-days*864e5).toISOString().slice(0,10);
+  const n=B.d.length-1, a2=B.a200[n], a5=B.a50[n], m=Math.max(0,B.d.findIndex(d=>d>=new Date(Date.parse(B.d[n])-31*864e5).toISOString().slice(0,10)));
+  let ad=0; const adl=B.d.map((d,i)=>ad+=(B.adv[i]||0)-(B.dec[i]||0));
+  // divergence: the index near its 6-month high while fewer shares are in uptrends than at that earlier high
+  let note=""; if(K){ const km=new Map(K.d.map((d,i)=>[d,K.c[i]])), i6=B.d.findIndex(d=>d>=new Date(Date.parse(B.d[n])-183*864e5).toISOString().slice(0,10)); let hi=-1,hiAt=-1; for(let i=i6;i<n-10;i++){ const v=km.get(B.d[i]); if(v&&v>hi){hi=v;hiAt=i;} }
+    const now=km.get(B.d[n]); if(now&&hi>0&&now>=hi*0.97&&B.a200[hiAt]!=null&&a2!=null&&a2<B.a200[hiAt]-15) note=`⚠ Narrowing rally: the KSE-100 is within 3% of its 6-month high, but only ${fmt(a2,0)}% of its members are above their 200-day average, against ${fmt(B.a200[hiAt],0)}% at the earlier high on ${anDate(B.d[hiAt])}. Fewer shares are carrying the index.`;
+    else if(now&&hi>0&&now<hi*0.92&&a5!=null&&B.a50[m]!=null&&a5>B.a50[m]+15) note=`↗ Improving underneath: the KSE-100 is ${fmt((1-now/hi)*100,0)}% below its 6-month high, but the share of members above their 50-day average has risen from ${fmt(B.a50[m],0)}% to ${fmt(a5,0)}% in a month.`; }
+  const read=v=>v==null?"":v>=70?"broad strength — most shares in uptrends":v<=30?"broad weakness — few shares in uptrends (often near washed-out levels)":"mixed";
+  el.innerHTML=`<div class="card"><div class="bd"><div class="kpis">
+      <div class="kpi"><b>Above 200-day average</b><span>${a2!=null?fmt(a2,0)+"%":"–"}</span><i>${read(a2)}</i></div>
+      <div class="kpi"><b>Above 50-day average</b><span>${a5!=null?fmt(a5,0)+"%":"–"}</span><i>${B.a50[m]!=null&&a5!=null?`${a5>=B.a50[m]?"up":"down"} from ${fmt(B.a50[m],0)}% a month ago`:""}</i></div>
+      <div class="kpi"><b>Last session</b><span><span class="up">${B.adv[n]}</span> / <span class="dn">${B.dec[n]}</span></span><i>members up / down</i></div>
+      <div class="kpi"><b>20-day advance/decline</b><span>${(()=>{ let u=0,dn=0; for(let i=Math.max(0,n-19);i<=n;i++){u+=B.adv[i]||0;dn+=B.dec[i]||0;} return `${fmt(u/(u+dn||1)*100,0)}% up`; })()}</span><i>share of all member moves</i></div></div>
+    ${note?`<div class="alert" style="margin-top:10px">${note}</div>`:""}</div></div>
+    <div class="card" style="margin-top:12px"><div class="hd">KSE-100 and the share of its members in uptrends <span class="rng" style="margin-left:auto">${["6M","1Y","3Y"].map(r=>`<button class="chip2 ${r===rng?"on":""}" data-brr="${r}">${r}</button>`).join("")}${smoothBtn()}</span></div><div class="bd">
+      ${anLegend([["var(--series)","KSE-100"]])}<div id="brK"></div>${anLegend([["#2563eb","% above 200-day average"],["#94a3b8","% above 50-day average"]])}<div id="brA"></div>${anLegend([["#7c3aed","Advance/decline line (running total of up minus down members)"]])}<div id="brL"></div></div></div>
+    <p class="note">Breadth uses today's ${B.members} KSE-100 members and their adjusted daily closes. When the index rises while fewer of its members are in uptrends, the rally rests on a few large shares; the opposite often comes before broad recoveries.</p>`;
+  el.querySelectorAll("[data-brr]").forEach(b=>b.onclick=()=>{ AN.brRng=b.dataset.brr; anBreadth(); });
+  SMOOTH.fns.set("breadth",()=>{ if(!$("#brA")) return false; anBreadth(); });
+  if(K) anChart($("#brK"),[{d:K.d,v:K.c,color:"var(--series)",label:"KSE-100",tip:v=>fmt(v,0)}],{start,h:170,fmt:v=>fmt(v,0)});
+  anChart($("#brA"),[{d:B.d,v:B.a200,color:"#2563eb",label:"Above 200-day",tip:v=>fmt(v,0)+"%"},{d:B.d,v:B.a50,color:"#94a3b8",w:1.4,label:"Above 50-day",tip:v=>fmt(v,0)+"%"}],{start,h:170,min:0,max:100,fmt:v=>fmt(v,0)+"%",guides:[{v:70,t:"70%"},{v:30,t:"30%"}]});
+  anChart($("#brL"),[{d:B.d,v:adl,color:"#7c3aed",label:"A/D line",tip:v=>fmt(v,0)}],{start,h:150});
+}
+const AN={};
+
+/* ================= 4. Foreign & local investor flows (FIPI / LIPI) ================= */
+async function anFlows(){
+  const el=$("#anBody"), F=await anGet("flows.json");
+  if(!F||!F.days||!F.days.length){ el.innerHTML='<div class="empty">Investor-flow data arrives with the next update.</div>'; return; }
+  const D=F.days.slice().sort((a,b)=>a.d<b.d?-1:1), n=D.length-1, last=D[n];
+  const sum=k=>D.slice(Math.max(0,n-k+1)).reduce((t,x)=>t+(x.usd||0),0);
+  let streak=0; for(let i=n;i>=0;i--){ if(Math.sign(D[i].usd)===Math.sign(last.usd)&&D[i].usd) streak++; else break; }
+  const fyStart=(()=>{ const t=new Date(last.d); const y=t.getUTCMonth()>=6?t.getUTCFullYear():t.getUTCFullYear()-1; return `${y}-07-01`; })();
+  let cum=0; const cumD=[], cumV=[]; D.forEach(x=>{ if(x.d<fyStart) return; cum+=x.usd||0; cumD.push(x.d); cumV.push(cum/1e6); });
+  // does the market move with foreign flows? correlation of daily FIPI with the KSE-100's daily change (last 60 sessions)
+  const pr=D.slice(-61).map((x,i,a)=>i&&x.close&&a[i-1].close?[x.usd,x.close/a[i-1].close-1]:null).filter(Boolean);
+  const corr=(()=>{ if(pr.length<20) return null; const ma=pr.reduce((t,p)=>t+p[0],0)/pr.length, mb=pr.reduce((t,p)=>t+p[1],0)/pr.length; let c=0,va=0,vb=0; pr.forEach(([a,b])=>{c+=(a-ma)*(b-mb);va+=(a-ma)**2;vb+=(b-mb)**2;}); return va&&vb?c/Math.sqrt(va*vb):null; })();
+  const M=v=>`${v>=0?"+":"−"}$${fmt(Math.abs(v)/1e6,2)}M`;
+  const T=F.types||{}, per=AN.flPer&&T[AN.flPer]?AN.flPer:(T.latest?"latest":Object.keys(T)[0]);
+  const tbl=T[per]?T[per].rows||[]:[];
+  el.innerHTML=`<div class="card"><div class="bd"><div class="kpis">
+      <div class="kpi"><b>Foreign investors, ${esc(anDate(last.d))}</b><span class="${anCls(last.usd)}">${M(last.usd)}</span><i>${last.usd>=0?"net buyers":"net sellers"} · Rs ${fmt(Math.abs(last.pkr||0)/1e6,0)}m</i></div>
+      <div class="kpi"><b>Streak</b><span>${streak} day${streak===1?"":"s"}</span><i>of net ${last.usd>=0?"buying":"selling"}</i></div>
+      <div class="kpi"><b>Last 20 sessions</b><span class="${anCls(sum(20))}">${M(sum(20))}</span><i>${D.slice(-20).filter(x=>x.usd>0).length} buying days of 20</i></div>
+      <div class="kpi"><b>Fiscal year to date</b><span class="${anCls(cum)}">${M(cum)}</span><i>since 1 July</i></div>
+      <div class="kpi"><b>Link with the market</b><span>${corr!=null?fmt(corr,2):"–"}</span><i>${corr==null?"":Math.abs(corr)<0.2?"foreign flows have moved little with the index lately":corr>0?"index tends to rise on foreign buying days":"index has risen on foreign selling days (locals absorbing)"}</i></div></div></div></div>
+    <div class="card" style="margin-top:12px"><div class="hd">Foreign net buying (+) and selling (−) each day, US$ million <span class="rng" style="margin-left:auto">${smoothBtn()}</span></div><div class="bd"><div id="flD"></div>${anLegend([["var(--series)","KSE-100 close"]])}<div id="flK"></div></div></div>
+    <div class="card" style="margin-top:12px"><div class="hd">Running total this fiscal year, US$ million</div><div class="bd"><div id="flC"></div></div></div>
+    ${tbl.length?`<div class="card" style="margin-top:12px"><div class="hd">Who bought and who sold <span class="rng" style="margin-left:auto">${Object.keys(T).map(k=>`<button class="chip2 ${k===per?"on":""}" data-flp="${k}">${esc(T[k].label||k)}</button>`).join("")}</span></div><div class="bd">
+      <div class="bars">${(()=>{ const mx=Math.max(...tbl.map(r=>Math.abs(r.usd||0)),1); return tbl.slice().sort((a,b)=>(b.usd||0)-(a.usd||0)).map(r=>`<div class="r"><span>${esc(r.type)} <small class="muted">${r.side==="foreign"?"foreign":"local"}</small></span><i style="--w:${Math.abs(r.usd||0)/mx*100}%;--c:${(r.usd||0)>=0?"var(--up)":"var(--down)"}"></i><b class="${anCls(r.usd)}">${M(r.usd||0)}</b></div>`).join(""); })()}</div>
+      <p class="small muted" style="margin:6px 0 0">${esc(T[per].when||T[per].label||"")}. Foreign and local net flows mirror each other: what foreigners sell, locals buy.</p></div></div>`:""}
+    ${(F.sectors||{})[per]&&F.sectors[per].length?`<div class="card" style="margin-top:12px"><div class="hd">Foreign flows by sector <small>${esc((T[per]||{}).label||"")}</small></div><div class="bd"><div class="bars">${(()=>{ const L=F.sectors[per].filter(x=>Math.abs(x.foreign)>=1000), mx=Math.max(...L.map(x=>Math.abs(x.foreign)),1); return L.slice().sort((a,b)=>b.foreign-a.foreign).map(x=>`<div class="r"><span>${esc(x.sector)}</span><i style="--w:${Math.abs(x.foreign)/mx*100}%;--c:${x.foreign>=0?"var(--up)":"var(--down)"}"></i><b class="${anCls(x.foreign)}">${M(x.foreign)}</b></div>`).join(""); })()}</div>
+      <p class="small muted" style="margin:6px 0 0">Net buying (+) or selling (−) by foreign investors in each sector; local investors took the other side.</p></div></div>`:""}
+    <p class="note">Source: National Clearing Company of Pakistan (NCCPL) foreign and local investor portfolio investment, as compiled daily by <a href="https://www.investify.pk/fipi-lipi" target="_blank" rel="noopener">investify.pk</a> (NCCPL's own site cannot be read automatically). Check figures you present against <a href="https://www.nccpl.com.pk/en/market-information/fipi-lipi/fipi-sector-wise" target="_blank" rel="noopener">NCCPL</a>. Updated ${esc(F.updated?anDate(F.updated):"")}.</p>`;
+  el.querySelectorAll("[data-flp]").forEach(b=>b.onclick=()=>{ AN.flPer=b.dataset.flp; anFlows(); });
+  SMOOTH.fns.set("flows",()=>{ if(!$("#flD")) return false; anFlows(); });
+  const start=new Date(Date.parse(last.d)-120*864e5).toISOString().slice(0,10);
+  anChart($("#flD"),[{d:D.map(x=>x.d),v:D.map(x=>(x.usd||0)/1e6),bars:true,raw:true,colorFn:v=>v>=0?"var(--up)":"var(--down)",label:"Foreign net",tip:v=>`${v>=0?"+":"−"}$${fmt(Math.abs(v),2)}M`}],{start,h:190,zero:true,fmt:v=>`${v>0?"+":""}${fmt(v,1)}`});
+  anChart($("#flK"),[{d:D.map(x=>x.d),v:D.map(x=>x.close||null),color:"var(--series)",label:"KSE-100",tip:v=>fmt(v,0)}],{start,h:120,fmt:v=>fmt(v,0)});
+  anChart($("#flC"),[{d:cumD,v:cumV,color:"#2563eb",area:true,raw:true,label:"Fiscal year to date",tip:v=>`${v>=0?"+":"−"}$${fmt(Math.abs(v),1)}M`}],{h:170,zero:true,fmt:v=>`${v>0?"+":""}${fmt(v,0)}`});
+}
+
+/* ================= 5. Economy ================= */
+async function anEconomy(){
+  const el=$("#anBody");
+  if(!CMP.ev||!CMP.ev.events){ try{ CMP.ev=CMP.ev||{}; CMP.ev.events=(await (await fetch("events.json",{cache:"no-cache"})).json()).events||[]; }catch(e){} }
+  const Mc=await anGet("macro.json"), P=PRIVATE()&&S.pw;
+  const [K,FX,BR]=P?await Promise.all(["@KSE100","~PKR_X","~BZ_F"].map(k=>cmpSeries(k).catch(()=>null))):[null,null,null];
+  const ev=((CMP.ev||{}).events||[]).filter(e=>e.k==="policy"&&e.r!=null).sort((a,b)=>a.d<b.d?-1:1);
+  const cpi=Mc&&Mc.cpi?Object.entries(Mc.cpi).sort():[], yoy=cpi.map(([m,v],i)=>{ const j=cpi.findIndex(x=>x[0]===`${+m.slice(0,4)-1}${m.slice(4)}`); return j>=0?[m,(v/cpi[j][1]-1)*100]:null; }).filter(Boolean);
+  const res=Mc&&Mc.reserves?Object.entries(Mc.reserves).sort():[];
+  const rate=ev.length?(()=>{ let i=ev.length-1; while(i>0&&ev[i-1].r===ev[i].r) i--; return {...ev[ev.length-1], d:ev[i].d}; })():null, inf=yoy.length?yoy[yoy.length-1]:null, mom=cpi.length>1?(cpi[cpi.length-1][1]/cpi[cpi.length-2][1]-1)*100:null;
+  const rLast=res.length?res[res.length-1]:null, rYr=rLast?res.find(([d])=>d>=new Date(Date.parse(rLast[0])-366*864e5).toISOString().slice(0,10)):null;
+  const ret=(s,days)=>{ if(!s||!s.d.length) return null; const n=s.d.length-1, cut=new Date(Date.parse(s.d[n])-days*864e5).toISOString().slice(0,10), i=s.d.findIndex(d=>d>=cut); return i>=0?s.c[n]/s.c[i]-1:null; };
+  const real=rate&&inf?rate.r-inf[1]:null, ix=S.data.index||{};
+  const md=m=>new Date(m+"-15T00:00:00Z").toLocaleDateString("en-GB",{month:"short",year:"numeric",timeZone:"UTC"});
+  const T=[]; if(real!=null) T.push(`The real interest rate is <b>${real>=0?"+":"−"}${fmt(Math.abs(real),1)}%</b> (policy rate ${fmt(rate.r,1)}% against ${fmt(inf[1],1)}% inflation in ${md(inf[0])}) — ${real>3?"tight: savings earn well above inflation, which can hold back share prices but supports the rupee":real>0?"positive: policy is moderately tight":"negative: money loses value in deposits, which tends to push savers towards shares and property"}.`);
+  if(ix.pe&&rate) T.push(`KSE-100 earnings yield of <b>${fmt(100/ix.pe,1)}%</b> (P/E ${fmt(ix.pe,1)}x) against the ${fmt(rate.r,1)}% policy rate: shares ${100/ix.pe>rate.r?"pay more than":"pay less than"} a risk-free deposit on earnings, a gap of ${fmt(Math.abs(100/ix.pe-rate.r),1)} points.`);
+  if(rLast&&rYr) T.push(`Liquid foreign exchange reserves: <b>$${fmt(rLast[1][2]/1000,1)}bn</b> (State Bank $${fmt(rLast[1][0]/1000,1)}bn) on ${anDate(rLast[0])}, ${rLast[1][2]>=rYr[1][2]?"up":"down"} $${fmt(Math.abs(rLast[1][2]-rYr[1][2])/1000,1)}bn on a year earlier.`);
+  if(FX){ const r1=ret(FX,366); if(r1!=null) T.push(`The rupee is at <b>${fmt(FX.c[FX.c.length-1],2)}</b> per US dollar, ${r1>0?"weaker":"stronger"} by ${fmt(Math.abs(r1)*100,1)}% over a year.`); }
+  if(BR){ const r1=ret(BR,92); if(r1!=null) T.push(`Brent crude at <b>$${fmt(BR.c[BR.c.length-1],1)}</b> a barrel, ${pctS(r1)} over 3 months — oil is Pakistan's largest import, so higher prices weigh on inflation, the rupee and the current account.`); }
+  el.innerHTML=`<div class="card"><div class="bd"><div class="kpis">
+      <div class="kpi"><b>Policy rate</b><span>${rate?fmt(rate.r,1)+"%":"–"}</span><i>${rate?`since ${anDate(rate.d)}`:""}</i></div>
+      <div class="kpi"><b>Inflation (CPI, year on year)</b><span>${inf?fmt(inf[1],1)+"%":"–"}</span><i>${inf?`${md(inf[0])} · ${mom!=null?`${mom>=0?"+":"−"}${fmt(Math.abs(mom),1)}% on the month`:""}`:""}</i></div>
+      <div class="kpi"><b>Real interest rate</b><span class="${anCls(real)}">${real!=null?`${real>=0?"+":"−"}${fmt(Math.abs(real),1)}%`:"–"}</span><i>policy rate minus inflation</i></div>
+      <div class="kpi"><b>FX reserves (liquid)</b><span>${rLast?`$${fmt(rLast[1][2]/1000,1)}bn`:"–"}</span><i>${rLast?anDate(rLast[0]):""}</i></div>
+      <div class="kpi"><b>US dollar</b><span>${FX?`Rs ${fmt(FX.c[FX.c.length-1],2)}`:"–"}</span><i>${FX?`${pctS(ret(FX,31))} in a month`:"needs prices unlocked"}</i></div>
+      <div class="kpi"><b>Brent crude</b><span>${BR?`$${fmt(BR.c[BR.c.length-1],1)}`:"–"}</span><i>${BR?`${pctS(ret(BR,31))} in a month`:""}</i></div></div>
+      ${T.length?`<ul class="points" style="margin-top:10px">${T.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div></div>
+    <div class="card" style="margin-top:12px"><div class="hd">The economy behind the market, since 2022 <span class="rng" style="margin-left:auto">${smoothBtn()}</span></div><div class="bd">
+      ${P?`<b class="small">KSE-100</b><div id="ecK"></div>`:""}
+      <b class="small">Policy rate and inflation (%)</b>${anLegend([["#0f172a","Policy rate"],["#dc2626","CPI inflation, year on year"]])}<div id="ecR"></div>
+      <b class="small">Liquid foreign exchange reserves (US$ billion)</b>${anLegend([["#2563eb","Total"],["#94a3b8","Held by the State Bank"]])}<div id="ecF"></div>
+      ${P?`<b class="small">Rupee per US dollar</b><div id="ecX"></div><b class="small">Brent crude (US$ a barrel)</b><div id="ecB"></div>`:""}</div></div>
+    <p class="note">Sources: policy rate — State Bank of Pakistan monetary policy statements; inflation — Pakistan Bureau of Statistics national CPI (official data feed, base 2015-16); reserves — State Bank of Pakistan weekly liquid reserves release${Mc&&Mc.updated?` (read ${esc(anDate(Mc.updated))})`:""}; rupee and Brent — daily market closes. Reserves history builds up from the weeks and months the State Bank's release lists.</p>`;
+  SMOOTH.fns.set("economy",()=>{ if(!$("#ecR")) return false; anEconomy(); });
+  const start="2022-01-01";
+  if(K) anChart($("#ecK"),[{d:K.d,v:K.c,color:"var(--series)",label:"KSE-100",tip:v=>fmt(v,0)}],{start,h:150,fmt:v=>fmt(v/1000,0)+"k"});
+  const evD=(()=>{ const a=ev.filter(e=>e.d>="2022-01-01"), b=ev.filter(e=>e.d<"2022-01-01").pop(); return b?[{...b,d:"2022-01-01"},...a]:a; })();
+  anChart($("#ecR"),[{d:[...evD.map(e=>e.d),new Date().toISOString().slice(0,10)],v:[...evD.map(e=>e.r),evD.length?evD[evD.length-1].r:null],color:"#0f172a",step:true,raw:true,w:2.4,label:"Policy rate",tip:v=>fmt(v,1)+"%"},{d:yoy.map(x=>x[0]+"-15"),v:yoy.map(x=>x[1]),color:"#dc2626",label:"Inflation",tip:v=>fmt(v,1)+"%"}],{start,end:new Date().toISOString().slice(0,10),h:200,zero:true,fmt:v=>fmt(v,0)+"%"});
+  { const r0=$("#ecR"); /* extend the last policy rate to today */ }
+  anChart($("#ecF"),[{d:res.map(x=>x[0]),v:res.map(x=>x[1][2]/1000),color:"#2563eb",label:"Total",tip:v=>"$"+fmt(v,1)+"bn"},{d:res.map(x=>x[0]),v:res.map(x=>x[1][0]/1000),color:"#94a3b8",label:"State Bank",tip:v=>"$"+fmt(v,1)+"bn"}],{start,h:170,min:0,fmt:v=>fmt(v,0)});
+  if(FX) anChart($("#ecX"),[{d:FX.d,v:FX.c,color:"#0891b2",label:"USD/PKR",tip:v=>fmt(v,2)}],{start,h:150});
+  if(BR) anChart($("#ecB"),[{d:BR.d,v:BR.c,color:"#d97706",label:"Brent",tip:v=>"$"+fmt(v,1)}],{start,h:150});
+}
+
+/* ================= Valuation history on the company page ================= */
+async function mountValHist(d){
+  const el=$("#valHist"); if(!el) return;
+  const V=await anGet("charts/VAL__all.json"), h=V&&V[d.sym];
+  const px=await getJSON(`charts/${d.sym}.json`).catch(()=>null);
+  const row=(S.data.all||S.data.companies||[]).find(r=>r.sym===d.sym)||{};
+  // dividend yield on the last full year's dividends known at each date
+  const fyM=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].indexOf(row.fyEnd||d.fyEnd)+1||6;
+  const ev=((d.dividends||{}).events||[]).filter(e=>e.fy&&e.dps), byFy={}; ev.forEach(e=>byFy[e.fy]=(byFy[e.fy]||0)+e.dps);
+  const known=Object.keys(byFy).map(fy=>[new Date(Date.UTC(+fy,fyM,1)+75*864e5).toISOString().slice(0,10),byFy[fy]]).sort();
+  let yD=[], yV=[]; if(px&&known.length){ const k0=Math.max(0,px.d.length-1300); for(let i=k0;i<px.d.length;i+=5){ const dd=px.d[i]; let dps=null; known.forEach(([kd,v])=>{ if(kd<=dd) dps=v; }); if(dps!=null&&px.c[i]) { yD.push(dd); yV.push(dps/px.c[i]*100); } } }
+  if(!(h&&h.pe&&h.pe.filter(v=>v).length>=20)&&yV.length<20){ el.innerHTML=""; return; }
+  const pe=h?h.pe.map(v=>v&&v>0&&v<200?v:null):[], ok=pe.filter(v=>v!=null), mean=ok.length?ok.reduce((t,v)=>t+v,0)/ok.length:null, sd=ok.length?Math.sqrt(ok.reduce((t,v)=>t+(v-mean)**2,0)/ok.length):null;
+  const lastPe=ok[ok.length-1], cur=row.pe>0&&lastPe&&row.pe/lastPe>0.7&&row.pe/lastPe<1.4?row.pe:lastPe, pct=cur&&ok.length?ok.filter(v=>v>cur).length/ok.length*100:null;
+  const yOk=yV.filter(v=>v!=null), yMean=yOk.length?yOk.reduce((t,v)=>t+v,0)/yOk.length:null, yCur=row.div&&row.div.yield!=null?row.div.yield*100:yOk[yOk.length-1];
+  const years=h&&h.d.length?Math.round((Date.parse(h.d[h.d.length-1])-Date.parse(h.d[0]))/3.156e10*10)/10:null;
+  const verdict=cur&&mean?(cur<mean-sd?"cheap against its own history":cur>mean+sd?"expensive against its own history":"close to its usual valuation"):"";
+  el.innerHTML=`<div class="card" style="margin-bottom:14px"><div class="hd">Valuation history <small>price against the earnings and dividends known at each date</small><span class="rng" style="margin-left:auto">${smoothBtn()}</span></div><div class="bd">
+    ${ok.length?`<div class="kpis"><div class="kpi"><b>P/E now</b><span>${fmt(cur,1)}x</span><i>${esc(verdict)}</i></div><div class="kpi"><b>${years?`${fmt(years,1)}-year`:""} average</b><span>${fmt(mean,1)}x</span><i>usual range ${fmt(Math.max(0,mean-sd),1)}x – ${fmt(mean+sd,1)}x</i></div>
+      <div class="kpi"><b>Cheaper than</b><span>${pct!=null?fmt(pct,0)+"%":"–"}</span><i>of the time in this period</i></div>${yCur!=null?`<div class="kpi"><b>Dividend yield now</b><span>${fmt(yCur,1)}%</span><i>${yMean!=null?`average ${fmt(yMean,1)}%`:""}</i></div>`:""}</div>
+      ${anLegend([["#2563eb","P/E"],["#94a3b8","Average"],["#2563eb","Usual range (±1 standard deviation)"]])}<div id="vhPe"></div>`:""}
+    ${yV.length>=20?`${anLegend([["#16a34a","Dividend yield on the last full year's dividends"]])}<div id="vhY"></div>`:""}
+    <p class="small muted" style="margin:6px 0 0">P/E uses each year's earnings per share from the time its annual figures were out (about 75 days after the year end), then the latest four quarters. Company-only figures; prices adjusted for bonus and rights issues.</p></div></div>`;
+  SMOOTH.fns.set("valhist",()=>{ if(!$("#valHist")) return false; mountValHist(d); });
+  if(ok.length) anChart($("#vhPe"),[{d:h.d,band:[Math.max(0,mean-sd),mean+sd],color:"#2563eb",v:[]},{d:[h.d[0],h.d[h.d.length-1]],v:[mean,mean],color:"#94a3b8",dash:"5 4",w:1.4,raw:true,label:"Average",tip:v=>fmt(v,1)+"x"},{d:h.d,v:pe,color:"#2563eb",label:"P/E",tip:v=>fmt(v,1)+"x"}],{h:190,fmt:v=>fmt(v,0)+"x"});
+  if(yV.length>=20) anChart($("#vhY"),[{d:yD,v:yV,color:"#16a34a",label:"Dividend yield",tip:v=>fmt(v,1)+"%"}],{h:150,min:0,fmt:v=>fmt(v,0)+"%"});
+}
 </script>
 </body>
 </html>
