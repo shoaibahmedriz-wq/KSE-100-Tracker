@@ -1106,7 +1106,7 @@ function route(){
   else if((m = h.match(/^#\/indices(?:\/([A-Z0-9]+))?/))) { navBar("#/indices"); m[1]?indexPage(m[1]):indicesPage(); }
   else if(h.startsWith("#/help")) { navBar("#/help"); help(); }
   else if(h.startsWith("#/announcements")) { navBar("#/announcements"); annPage(); }
-  else if(h.startsWith("#/compare")) { navBar("#/compare"); const q=h.split("?")[1]||""; const add=(q.match(/s=([A-Z0-9,\-]+)/)||[])[1]; if(add){ const st=cmpState(); add.split(",").forEach(x=>{ if(!st.syms.includes(x)&&st.syms.length<8) st.syms.push(x); }); cmpSave(); } comparePage(); }
+  else if(h.startsWith("#/compare")) { navBar("#/compare"); const q=h.split("?")[1]||""; const add=(q.match(/s=([A-Z0-9,\-]+)/)||[])[1]; if(add){ const st=cmpState(); add.split(",").forEach(x=>{ if(!st.syms.includes(x)&&st.syms.length<CMP_MAX) st.syms.push(x); }); cmpSave(); } comparePage(); }
   else { navBar("#/"); overview(); deskMount(true); }
   if(!/^#\/(c\/|indices|help|announcements|compare)/.test(h)) uniBanner();
   window.scrollTo(0,0); enterAnim(); buildTape(); tidyPage();
@@ -4083,7 +4083,13 @@ function rankedCard(rows){
     <div class="bd"><div class="psub">score out of 100 · <a href="#" id="openKey">how it's scored</a> · <a href="#/companies" id="seeRank">full ranking →</a></div>${pane("rb",top,1)}${low.length?pane("rw",low,0):""}</div></div>`;
 }
 /* ---------------- Compare: shares against an index (or each other), rebased to 0% at the start of the range ---------------- */
-const CMP_COLORS=["#0f172a","#2563eb","#da2862","#16a34a","#d97706","#7c3aed","#0891b2","#be123c","#4d7c0f"];
+const CMP_COLORS=["#0f172a","#2563eb","#da2862","#16a34a","#d97706","#7c3aed","#0891b2","#be123c","#4d7c0f","#0d9488","#c2410c","#9333ea","#0369a1","#a16207","#db2777","#15803d","#64748b","#e11d48","#4338ca","#65a30d","#b45309"];
+const CMP_MAX=20;
+// is this share a member of the chosen index? (no index → every listed share)
+function cmpInIndex(r, ix){ if(!ix||ix==="ALLSHR") return true; const D=S.data||{}; if(D._tagged==null) D._tagged=(D.all||D.companies||[]).some(x=>(x.idx&&x.idx.length)||x.kse); if(!D._tagged) return true; if(ix==="KSE100"&&r.kse) return true; if((r.idx||[]).includes(ix)) return true;
+  const x=(((S.data||{}).index||{}).indices||[]).find(i=>i.name===ix); return !!(x&&x.weights&&r.sym in x.weights); }
+function cmpSectorMembers(sec, ix){ const all=(S.data.all||S.data.companies||[]), x=(((S.data||{}).index||{}).indices||[]).find(i=>i.name===ix), w=(x&&x.weights)||{};
+  return all.filter(r=>r.sector===sec&&cmpInIndex(r,ix)).sort((a,b)=>((w[b.sym]||0)-(w[a.sym]||0))||((b.mcap||0)-(a.mcap||0))); }
 const CMP={cache:{}};
 function cmpState(){ if(!S.cmp){ let q={}; try{ q=JSON.parse(localStorage.getItem("fe.cmp")||"{}"); }catch(e){} S.cmp={ix:q.ix||"KSE100", syms:q.syms||[], rng:q.rng||"1Y"}; } return S.cmp; }
 function cmpSave(){ try{ localStorage.setItem("fe.cmp",JSON.stringify(S.cmp)); }catch(e){} }
@@ -4111,6 +4117,7 @@ async function comparePage(){
       <label>Index <select id="cmpIx"><option value="">None</option>${ixList.map(k=>`<option value="${k}" ${st.ix===k?"selected":""}>${esc(IDX_LABEL[k]||k)}${k==="KSE100"?" (official closes)":" (estimate)"}</option>`).join("")}</select></label>
       <div class="cmp-add"><input id="cmpQ" list="cmpL" placeholder="Add a share: symbol or name…" autocomplete="off"><datalist id="cmpL">${all.map(r=>`<option value="${esc(r.sym)}">${esc(r.name||"")}</option>`).join("")}</datalist>
         ${S.watch.size?`<button class="btn" id="cmpMine" title="Add the shares you follow">★ My list</button>`:""}</div>
+      <label>Sector <select id="cmpSec" title="Add every company of a sector that is in the chosen index"><option value="">Add a whole sector…</option></select></label>
       <label>Markets <select id="cmpMk"><option value="">Add a commodity, currency or world index…</option></select></label>
       <div class="cmp-chips" id="cmpChips"></div>
       <div class="chips cmp-rng">${CMP_RANGES.map(([k])=>`<button class="chip ${st.rng===k?"on":""}" data-rng="${k}">${k}</button>`).join("")}</div>
@@ -4120,22 +4127,31 @@ async function comparePage(){
     <div class="card" style="padding:12px 14px"><div id="cmpChart" class="cmp-chart"><div class="muted small">Loading…</div></div></div>
     <div class="card" style="padding:0"><div id="cmpTbl"></div></div>`;
   const add=s=>{ s=(s||"").trim().toUpperCase(); const r=all.find(x=>x.sym===s)||all.find(x=>(x.name||"").toUpperCase()===s); if(!r) return toast("No share called "+s);
-    if(st.syms.includes(r.sym)) return; if(st.syms.length>=8) return toast("Up to 8 shares at a time"); st.syms.push(r.sym); cmpSave(); cmpDraw(); };
+    if(st.syms.includes(r.sym)) return; if(st.syms.length>=CMP_MAX) return toast(`Up to ${CMP_MAX} lines at a time`); st.syms.push(r.sym); cmpSave(); cmpDraw(); };
   $("#cmpQ").onchange=e=>{ add(e.target.value); e.target.value=""; };
   $("#cmpQ").onkeydown=e=>{ if(e.key==="Enter"){ add(e.target.value); e.target.value=""; } };
-  if($("#cmpMine")) $("#cmpMine").onclick=()=>{ [...S.watch].forEach(s=>{ if(!st.syms.includes(s)&&st.syms.length<8) st.syms.push(s); }); cmpSave(); cmpDraw(); };
-  $("#cmpIx").onchange=e=>{ st.ix=e.target.value; cmpSave(); cmpDraw(); };
+  if($("#cmpMine")) $("#cmpMine").onclick=()=>{ [...S.watch].forEach(s=>{ if(!st.syms.includes(s)&&st.syms.length<CMP_MAX) st.syms.push(s); }); cmpSave(); cmpDraw(); };
+  const secFill=()=>{ const sel=$("#cmpSec"); if(!sel) return; const cnt={}; all.forEach(r=>{ if(r.sector&&cmpInIndex(r,st.ix)) cnt[r.sector]=(cnt[r.sector]||0)+1; });
+    const nm=st.ix?(IDX_LABEL[st.ix]||st.ix):"all listed shares";
+    sel.innerHTML=`<option value="">Add a whole sector (${esc(nm)})…</option>`+Object.keys(cnt).sort().map(k=>`<option value="${esc(k)}">${esc(k)} (${cnt[k]})</option>`).join(""); };
+  secFill();
+  $("#cmpSec").onchange=e=>{ const sec=e.target.value; e.target.value=""; if(!sec) return; const mem=cmpSectorMembers(sec,st.ix).map(r=>r.sym).filter(x=>!st.syms.includes(x));
+    const room=CMP_MAX-st.syms.length, take=mem.slice(0,Math.max(0,room)); if(!take.length) return toast(room<=0?`Up to ${CMP_MAX} lines — remove some first`:`All ${sec} companies are already on the chart`);
+    st.syms.push(...take); cmpSave(); cmpDraw();
+    toast(`Added ${take.length} ${sec} ${take.length===1?"company":"companies"}${st.ix?` from the ${IDX_LABEL[st.ix]||st.ix}`:""}${mem.length>take.length?` — ${mem.length-take.length} more did not fit (limit ${CMP_MAX} lines)`:""}`); };
+  $("#cmpIx").onchange=e=>{ st.ix=e.target.value; cmpSave(); secFill(); cmpDraw(); };
   $("#cmpRep").onclick=openCompareReport;
   cmpMarkets().then(mk=>{ const sel=$("#cmpMk"); if(!sel) return; if(!mk.length){ sel.innerHTML='<option value="">Markets arrive with the next update</option>'; return; }
     const groups=[...new Set(mk.map(m=>m.g))]; sel.innerHTML='<option value="">Add a commodity, currency or world index…</option>'+groups.map(g=>`<optgroup label="${esc(g)}">${mk.filter(m=>m.g===g).map(m=>`<option value="~${esc(m.k)}">${esc(m.n)}${m.u?` (${esc(m.u)})`:""}</option>`).join("")}</optgroup>`).join("");
-    sel.onchange=e=>{ const v=e.target.value; e.target.value=""; if(!v||st.syms.includes(v)) return; if(st.syms.length>=8) return toast("Up to 8 lines at a time"); st.syms.push(v); cmpSave(); cmpDraw(); }; cmpChips(); });
+    sel.onchange=e=>{ const v=e.target.value; e.target.value=""; if(!v||st.syms.includes(v)) return; if(st.syms.length>=CMP_MAX) return toast(`Up to ${CMP_MAX} lines at a time`); st.syms.push(v); cmpSave(); cmpDraw(); }; cmpChips(); });
   app.querySelectorAll("[data-rng]").forEach(b=>b.onclick=()=>{ st.rng=b.dataset.rng; cmpSave(); app.querySelectorAll("[data-rng]").forEach(x=>x.classList.toggle("on",x===b)); cmpDraw(); });
   if(!LOGOS) loadLogos().then(()=>cmpChips());
   cmpDraw();
 }
 function cmpChips(){ const st=cmpState(), el=$("#cmpChips"); if(!el) return;
-  el.innerHTML=(st.ix?`<span class="cmp-chip ix" style="--c:${CMP_COLORS[0]}" title="The index every line is measured against"><i></i><b>${esc(IDX_LABEL[st.ix]||st.ix)}</b><small>index</small></span>`:"")+st.syms.map((s,i)=>`<span class="cmp-chip" style="--c:${CMP_COLORS[(i+1)%CMP_COLORS.length]}"><i></i>${s.startsWith("~")?"":logoImg(s,"anl")}<b>${esc(cmpName(s))}</b><button data-rm="${esc(s)}" title="Remove">×</button></span>`).join("")||`<span class="muted small">Add one or more shares to compare${st.ix?" with the index":""}.</span>`;
-  el.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ st.syms=st.syms.filter(x=>x!==b.dataset.rm); cmpSave(); cmpDraw(); }); }
+  el.innerHTML=(st.ix?`<span class="cmp-chip ix" style="--c:${CMP_COLORS[0]}" title="The index every line is measured against"><i></i><b>${esc(IDX_LABEL[st.ix]||st.ix)}</b><small>index</small></span>`:"")+st.syms.map((s,i)=>`<span class="cmp-chip" style="--c:${CMP_COLORS[(i+1)%CMP_COLORS.length]}"><i></i>${s.startsWith("~")?"":logoImg(s,"anl")}<b>${esc(cmpName(s))}</b><button data-rm="${esc(s)}" title="Remove">×</button></span>`).join("")+(st.syms.length>2?`<button class="btn" id="cmpClr" style="height:28px;padding:0 10px;font-size:12.5px" title="Remove every share and market (keeps the index)">✕ Clear all</button>`:"")||`<span class="muted small">Add one or more shares to compare${st.ix?" with the index":""}.</span>`;
+  el.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ st.syms=st.syms.filter(x=>x!==b.dataset.rm); cmpSave(); cmpDraw(); });
+  const clr=el.querySelector("#cmpClr"); if(clr) clr.onclick=()=>{ st.syms=[]; cmpSave(); cmpDraw(); }; }
 async function cmpDraw(){
   const st=cmpState(); cmpChips();
   const keys=[...(st.ix?["@"+st.ix]:[]), ...st.syms]; const ch=$("#cmpChart"), tb=$("#cmpTbl");
@@ -4156,7 +4172,7 @@ async function cmpDraw(){
     return {k,label,sh:v.sh,color:CMP_COLORS[ci%CMP_COLORS.length],ix:k.startsWith("@"),mk:k.startsWith("~"),u:v.u,dec:v.dec,vals,raw,first:v.d[0]}; });
   CMP.last={lines,dates,st:{...st},missing};
   // chart
-  const W=Math.max(360,ch.clientWidth||800), H=Math.round(Math.min(380,Math.max(240,W*0.36))), L=52, R=112, T=12, B=26, n=dates.length;
+  const many=lines.length>8, GAP=many?15:26, W=Math.max(360,ch.clientWidth||800), H=Math.max(Math.round(Math.min(380,Math.max(240,W*0.36))), many?lines.length*GAP+50:0), L=52, R=112, T=12, B=26, n=dates.length;
   const allv=lines.flatMap(l=>l.vals.filter(v=>v!=null)); let mn=Math.min(0,...allv), mx=Math.max(0,...allv); const pad=(mx-mn)*0.08||0.02; mn-=pad; mx+=pad;
   const x=i=>L+(W-L-R)*i/(n-1), y=v=>T+(H-T-B)*(mx-v)/(mx-mn);
   const pth=a=>{ let d="",on=false; a.forEach((v,i)=>{ if(v==null){on=false;return;} d+=(on?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1); on=true; }); return d; };
@@ -4168,10 +4184,11 @@ async function cmpDraw(){
   xt.forEach(i=>{ svg+=`<text x="${x(i)}" y="${H-8}" font-size="10.5" text-anchor="${i===0?"start":i===n-1?"end":"middle"}" fill="var(--ink-2)">${fd(dates[i])}</text>`; });
   // end labels, nudged apart
   const ends=lines.map(l=>{ let j=n-1; while(j>0&&l.vals[j]==null) j--; return {l,v:l.vals[j],yy:y(l.vals[j]??0)}; }).sort((a,b)=>a.yy-b.yy);
-  for(let i=1;i<ends.length;i++) if(ends[i].yy-ends[i-1].yy<26) ends[i].yy=ends[i-1].yy+26;
+  for(let i=1;i<ends.length;i++) if(ends[i].yy-ends[i-1].yy<GAP) ends[i].yy=ends[i-1].yy+GAP;
+  { const over=ends.length?ends[ends.length-1].yy-(H-B-(many?2:14)):0; if(over>0){ ends.forEach(e=>e.yy-=over); for(let i=0;i<ends.length;i++) ends[i].yy=Math.max(ends[i].yy, T+8+i*GAP); } }
   lines.slice().sort((a,b)=>a.ix-b.ix).forEach(l=>{ svg+=`<path d="${pth(l.vals)}" fill="none" stroke="${l.color}" stroke-width="${l.ix?2.6:1.8}" stroke-linejoin="round" ${l.ix?"":'opacity=".95"'}/>`; });
   ends.forEach(e=>{ if(e.v==null) return; let j=n-1; while(j>0&&e.l.raw[j]==null) j--;
-    svg+=`<text x="${W-R+6}" y="${e.yy}" font-size="11.5" font-weight="700" fill="${e.l.color}">${esc(e.l.ix?e.l.label.replace(" (price return)"," PR"):e.l.mk?(e.l.sh||e.l.label).slice(0,11):e.l.k)} ${pc(e.v)}</text><text x="${W-R+6}" y="${e.yy+12}" font-size="10.5" fill="var(--ink-2)">${lv(e.l,e.l.raw[j])}</text>`; });
+    svg+=`<text x="${W-R+6}" y="${e.yy}" font-size="11.5" font-weight="700" fill="${e.l.color}">${esc(e.l.ix?e.l.label.replace(" (price return)"," PR"):e.l.mk?(e.l.sh||e.l.label).slice(0,11):e.l.k)} ${pc(e.v)}</text>${many?"":`<text x="${W-R+6}" y="${e.yy+12}" font-size="10.5" fill="var(--ink-2)">${lv(e.l,e.l.raw[j])}</text>`}`; });
   svg+=`<line id="cmpX" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--ink-2)" stroke-width="1" opacity="0"/><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" id="cmpHit"/></svg><div class="cmp-tip" id="cmpTip" hidden></div>`;
   ch.innerHTML=`<div class="cmp-h">${lines.map(l=>`<span><i style="background:${l.color}"></i>${l.ix?`<b>${esc(l.label)}</b>${st.ix!=="KSE100"?' <small class="muted">(estimate)</small>':""}`:esc(l.mk?l.label:l.k)}</span>`).join("")}<em>${esc(st.rng)} · ${esc(dateTxt(dates[0]))} – ${esc(dateTxt(dates[n-1]))}</em></div>`+svg;
   const hit=$("#cmpHit"), tip=$("#cmpTip"), xl=$("#cmpX");
@@ -4256,8 +4273,8 @@ function cmpStaticSvg(L, W=760, H=290, marks=[]){ const {lines,dates}=L, n=dates
   marks.forEach(m=>{ const xx=x(m.i).toFixed(1); s+=`<line x1="${xx}" x2="${xx}" y1="${T-4}" y2="${H-B}" stroke="#94a3b8" stroke-width="0.8" stroke-dasharray="2 3"/><circle cx="${xx}" cy="${T-11}" r="7" fill="#0f172a"/><text x="${xx}" y="${T-7.5}" font-size="9" font-weight="700" text-anchor="middle" fill="#fff">${m.num}</text>`; });
   lines.slice().sort((a,b)=>a.ix-b.ix).forEach(l=>{ s+=`<path d="${pth(l.vals)}" fill="none" stroke="${l.color}" stroke-width="${l.ix?2.4:1.6}" stroke-linejoin="round"/>`; });
   const ends=lines.map(l=>{ let j=n-1; while(j>0&&l.vals[j]==null) j--; return {l,v:l.vals[j],yy:y(l.vals[j]??0),raw:[...l.raw].reverse().find(v=>v!=null)}; }).sort((a,b)=>a.yy-b.yy);
-  for(let i=1;i<ends.length;i++) if(ends[i].yy-ends[i-1].yy<24) ends[i].yy=ends[i-1].yy+24;
-  ends.forEach(e=>{ if(e.v==null) return; s+=`<text x="${W-R+5}" y="${e.yy}" font-size="10.5" font-weight="700" fill="${e.l.color}">${esc(cmpNm(e.l).slice(0,13))} ${cmpPc(e.v)}</text><text x="${W-R+5}" y="${e.yy+11}" font-size="9.5" fill="#64748b">${cmpLv(e.l,e.raw)}</text>`; });
+  const mny=lines.length>8, gp=mny?12.5:24; for(let i=1;i<ends.length;i++) if(ends[i].yy-ends[i-1].yy<gp) ends[i].yy=ends[i-1].yy+gp; { const ov=ends.length?ends[ends.length-1].yy-(H-B-4):0; if(ov>0) ends.forEach((e,i)=>e.yy=Math.max(T+8+i*gp,e.yy-ov)); }
+  ends.forEach(e=>{ if(e.v==null) return; s+=`<text x="${W-R+5}" y="${e.yy}" font-size="10.5" font-weight="700" fill="${e.l.color}">${esc(cmpNm(e.l).slice(0,13))} ${cmpPc(e.v)}</text>${mny?"":`<text x="${W-R+5}" y="${e.yy+11}" font-size="9.5" fill="#64748b">${cmpLv(e.l,e.raw)}</text>`}`; });
   return s+"</svg>"; }
 
 // "what happened": a plain account of each line's path over the period, from its own prices
@@ -5563,8 +5580,8 @@ function postChart(g,C,x,y,w,h,s,font){
     const ar=g.createLinearGradient(0,y,0,y+h); ar.addColorStop(0,"rgba(226,54,122,.38)"); ar.addColorStop(1,"rgba(226,54,122,0)"); g.fillStyle=ar; g.fill(); }
   ser.slice().sort((a,b)=>(a.ix?1:0)-(b.ix?1:0)).forEach(z=>{ path(z); g.strokeStyle=z.ix?"#f8fafc":z.color; g.lineWidth=(z.ix?4:3.2)*s; g.lineJoin="round"; g.lineCap="round"; g.stroke(); });
   if(C.pct){ const ends=ser.map(z=>{ let j=z.v.length-1; while(j>0&&z.v[j]==null) j--; return {z,v:z.v[j],yy:Y(z.v[j])}; }).sort((a,b)=>a.yy-b.yy);
-    for(let i=1;i<ends.length;i++) if(ends[i].yy-ends[i-1].yy<26*s) ends[i].yy=ends[i-1].yy+26*s;
-    ends.forEach(e=>{ g.fillStyle=e.z.ix?"#f8fafc":e.z.color; g.font=font(17*s,800); g.fillText(postFit(g,`${e.z.label} ${postPc(e.v,0)}`,endW-14*s),x+w-endW+12*s,e.yy+6*s); }); }
+    const gp=(ends.length>8?Math.max(14,Math.min(26,(h-30*s)/s/ends.length)):26)*s; for(let i=1;i<ends.length;i++) if(ends[i].yy-ends[i-1].yy<gp) ends[i].yy=ends[i-1].yy+gp; { const ov=ends.length?ends[ends.length-1].yy-(y+h-30*s):0; if(ov>0) ends.forEach((e,i)=>e.yy=Math.max(y+10*s+i*gp,e.yy-ov)); }
+    ends.forEach(e=>{ g.fillStyle=e.z.ix?"#f8fafc":e.z.color; g.font=font((ends.length>8?Math.min(17,gp/s*.85):17)*s,800); g.fillText(postFit(g,`${e.z.label} ${postPc(e.v,0)}`,endW-14*s),x+w-endW+12*s,e.yy+6*s); }); }
   else { const z=ser[0]; let j=z.v.length-1; while(j>0&&z.v[j]==null) j--; const px=X(j), py=Y(z.v[j]);
     g.fillStyle="#fff"; g.beginPath(); g.arc(px,py,7*s,0,7); g.fill(); g.fillStyle="#e2367a"; g.beginPath(); g.arc(px,py,4*s,0,7); g.fill();
     const f=z.v.find(v=>v!=null), ch=f?z.v[j]/f-1:null; if(ch!=null){ g.font=font(19*s,800); const t=`${C.rng||""} ${postPc(ch)}`.trim(), tw=g.measureText(t).width+22*s; const cxp=x+yl+8*s; postRR(g,cxp,y,tw,34*s,17*s); g.fillStyle=ch>=0?"rgba(52,211,153,.18)":"rgba(251,113,133,.18)"; g.fill(); g.fillStyle=ch>=0?"#34d399":"#fb7185"; g.fillText(t,cxp+11*s,y+24*s); } }
