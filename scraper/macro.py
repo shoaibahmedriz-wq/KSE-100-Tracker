@@ -50,10 +50,16 @@ def reserves(session):
             text += (p.extract_text() or "") + "\n"
     out = {}
     num = r"(-?[\d,]+\.\d)"
-    for m in re.finditer(r"(\d{1,2})-([A-Za-z]{3})-(\d{2})\s+" + num + r"\s+" + num + r"\s+" + num, text):   # week-end: 19-Sep-25
-        d, mo, y = int(m.group(1)), MON.get(m.group(2).lower()), 2000 + int(m.group(3))
-        if mo:
-            out[dt.date(y, mo, d).isoformat()] = [float(m.group(k).replace(",", "")) for k in (4, 5, 6)]
+    for m in re.finditer(r"(?<![\d.,])(\d{1,2})-([A-Za-z]{3})-(\d{2,4})\s*(?:R|P|\*|1/)?\s+" + num + r"\s+" + num + r"\s+" + num, text):   # week-end: 19-Sep-25
+        d, mo, y = int(m.group(1)), MON.get(m.group(2).lower()), int(m.group(3))
+        y = y + 2000 if y < 100 else y
+        if mo and 1 <= d <= 31:
+            try:
+                out[dt.date(y, mo, d).isoformat()] = [float(m.group(k).replace(",", "")) for k in (4, 5, 6)]
+            except ValueError:
+                pass
+    for m in re.finditer(r"\b(20\d{2})-(\d{2})\s*R?\s+" + num + r"\s+" + num + r"\s+" + num, text):   # fiscal year-end (30 June): 2024-25
+        out.setdefault(f"{int(m.group(1)) + 1}-06-30", [float(m.group(k).replace(",", "")) for k in (3, 4, 5)])
     for m in re.finditer(r"\b([A-Za-z]{3})\w*,?\s*(\d{2})\s*R?\s+" + num + r"\s+" + num + r"\s+" + num, text):   # month-end: Aug 25
         mo, y = MON.get(m.group(1).lower()), 2000 + int(m.group(2))
         if not mo:
