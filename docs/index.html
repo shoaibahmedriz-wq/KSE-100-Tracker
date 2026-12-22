@@ -677,6 +677,16 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .fl-sub{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);margin:8px 0 4px}
 .dvb.pair .dvr{grid-template-columns:minmax(120px,1.3fr) 1fr 86px 1fr 86px} .dvb.pair .hdr{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)} .dvb.pair .pc{text-align:center}
 .dvb.pair .pb{display:grid;grid-template-columns:1fr 1fr}
+.fm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+.fm-c{font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:linear-gradient(180deg,rgba(15,123,63,.07),transparent 60%);transition:transform .12s,box-shadow .12s}
+.fm-c.s{background:linear-gradient(180deg,rgba(192,57,43,.08),transparent 60%)} .fm-c:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,23,42,.08)} .fm-c.on{outline:2px solid var(--accent,#2563eb)}
+.fm-m{font-weight:700;font-size:14px} .fm-m small{color:var(--ink-2);font-weight:500} .fm-v{font-size:24px;font-weight:800;line-height:1.1;color:var(--up)} .fm-c.s .fm-v{color:var(--down)}
+.fm-l{font-size:11.5px;color:var(--ink-2)} .fm-bar{height:5px;background:var(--surface-2);border-radius:3px;margin:4px 0 6px;overflow:hidden} .fm-bar b{display:block;height:100%;background:var(--up);border-radius:3px} .fm-c.s .fm-bar b{background:var(--down)}
+.fm-k,.fm-w{font-size:12px} .fm-w i{display:block;font-style:normal;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2);margin-top:3px} .fm-k b.up,.fm-w b.up{color:var(--up)} .fm-k b.dn,.fm-w b.dn{color:var(--down)}
+.fm-t{border-collapse:separate;border-spacing:3px;width:100%;margin-top:4px;font-size:12.5px} .fm-t th{font-size:11.5px;color:var(--ink-2);font-weight:600;padding:2px 4px}
+.fm-t td.l{white-space:nowrap;padding-right:10px} .fm-t tr[data-flt]{cursor:pointer} .fm-t tr[data-flt]:hover td.l{color:var(--accent,#2563eb)} .fm-t tr.sel td.l{font-weight:700}
+.fm-h{text-align:center;border-radius:6px;padding:6px 4px;font-variant-numeric:tabular-nums;min-width:58px} .fm-h.t{font-weight:700;outline:1px solid var(--line)}
+.fm-t thead th{background:none!important} .fm-g td{text-align:left!important;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);padding:8px 0 2px} .fm-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 .ft-head{font-size:16px;font-weight:600;line-height:1.45} .ft-head .up{color:var(--up)} .ft-head .dn{color:var(--down)}
 .ft-empty{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:9px;font-size:13px;color:var(--ink-2)}
 .ft-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:6px}
@@ -6202,7 +6212,7 @@ async function anFlows(){
 
     ${grid.length?`<div class="card" id="fl-grid" style="margin-top:12px"><div class="hd">4 · Who traded what: investor type × sector <small>${esc(p.label)} · net US$ · green bought, red sold · hover a cell</small><button class="btn" id="flCsv" style="margin-left:auto">⬇ CSV</button></div><div class="bd tablewrap">${flGrid(types,secs,grid)}</div></div>`:""}
 
-    ${months.length>1?`<div class="card" id="fl-month" style="margin-top:12px"><div class="hd">5 · Month by month, by investor type <small>net US$ million · click a name in the key to hide or show it${FL.sector?` · ${esc(sLabel[FL.sector]||"")} only`:""}</small></div><div class="bd"><div id="flM"></div><div id="flMk" class="fl-key"></div></div></div>`:""}
+    ${months.length>1?`<div class="card" id="fl-month" style="margin-top:12px"><div class="hd">5 · Month by month <small>click a month to see it across the page${FL.sector?` · ${esc(sLabel[FL.sector]||"")} only`:""}</small></div><div class="bd"><div id="flM"></div><div id="flMk" class="fl-key"></div></div></div>`:""}
 
     ${(()=>{ const g=types.filter(t=>t.buyUsd!=null); if(!g.length) return ""; const mx=Math.max(...g.map(t=>Math.max(t.buyUsd,t.sellUsd)),1);
       return `<div class="card" style="margin-top:12px"><div class="hd">Gross buying and selling <small>${esc(p.label)} · US$ million</small></div><div class="bd"><div class="fl-gross">${g.sort((a,b)=>(b.buyUsd+b.sellUsd)-(a.buyUsd+a.sellUsd)).map(t=>`<div class="fgr" title="${esc(t.label)}: bought $${fmt(t.buyUsd/1e6,1)}M, sold $${fmt(t.sellUsd/1e6,1)}M">
@@ -6266,21 +6276,36 @@ function flGrid(types,secs,grid){
     <div class="small muted" style="margin-top:4px">US$ million · F foreign, L local · click a cell to follow that investor type and sector</div>`;
 }
 function flMonths(el, key, M, types){
-  const hide=FL.mHide=FL.mHide||{}, W=Math.max(340,el.clientWidth||700), H=260, L=48, R=12, T=12, B=28, n=M.length;
   const val=(m,k)=>{ if(FL.sector&&m.grid&&m.grid.length){ const g=m.grid.find(x=>x.client===k&&x.sector===FL.sector); return g?g.usd/1e6:0; } const t=(m.types||[]).find(x=>x.key===k); return t?t.usd/1e6:0; };
-  const keys=types.map(t=>t.key).filter(k=>!hide[k]);
-  let mxP=0, mxN=0; M.forEach(([,m])=>{ let p=0,q=0; keys.forEach(k=>{ const v=val(m,k); if(v>0) p+=v; else q+=v; }); mxP=Math.max(mxP,p); mxN=Math.min(mxN,q); });
-  const pad=(mxP-mxN)*.08||1, top=mxP+pad, bot=mxN-pad, Y=v=>T+(H-T-B)*(top-v)/(top-bot), bw=(W-L-R)/n*.6, X=i=>L+(W-L-R)*(i+.5)/n;
-  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">`;
-  niceTicks(bot,top,5).forEach(t=>{ s+=`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="${Math.abs(t)<1e-9?"var(--ink-2)":"var(--line)"}"/><text x="${L-6}" y="${Y(t)+4}" font-size="10.5" text-anchor="end" fill="var(--ink-2)">${t>0?"+":""}${fmt(t,0)}</text>`; });
-  M.forEach(([k,m],i)=>{ let p=0,q=0; const fNet=(m.fipi||{}).usd/1e6;
-    keys.forEach(tk=>{ const v=val(m,tk); if(!v) return; const y0=v>0?p:q, y1=y0+v; if(v>0) p=y1; else q=y1; const lab=(types.find(t=>t.key===tk)||{}).label||tk;
-      s+=`<rect x="${X(i)-bw/2}" y="${Math.min(Y(y0),Y(y1))}" width="${bw}" height="${Math.abs(Y(y1)-Y(y0))}" fill="${flCol(tk)}" opacity=".88"><title>${esc(new Date(k+"-15").toLocaleDateString("en-GB",{month:"long",year:"numeric"}))} · ${esc(lab)}: ${v>=0?"+":"−"}$${fmt(Math.abs(v),2)}M</title></rect>`; });
-    if(!FL.sector) s+=`<circle cx="${X(i)}" cy="${Y(fNet)}" r="4.5" fill="#fff" stroke="#0f172a" stroke-width="2"><title>Foreign net: ${fNet>=0?"+":"−"}$${fmt(Math.abs(fNet),2)}M</title></circle>`;
-    s+=`<text x="${X(i)}" y="${H-9}" font-size="11" text-anchor="middle" fill="var(--ink-2)">${new Date(k+"-15").toLocaleDateString("en-GB",{month:"short",year:"2-digit"})}</text>`; });
-  el.innerHTML=s+"</svg>";
-  key.innerHTML=types.map(t=>`<button class="${hide[t.key]?"off":""}" data-mk="${esc(t.key)}"><i style="background:${flCol(t.key)}"></i>${esc(t.label)}</button>`).join("")+(FL.sector?"":`<span class="muted small">○ foreign net</span>`);
-  key.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{ hide[b.dataset.mk]=!hide[b.dataset.mk]; flMonths(el,key,M,types); });
+  const mL=(k,o)=>new Date(k+"-15T00:00:00Z").toLocaleDateString("en-GB",{...o,timeZone:"UTC"}), m$=v=>`${v>=0?"+":"−"}$${fmt(Math.abs(v),Math.abs(v)>=10?1:2)}M`;
+  const fNet=m=>FL.sector?(((m.sectors||[]).find(x=>x.key===FL.sector)||{}).foreign||{}).usd/1e6||0:((m.fipi||{}).usd||0)/1e6;
+  const mxF=Math.max(...M.map(([,m])=>Math.abs(fNet(m))),0.01);
+  // 1) month cards: the story of each month
+  const cards=M.map(([k,m])=>{ const f=fNet(m), kc=m.kse?m.kse.changePct:null, ts=(m.types||[]).map(t=>({label:t.label,side:t.side,v:val(m,t.key)}));
+    const lb=ts.filter(t=>t.side!=="foreign").sort((a,b)=>b.v-a.v)[0], fs=ts.filter(t=>t.side==="foreign").sort((a,b)=>a.v-b.v)[0], fb=ts.filter(t=>t.side==="foreign").sort((a,b)=>b.v-a.v)[0], ls=ts.filter(t=>t.side!=="foreign").sort((a,b)=>a.v-b.v)[0];
+    const lead=f<0?[fs,"Foreign seller"]:[fb,"Foreign buyer"], take=f<0?[lb,"Local buyer"]:[ls,"Local seller"], on=FL.per==="m:"+k;
+    return `<button class="fm-c ${f>=0?"b":"s"} ${on?"on":""}" data-fmk="${esc(k)}" title="Show ${esc(mL(k,{month:"long",year:"numeric"}))} across the page">
+      <span class="fm-m">${esc(mL(k,{month:"short"}))} <small>${esc(mL(k,{year:"numeric"}))}</small></span>
+      <span class="fm-v">${m$(f)}</span><span class="fm-l">${f>=0?"foreigners bought":"foreigners sold"}</span>
+      <span class="fm-bar"><b style="width:${Math.abs(f)/mxF*100}%"></b></span>
+      ${kc!=null?`<span class="fm-k">KSE-100 <b class="${anCls(kc)}">${anPc(kc,1)}</b></span>`:""}
+      ${lead[0]&&lead[0].v?`<span class="fm-w"><i>${lead[1]}</i> ${esc(lead[0].label)} <b class="${anCls(lead[0].v)}">${m$(lead[0].v)}</b></span>`:""}
+      ${take[0]&&take[0].v?`<span class="fm-w"><i>${take[1]}</i> ${esc(take[0].label)} <b class="${anCls(take[0].v)}">${m$(take[0].v)}</b></span>`:""}</button>`; }).join("");
+  // 2) heat table: who did what each month
+  const rows=[...types.filter(t=>t.side==="foreign"),...types.filter(t=>t.side!=="foreign")];
+  const all=rows.flatMap(t=>M.map(([,m])=>Math.abs(val(m,t.key)))), mx=Math.max(...all,0.01);
+  const cell=(v,big)=>{ const a=Math.min(1,Math.abs(v)/mx), al=(0.1+a*0.75).toFixed(2), dark=a>0.45;
+    return `<td class="fm-h ${big?"t":""}" style="background:${Math.abs(v)<0.005?"transparent":v>0?`rgba(15,123,63,${al})`:`rgba(192,57,43,${al})`};color:${Math.abs(v)<0.005?"var(--ink-2)":dark?"#fff":"var(--ink)"}" title="${m$(v)}">${Math.abs(v)<0.005?"·":m$(v).replace("M","")}</td>`; };
+  let tb=""; let side="";
+  rows.forEach(t=>{ if(t.side!==side){ side=t.side; tb+=`<tr class="fm-g"><td colspan="${M.length+2}">${side==="foreign"?"Foreign investors":"Local investors"}</td></tr>`; }
+    const vs=M.map(([,m])=>val(m,t.key)), tot=vs.reduce((x,y)=>x+y,0);
+    tb+=`<tr class="${FL.type===t.key?"sel":""}" data-flt="${esc(t.key)}" title="Click to follow ${esc(t.label)}"><td class="l"><i class="fm-dot" style="background:${flCol(t.key)}"></i>${esc(t.label)}</td>${vs.map(v=>cell(v)).join("")}${cell(tot,1)}</tr>`; });
+  el.innerHTML=`<div class="fm-cards">${cards}</div>
+    <div class="fl-sub" style="margin-top:16px">Who did what each month <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">· US$ million · deeper colour = bigger amount · click a row to follow it</span></div>
+    <div class="tablewrap"><table class="fm-t"><thead><tr><th class="l"></th>${M.map(([k])=>`<th>${esc(mL(k,{month:"short",year:"2-digit"}))}</th>`).join("")}<th>Total</th></tr></thead><tbody>${tb}</tbody></table></div>`;
+  key.innerHTML="";
+  el.querySelectorAll("[data-fmk]").forEach(b=>b.onclick=()=>{ FL.per="m:"+b.dataset.fmk; anFlows().then(()=>window.scrollTo({top:0,behavior:"smooth"})); });
+  el.querySelectorAll("tr[data-flt]").forEach(r=>r.onclick=()=>{ FL.type=FL.type===r.dataset.flt?null:r.dataset.flt; anFlows(); });
 }
 
 /* ---- FIPI / LIPI one-page report ---- */
