@@ -1,11 +1,14 @@
-import sys, re, json
+import sys, json
 sys.path.insert(0, "scraper")
-import kse100_tracker as k, dividends
+import kse100_tracker as k
 http = k.Http()
-for u in sys.argv[1].split(";"):
-    data = http.get(u, binary=True, timeout=200)
-    pages = k.pdf_pages(data, max_pages=k.MAX_REPORT_PAGES)
-    body = re.sub(r"\s+", " ", "\n".join(pages))
-    print("=====", u, len(body))
-    for m in re.finditer(r"dividend", body, re.I):
-        print("CTX", body[max(0, m.start()-160): m.end()+160])
+for code in sys.argv[1].split(";"):
+    for url in (f"{k.BASE}/timeseries/eod/{code}", f"{k.BASE}/timeseries/int/{code}"):
+        try:
+            t = http.get(url, timeout=60)
+            j = json.loads(t)
+            data = j.get("data") if isinstance(j, dict) else j
+            print("OK", url, type(j).__name__, (list(j.keys()) if isinstance(j, dict) else ""), "rows", len(data or []),
+                  "first", (data or [None])[-1] and str((data or [])[-1])[:60], "last", data and str(data[0])[:60])
+        except Exception as e:
+            print("FAIL", url, str(e)[:120])
