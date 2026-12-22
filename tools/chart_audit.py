@@ -134,6 +134,38 @@ for p in sorted(CH.glob("IX_*.enc")):
         if abs(m) > 10:
             flags["I2"].append((code, d, f"{m:+.1f}% in one day"))
 
+# I3: how well the rebuild method tracks a real index - rebuild the KSE-100 the same way and compare with its
+#     official closes (returns over 1, 3 and 5 years; daily-move correlation)
+try:
+    w = (ixs.get("members") or {}).get("KSE100") or {}
+    hist = {}
+    for sym in w:
+        f = CH / f"{sym}.enc"
+        if f.exists():
+            c = opened(f)
+            hist[sym] = dict(zip(c["d"], c["c"]))
+    q = {s_: w[s_] / h[max(h)] for s_, h in hist.items() if w.get(s_) and h}
+    kd = k["d"]
+    reb = [1.0]
+    for p_d, d in zip(kd, kd[1:]):
+        a = b = 0.0
+        for s_, f in q.items():
+            x, y = hist[s_].get(p_d), hist[s_].get(d)
+            if x and y:
+                a += f * x; b += f * y
+        reb.append(reb[-1] * (b / a if a else 1.0))
+    off_ = k["c"]
+    for yrs in (1, 3, 5):
+        n = min(len(kd) - 1, 250 * yrs)
+        ro, rr = off_[-1] / off_[-1 - n] - 1, reb[-1] / reb[-1 - n] - 1
+        print(f"I3 rebuild check, KSE-100 over {yrs}y: official {ro*100:+.1f}%, rebuilt from today's members {rr*100:+.1f}% (gap {(rr-ro)*100:+.1f} pts)")
+    import statistics
+    do = [off_[i] / off_[i - 1] - 1 for i in range(len(kd) - 250, len(kd))]
+    dr = [reb[i] / reb[i - 1] - 1 for i in range(len(kd) - 250, len(kd))]
+    print(f"I3 daily-move correlation, last year: {statistics.correlation(do, dr):.3f}")
+except Exception as e:
+    print("I3 not run:", e)
+
 # markets
 mk_live = {}
 try:

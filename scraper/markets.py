@@ -169,7 +169,7 @@ def history(session, sym, rng="10y"):
                     out[dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date().isoformat()] = round(c, 4)
             if len(out) > 20:
                 ds = sorted(out)
-                return {"d": ds, "c": [out[d] for d in ds]}
+                return despike(sym, ds, [out[d] for d in ds])
         except Exception:
             continue
     return None
@@ -182,6 +182,22 @@ SHORT = {"PKR=X": "USD/PKR", "AEDPKR=X": "AED/PKR", "SARPKR=X": "SAR/PKR", "GBPP
          "DFMGI.AE": "DFM", "^GSPC": "S&P 500", "^DJI": "Dow", "^IXIC": "Nasdaq", "^VIX": "VIX", "^FTSE": "FTSE 100",
          "^GDAXI": "DAX", "^FCHI": "CAC 40", "DX-Y.NYB": "DXY", "EURUSD=X": "EUR/USD", "CNY=X": "USD/CNY", "INR=X": "USD/INR",
          "^TNX": "US 10Y", "BTC-USD": "Bitcoin", "GOLD-PKR": "Gold/tola", "COAL-RB": "Coal RB"}
+
+
+def despike(sym, ds, cs):
+    """Yahoo's daily files carry occasional bad ticks (a rupee rate at 1% of its value for a day or two). A close
+    more than a set distance from the median of the 11 days around it is dropped: 10% for currency rates, 300%
+    for the VIX, bond yields and Bitcoin (they really do move that much), 40% for everything else."""
+    thr = 0.10 if sym.endswith("=X") else 3.0 if sym in ("^VIX", "^TNX", "BTC-USD") else 0.40
+    keep_d, keep_c = [], []
+    for i, (d, c) in enumerate(zip(ds, cs)):
+        w = sorted(cs[max(0, i - 5): i + 6])
+        med = w[len(w) // 2]
+        if med and abs(c / med - 1) > thr:
+            continue
+        keep_d.append(d)
+        keep_c.append(c)
+    return {"d": keep_d, "c": keep_c, "dropped": len(ds) - len(keep_d)}
 
 
 def safe_key(sym):

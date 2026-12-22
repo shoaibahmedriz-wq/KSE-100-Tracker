@@ -2073,6 +2073,45 @@ def price_history_for(sym, adjust=True):
             v = rows[i][1]
             if len(v) > 5 and v[5]:
                 k *= v[5]
+        out = _clean_bars(out)
+    return out
+
+
+def _clean_bars(out):
+    """Two faults PSX's closing files can carry, fixed so a chart or a comparison never shows a false move:
+    - a one-day bad print (a close far off both neighbours, which agree with each other) is dropped;
+    - a change in share capital PSX gave no factor for (a share consolidation or capital reduction) shows as a
+      one-day move no trading could make - over 100% up or 60% down from the previous day, with trading on
+      consecutive days: earlier prices are scaled by that day's ratio, as a split would be. A move after a long
+      suspension is kept, because then the price really did reset."""
+    if len(out) < 3:
+        return out
+    keep = [out[0]]
+    for i in range(1, len(out) - 1):
+        a, b, c = out[i - 1]["c"], out[i]["c"], out[i + 1]["c"]
+        if a and b and c and 0.8 < c / a < 1.25 and not (0.5 < b / a < 2.0):
+            continue                                   # bad print
+        keep.append(out[i])
+    keep.append(out[-1])
+    out = keep
+    jump = {}                                          # index -> capital-change ratio at that day (raw prices)
+    for i in range(1, len(out)):
+        a, b = out[i - 1]["c"], out[i]["c"]
+        gap = (dt.date.fromisoformat(out[i]["d"]) - dt.date.fromisoformat(out[i - 1]["d"])).days
+        if a and b and gap <= 5 and (b / a > 2.0 or b / a < 0.4):
+            jump[i] = b / a
+    if jump:
+        k = 1.0
+        for i in range(len(out) - 1, -1, -1):
+            if k != 1.0:
+                r = out[i]
+                for f in ("c", "o", "h", "l"):
+                    if r[f] is not None:
+                        r[f] = r[f] * k
+                if r["v"]:
+                    r["v"] = r["v"] / k
+            if i in jump:
+                k *= jump[i]
     return out
 
 
