@@ -2981,8 +2981,20 @@ def build_site(state):
     for f in cdir.glob("*.enc"):
         if f.name not in keep:
             f.unlink()
+    # each company's full page data is sealed on its own too (data/cv/SYM.enc) and fetched when that company is opened,
+    # so the bundle every visit downloads and unpacks is little more than the summary
+    vdir = SITE_DATA / "cv"
+    vdir.mkdir(parents=True, exist_ok=True)
+    keep_cv = set()
+    for k in [k for k in files if k.startswith("companies/")]:
+        name = k.split("/", 1)[1].rsplit(".", 1)[0] + ".enc"
+        (vdir / name).write_text(vault.seal(files.pop(k), pw), encoding="utf-8")
+        keep_cv.add(name)
+    for f in vdir.glob("*.enc"):
+        if f.name not in keep_cv:
+            f.unlink()
     (SITE_DATA / VAULT_ENC_NAME).write_text(vault.seal({"files": files}, pw), encoding="utf-8")
-    log.info("Private data sealed: %d files (+%d charts sealed separately)", len(files), len(keep))
+    log.info("Private data sealed: %d files (+%d charts and %d companies sealed separately)", len(files), len(keep), len(keep_cv))
 
 
 if __name__ == "__main__":

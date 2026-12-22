@@ -969,10 +969,11 @@ async function openVaultBox(box, pw){
 }
 async function getJSON(path){                       // private bundle first, then the public files
   if(S.vault && S.vault[path]) return S.vault[path];
-  if(S.pw && path.startsWith("charts/")){             // charts are sealed one per company, fetched when opened
+  if(S.pw && (path.startsWith("charts/")||path.startsWith("companies/"))){   // charts and company pages are sealed one per file, fetched when opened
     S.chartP=S.chartP||{};
-    S.chartP[path]=S.chartP[path]||fetch(`data/${path.replace(/\.json$/,".enc")}`,{cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(b=>openVaultBox(b,S.pw)).then(c=>{ if(S.vault) S.vault[path]=c; return c; });
-    try{ return await S.chartP[path]; }catch(e){ delete S.chartP[path]; throw e; }
+    const url=path.startsWith("companies/")?`data/cv/${path.slice(10).replace(/\.json$/,".enc")}`:`data/${path.replace(/\.json$/,".enc")}`;
+    S.chartP[path]=S.chartP[path]||fetch(url,{cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(b=>openVaultBox(b,S.pw)).then(c=>{ if(S.vault) S.vault[path]=c; return c; });
+    try{ return await S.chartP[path]; }catch(e){ delete S.chartP[path]; if(!path.startsWith("companies/")) throw e; }   // a company not sealed yet: the public file below
   }
   const r = await fetch(`data/${path}`,{cache:"no-cache"}); if(!r.ok) throw new Error(r.status); return r.json();
 }
@@ -1064,7 +1065,7 @@ async function refreshData(){
     const r=await fetch("data/summary.json",{cache:"no-cache"}); if(!r.ok) return;
     const fresh=await r.json(); if(!fresh || fresh.generated===S.pub.generated) return;
     S.pub=normData(fresh);
-    if(S.pw){ const files=await openVault(S.pw); S.vault=files; S.data=normData(files["summary.json"])||S.pub; if(S.live) applyLive(); }
+    if(S.pw){ const files=await openVault(S.pw); S.vault=files; S.chartP={}; S.data=normData(files["summary.json"])||S.pub; if(S.live) applyLive(); }
     else S.data=S.pub;
     S.cache={};
     const busy=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||$(".pal-bg")||$(".unlock-bg");
