@@ -102,12 +102,26 @@ def _block(b, types, sectors, labelled_group):
     if abs(sum(r["usd"] for r in rows if r["side"] == "foreign") - fipi["usd"]) > max(20_000, 0.02 * abs(fipi["usd"])):
         return None
     if b["gross"] and len(b["gross"]) == len(tot):
-        g = b["gross"]
-        ok = all(abs((x["buyUsd"] - x["sellUsd"]) - y["usd"]) <= max(5_000, 0.01 * abs(y["usd"])) for x, y in zip(g, tot))
-        if ok:
-            fipi = {**fipi, **g[0]}
-            lipi = {**lipi, **g[1]}
-            for r, x in zip(rows, g[2:]):
+        # gross buying and selling: match each entry to the total or investor type whose net it equals
+        targets = [("fipi", fipi), ("lipi", lipi)] + [(r["key"], r) for r in rows]
+        used, match = set(), {}
+        for g in b["gross"]:
+            net = g["buyUsd"] - g["sellUsd"]
+            best = None
+            for name, t in targets:
+                if name in used:
+                    continue
+                d = abs(net - t["usd"])
+                if d <= max(2_000, 0.002 * abs(t["usd"])) and (best is None or d < best[0]):
+                    best = (d, name)
+            if best:
+                used.add(best[1])
+                match[best[1]] = g
+        if len(match) == len(targets):
+            fipi = {**fipi, **match["fipi"]}
+            lipi = {**lipi, **match["lipi"]}
+            for r in rows:
+                x = match[r["key"]]
                 r.update({"buyUsd": x["buyUsd"], "sellUsd": x["sellUsd"], "buyPkr": x["buyPkr"], "sellPkr": x["sellPkr"]})
     secs = []
     if len(b["sec"]) == 2 * len(sectors):

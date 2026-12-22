@@ -1,11 +1,13 @@
-import sys, json, pathlib
+import sys, json, pathlib, re, requests
 sys.path.insert(0, "scraper"); import flows
+s=requests.Session(); s.headers.update({"User-Agent":"Mozilla/5.0"})
+t=s.get(flows.BASE,timeout=60).text
+types, sectors, days, labelled, blocks = flows._parse(t)
+for b in blocks:
+    if b["gross"]:
+        print("TOT", [x["usd"] for x in b["tot"]])
+        print("GROSS", [x["buyUsd"]-x["sellUsd"] for x in b["gross"]])
 print(flows.update(pathlib.Path("/tmp/flows.json"), 0))
 F=json.load(open("/tmp/flows.json"))
-for k,p in F["periods"].items():
-    print("PERIOD",k,p["label"],"fipi",p["fipi"],"| kse",p.get("kse"))
-    print("  types",[(r["key"],r["usd"],r.get("vol"),r.get("buyUsd")) for r in p["types"]][:4], len(p["types"]))
-    print("  sectors",len(p["sectors"]),[(s["key"],s["foreign"]["usd"],s["local"]["usd"]) for s in p["sectors"]][:3])
-    print("  grid",len(p["grid"]))
-for k,p in sorted(F["months"].items()): print("MONTH",k,p["fipi"]["usd"],len(p["types"]),len(p["sectors"]),len(p["grid"]),p.get("kse"))
-print("days",len(F["days"]),F["days"][0]["d"]); print("sizes", len(json.dumps(F)))
+for k in ("month","fy"): p=F["periods"][k]; print(k, p["fipi"].get("buyUsd"), [(r["key"],r.get("buyUsd"),r.get("sellUsd")) for r in p["types"]][:4])
+print("M", {k:(v["fipi"].get("buyUsd") is not None) for k,v in F["months"].items()})
