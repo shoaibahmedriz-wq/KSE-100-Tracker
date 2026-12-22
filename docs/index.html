@@ -667,6 +667,12 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 
 /* ---------- market snapshot (report) ---------- */
 .snapbtn{background:linear-gradient(135deg,#da2862,#862878)!important;color:#fff!important;border-color:transparent!important}
+.fl-head .fl-title{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start} .fl-head h2{margin:2px 0 2px;font-size:22px} .fl-k{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.fl-act{display:flex;gap:8px} .fl-ctl{margin-top:10px} .fl-lab{font-size:12px;font-weight:600;color:var(--ink-2);margin-right:2px} .fl-sel{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink)}
+.fl-filt{margin-top:8px;font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap} .fl-chip{background:color-mix(in srgb,var(--accent,#1a5fd0) 12%,transparent);border-radius:999px;padding:2px 4px 2px 10px;font-weight:600} .fl-chip button{border:0;background:none;cursor:pointer;color:inherit}
+.fl-nav{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px} .fl-nav a{color:var(--ink-2);text-decoration:none;font-weight:500} .fl-nav a:hover{color:var(--accent,#1a5fd0)}
+.fl-help{margin-left:auto} .fl-help summary{cursor:pointer;color:var(--accent,#1a5fd0);font-size:13px} .fl-help div{max-width:620px;margin-top:6px;line-height:1.5}
+#fl-sum{margin-top:12px}
 .fl-ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center} .fl-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px} @media (max-width:900px){ .fl-2{grid-template-columns:1fr} }
 .fl-sub{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);margin:8px 0 4px}
 .dvb{display:flex;flex-direction:column;gap:3px} .dvr{display:grid;grid-template-columns:minmax(120px,190px) 1fr 1fr 96px;align-items:center;gap:0;padding:3px 4px;border-radius:6px;font-size:13px}
@@ -3379,7 +3385,7 @@ let LOGOS=null;   // which companies have a logo saved: {SYM:"png"|"svg"}
 async function loadLogos(){ if(LOGOS) return LOGOS; try{ const r=await fetch("logos/index.json",{cache:"no-cache"}); LOGOS=r.ok?await r.json():{}; }catch(e){ LOGOS={}; } return LOGOS; }
 const logoImg=(sym,cls="clogo")=>{ if(LOGOS&&!LOGOS[sym]){ const iss=((S.data&&(S.data.all||S.data.companies)||[]).find(x=>x.sym===sym)||{}).issuer||(S.cache[sym]||{}).issuer; if(iss&&LOGOS[iss]) sym=iss; } return LOGOS&&LOGOS[sym]?`<span class="${cls}"><img src="logos/${esc(sym)}.${LOGOS[sym]}?v=${encodeURIComponent((document.querySelector('meta[name=fe-build]')||{}).content||"")}" alt="${esc(sym)} logo" onerror="this.parentNode.remove()"></span>`:"" };
 async function openCompanyReport(sym){ try{ await Promise.all([getCo(sym), loadLogos()]); }catch(e){} SNAPK="c:"+sym; openSnapshot(true); }
-function snapFileName(){ const n=pktNow(), p2=x=>String(x).padStart(2,"0"); return `Forward-Edge-${SNAPK==="cmp"?"Performance-Comparison":SNAPK.startsWith("c:")?`${SNAPK.slice(2)}-Company-Report`:SNAPK?`${SNAPK}-Index-Report`:"Market-Snapshot"}-${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())}-${p2(n.getHours())}${p2(n.getMinutes())}.pdf`; }
+function snapFileName(){ const n=pktNow(), p2=x=>String(x).padStart(2,"0"); return `Forward-Edge-${SNAPK==="cmp"?"Performance-Comparison":SNAPK==="flows"?"Investor-Flows-FIPI-LIPI":SNAPK.startsWith("c:")?`${SNAPK.slice(2)}-Company-Report`:SNAPK?`${SNAPK}-Index-Report`:"Market-Snapshot"}-${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())}-${p2(n.getHours())}${p2(n.getMinutes())}.pdf`; }
 function loadScript(src){ return new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src=src; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); }); }
 async function snapPdf(btn){
   const old=btn.textContent; btn.textContent="Preparing PDF…"; btn.disabled=true;
@@ -3425,8 +3431,8 @@ async function openSnapshot(keep){
   $("#snapBg")?.remove();
   const bg=document.createElement("div"); bg.id="snapBg"; document.body.appendChild(bg);
   const draw=()=>{ const y=bg.scrollTop; const ixs=(((S.data.index||{}).indices)||[]).filter(i=>i.members);
-    const pickR=`<select id="snapKind" title="Which report: the market snapshot, or a full report on one index"><option value="">Market snapshot</option>${SNAPK==="cmp"?`<option value="cmp" selected>Performance comparison</option>`:""}${SNAPK.startsWith("c:")?`<option value="${esc(SNAPK)}" selected>${esc(SNAPK.slice(2))} — company report</option>`:""}${ixs.map(i=>`<option value="${esc(i.name)}" ${i.name===SNAPK?"selected":""}>${esc(IDX_LABEL[i.name]||i.label||i.name)} — index report</option>`).join("")}</select>`;
-    bg.innerHTML=`<div id="snapBar">${pickR}<button class="pri" id="snapPdf" title="Download a one-page A4 PDF with logo, title and sources">⬇ Save PDF</button><button id="snapPrint" title="Print on one A4 page">🖨 Print</button><button id="snapCopy" title="Copy as text">📋 Copy</button><button id="snapRead" title="Read the key points aloud">🔊 Read</button><button id="snapPost" title="Make a LinkedIn or Instagram post (image + caption) of this">📣 Post</button><button id="snapAsk" title="Ask the AI assistant for an analyst view">🤖 Analyst view</button><button id="snapShare" title="Send now from this device — WhatsApp, Gmail, Outlook… with the PDF attached">📲 Share</button><button id="snapSend" title="Email or WhatsApp this snapshot automatically on a schedule">📤 Auto-send</button><button id="snapRef" title="Refresh with the newest data">↻ Refresh</button><button id="snapX" title="Close (Esc)">✕ Close</button></div>${SNAPK==="cmp"?compareReportHTML():SNAPK.startsWith("c:")?companyReportHTML(SNAPK.slice(2)):SNAPK?indexReportHTML(SNAPK):snapshotHTML()}`; balanceFlow(bg); bg.scrollTop=y; wire(); };
+    const pickR=`<select id="snapKind" title="Which report: the market snapshot, or a full report on one index"><option value="">Market snapshot</option>${SNAPK==="cmp"?`<option value="cmp" selected>Performance comparison</option>`:""}${SNAPK==="flows"?`<option value="flows" selected>Foreign &amp; local investor flows</option>`:""}${SNAPK.startsWith("c:")?`<option value="${esc(SNAPK)}" selected>${esc(SNAPK.slice(2))} — company report</option>`:""}${ixs.map(i=>`<option value="${esc(i.name)}" ${i.name===SNAPK?"selected":""}>${esc(IDX_LABEL[i.name]||i.label||i.name)} — index report</option>`).join("")}</select>`;
+    bg.innerHTML=`<div id="snapBar">${pickR}<button class="pri" id="snapPdf" title="Download a one-page A4 PDF with logo, title and sources">⬇ Save PDF</button><button id="snapPrint" title="Print on one A4 page">🖨 Print</button><button id="snapCopy" title="Copy as text">📋 Copy</button><button id="snapRead" title="Read the key points aloud">🔊 Read</button><button id="snapPost" title="Make a LinkedIn or Instagram post (image + caption) of this">📣 Post</button><button id="snapAsk" title="Ask the AI assistant for an analyst view">🤖 Analyst view</button><button id="snapShare" title="Send now from this device — WhatsApp, Gmail, Outlook… with the PDF attached">📲 Share</button><button id="snapSend" title="Email or WhatsApp this snapshot automatically on a schedule">📤 Auto-send</button><button id="snapRef" title="Refresh with the newest data">↻ Refresh</button><button id="snapX" title="Close (Esc)">✕ Close</button></div>${SNAPK==="cmp"?compareReportHTML():SNAPK==="flows"?flowsReportHTML():SNAPK.startsWith("c:")?companyReportHTML(SNAPK.slice(2)):SNAPK?indexReportHTML(SNAPK):snapshotHTML()}`; balanceFlow(bg); bg.scrollTop=y; wire(); };
   const wire=()=>{
     bg.onclick=e=>{ if(e.target===bg) closeSnapshot(); if(e.target.closest("[data-snapgo]")) closeSnapshot(); };
     $("#snapX").onclick=closeSnapshot;
@@ -3437,8 +3443,8 @@ async function openSnapshot(keep){
     $("#snapCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(snapText()); $("#snapCopy").textContent="✓ Copied"; }catch(e){ $("#snapCopy").textContent="Copy failed"; } };
     $("#snapPrint").onclick=()=>window.print();
     $("#snapRead").onclick=()=>{ try{ asSpeak(snapSpeech(), true); }catch(e){} };
-    $("#snapPost").onclick=()=>{ const k=SNAPK; closeSnapshot(); openPost(k==="cmp"?{kind:"cmp"}:k.startsWith("c:")?{kind:"co",arg:k.slice(2)}:k?{kind:"ix",arg:k}:{kind:"mkt"}); };
-    $("#snapAsk").onclick=()=>{ closeSnapshot(); try{ if(!AS.open) asToggle(true); asAsk(SNAPK==="cmp"?`Compare the performance of ${(CMP.last&&CMP.last.lines||[]).map(l=>cmpNm(l)).join(", ")} over ${(CMP.last||{}).st?.rng||"the period"}: which did better and why, and what it means for an investor.`:SNAPK.startsWith("c:")?`Give me an analyst view of ${SNAPK.slice(2)} right now: its price action, latest results, valuation, technicals, dividends and the news that affects it, and what to watch.`:SNAPK?`Give me an analyst view of the ${IDX_LABEL[SNAPK]||SNAPK} index right now: its level, what is driving it, its valuation and trend, the key news and global cues, and what to watch.`:"Give me an analyst view of the market right now: the index, what is driving it, the key news and global cues, and what to watch."); }catch(e){} };
+    $("#snapPost").onclick=()=>{ const k=SNAPK; closeSnapshot(); openPost(k==="cmp"?{kind:"cmp"}:k==="flows"?{kind:"flows",arg:FL.per}:k.startsWith("c:")?{kind:"co",arg:k.slice(2)}:k?{kind:"ix",arg:k}:{kind:"mkt"}); };
+    $("#snapAsk").onclick=()=>{ closeSnapshot(); try{ if(!AS.open) asToggle(true); asAsk(SNAPK==="flows"?`Explain the foreign and local investor flows on PSX for ${(flSummary(AN.flData,FL.per,"usd").p||{}).label||"the latest period"}: who bought and sold, in which sectors, and what it means for the market.`:SNAPK==="cmp"?`Compare the performance of ${(CMP.last&&CMP.last.lines||[]).map(l=>cmpNm(l)).join(", ")} over ${(CMP.last||{}).st?.rng||"the period"}: which did better and why, and what it means for an investor.`:SNAPK.startsWith("c:")?`Give me an analyst view of ${SNAPK.slice(2)} right now: its price action, latest results, valuation, technicals, dividends and the news that affects it, and what to watch.`:SNAPK?`Give me an analyst view of the ${IDX_LABEL[SNAPK]||SNAPK} index right now: its level, what is driving it, its valuation and trend, the key news and global cues, and what to watch.`:"Give me an analyst view of the market right now: the index, what is driving it, the key news and global cues, and what to watch."); }catch(e){} };
     const u=$("#snapUnlock"); if(u) u.onclick=()=>{ closeSnapshot(); showUnlock(); };
   };
   draw();
@@ -5358,7 +5364,7 @@ load();
 /* ---------------- social posts: a branded image and a ready caption for LinkedIn or Instagram, for any view ---------------- */
 const POST={kind:"mkt", arg:null, fmt:"sq", rng:"3M", tone:"li", data:null, style:"auto"};
 const POST_FMT={sq:[1080,1080,"Square 1080×1080 — Instagram and LinkedIn feed"], pt:[1080,1350,"Portrait 1080×1350 — Instagram feed"], ls:[1200,627,"Landscape 1200×627 — LinkedIn"], st:[1080,1920,"Story 1080×1920 — Instagram story"]};
-const POST_KINDS=[["mkt","Market today (KSE-100)"],["movers","Top movers"],["ix","An index"],["co","A company"],["sec","A sector"],["season","Results season"],["cmp","Comparison chart"]];
+const POST_KINDS=[["mkt","Market today (KSE-100)"],["movers","Top movers"],["ix","An index"],["co","A company"],["sec","A sector"],["season","Results season"],["cmp","Comparison chart"],["flows","Foreign & local investor flows"]];
 const POST_RNG=[["1M",31],["3M",92],["6M",183],["1Y",366],["3Y",1096],["5Y",1827]];
 const postPc=(v,d=1)=>{ if(v==null||isNaN(v)) return "–"; if(d===0&&Math.abs(v)<0.095) d=1; const r=Number((Math.abs(v)*100).toFixed(d)); return `${r===0?"":v>0?"+":"−"}${fmt(r,d)}%`; };
 const postDir=v=>v==null?0:v>0.0005?1:v<-0.0005?-1:0;
@@ -5373,6 +5379,7 @@ function postContext(){ const h=location.hash||"#/"; let m;
   if((m=h.match(/^#\/indices\/([A-Z0-9]+)/))) return {kind:"ix",arg:m[1]};
   if(h.startsWith("#/indices")) return {kind:"ix",arg:uniGet()};
   if(h.startsWith("#/compare")&&CMP.last&&CMP.last.lines&&CMP.last.lines.length) return {kind:"cmp"};
+  if(h.startsWith("#/analysis/flows")) return {kind:"flows",arg:(AN.fl||{}).per};
   if(h.startsWith("#/sectors")||(h.startsWith("#/companies")&&S.sector)) return {kind:S.sector?"sec":"season",arg:S.sector||null};
   return {kind:"mkt"};
 }
@@ -5551,6 +5558,30 @@ async function postBuild(kind, arg, rng){
       P.analysis=A; P.bottom=best&&IXm?`${oth.filter(m=>m.vs>0).length?`${oth.filter(m=>m.vs>0).map(m=>cmpNm(m.l)).join(", ")} beat the ${IXm.l.label}`:`None beat the ${IXm.l.label}`} over ${L.st.rng}${IXm.tot!=null?` (${postPc(IXm.tot,0)})`:""}.`:""; } L.lines.filter(l=>!l.ix&&!l.mk).slice(0,3).forEach(l=>P.tags.push("#"+l.k));
     return P;
   }
+  if(kind==="flows"){
+    const F=AN.flData||await anGet("flows.json"); if(!F||!F.periods) throw new Error("Investor-flow data is not available yet"); AN.flData=F;
+    const X=flSummary(F,arg||(AN.fl||{}).per||"latest","usd"), p=X.p, f=p.fipi.usd||0, M=v=>flFmt(v,"usd");
+    const fT=X.types.filter(t=>t.side==="foreign").sort((a,b)=>b.usd-a.usd), lT=X.types.filter(t=>t.side!=="foreign").sort((a,b)=>b.usd-a.usd);
+    const sF=[...X.secs].sort((a,b)=>b.foreign.usd-a.foreign.usd);
+    const when=X.per==="latest"?anDate(X.last.d):p.label;
+    P.tag="FOREIGN & LOCAL FLOWS"; P.title=`Foreign investors: net ${f>=0?"buyers":"sellers"}`; P.sub=`PSX · ${when} · NCCPL data`;
+    P.hero={v:M(f), unit:`foreign net ${f>=0?"buying":"selling"} (${flFmt(p.fipi.pkr,"pkr")})`, chg:X.kseChg!=null?`KSE-100 ${anPc(X.kseChg,2)}`:"", dir:postDir(f), cdir:postDir(X.kseChg), big:true};
+    const items=[...X.types].filter(t=>Math.abs(t.usd)>=1000).sort((a,b)=>b.usd-a.usd); const pick=items.length>10?[...items.slice(0,5),...items.slice(-5)]:items;
+    P.chart={type:"bar", title:"Net buying (+) / selling (−) by investor type, US$", items:pick.map(t=>({label:`${t.label}${t.side==="foreign"?" (F)":""}`, v:t.usd})), fmt:v=>M(v)};
+    P.stats=[{l:"Foreign (FIPI)",v:M(f),dir:postDir(f)},{l:"Local (LIPI)",v:M(p.lipi.usd),dir:postDir(p.lipi.usd)},{l:X.buyer?`▲ ${X.buyer.label}`:"Top buyer",v:X.buyer?M(X.buyer.usd):"–",dir:1},{l:X.seller?`▼ ${X.seller.label}`:"Top seller",v:X.seller?M(X.seller.usd):"–",dir:-1}];
+    { const fd=new Date(X.last.d+"T00:00:00Z").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).replace(/^(\w+) /,"$1, "); const hd=X.per==="latest"?fd:X.per.startsWith("m:")?p.label:`To ${fd}`; P.when={...P.when, day:hd, lbl:hd}; }
+    P.src="NCCPL"; P.tags=["#PSX","#FIPI","#LIPI","#KSE100","#NCCPL","#ForeignInvestment","#PakistanStockExchange","#StockMarket","#Pakistan"];
+    P.bullets=[sF.length>1?`Foreigners bought ${sF[0].label} (${M(sF[0].foreign.usd)}), sold ${sF[sF.length-1].label} (${M(sF[sF.length-1].foreign.usd)})`:"", lT.length?`Local buying led by ${lT[0].label} (${M(lT[0].usd)})`:"", `Last 20 sessions: foreign ${M(X.sum20)}, buying on ${X.buy20} of 20 days`].filter(Boolean);
+    P.lead=`Foreign investors were net ${f>=0?"buyers":"sellers"} of ${flFmt(Math.abs(f),"usd",false)} (${flFmt(Math.abs(p.fipi.pkr||0),"pkr",false)}) on PSX ${X.per==="latest"?`on ${when}`:X.per.startsWith("m:")?`in ${when}`:X.per==="fy"?"so far this fiscal year":when.toLowerCase()}${X.kseChg!=null?`, while the KSE-100 moved ${anPc(X.kseChg,2)}`:""}.`;
+    P.points=[...fT.map(t=>`${t.label}: ${M(t.usd)}`), lT[0]?`Biggest local buyer: ${lT[0].label} ${M(lT[0].usd)}`:"", lT.length>1?`Biggest local seller: ${lT[lT.length-1].label} ${M(lT[lT.length-1].usd)}`:""].filter(Boolean);
+    const A=[]; if(sF.length>1) A.push(`Foreign money went into ${sF[0].label} (${M(sF[0].foreign.usd)}) and came out of ${sF[sF.length-1].label} (${M(sF[sF.length-1].foreign.usd)}).`);
+    if(X.kseChg!=null) A.push(Math.sign(f)===Math.sign(X.kseChg)?`The market moved with foreign flows (KSE-100 ${anPc(X.kseChg,2)}).`:`The KSE-100 moved ${anPc(X.kseChg,2)} despite foreign ${f>=0?"buying":"selling"}: local investors ${f>=0?"sold into it":"absorbed the selling"}.`);
+    A.push(`Over the last 20 sessions foreigners were net ${X.sum20>=0?"buyers":"sellers"} of ${flFmt(Math.abs(X.sum20),"usd",false)}, with ${X.streak} day${X.streak===1?"":"s"} of net ${X.last.usd>=0?"buying":"selling"} in a row.`);
+    if(lT.length) A.push(`${lT[0].label} were the biggest local buyers, the usual counterweight when foreigners sell.`);
+    P.analysis=A; P.bottom=`${f>=0?"Foreign money is coming in":"Foreign money is leaving"}${X.sum20*f>0?" and the 20-session trend agrees":X.sum20?" but the 20-session trend points the other way":""}; ${lT.length?`locals, led by ${lT[0].label.toLowerCase()}, are on the other side`:"locals are on the other side"}.`;
+    P.ask="Do foreign flows drive your view of PSX?";
+    return P;
+  }
   throw new Error("Unknown post type");
 }
 
@@ -5563,11 +5594,11 @@ function postCaption(P, tone){
     return [`📊 ${P.title} — ${P.when.live?P.when.day:P.when.lbl}`, "", P.lead, "", pts.length?"📌 Key numbers":"", ...pts.slice(0,4).map(p=>`▪️ ${p}`),
       an.length?"":null, an.length?"🔍 Quick analysis":null, ...an.map(a=>`• ${a}`),
       news.length?"":null, ...news.map(n=>`📰 In the news: ${n}`), P.bottom?"":null, P.bottom?`💡 Bottom line: ${P.bottom}`:null, "", `❓ ${P.ask}`, "",
-      "Data: Pakistan Stock Exchange (PSX), analysed by Forward Edge. Observations from the data, not a recommendation — not investment advice.", "", tags.slice(0,6).join(" ")].filter(x=>x!=null).join("\n").replace(/\n{3,}/g,"\n\n");
+      P.src==="NCCPL"?"Data: National Clearing Company of Pakistan (NCCPL), analysed by Forward Edge. Observations from the data, not a recommendation — not investment advice.":"Data: Pakistan Stock Exchange (PSX), analysed by Forward Edge. Observations from the data, not a recommendation — not investment advice.", "", tags.slice(0,6).join(" ")].filter(x=>x!=null).join("\n").replace(/\n{3,}/g,"\n\n");
   }
   const em=P.hero&&P.hero.dir>0?"📈":P.hero&&P.hero.dir<0?"📉":"📊";
   const an=(P.analysis||[]).slice(0,3);
-  return [`${em} ${P.title}`, P.lead, ".", ...pts.slice(0,3).map(p=>`🔹 ${p}`), ...(an.length?[".","🔍 What it means:",...an.map(a=>`➡️ ${a}`)]:[]), ...news.map(n=>`📰 ${n}`), ...(P.bottom?[".",`💡 ${P.bottom}`]:[]), ".", `💬 ${P.ask}`, ".", "⚠️ Not investment advice. Data: PSX · Forward Edge", ".",
+  return [`${em} ${P.title}`, P.lead, ".", ...pts.slice(0,3).map(p=>`🔹 ${p}`), ...(an.length?[".","🔍 What it means:",...an.map(a=>`➡️ ${a}`)]:[]), ...news.map(n=>`📰 ${n}`), ...(P.bottom?[".",`💡 ${P.bottom}`]:[]), ".", `💬 ${P.ask}`, ".", `⚠️ Not investment advice. Data: ${P.src||"PSX"} · Forward Edge`, ".",
     [...tags, "#PSXUpdate","#PakistanStocks","#Stocks","#Finance","#WealthBuilding","#ForwardEdge"].slice(0,15).join(" ")].join("\n");
 }
 
@@ -5606,6 +5637,7 @@ function themeOfIndex(name, pct){ const n=String(name||""); if(/OGTI/.test(n)) r
 // the theme a report gets, from what it covers
 function repTheme(){ try{ const ix=S.data.index||{}, lv=ix.live||{}, tc=ix.tech||{}, kc=lv.level&&lv.change!=null?lv.change/(lv.level-lv.change):tc.dayChange;
   if(SNAPK==="cmp") return "paper";
+  if(SNAPK==="flows"){ const F=AN.flData; try{ return (flSummary(F,FL.per,"usd").p.fipi.usd||0)>=0?"bull":"bear"; }catch(e){ return "finance"; } }
   if(SNAPK.startsWith("c:")){ const r=(S.data.all||[]).find(x=>x.sym===SNAPK.slice(2)); return themeOfSector(r&&r.sector); }
   if(SNAPK){ const x=(ix.indices||[]).find(i=>i.name===SNAPK)||{}; return themeOfIndex(SNAPK, SNAPK==="KSE100"?kc:x.pct!=null?(Math.abs(x.pct)>1?x.pct/100:x.pct):null); }
   return themeOfMood(kc); }catch(e){ return "brand"; } }
@@ -5663,7 +5695,7 @@ function postDraw(cv, P, fk, themeKey){
   if(P.chart&&ch0>120*s) postChart(g,P.chart,cx0,cy0,cw0,ch0,s,font,C);
   // footer
   g.strokeStyle=C.edge; g.lineWidth=1; g.beginPath(); g.moveTo(pad,H-foot); g.lineTo(W-pad,H-foot); g.stroke();
-  g.font=font(17*s,600); g.fillStyle=MU; g.fillText("Data: PSX · Forward Edge analysis",pad,H-foot+38*s); g.textAlign="right"; g.fillText("Not investment advice",W-pad,H-foot+38*s); g.textAlign="left";
+  g.font=font(17*s,600); g.fillStyle=MU; g.fillText(`Data: ${P.src||"PSX"} · Forward Edge analysis`,pad,H-foot+38*s); g.textAlign="right"; g.fillText("Not investment advice",W-pad,H-foot+38*s); g.textAlign="left";
 }
 function postChart(g,Ch,x,y,w,h,s,font,C){
   const MU=C.MU, GR=C.grid;
@@ -5677,7 +5709,7 @@ function postChart(g,Ch,x,y,w,h,s,font,C){
     it.forEach((i,k)=>{ const yy=y+k*rowH, bh=Math.min(rowH*.62,34*s), over=Math.abs(i.v||0)>mx, len=Math.min(1,Math.abs(i.v||0)/mx)*half, x0=i.v>=0?zero:zero-len;
       g.fillStyle=i.v>=0?C.UP:C.DN; postRR(g,x0,yy+(rowH-bh)/2,Math.max(len,2),bh,Math.min(6*s,bh/2)); g.fill(); if(over){ g.fillStyle=C.LT?"#fff":"rgba(11,18,36,.9)"; const zx=i.v>=0?x0+len-14*s:x0+8*s; g.fillRect(zx,yy+(rowH-bh)/2-1,3*s,bh+2); g.fillRect(zx+5*s,yy+(rowH-bh)/2-1,3*s,bh+2); }
       g.fillStyle=C.SUB; g.font=font(Math.max(15,Math.min(22,rowH/s*.5))*s,700); g.textBaseline="middle"; g.fillText(postFit(g,i.label,lw-12*s),x,yy+rowH/2);
-      g.textAlign="right"; g.fillStyle=i.v>=0?C.UP:C.DN; g.fillText(postPc(i.v),x+w,yy+rowH/2); g.textAlign="left"; g.textBaseline="alphabetic"; });
+      g.textAlign="right"; g.fillStyle=i.v>=0?C.UP:C.DN; g.fillText((Ch.fmt||postPc)(i.v),x+w,yy+rowH/2); g.textAlign="left"; g.textBaseline="alphabetic"; });
     return; }
   const ser=Ch.series.filter(z=>z.v&&z.v.some(v=>v!=null)); if(!ser.length) return; const n=ser[0].v.length, one=ser.length===1;
   const all=ser.flatMap(z=>z.v.filter(v=>v!=null)); let mn=Math.min(...all), mx=Math.max(...all); if(Ch.pct){ mn=Math.min(mn,0); mx=Math.max(mx,0); } const pd=(mx-mn)*.08||Math.abs(mx)*.02||1; mn-=pd; mx+=pd;
@@ -5707,6 +5739,7 @@ function postAutoTheme(kind, arg){ try{
   if(kind==="co"){ const r=all.find(x=>x.sym===arg); return themeOfSector(r&&r.sector); }
   if(kind==="sec") return themeOfSector(arg||((ix.sectors||[])[0]||{}).sector);
   if(kind==="season") return "ledger";
+  if(kind==="flows"){ try{ return (flSummary(AN.flData,arg||(AN.fl||{}).per||"latest","usd").p.fipi.usd||0)>=0?"bull":"bear"; }catch(e){ return "finance"; } }
   if(kind==="cmp"){ const L=CMP.last; const secs=L?[...new Set(L.lines.filter(l=>!l.ix&&!l.mk).map(l=>((all.find(r=>r.sym===l.k)||{}).sector)).filter(Boolean))]:[]; return secs.length===1&&L.lines.filter(l=>!l.ix&&!l.mk).length>=2?themeOfSector(secs[0]):"paper"; }
   }catch(e){} return "brand"; }
 /* ---- the dialog ---- */
@@ -5995,38 +6028,52 @@ function flDiv(items, o={}){   // diverging bars; items: {id,label,sub,v,color}
     <span class="dvn">${(i.v||0)<0?`<b style="width:${Math.abs(i.v)/mx*100}%"></b>`:""}</span><span class="dvp">${(i.v||0)>0?`<b style="width:${i.v/mx*100}%"></b>`:""}</span>
     <span class="dvv ${anCls(i.v)}">${esc(flFmt(i.v,o.u))}</span></div>`).join("")}</div>`; }
 
+// one summary of a period, used by the page, the report and the post
+function flSummary(F, per, u){
+  const D=F.days.slice().sort((a,b)=>a.d<b.d?-1:1), n=D.length-1, last=D[n], months=Object.keys(F.months||{}).sort();
+  const mLab=k=>new Date(k+"-15T00:00:00Z").toLocaleDateString("en-GB",{month:"long",year:"numeric",timeZone:"UTC"});
+  const P=Object.assign({}, F.periods, Object.fromEntries(months.map(k=>[`m:${k}`,{...F.months[k],label:mLab(k)}])));
+  if(!P[per]) per=P.latest?"latest":Object.keys(P)[0];
+  const p=P[per], types=p.types||[], secs=p.sectors||[], grid=p.grid||[];
+  const sLabel=Object.fromEntries(secs.map(x=>[x.key,x.label]));
+  const kseChg=p.kse?p.kse.changePct:null, fipiV=flVal(p.fipi,u), lipiV=flVal(p.lipi,u);
+  const byV=[...types].sort((a,b)=>(flVal(b,u)||0)-(flVal(a,u)||0)), buyer=byV[0], seller=byV[byV.length-1];
+  let streak=0; for(let i=n;i>=0;i--){ if(Math.sign(D[i].usd)===Math.sign(last.usd)&&D[i].usd) streak++; else break; }
+  const sum20=D.slice(-20).reduce((t,x)=>t+(x.usd||0),0), buy20=D.slice(-20).filter(x=>x.usd>0).length;
+  const when=per==="latest"?"on the day":per.startsWith("m:")?`in ${p.label}`:per==="fy"?"so far this fiscal year":p.label.toLowerCase();
+  const I=[];
+  I.push(`Foreign investors were net <b>${(p.fipi.usd||0)>=0?"buyers":"sellers"}</b> of ${flFmt(Math.abs(p.fipi.usd),"usd",false)} (${flFmt(Math.abs(p.fipi.pkr),"pkr",false)}) ${esc(when)}${kseChg!=null?`, while the KSE-100 moved ${anPc(kseChg,2)}`:""}.`);
+  if(buyer&&seller) I.push(`Biggest buyer: <b>${esc(buyer.label)}</b> ${flFmt(flVal(buyer,u),u)}; biggest seller: <b>${esc(seller.label)}</b> ${flFmt(flVal(seller,u),u)}.`);
+  const fT=types.filter(t=>t.side==="foreign").sort((a,b)=>Math.abs(b.usd)-Math.abs(a.usd));
+  if(fT[0]&&grid.length){ const g=grid.filter(x=>x.client===fT[0].key).sort((a,b)=>Math.abs(b.usd)-Math.abs(a.usd))[0]; if(g&&Math.abs(g.usd)>1000) I.push(`On the foreign side, ${esc(fT[0].label)} moved the most money (${flFmt(fT[0].usd,"usd")}), mainly in ${esc(sLabel[g.sector]||g.sector)} (${flFmt(g.usd,"usd")}).`); }
+  const sF=[...secs].sort((a,b)=>b.foreign.usd-a.foreign.usd); if(sF.length>1) I.push(`Foreigners bought most in <b>${esc(sF[0].label)}</b> (${flFmt(sF[0].foreign.usd,"usd")}) and sold most in <b>${esc(sF[sF.length-1].label)}</b> (${flFmt(sF[sF.length-1].foreign.usd,"usd")}).`);
+  const lT=types.filter(t=>t.side!=="foreign").sort((a,b)=>b.usd-a.usd); if(lT.length>1) I.push(`Among locals, ${esc(lT[0].label)} absorbed the most (${flFmt(lT[0].usd,"usd")}) while ${esc(lT[lT.length-1].label)} sold the most (${flFmt(lT[lT.length-1].usd,"usd")}).`);
+  I.push(`Over the last 20 sessions foreigners were net ${sum20>=0?"buyers":"sellers"} of ${flFmt(Math.abs(sum20),"usd",false)}, buying on ${buy20} of 20 days; current streak: ${streak} day${streak===1?"":"s"} of net ${last.usd>=0?"buying":"selling"}.`);
+  return {D,n,last,months,P,per,p,types,secs,grid,sLabel,kseChg,fipiV,lipiV,buyer,seller,streak,sum20,buy20,I,mLab};
+}
 async function anFlows(){
   const el=$("#anBody"), F=await anGet("flows.json");
   if(!F||!F.days||!F.days.length){ el.innerHTML='<div class="empty">Investor-flow data arrives with the next update.</div>'; return; }
   if(!F.periods){ el.innerHTML='<div class="empty">The detailed investor-flow data arrives with the next update.</div>'; return; }
-  const D=F.days.slice().sort((a,b)=>a.d<b.d?-1:1), n=D.length-1, last=D[n];
-  const months=Object.keys(F.months||{}).sort();
-  const P=Object.assign({}, F.periods, Object.fromEntries(months.map(k=>[`m:${k}`,{...F.months[k],label:new Date(k+"-15").toLocaleDateString("en-GB",{month:"long",year:"numeric"})}])));
-  if(!P[FL.per]) FL.per=P.latest?"latest":Object.keys(P)[0];
-  const p=P[FL.per], u=FL.unit, types=p.types||[], secs=p.sectors||[], grid=p.grid||[];
+  AN.flData=F;
+  const u=FL.unit, X=flSummary(F,FL.per,u); FL.per=X.per;
+  const {D,n,last,months,P,p,types,secs,grid,sLabel,kseChg,fipiV,lipiV,buyer,seller,streak,I}=X;
   FL.colors=Object.fromEntries(((F.periods.latest||p).types||types).map((t,i)=>[t.key,FL_PAL[i%FL_PAL.length]]));
-  const tLabel=Object.fromEntries(types.map(t=>[t.key,t.label])), sLabel=Object.fromEntries(secs.map(s=>[s.key,s.label]));
-  const kseChg=p.kse?p.kse.changePct:null;
-  const fipiV=flVal(p.fipi,u), lipiV=flVal(p.lipi,u);
-  const byV=[...types].sort((a,b)=>(flVal(b,u)||0)-(flVal(a,u)||0)), buyer=byV[0], seller=byV[byV.length-1];
-  let streak=0; for(let i=n;i>=0;i--){ if(Math.sign(D[i].usd)===Math.sign(last.usd)&&D[i].usd) streak++; else break; }
-  const sum20=D.slice(-20).reduce((t,x)=>t+(x.usd||0),0);
-  const grossF=p.fipi&&p.fipi.buyUsd!=null?p.fipi:null, grossL=p.lipi&&p.lipi.buyUsd!=null?p.lipi:null;
-  const fShare=grossF&&grossL?(grossF.buyUsd+grossF.sellUsd)/(grossF.buyUsd+grossF.sellUsd+grossL.buyUsd+grossL.sellUsd):null;
-  // insights for the chosen period
-  const I=[];
-  I.push(`Foreign investors were net <b>${(p.fipi.usd||0)>=0?"buyers":"sellers"}</b> of ${flFmt(Math.abs(p.fipi.usd),"usd",false)} (${flFmt(Math.abs(p.fipi.pkr),"pkr",false)}) ${FL.per==="latest"?"on the day":FL.per.startsWith("m:")?`in ${esc(p.label)}`:FL.per==="fy"?"so far this fiscal year":`${esc(p.label.toLowerCase())}`}${kseChg!=null?`, while the KSE-100 moved ${anPc(kseChg,2)}`:""}.`);
-  if(buyer&&seller) I.push(`Biggest buyer: <b>${esc(buyer.label)}</b> ${flFmt(flVal(buyer,u),u)}; biggest seller: <b>${esc(seller.label)}</b> ${flFmt(flVal(seller,u),u)}.`);
-  const fTypes=types.filter(t=>t.side==="foreign").sort((a,b)=>Math.abs(b.usd)-Math.abs(a.usd));
-  if(fTypes[0]&&grid.length){ const g=grid.filter(x=>x.client===fTypes[0].key).sort((a,b)=>Math.abs(b.usd)-Math.abs(a.usd))[0]; if(g&&Math.abs(g.usd)>1000) I.push(`Within the foreign side, ${esc(fTypes[0].label)} drove most of it (${flFmt(fTypes[0].usd,"usd")}), led by ${esc(sLabel[g.sector]||g.sector)} (${flFmt(g.usd,"usd")}).`); }
-  const sF=[...secs].sort((a,b)=>b.foreign.usd-a.foreign.usd); if(sF.length>1) I.push(`Foreigners bought most in <b>${esc(sF[0].label)}</b> (${flFmt(sF[0].foreign.usd,"usd")}) and sold most in <b>${esc(sF[sF.length-1].label)}</b> (${flFmt(sF[sF.length-1].foreign.usd,"usd")}).`);
-  if(fShare!=null) I.push(`Foreign investors made up ${fmt(fShare*100,1)}% of gross trading in this period — locals dominate day-to-day turnover.`);
-  I.push(`Over the last 20 sessions foreigners were net ${sum20>=0?"buyers":"sellers"} of ${flFmt(Math.abs(sum20),"usd",false)}, buying on ${D.slice(-20).filter(x=>x.usd>0).length} of 20 days; current streak: ${streak} day${streak===1?"":"s"} of net ${last.usd>=0?"buying":"selling"}.`);
-
-  const perChips=[...["latest","week","month","fy"].filter(k=>P[k]).map(k=>[k,P[k].label]), ...months.map(k=>[`m:${k}`,new Date(k+"-15").toLocaleDateString("en-GB",{month:"short",year:"2-digit"})])];
-  el.innerHTML=`<div class="card fl-top"><div class="bd">
-      <div class="fl-ctl"><span class="muted small">Period</span>${perChips.map(([k,t])=>`<button class="chip2 ${k===FL.per?"on":""}" data-flper="${esc(k)}">${esc(t)}</button>`).join("")}
-        <span style="margin-left:auto" class="muted small">Show in</span>${[["usd","US$"],["pkr","Rupees"],["vol","Shares"]].map(([k,t])=>`<button class="chip2 ${k===u?"on":""}" data-flu="${k}">${t}</button>`).join("")}</div>
+  const tLabel=Object.fromEntries(types.map(t=>[t.key,t.label]));
+  const fShare=null;
+  const recent=["latest","week","month","fy"].filter(k=>P[k]), unitName={usd:"US dollars",pkr:"rupees",vol:"shares"}[u];
+  el.innerHTML=`<div class="fl-head card"><div class="bd">
+      <div class="fl-title"><div><div class="fl-k">Foreign &amp; local investor flows</div><h2>${esc(p.label)}${FL.per==="latest"?` · ${esc(anDate(last.d))}`:""}</h2>
+        <div class="muted small">Net buying (+) or selling (−) by foreign investors (FIPI) and local investors (LIPI), from NCCPL · shown in ${unitName}</div></div>
+        <div class="fl-act"><button class="btn primary" id="flRep" title="A one-page report of this period: save as PDF, print or share">📄 Report</button><button class="btn" data-post="flows" title="Make a LinkedIn or Instagram post of this period">📣 Post</button></div></div>
+      <div class="fl-ctl"><span class="fl-lab">Period</span>${recent.map(k=>`<button class="chip2 ${k===FL.per?"on":""}" data-flper="${esc(k)}">${esc(P[k].label)}</button>`).join("")}
+        ${months.length?`<select id="flMon" class="fl-sel"><option value="">A past month…</option>${months.slice().reverse().map(k=>`<option value="m:${k}" ${FL.per==="m:"+k?"selected":""}>${esc(X.mLab(k))}</option>`).join("")}</select>`:""}
+        <span class="fl-lab" style="margin-left:auto">Show in</span>${[["usd","US$"],["pkr","Rupees"],["vol","Shares"]].map(([k,t])=>`<button class="chip2 ${k===u?"on":""}" data-flu="${k}">${t}</button>`).join("")}</div>
+      ${FL.type||FL.sector?`<div class="fl-filt">Following: ${FL.type?`<span class="fl-chip">${esc(tLabel[FL.type]||FL.type)} <button data-flx="type" title="Stop following">✕</button></span>`:""}${FL.sector?`<span class="fl-chip">${esc(sLabel[FL.sector]||FL.sector)} <button data-flx="sector" title="Stop following">✕</button></span>`:""}</div>`:""}
+      <nav class="fl-nav">${[["fl-sum","1 · Summary"],["fl-daily","2 · Day by day"],["fl-who","3 · By investor and sector"],["fl-grid","4 · Who traded what"],["fl-month","5 · Month by month"]].map(([id,t])=>`<a href="#" data-jump="${id}">${t}</a>`).join("")}
+        <details class="fl-help"><summary>What are FIPI and LIPI?</summary><div class="small">FIPI is <b>foreign investors' portfolio investment</b>: shares bought minus shares sold on PSX by foreign companies, overseas Pakistanis and foreign individuals. LIPI is the same for <b>local investors</b> (individuals, mutual funds, banks, insurers, brokers and others). Every share a foreigner sells is bought by a local, so the two always net to zero: the question is who is buying from whom. NCCPL, the exchange's clearing house, publishes the figures after each session.</div></details></nav>
+    </div></div>
+    <div class="card" id="fl-sum"><div class="hd">1 · Summary <small>${esc(p.label)}</small></div><div class="bd">
       <div class="kpis" style="margin-top:8px">
         <div class="kpi"><b>Foreign (FIPI) net</b><span class="${anCls(fipiV)}">${flFmt(fipiV,u)}</span><i>${esc(p.label)}</i></div>
         <div class="kpi"><b>Local (LIPI) net</b><span class="${anCls(lipiV)}">${flFmt(lipiV,u)}</span><i>the mirror image of foreign flows</i></div>
@@ -6036,24 +6083,24 @@ async function anFlows(){
         ${fShare!=null?`<div class="kpi"><b>Foreign share of trading</b><span>${fmt(fShare*100,1)}%</span><i>of gross buying and selling</i></div>`:`<div class="kpi"><b>Streak</b><span>${streak} day${streak===1?"":"s"}</span><i>of foreign net ${last.usd>=0?"buying":"selling"}</i></div>`}</div>
       <ul class="points" style="margin-top:8px">${I.map(x=>`<li>${x}</li>`).join("")}</ul></div></div>
 
-    <div class="card" style="margin-top:12px"><div class="hd">Foreign net buying (+) and selling (−) each day <small>US$ million · hover for the day · click a bar for its detail</small>
+    <div class="card" id="fl-daily" style="margin-top:12px"><div class="hd">2 · Day by day: foreign net buying (+) and selling (−) <small>US$ million · hover for the figures · click a day for its detail</small>
       <span class="rng" style="margin-left:auto">${["1M","3M","6M","All"].map(r=>`<button class="chip2 ${r===FL.rng?"on":""}" data-flr="${r}">${r}</button>`).join("")}${smoothBtn()}</span></div>
       <div class="bd"><div id="flD"></div>${anLegend([["var(--series)","KSE-100 close"]])}<div id="flK"></div>${anLegend([["#2563eb","Running total of foreign flows over the range (US$ million)"]])}<div id="flC"></div><div id="flDay" class="fl-day"></div></div></div>
 
-    <div class="fl-2">
-      <div class="card"><div class="hd">By investor type <small>${esc(p.label)} · click one to follow it</small></div><div class="bd">
+    <div class="fl-2" id="fl-who">
+      <div class="card"><div class="hd">3 · By investor type <small>${esc(p.label)} · click one to follow it</small></div><div class="bd">
         <div class="fl-sub">Foreign investors</div>${flDiv(types.filter(t=>t.side==="foreign").map((t,i)=>({id:t.key,label:t.label,v:flVal(t,u),color:flCol(t.key,i)})).sort((a,b)=>b.v-a.v),{u,click:"flt",sel:FL.type})}
         <div class="fl-sub">Local investors</div>${flDiv(types.filter(t=>t.side!=="foreign").map((t,i)=>({id:t.key,label:t.label,v:flVal(t,u),color:flCol(t.key,i+3)})).sort((a,b)=>b.v-a.v),{u,click:"flt",sel:FL.type})}
         ${FL.type?`<div class="small" style="margin-top:6px"><a href="#" id="flClrT">✕ Clear ${esc(tLabel[FL.type]||"")}</a></div>`:""}</div></div>
-      <div class="card"><div class="hd">By sector <small>${FL.type?`${esc(tLabel[FL.type]||"")} only`:FL.fview==="local"?"local investors":"foreign investors"} · click a sector</small>
+      <div class="card"><div class="hd">3 · By sector <small>${FL.type?`${esc(tLabel[FL.type]||"")} only`:FL.fview==="local"?"local investors":"foreign investors"} · click a sector</small>
         <span class="rng" style="margin-left:auto">${FL.type?"":[["both","Foreign"],["local","Local"]].map(([k,t])=>`<button class="chip2 ${k===FL.fview?"on":""}" data-flv="${k}">${t}</button>`).join("")}</span></div><div class="bd">
         ${(()=>{ if(FL.type){ const g=grid.filter(x=>x.client===FL.type); if(!g.length) return '<div class="muted small">No sector split for this period.</div>'; return flDiv(g.map(x=>({id:x.sector,label:sLabel[x.sector]||x.sector,v:u==="pkr"?x.pkr:x.usd})).filter(x=>Math.abs(x.v)>0).sort((a,b)=>b.v-a.v),{u:u==="vol"?"usd":u,click:"fls",sel:FL.sector}); }
           return secs.length?flDiv(secs.map(s=>({id:s.key,label:s.label,v:flVal(FL.fview==="local"?s.local:s.foreign,u)})).sort((a,b)=>b.v-a.v),{u,click:"fls",sel:FL.sector}):'<div class="muted small">No sector split for this period.</div>'; })()}
         ${FL.sector?`<div class="small" style="margin-top:6px"><a href="#" id="flClrS">✕ Clear ${esc(sLabel[FL.sector]||"")}</a></div>`:""}</div></div></div>
 
-    ${grid.length?`<div class="card" style="margin-top:12px"><div class="hd">Who traded what: investor type × sector <small>${esc(p.label)} · net US$ · green bought, red sold · hover a cell</small><button class="btn" id="flCsv" style="margin-left:auto">⬇ CSV</button></div><div class="bd tablewrap">${flGrid(types,secs,grid)}</div></div>`:""}
+    ${grid.length?`<div class="card" id="fl-grid" style="margin-top:12px"><div class="hd">4 · Who traded what: investor type × sector <small>${esc(p.label)} · net US$ · green bought, red sold · hover a cell</small><button class="btn" id="flCsv" style="margin-left:auto">⬇ CSV</button></div><div class="bd tablewrap">${flGrid(types,secs,grid)}</div></div>`:""}
 
-    ${months.length>1?`<div class="card" style="margin-top:12px"><div class="hd">Month by month, by investor type <small>net US$ million · click a name in the key to hide or show it${FL.sector?` · ${esc(sLabel[FL.sector]||"")} only`:""}</small></div><div class="bd"><div id="flM"></div><div id="flMk" class="fl-key"></div></div></div>`:""}
+    ${months.length>1?`<div class="card" id="fl-month" style="margin-top:12px"><div class="hd">5 · Month by month, by investor type <small>net US$ million · click a name in the key to hide or show it${FL.sector?` · ${esc(sLabel[FL.sector]||"")} only`:""}</small></div><div class="bd"><div id="flM"></div><div id="flMk" class="fl-key"></div></div></div>`:""}
 
     ${(()=>{ const g=types.filter(t=>t.buyUsd!=null); if(!g.length) return ""; const mx=Math.max(...g.map(t=>Math.max(t.buyUsd,t.sellUsd)),1);
       return `<div class="card" style="margin-top:12px"><div class="hd">Gross buying and selling <small>${esc(p.label)} · US$ million</small></div><div class="bd"><div class="fl-gross">${g.sort((a,b)=>(b.buyUsd+b.sellUsd)-(a.buyUsd+a.sellUsd)).map(t=>`<div class="fgr" title="${esc(t.label)}: bought $${fmt(t.buyUsd/1e6,1)}M, sold $${fmt(t.sellUsd/1e6,1)}M">
@@ -6064,6 +6111,10 @@ async function anFlows(){
 
   // wiring
   el.querySelectorAll("[data-flper]").forEach(b=>b.onclick=()=>{ FL.per=b.dataset.flper; anFlows(); });
+  { const m=$("#flMon"); if(m) m.onchange=()=>{ if(m.value){ FL.per=m.value; anFlows(); } }; }
+  el.querySelectorAll("[data-flx]").forEach(b=>b.onclick=()=>{ FL[b.dataset.flx]=null; anFlows(); });
+  el.querySelectorAll("[data-jump]").forEach(a=>a.onclick=e=>{ e.preventDefault(); const t=document.getElementById(a.dataset.jump); if(t) window.scrollTo({top:t.getBoundingClientRect().top+scrollY-(document.querySelector("header")?.offsetHeight||0)-12,behavior:"smooth"}); });
+  $("#flRep").onclick=()=>openFlowsReport();
   el.querySelectorAll("[data-flu]").forEach(b=>b.onclick=()=>{ FL.unit=b.dataset.flu; anFlows(); });
   el.querySelectorAll("[data-flr]").forEach(b=>b.onclick=()=>{ FL.rng=b.dataset.flr; anFlows(); });
   el.querySelectorAll("[data-flv]").forEach(b=>b.onclick=()=>{ FL.fview=b.dataset.flv; anFlows(); });
@@ -6122,6 +6173,51 @@ function flMonths(el, key, M, types){
   el.innerHTML=s+"</svg>";
   key.innerHTML=types.map(t=>`<button class="${hide[t.key]?"off":""}" data-mk="${esc(t.key)}"><i style="background:${flCol(t.key)}"></i>${esc(t.label)}</button>`).join("")+(FL.sector?"":`<span class="muted small">○ foreign net</span>`);
   key.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{ hide[b.dataset.mk]=!hide[b.dataset.mk]; flMonths(el,key,M,types); });
+}
+
+/* ---- FIPI / LIPI one-page report ---- */
+async function openFlowsReport(){ if(!AN.flData){ AN.flData=await anGet("flows.json"); } if(!AN.flData||!AN.flData.periods) return toast("Investor-flow data is not available yet"); SNAPK="flows"; openSnapshot(true); }
+function flRepBars(items, W=360){   // static diverging bars for print
+  const mx=Math.max(...items.map(i=>Math.abs(i.v||0)),1), rowH=17, H=items.length*rowH+4, L=150, R=78, mid=L+(W-L-R)/2, half=(W-L-R)/2;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">`;
+  s+=`<line x1="${mid}" x2="${mid}" y1="0" y2="${H}" stroke="#94a3b8"/>`;
+  items.forEach((i,k)=>{ const y=k*rowH+2, len=Math.abs(i.v||0)/mx*half, x=(i.v||0)>=0?mid:mid-len;
+    s+=`<text x="0" y="${y+11}" font-size="9.5" fill="#1e293b">${esc(String(i.label).slice(0,26))}</text><rect x="${x}" y="${y+3}" width="${Math.max(len,1)}" height="10" rx="2" fill="${(i.v||0)>=0?"#0f7b3f":"#c0392b"}"/>
+      <text x="${W}" y="${y+11}" font-size="9.5" text-anchor="end" fill="${(i.v||0)>=0?"#0f7b3f":"#c0392b"}" font-weight="700">${esc(i.t)}</text>`; });
+  return s+"</svg>"; }
+function flRepDaily(D, n=60, W=760, H=150){
+  const d=D.slice(-n), mx=Math.max(...d.map(x=>Math.abs(x.usd||0)),1)/1e6, L=40, R=8, T=8, B=18, bw=(W-L-R)/d.length*.72, X=i=>L+(W-L-R)*(i+.5)/d.length, Y=v=>T+(H-T-B)*(mx-v)/(2*mx);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">`;
+  niceTicks(-mx,mx,4).forEach(t=>{ s+=`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="${Math.abs(t)<1e-9?"#64748b":"#e5e7eb"}"/><text x="${L-4}" y="${Y(t)+3}" font-size="9" text-anchor="end" fill="#64748b">${t>0?"+":""}${fmt(t,0)}</text>`; });
+  d.forEach((x,i)=>{ const v=(x.usd||0)/1e6; s+=`<rect x="${X(i)-bw/2}" y="${Math.min(Y(v),Y(0))}" width="${bw}" height="${Math.abs(Y(v)-Y(0))}" fill="${v>=0?"#0f7b3f":"#c0392b"}"/>`; });
+  [0,Math.floor(d.length/2),d.length-1].forEach((i,k)=>{ s+=`<text x="${X(i)}" y="${H-5}" font-size="9" text-anchor="${k===0?"start":k===2?"end":"middle"}" fill="#64748b">${esc(anDate(d[i].d))}</text>`; });
+  return s+"</svg>"; }
+function flowsReportHTML(){
+  const F=AN.flData; if(!F||!F.periods) return `<article class="rep" id="snap"><div class="rb"><div class="kt">Investor-flow data is not available yet.</div></div></article>`;
+  const X=flSummary(F,FL.per,"usd"), {D,p,types,secs,grid,sLabel,kseChg,buyer,seller,streak,sum20,buy20,I,months}=X;
+  const M=v=>flFmt(v,"usd"), Rs=v=>flFmt(v,"pkr"), Sh=v=>flFmt(v,"vol");
+  const fT=types.filter(t=>t.side==="foreign").sort((a,b)=>b.usd-a.usd), lT=types.filter(t=>t.side!=="foreign").sort((a,b)=>b.usd-a.usd);
+  const kpi=(l,v,c,i)=>`<div class="kpi"><span>${l}</span><b class="${c||""}">${v}</b>${i?`<i>${i}</i>`:""}</div>`;
+  const cls=v=>v>0?"pu":v<0?"pd":"";
+  const secRows=[...secs].sort((a,b)=>b.foreign.usd-a.foreign.usd);
+  const mRows=months.map(k=>{ const m=F.months[k], t=[...(m.types||[])], f=t.filter(x=>x.side==="foreign").sort((a,b)=>a.usd-b.usd), l=t.filter(x=>x.side!=="foreign").sort((a,b)=>b.usd-a.usd);
+    return `<tr><td class="l">${esc(X.mLab(k))}</td><td class="${cls(m.fipi.usd)}"><b>${M(m.fipi.usd)}</b></td><td>${Rs(m.fipi.pkr)}</td><td class="${cls(m.kse&&m.kse.changePct)}">${m.kse?anPc(m.kse.changePct,1):"–"}</td><td class="l">${f[0]?`${esc(f[0].label)} ${M(f[0].usd)}`:"–"}</td><td class="l">${l[0]?`${esc(l[0].label)} ${M(l[0].usd)}`:"–"}</td></tr>`; }).join("");
+  const gridTbl=grid.length?`<table class="ct"><thead><tr><th class="l">US$ million</th>${secs.map(x=>`<th>${esc(x.label.replace(/ and /," & ").replace(/^Oil & gas /,"O&G ").replace(/ generation & distribution/,"").replace(/^Technology & communication$/,"Tech").replace(/^Food & personal care$/,"Food").replace(/^Textile composite$/,"Textile").replace(/^All other sectors$/,"Others").replace(/^Commercial banks$/,"Banks"))}</th>`).join("")}<th>Total</th></tr></thead><tbody>
+    ${[...fT,...lT].map(t=>`<tr><td class="l">${esc(t.label)}${t.side==="foreign"?" <small>(F)</small>":""}</td>${secs.map(x=>{ const v=(grid.find(g=>g.client===t.key&&g.sector===x.key)||{}).usd||0; return `<td class="${Math.abs(v)>=1e4?cls(v):""}">${Math.abs(v)<5e3?"·":fmt(v/1e6,Math.abs(v)<1e6?2:1)}</td>`; }).join("")}<td class="${cls(t.usd)}"><b>${fmt(t.usd/1e6,2)}</b></td></tr>`).join("")}</tbody></table>`:"";
+  return `<article class="rep" id="snap" style="${repThemeStyle()}"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div>
+      <div class="tt2"><div class="tt"><h1>Foreign &amp; local investor flows</h1>${repWhen()}</div></div></header>
+    <div class="rb"><div class="cmp-rh"><span><b>${esc(p.label)}</b>${X.per==="latest"?` · ${esc(anDate(X.last.d))}`:""}</span><em>NCCPL figures · net buying (+) / selling (−)</em></div>
+      <div class="kpis">${kpi("Foreign (FIPI) net",M(p.fipi.usd),cls(p.fipi.usd),Rs(p.fipi.pkr))}${kpi("Local (LIPI) net",M(p.lipi.usd),cls(p.lipi.usd),Rs(p.lipi.pkr))}${kpi("KSE-100",kseChg!=null?anPc(kseChg,2):"–",cls(kseChg),p.kse?`${fmt(p.kse.from,0)} → ${fmt(p.kse.to,0)}`:"")}
+        ${kpi("Biggest buyer",buyer?esc(buyer.label):"–","",buyer?M(buyer.usd):"")}${kpi("Biggest seller",seller?esc(seller.label):"–","",seller?M(seller.usd):"")}${kpi("Last 20 sessions",M(sum20),cls(sum20),`foreign buying on ${buy20} of 20 days`)}</div>
+      <div class="kt"><h2>Key findings</h2><ul>${I.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+      <div class="rs nl"><h2>1 · Foreign net flow each day, last 60 sessions (US$ million)</h2>${flRepDaily(D)}</div>
+      <div class="g2"><div class="rs nl"><h2>2 · By investor type (US$)</h2>${flRepBars([...fT,...lT].map(t=>({label:`${t.label}${t.side==="foreign"?" (F)":""}`,v:t.usd,t:M(t.usd)})))}
+          <table class="ct" style="margin-top:4px"><thead><tr><th class="l">Investor type</th><th>Net Rs</th><th>Net shares</th></tr></thead><tbody>${[...fT,...lT].map(t=>`<tr><td class="l">${esc(t.label)}</td><td class="${cls(t.pkr)}">${Rs(t.pkr)}</td><td>${Sh(t.vol)}</td></tr>`).join("")}</tbody></table></div>
+        <div class="rs nl"><h2>3 · Foreign flows by sector (US$)</h2>${secRows.length?flRepBars(secRows.map(x=>({label:x.label,v:x.foreign.usd,t:M(x.foreign.usd)}))):'<p class="sub">No sector split for this period.</p>'}</div></div>
+      ${gridTbl?`<div class="rs nl"><h2>4 · Who traded what: investor type × sector (net US$ million)</h2>${gridTbl}</div>`:""}
+      ${mRows?`<div class="rs nl"><h2>5 · Month by month</h2><table class="ct"><thead><tr><th class="l">Month</th><th>Foreign net US$</th><th>Foreign net Rs</th><th>KSE-100</th><th class="l">Biggest foreign seller</th><th class="l">Biggest local buyer</th></tr></thead><tbody>${mRows}</tbody></table></div>`:""}</div>
+    <footer class="rf"><b>Notes and sources:</b> National Clearing Company of Pakistan (NCCPL) foreign (FIPI) and local (LIPI) investors' portfolio investment, as republished by investify.pk; each period checked so that foreign and local totals cancel and every investor type adds up from its sector split. Foreign: foreign corporates, overseas Pakistanis and foreign individuals; (F) marks them. Daily figures from ${esc(anDate(D[0].d))}.
+      <b>Disclaimer:</b> prepared by Forward Edge for information only; not investment advice.</footer></article>`;
 }
 
 /* ================= 5. Economy ================= */
