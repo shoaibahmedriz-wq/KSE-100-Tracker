@@ -5450,7 +5450,7 @@ async function postBuild(kind, arg, rng){
     const L=CMP.last; if(!L||!L.lines.length) throw new Error("Open the Compare page and choose what to compare first");
     const M=cmpMetrics(L), IXm=M.find(m=>m.l.ix), oth=M.filter(m=>!m.l.ix&&m.tot!=null).sort((a,b)=>b.tot-a.tot), best=oth[0];
     P.tag="PERFORMANCE COMPARISON"; P.title=`${L.lines.map(l=>cmpNm(l)).slice(0,4).join(" vs ")}`; P.sub=`${L.st.rng} · ${dateTxt(L.dates[0])} – ${dateTxt(L.dates[L.dates.length-1])}`;
-    P.hero=best?{v:`${cmpNm(best.l)} ${postPc(best.tot,0)}`, unit:"best performer", chg:best.vs!=null?`${best.vs>=0?"+":"−"}${fmt(Math.abs(best.vs)*100,0)} pts vs index`:"", dir:postDir(best.tot), big:true}:IXm?{v:postPc(IXm.tot), unit:IXm.l.label, chg:"", dir:postDir(IXm.tot), big:true}:null;
+    P.hero=best?{v:`${cmpNm(best.l)} ${postPc(best.tot,0)}`, unit:best.vs!=null&&IXm?`best performer — ${best.vs>=0?"ahead of":"behind"} the ${IXm.l.label} by ${fmt(Math.abs(best.vs)*100,0)} percentage points`:"best performer", chg:best.vs!=null&&IXm?`${IXm.l.label} ${postPc(IXm.tot,0)}`:"", cdir:IXm?postDir(IXm.tot):null, dir:postDir(best.tot), big:true}:IXm?{v:postPc(IXm.tot), unit:IXm.l.label, chg:"", dir:postDir(IXm.tot), big:true}:null;
     P.chart={type:"line", pct:true, series:L.lines.map(l=>({label:cmpNm(l), color:l.color, d:L.dates, v:l.vals, ix:l.ix}))};
     P.stats=M.filter(m=>m.tot!=null).sort((a,b)=>(b.l.ix-a.l.ix)||b.tot-a.tot).slice(0,4).map(m=>({l:cmpNm(m.l),v:postPc(m.tot,0),dir:postDir(m.tot),c:m.l.color}));
     P.bullets=[IXm&&oth.length?`${oth.filter(m=>m.vs>0).length} of ${oth.length} beat the ${IXm.l.label}`:"", oth.length>1?`Weakest: ${cmpNm(oth[oth.length-1].l)} ${postPc(oth[oth.length-1].tot,0)}`:"", (()=>{ const v=oth.filter(m=>m.vol!=null).sort((a,b)=>b.vol-a.vol)[0]; return v?`Most volatile: ${cmpNm(v.l)} (${fmt(v.vol*100,0)}% a year)`:""; })()].filter(Boolean);
@@ -5513,7 +5513,7 @@ function postDraw(cv, P, fk){
   g.fillStyle=MU; g.font=font(24*s,500); g.fillText(postFit(g,P.sub,colW),pad,y); y+=(land?30:28)*s;
   if(P.hero){ y+=(land?62:84)*s; g.font=font((P.hero.big?(land?58:80):(land?64:92))*s,800); g.fillStyle=P.hero.big?col(P.hero.dir):TX; const hv=postFit(g,P.hero.v,colW*.72); g.fillText(hv,pad,y); const hw=g.measureText(hv).width;
     if(P.hero.chg){ g.font=font(26*s,800); const cw=g.measureText(P.hero.chg).width+30*s, cx=land&&hw+cw>colW?pad:pad+hw+20*s, cy=land&&hw+cw>colW?y+16*s:y-38*s;
-      postRR(g,cx,cy,cw,46*s,23*s); g.fillStyle=P.hero.dir>0?"rgba(52,211,153,.16)":P.hero.dir<0?"rgba(251,113,133,.16)":"rgba(148,163,184,.16)"; g.fill(); g.fillStyle=col(P.hero.dir); g.fillText(P.hero.chg,cx+15*s,cy+32*s); if(land&&hw+cw>colW) y+=56*s; }
+      postRR(g,cx,cy,cw,46*s,23*s); const cd=P.hero.cdir??P.hero.dir; g.fillStyle=cd>0?"rgba(52,211,153,.16)":cd<0?"rgba(251,113,133,.16)":"rgba(148,163,184,.16)"; g.fill(); g.fillStyle=col(cd); g.fillText(P.hero.chg,cx+15*s,cy+32*s); if(land&&hw+cw>colW) y+=56*s; }
     y+=32*s; g.fillStyle=MU; g.font=font(19*s,500); g.fillText(P.hero.unit,pad,y); }
   // stat tiles
   const st=(P.stats||[]).slice(0,4), foot=Math.round(64*s);
