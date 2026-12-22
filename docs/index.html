@@ -765,7 +765,7 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .rep .keep{break-inside:avoid;page-break-inside:avoid} .rep table.fx{table-layout:fixed} .rep table.fx td{overflow-wrap:anywhere}
 @media (max-width:760px){ .rep .kpis{grid-template-columns:repeat(3,1fr)} .rep .g2,.rep .g3{grid-template-columns:1fr} .rep .rh{flex-wrap:wrap} .rep .rh .tt{margin-left:0;text-align:left} .rep .bars .r{grid-template-columns:110px 1fr 52px} }
 .rep .cmp-rh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:11.5px;margin:0 0 8px} .rep .cmp-rh span{display:inline-flex;align-items:center;gap:5px;font-weight:600} .rep .cmp-rh i{width:12px;height:3px;border-radius:2px;display:inline-block} .rep .cmp-rh em{margin-left:auto;font-style:normal;color:#64748b}
-.rep table.ct{width:100%;border-collapse:collapse;font-size:10px;table-layout:auto;font-variant-numeric:tabular-nums} .rep table.ct th,.rep table.ct td{padding:4px 3px;text-align:right;border-bottom:1px solid #e5e7eb;white-space:nowrap} .rep table.ct th.l,.rep table.ct td.l{text-align:left} .rep table.ct th{color:#64748b;font-weight:600;font-size:9.5px} .rep table.ct td.l i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px} .rep table.ct small{color:#64748b;font-weight:400}
+.rep .cmp-story p{margin:0 0 6px;font-size:11px;line-height:1.5} .rep table.ct{width:100%;border-collapse:collapse;font-size:10px;table-layout:auto;font-variant-numeric:tabular-nums} .rep table.ct th,.rep table.ct td{padding:4px 3px;text-align:right;border-bottom:1px solid #e5e7eb;white-space:nowrap} .rep table.ct th.l,.rep table.ct td.l{text-align:left} .rep table.ct th{color:#64748b;font-weight:600;font-size:9.5px} .rep table.ct td.l i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px} .rep table.ct small{color:#64748b;font-weight:400}
 .cmp-ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 14px;margin:12px 0}
 .cmp-ctl label{font-size:13px;color:var(--ink-2);display:flex;gap:6px;align-items:center} .cmp-ctl select,.cmp-add input{border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;font-size:14px;background:var(--surface);color:var(--ink)}
 .cmp-add{display:flex;gap:6px;flex:1;min-width:240px} .cmp-add input{flex:1}
@@ -4214,6 +4214,33 @@ function cmpStaticSvg(L, W=760, H=290){ const {lines,dates}=L, n=dates.length, L
   for(let i=1;i<ends.length;i++) if(ends[i].yy-ends[i-1].yy<24) ends[i].yy=ends[i-1].yy+24;
   ends.forEach(e=>{ if(e.v==null) return; s+=`<text x="${W-R+5}" y="${e.yy}" font-size="10.5" font-weight="700" fill="${e.l.color}">${esc(cmpNm(e.l).slice(0,13))} ${cmpPc(e.v)}</text><text x="${W-R+5}" y="${e.yy+11}" font-size="9.5" fill="#64748b">${cmpLv(e.l,e.raw)}</text>`; });
   return s+"</svg>"; }
+
+// "what happened": a plain account of each line's path over the period, from its own prices
+function cmpStory(L, M){
+  const {lines,dates}=L, n=dates.length, IX=lines.find(l=>l.ix), d=x=>esc(dateTxt(x));
+  const path=m=>{ const l=m.l, r=l.raw, v=l.vals; const iHi=dates.indexOf(m.hiAt), iLo=dates.indexOf(m.loAt);
+    // biggest one-day moves
+    let up=null, dn=null; for(let i=1;i<n;i++){ if(r[i]==null||r[i-1]==null||r[i]===r[i-1]) continue; const c=r[i]/r[i-1]-1; if(!up||c>up.c) up={c,i}; if(!dn||c<dn.c) dn={c,i}; }
+    const nm=`<b style="color:${l.color}">${esc(cmpNm(l))}</b>`, tot=m.tot;
+    let t=`${nm} ${tot>=0.005?"gained":tot<=-0.005?"lost":"ended little changed,"} ${Math.abs(tot)>=0.005?`<b>${fmt(Math.abs(tot)*100,1)}%</b>`:""}, from ${cmpLv(l,m.start)} to ${cmpLv(l,m.end)}.`;
+    const loFirst=iLo<iHi;
+    if(m.hi!=null&&m.lo!=null&&m.hi/m.lo>1.08){
+      t+=loFirst?` It fell to its low of ${cmpLv(l,m.lo)} on ${d(m.loAt)} (${cmpPc(m.lo/m.start-1)} from the start), then climbed to its high of ${cmpLv(l,m.hi)} on ${d(m.hiAt)}${iHi<n-1?`, and ${m.end<m.hi*0.98?`eased to ${cmpPc(m.end/m.hi-1)} below that by the end`:`held near it to the end`}`:""}.`
+                 :` It rose to its high of ${cmpLv(l,m.hi)} on ${d(m.hiAt)} (${cmpPc(m.hi/m.start-1)} from the start), then fell to its low of ${cmpLv(l,m.lo)} on ${d(m.loAt)}${iLo<n-1?`, and ${m.end>m.lo*1.02?`recovered ${cmpPc(m.end/m.lo-1)} from there`:`stayed near that low`}`:""}.`;
+    }
+    if(m.dd<-0.08&&m.ddAt) t+=` Its deepest fall from a peak was ${fmt(Math.abs(m.dd)*100,1)}%, bottoming on ${d(m.ddAt)}.`;
+    if(up&&up.c>0.03) t+=` Biggest one-day rise: ${cmpPc(up.c)} on ${d(dates[up.i])}${dn&&dn.c<-0.03?`; biggest one-day fall: ${cmpPc(dn.c)} on ${d(dates[dn.i])}`:""}.`;
+    if(IX&&!l.ix&&m.vs!=null){
+      const gap=v.map((x,i)=>x!=null&&IX.vals[i]!=null?(1+x)/(1+IX.vals[i])-1:null); let best=null, worst=null;
+      gap.forEach((g,i)=>{ if(g==null) return; if(!best||g>best.g) best={g,i}; if(!worst||g<worst.g) worst={g,i}; });
+      t+=` Against the ${esc(IX.label)} it finished ${m.vs>=0?"ahead":"behind"} by <b>${fmt(Math.abs(m.vs)*100,1)} pts</b>`;
+      if(best&&worst&&best.g-worst.g>0.05) t+=` — furthest ${best.g>=0?"ahead":"behind"} (${cmpPc(best.g)} relative) on ${d(dates[best.i])}${worst.g<0?`, furthest behind (${cmpPc(worst.g)}) on ${d(dates[worst.i])}`:""}`;
+      t+=m.corr!=null?`. ${m.corr>=0.7?"It moved closely with the market":m.corr>=0.4?"It moved partly with the market":"It moved largely on its own"} (correlation ${fmt(m.corr,2)}${m.beta!=null?`, beta ${fmt(m.beta,2)}: ${m.beta>1.1?"bigger swings than the index":m.beta<0.9?"smaller swings than the index":"swings about the same as the index"}`:""}).`:".";
+    }
+    return t; };
+  const order=[...M.filter(m=>m.l.ix), ...M.filter(m=>!m.l.ix&&m.tot!=null).sort((a,b)=>b.tot-a.tot)];
+  return order.map(m=>`<p>${path(m)}</p>`).join("");
+}
 function compareReportHTML(){
   const L=CMP.last; if(!L||!L.lines.length) return `<article class="rep" id="snap"><div class="rb"><div class="kt">Open the Compare page and choose what to compare first.</div></div></article>`;
   const {lines,dates,st}=L, n=dates.length, M=cmpMetrics(L), IXm=M.find(m=>m.l.ix), oth=M.filter(m=>!m.l.ix&&m.tot!=null);
@@ -4239,9 +4266,10 @@ function compareReportHTML(){
   return `<article class="rep" id="snap"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div>
       <div class="tt2"><div class="tt"><h1>Performance comparison${ixName?` vs ${esc(ixName)}`:""}</h1>${repWhen()}</div></div></header>
     <div class="rb"><div class="cmp-rh">${lines.map(l=>`<span><i style="background:${l.color}"></i>${esc(cmpNm(l))}${l.ix&&est?" (estimate)":""}</span>`).join("")}<em>${esc(st.rng)} · ${esc(period)} · every line starts at 0%</em></div>
-      ${T.length?`<div class="kt"><h2>Key findings</h2><ul>${T.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
       <div class="rs nl"><h2>1 · Performance, rebased to 0%</h2>${cmpStaticSvg(L)}</div>
-      <div class="rs nl"><h2>2 · Return and risk</h2>${tbl}</div></div>
+      ${T.length?`<div class="kt"><h2>Key findings</h2><ul>${T.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+      <div class="rs nl cmp-story"><h2>2 · What happened</h2>${cmpStory(L,M)}</div>
+      <div class="rs nl"><h2>3 · Return and risk</h2>${tbl}</div></div>
     <footer class="rf"><b>Notes and sources:</b> ${notes.join(" ")}
       <b>Disclaimer:</b> prepared by Forward Edge for information only — past performance does not indicate future results; not investment advice.</footer></article>`;
 }
