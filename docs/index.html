@@ -764,6 +764,8 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 
 .rep .keep{break-inside:avoid;page-break-inside:avoid} .rep table.fx{table-layout:fixed} .rep table.fx td{overflow-wrap:anywhere}
 @media (max-width:760px){ .rep .kpis{grid-template-columns:repeat(3,1fr)} .rep .g2,.rep .g3{grid-template-columns:1fr} .rep .rh{flex-wrap:wrap} .rep .rh .tt{margin-left:0;text-align:left} .rep .bars .r{grid-template-columns:110px 1fr 52px} }
+.rep .cmp-rh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:11.5px;margin:0 0 8px} .rep .cmp-rh span{display:inline-flex;align-items:center;gap:5px;font-weight:600} .rep .cmp-rh i{width:12px;height:3px;border-radius:2px;display:inline-block} .rep .cmp-rh em{margin-left:auto;font-style:normal;color:#64748b}
+.rep table.ct{width:100%;border-collapse:collapse;font-size:10px;table-layout:auto;font-variant-numeric:tabular-nums} .rep table.ct th,.rep table.ct td{padding:4px 3px;text-align:right;border-bottom:1px solid #e5e7eb;white-space:nowrap} .rep table.ct th.l,.rep table.ct td.l{text-align:left} .rep table.ct th{color:#64748b;font-weight:600;font-size:9.5px} .rep table.ct td.l i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px} .rep table.ct small{color:#64748b;font-weight:400}
 .cmp-ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 14px;margin:12px 0}
 .cmp-ctl label{font-size:13px;color:var(--ink-2);display:flex;gap:6px;align-items:center} .cmp-ctl select,.cmp-add input{border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;font-size:14px;background:var(--surface);color:var(--ink)}
 .cmp-add{display:flex;gap:6px;flex:1;min-width:240px} .cmp-add input{flex:1}
@@ -3343,7 +3345,7 @@ let LOGOS=null;   // which companies have a logo saved: {SYM:"png"|"svg"}
 async function loadLogos(){ if(LOGOS) return LOGOS; try{ const r=await fetch("logos/index.json",{cache:"no-cache"}); LOGOS=r.ok?await r.json():{}; }catch(e){ LOGOS={}; } return LOGOS; }
 const logoImg=(sym,cls="clogo")=>{ if(LOGOS&&!LOGOS[sym]){ const iss=((S.data&&(S.data.all||S.data.companies)||[]).find(x=>x.sym===sym)||{}).issuer||(S.cache[sym]||{}).issuer; if(iss&&LOGOS[iss]) sym=iss; } return LOGOS&&LOGOS[sym]?`<span class="${cls}"><img src="logos/${esc(sym)}.${LOGOS[sym]}?v=${encodeURIComponent((document.querySelector('meta[name=fe-build]')||{}).content||"")}" alt="${esc(sym)} logo" onerror="this.parentNode.remove()"></span>`:"" };
 async function openCompanyReport(sym){ try{ await Promise.all([getCo(sym), loadLogos()]); }catch(e){} SNAPK="c:"+sym; openSnapshot(true); }
-function snapFileName(){ const n=pktNow(), p2=x=>String(x).padStart(2,"0"); return `Forward-Edge-${SNAPK.startsWith("c:")?`${SNAPK.slice(2)}-Company-Report`:SNAPK?`${SNAPK}-Index-Report`:"Market-Snapshot"}-${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())}-${p2(n.getHours())}${p2(n.getMinutes())}.pdf`; }
+function snapFileName(){ const n=pktNow(), p2=x=>String(x).padStart(2,"0"); return `Forward-Edge-${SNAPK==="cmp"?"Performance-Comparison":SNAPK.startsWith("c:")?`${SNAPK.slice(2)}-Company-Report`:SNAPK?`${SNAPK}-Index-Report`:"Market-Snapshot"}-${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())}-${p2(n.getHours())}${p2(n.getMinutes())}.pdf`; }
 function loadScript(src){ return new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src=src; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); }); }
 async function snapPdf(btn){
   const old=btn.textContent; btn.textContent="Preparing PDF…"; btn.disabled=true;
@@ -3389,8 +3391,8 @@ async function openSnapshot(keep){
   $("#snapBg")?.remove();
   const bg=document.createElement("div"); bg.id="snapBg"; document.body.appendChild(bg);
   const draw=()=>{ const y=bg.scrollTop; const ixs=(((S.data.index||{}).indices)||[]).filter(i=>i.members);
-    const pickR=`<select id="snapKind" title="Which report: the market snapshot, or a full report on one index"><option value="">Market snapshot</option>${SNAPK.startsWith("c:")?`<option value="${esc(SNAPK)}" selected>${esc(SNAPK.slice(2))} — company report</option>`:""}${ixs.map(i=>`<option value="${esc(i.name)}" ${i.name===SNAPK?"selected":""}>${esc(IDX_LABEL[i.name]||i.label||i.name)} — index report</option>`).join("")}</select>`;
-    bg.innerHTML=`<div id="snapBar">${pickR}<button class="pri" id="snapPdf" title="Download a one-page A4 PDF with logo, title and sources">⬇ Save PDF</button><button id="snapPrint" title="Print on one A4 page">🖨 Print</button><button id="snapCopy" title="Copy as text">📋 Copy</button><button id="snapRead" title="Read the key points aloud">🔊 Read</button><button id="snapAsk" title="Ask the AI assistant for an analyst view">🤖 Analyst view</button><button id="snapShare" title="Send now from this device — WhatsApp, Gmail, Outlook… with the PDF attached">📲 Share</button><button id="snapSend" title="Email or WhatsApp this snapshot automatically on a schedule">📤 Auto-send</button><button id="snapRef" title="Refresh with the newest data">↻ Refresh</button><button id="snapX" title="Close (Esc)">✕ Close</button></div>${SNAPK.startsWith("c:")?companyReportHTML(SNAPK.slice(2)):SNAPK?indexReportHTML(SNAPK):snapshotHTML()}`; balanceFlow(bg); bg.scrollTop=y; wire(); };
+    const pickR=`<select id="snapKind" title="Which report: the market snapshot, or a full report on one index"><option value="">Market snapshot</option>${SNAPK==="cmp"?`<option value="cmp" selected>Performance comparison</option>`:""}${SNAPK.startsWith("c:")?`<option value="${esc(SNAPK)}" selected>${esc(SNAPK.slice(2))} — company report</option>`:""}${ixs.map(i=>`<option value="${esc(i.name)}" ${i.name===SNAPK?"selected":""}>${esc(IDX_LABEL[i.name]||i.label||i.name)} — index report</option>`).join("")}</select>`;
+    bg.innerHTML=`<div id="snapBar">${pickR}<button class="pri" id="snapPdf" title="Download a one-page A4 PDF with logo, title and sources">⬇ Save PDF</button><button id="snapPrint" title="Print on one A4 page">🖨 Print</button><button id="snapCopy" title="Copy as text">📋 Copy</button><button id="snapRead" title="Read the key points aloud">🔊 Read</button><button id="snapAsk" title="Ask the AI assistant for an analyst view">🤖 Analyst view</button><button id="snapShare" title="Send now from this device — WhatsApp, Gmail, Outlook… with the PDF attached">📲 Share</button><button id="snapSend" title="Email or WhatsApp this snapshot automatically on a schedule">📤 Auto-send</button><button id="snapRef" title="Refresh with the newest data">↻ Refresh</button><button id="snapX" title="Close (Esc)">✕ Close</button></div>${SNAPK==="cmp"?compareReportHTML():SNAPK.startsWith("c:")?companyReportHTML(SNAPK.slice(2)):SNAPK?indexReportHTML(SNAPK):snapshotHTML()}`; balanceFlow(bg); bg.scrollTop=y; wire(); };
   const wire=()=>{
     bg.onclick=e=>{ if(e.target===bg) closeSnapshot(); if(e.target.closest("[data-snapgo]")) closeSnapshot(); };
     $("#snapX").onclick=closeSnapshot;
@@ -3401,7 +3403,7 @@ async function openSnapshot(keep){
     $("#snapCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(snapText()); $("#snapCopy").textContent="✓ Copied"; }catch(e){ $("#snapCopy").textContent="Copy failed"; } };
     $("#snapPrint").onclick=()=>window.print();
     $("#snapRead").onclick=()=>{ try{ asSpeak(snapSpeech(), true); }catch(e){} };
-    $("#snapAsk").onclick=()=>{ closeSnapshot(); try{ if(!AS.open) asToggle(true); asAsk(SNAPK.startsWith("c:")?`Give me an analyst view of ${SNAPK.slice(2)} right now: its price action, latest results, valuation, technicals, dividends and the news that affects it, and what to watch.`:SNAPK?`Give me an analyst view of the ${IDX_LABEL[SNAPK]||SNAPK} index right now: its level, what is driving it, its valuation and trend, the key news and global cues, and what to watch.`:"Give me an analyst view of the market right now: the index, what is driving it, the key news and global cues, and what to watch."); }catch(e){} };
+    $("#snapAsk").onclick=()=>{ closeSnapshot(); try{ if(!AS.open) asToggle(true); asAsk(SNAPK==="cmp"?`Compare the performance of ${(CMP.last&&CMP.last.lines||[]).map(l=>cmpNm(l)).join(", ")} over ${(CMP.last||{}).st?.rng||"the period"}: which did better and why, and what it means for an investor.`:SNAPK.startsWith("c:")?`Give me an analyst view of ${SNAPK.slice(2)} right now: its price action, latest results, valuation, technicals, dividends and the news that affects it, and what to watch.`:SNAPK?`Give me an analyst view of the ${IDX_LABEL[SNAPK]||SNAPK} index right now: its level, what is driving it, its valuation and trend, the key news and global cues, and what to watch.`:"Give me an analyst view of the market right now: the index, what is driving it, the key news and global cues, and what to watch."); }catch(e){} };
     const u=$("#snapUnlock"); if(u) u.onclick=()=>{ closeSnapshot(); showUnlock(); };
   };
   draw();
@@ -4100,6 +4102,7 @@ async function comparePage(){
       <label>Markets <select id="cmpMk"><option value="">Add a commodity, currency or world index…</option></select></label>
       <div class="cmp-chips" id="cmpChips"></div>
       <div class="chips cmp-rng">${CMP_RANGES.map(([k])=>`<button class="chip ${st.rng===k?"on":""}" data-rng="${k}">${k}</button>`).join("")}</div>
+      <button class="btn primary" id="cmpRep" title="A one-page report of this comparison: findings, chart and table — save as PDF, print or share">📄 Report</button>
     </div>
     <div class="card" style="padding:12px 14px"><div id="cmpChart" class="cmp-chart"><div class="muted small">Loading…</div></div></div>
     <div class="card" style="padding:0"><div id="cmpTbl"></div></div>`;
@@ -4109,6 +4112,7 @@ async function comparePage(){
   $("#cmpQ").onkeydown=e=>{ if(e.key==="Enter"){ add(e.target.value); e.target.value=""; } };
   if($("#cmpMine")) $("#cmpMine").onclick=()=>{ [...S.watch].forEach(s=>{ if(!st.syms.includes(s)&&st.syms.length<8) st.syms.push(s); }); cmpSave(); cmpDraw(); };
   $("#cmpIx").onchange=e=>{ st.ix=e.target.value; cmpSave(); cmpDraw(); };
+  $("#cmpRep").onclick=openCompareReport;
   cmpMarkets().then(mk=>{ const sel=$("#cmpMk"); if(!sel) return; if(!mk.length){ sel.innerHTML='<option value="">Markets arrive with the next update</option>'; return; }
     const groups=[...new Set(mk.map(m=>m.g))]; sel.innerHTML='<option value="">Add a commodity, currency or world index…</option>'+groups.map(g=>`<optgroup label="${esc(g)}">${mk.filter(m=>m.g===g).map(m=>`<option value="~${esc(m.k)}">${esc(m.n)}${m.u?` (${esc(m.u)})`:""}</option>`).join("")}</optgroup>`).join("");
     sel.onchange=e=>{ const v=e.target.value; e.target.value=""; if(!v||st.syms.includes(v)) return; if(st.syms.length>=8) return toast("Up to 8 lines at a time"); st.syms.push(v); cmpSave(); cmpDraw(); }; cmpChips(); });
@@ -4137,6 +4141,7 @@ async function cmpDraw(){
     // a market traded on other days: carry its last close onto PSX's days
     const raw=dates.map(d=>m.get(d)??null); if(k.startsWith("~")){ let lst=null; const vd=v.d; let j=0; for(let i=0;i<dates.length;i++){ while(j<vd.length&&vd[j]<=dates[i]){ lst=v.c[j]; j++; } raw[i]=lst; } }
     return {k,label,sh:v.sh,color:CMP_COLORS[ci%CMP_COLORS.length],ix:k.startsWith("@"),mk:k.startsWith("~"),u:v.u,dec:v.dec,vals,raw,first:v.d[0]}; });
+  CMP.last={lines,dates,st:{...st},missing};
   // chart
   const W=Math.max(360,ch.clientWidth||800), H=Math.round(Math.min(380,Math.max(240,W*0.36))), L=52, R=112, T=12, B=26, n=dates.length;
   const allv=lines.flatMap(l=>l.vals.filter(v=>v!=null)); let mn=Math.min(0,...allv), mx=Math.max(0,...allv); const pad=(mx-mn)*0.08||0.02; mn-=pad; mx+=pad;
@@ -4181,6 +4186,66 @@ async function cmpDraw(){
     ${st.ix&&st.ix!=="KSE100"?`<div class="cmp-warn">⚠ <b>${esc(IDX_LABEL[st.ix]||st.ix)} is an estimate, not PSX's official series.</b> PSX publishes past daily closes only for the KSE-100, so this index is rebuilt from today's members and weights using share prices only. Dividends and past membership changes are not included, so it can run behind the official index — the same method applied to the KSE-100 gives −7.3% over the last year against the official −1.8%, and the gap widens over longer periods (day-to-day moves still match closely: correlation 0.999). For figures to present, use the KSE-100.</div>`:""}
     <div class="muted small" style="padding:8px 14px 12px">KSE-100: PSX's official daily closes. Price returns for shares; dividends are not added back. Commodities, currencies and world markets are daily closes from Yahoo Finance, carried over PSX's trading days; Richards Bay coal is the benchmark price kept on the portal. Prices before a bonus issue, rights issue or split are adjusted to today's share count, so an older "Start" price can differ from what traded that day.${missing.length?` No price history yet for ${esc(missing.join(", "))}.`:""}</div>`;
 }
+/* ---------------- Compare report: the selected lines as a presentation-ready one-page report ---------------- */
+function cmpMetrics(L){ const {lines,dates}=L, n=dates.length;
+  const rets=a=>a.map((v,i)=>i&&a[i]!=null&&a[i-1]!=null?a[i]/a[i-1]-1:null);
+  const IX=lines.find(l=>l.ix), ixr=IX?rets(IX.raw):null, ixTot=IX?IX.vals[n-1]:null;
+  const yrs=Math.max(1/12,(new Date(dates[n-1])-new Date(dates[0]))/3.156e10);
+  return lines.map(l=>{ const r=rets(l.raw), ok=r.filter(v=>v!=null), tot=l.vals[n-1];
+    const vol=ok.length>5?Math.sqrt(ok.reduce((s,v)=>s+v*v,0)/ok.length-(ok.reduce((s,v)=>s+v,0)/ok.length)**2)*Math.sqrt(250):null;
+    let peak=-1e9, dd=0, ddAt=null; l.raw.forEach((v,i)=>{ if(v==null) return; peak=Math.max(peak,v); if(v/peak-1<dd){ dd=v/peak-1; ddAt=dates[i]; } });
+    let beta=null, corr=null; if(ixr&&!l.ix){ const pr=r.map((v,i)=>[v,ixr[i]]).filter(([a,b])=>a!=null&&b!=null); if(pr.length>10){ const ma=pr.reduce((s,[a])=>s+a,0)/pr.length, mb=pr.reduce((s,[,b])=>s+b,0)/pr.length; let cv=0,va=0,vb=0; pr.forEach(([a,b])=>{cv+=(a-ma)*(b-mb);va+=(a-ma)**2;vb+=(b-mb)**2;}); beta=vb?cv/vb:null; corr=va&&vb?cv/Math.sqrt(va*vb):null; } }
+    const start=l.raw.find(v=>v!=null), end=[...l.raw].reverse().find(v=>v!=null);
+    let hi=null, hiAt=null, lo=null, loAt=null; l.raw.forEach((v,i)=>{ if(v==null) return; if(hi==null||v>hi){hi=v;hiAt=dates[i];} if(lo==null||v<lo){lo=v;loAt=dates[i];} });
+    return {l, tot, ann:tot!=null&&yrs>=0.95?Math.pow(1+tot,1/yrs)-1:null, vs:!l.ix&&ixTot!=null&&tot!=null?tot-ixTot:null, vol, dd, ddAt, beta:l.ix?1:beta, corr:l.ix?1:corr, start, end, hi, hiAt, lo, loAt, short:l.first>dates[0]}; });
+}
+const cmpPc=v=>v==null?"–":`${v>0?"+":v<0?"−":""}${fmt(Math.abs(v)*100,Math.abs(v)<0.1?1:0)}%`;
+const cmpLv=(l,v)=>v==null?"–":l.ix?`${fmt(v,0)} pts`:l.mk?`${fmt(v,l.dec??2)}${l.u?" "+l.u.replace(/^(\$|Rs|US cents) per /,(a,b)=>b+"/").replace("ounce","oz").replace("barrel","bbl").replace("tonne","t").replace("pound","lb").replace("bushel","bu"):""}`:`Rs ${fmt(v,v<100?2:1)}`;
+const cmpNm=l=>l.ix?l.label:l.mk?(l.sh||l.label):l.k;
+function cmpStaticSvg(L, W=760, H=290){ const {lines,dates}=L, n=dates.length, Lm=50, R=118, T=10, B=24;
+  const allv=lines.flatMap(l=>l.vals.filter(v=>v!=null)); let mn=Math.min(0,...allv), mx=Math.max(0,...allv); const pad=(mx-mn)*0.08||0.02; mn-=pad; mx+=pad;
+  const x=i=>Lm+(W-Lm-R)*i/(n-1), y=v=>T+(H-T-B)*(mx-v)/(mx-mn);
+  const pth=a=>{ let d="",on=false; a.forEach((v,i)=>{ if(v==null){on=false;return;} d+=(on?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1); on=true; }); return d; };
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" role="img" aria-label="Performance comparison">`;
+  niceTicks(mn,mx,5).forEach(t=>{ const z=Math.abs(t)<1e-9; s+=`<line x1="${Lm}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="${z?"#64748b":"#e5e7eb"}" ${z?'stroke-dasharray="3 3"':""}/><text x="${Lm-5}" y="${y(t)+3.5}" font-size="9.5" text-anchor="end" fill="#64748b">${t>0?"+":""}${fmt(t*100,0)}%</text>`; });
+  [0,Math.floor(n/4),Math.floor(n/2),Math.floor(3*n/4),n-1].forEach(i=>{ s+=`<text x="${x(i)}" y="${H-6}" font-size="9.5" text-anchor="${i===0?"start":i===n-1?"end":"middle"}" fill="#64748b">${new Date(dates[i]).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"2-digit"})}</text>`; });
+  lines.slice().sort((a,b)=>a.ix-b.ix).forEach(l=>{ s+=`<path d="${pth(l.vals)}" fill="none" stroke="${l.color}" stroke-width="${l.ix?2.4:1.6}" stroke-linejoin="round"/>`; });
+  const ends=lines.map(l=>{ let j=n-1; while(j>0&&l.vals[j]==null) j--; return {l,v:l.vals[j],yy:y(l.vals[j]??0),raw:[...l.raw].reverse().find(v=>v!=null)}; }).sort((a,b)=>a.yy-b.yy);
+  for(let i=1;i<ends.length;i++) if(ends[i].yy-ends[i-1].yy<24) ends[i].yy=ends[i-1].yy+24;
+  ends.forEach(e=>{ if(e.v==null) return; s+=`<text x="${W-R+5}" y="${e.yy}" font-size="10.5" font-weight="700" fill="${e.l.color}">${esc(cmpNm(e.l).slice(0,13))} ${cmpPc(e.v)}</text><text x="${W-R+5}" y="${e.yy+11}" font-size="9.5" fill="#64748b">${cmpLv(e.l,e.raw)}</text>`; });
+  return s+"</svg>"; }
+function compareReportHTML(){
+  const L=CMP.last; if(!L||!L.lines.length) return `<article class="rep" id="snap"><div class="rb"><div class="kt">Open the Compare page and choose what to compare first.</div></div></article>`;
+  const {lines,dates,st}=L, n=dates.length, M=cmpMetrics(L), IXm=M.find(m=>m.l.ix), oth=M.filter(m=>!m.l.ix&&m.tot!=null);
+  const period=`${dateTxt(dates[0])} – ${dateTxt(dates[n-1])}`, ixName=IXm?IXm.l.label:null, est=st.ix&&st.ix!=="KSE100";
+  const T=[];
+  if(IXm) T.push(`<b>${esc(ixName)}</b>${est?" (estimate)":""} ${IXm.tot>=0?"rose":"fell"} <b>${cmpPc(IXm.tot)}</b>, from ${cmpLv(IXm.l,IXm.start)} to ${cmpLv(IXm.l,IXm.end)}.`);
+  if(oth.length){ const s=[...oth].sort((a,b)=>b.tot-a.tot), b=s[0], w=s[s.length-1];
+    T.push(`Best: <b>${esc(cmpNm(b.l))} ${cmpPc(b.tot)}</b>${b.vs!=null?` (${b.vs>=0?"+":"−"}${fmt(Math.abs(b.vs)*100,1)} pts vs the index)`:""}${s.length>1?`; weakest: <b>${esc(cmpNm(w.l))} ${cmpPc(w.tot)}</b>${w.vs!=null?` (${w.vs>=0?"+":"−"}${fmt(Math.abs(w.vs)*100,1)} pts)`:""}`:""}.`);
+    if(IXm){ const beat=oth.filter(m=>m.vs>0); T.push(`${beat.length} of ${oth.length} ${oth.length===1?"line":"lines"} beat the index${beat.length?`: ${beat.map(m=>esc(cmpNm(m.l))).join(", ")}`:""}.`); }
+    const vol=[...oth].filter(m=>m.vol!=null).sort((a,b)=>b.vol-a.vol); if(vol.length>1) T.push(`Most volatile: ${esc(cmpNm(vol[0].l))} (${fmt(vol[0].vol*100,0)}% a year); steadiest: ${esc(cmpNm(vol[vol.length-1].l))} (${fmt(vol[vol.length-1].vol*100,0)}%).`);
+    const dd=[...oth].sort((a,b)=>a.dd-b.dd)[0]; if(dd&&dd.dd<-0.1) T.push(`Deepest fall from a peak: ${esc(cmpNm(dd.l))} ${fmt(dd.dd*100,1)}% (low point ${esc(dateTxt(dd.ddAt))}).`);
+    const div=oth.filter(m=>m.corr!=null).sort((a,b)=>a.corr-b.corr)[0]; if(IXm&&div&&div.corr<0.3) T.push(`${esc(cmpNm(div.l))} moved largely independently of the index (correlation ${fmt(div.corr,2)}) — a diversifier over this period.`);
+    const hb=oth.filter(m=>m.beta!=null).sort((a,b)=>b.beta-a.beta)[0]; if(IXm&&hb&&hb.beta>1.2) T.push(`${esc(cmpNm(hb.l))} amplified the market (beta ${fmt(hb.beta,2)}: about ${fmt(hb.beta,1)}% for each 1% move in the index).`);
+  }
+  const rows=[...M.filter(m=>m.l.ix), ...oth.sort((a,b)=>b.tot-a.tot), ...M.filter(m=>!m.l.ix&&m.tot==null)];
+  const tbl=`<table class="ct"><thead><tr><th class="l">${esc(st.rng)} · ${esc(period)}</th><th>Start</th><th>Latest</th><th>High</th><th>Low</th><th>Return</th>${n>300?"<th>A year</th>":""}<th>Vs index</th><th>Volatility</th><th>Worst fall</th><th>Beta</th><th>Corr.</th></tr></thead><tbody>${rows.map(m=>`<tr><td class="l"><i style="background:${m.l.color}"></i><b>${esc(cmpNm(m.l))}</b>${m.l.ix&&est?' <small>(estimate)</small>':""}${m.short?` <small>since ${esc(dateTxt(m.l.first))}</small>`:""}</td>
+    <td>${cmpLv(m.l,m.start)}</td><td>${cmpLv(m.l,m.end)}</td><td>${cmpLv(m.l,m.hi)}</td><td>${cmpLv(m.l,m.lo)}</td><td class="${m.tot>=0?"pu":"pd"}"><b>${cmpPc(m.tot)}</b></td>${n>300?`<td>${cmpPc(m.ann)}</td>`:""}
+    <td class="${m.vs==null?"":m.vs>=0?"pu":"pd"}">${m.l.ix?"yardstick":m.vs==null?"–":`${m.vs>=0?"+":"−"}${fmt(Math.abs(m.vs)*100,1)} pts`}</td><td>${m.vol!=null?fmt(m.vol*100,0)+"%":"–"}</td><td class="pd">${fmt(m.dd*100,1)}%</td><td>${m.beta!=null?fmt(m.beta,2):"–"}</td><td>${m.corr!=null?fmt(m.corr,2):"–"}</td></tr>`).join("")}</tbody></table>`;
+  const notes=[ixName&&!est?"KSE-100: PSX's official daily closes.":"", est?`${esc(ixName)} is an estimate rebuilt from today's members and weights (prices only); PSX publishes past daily closes only for the KSE-100. Tested on the KSE-100, the method's day-to-day moves match (correlation 0.999) but it trailed the official index by 5.5 pts over the last year because dividends and past membership changes are not included.`:"",
+    lines.some(l=>!l.ix&&!l.mk)?"Shares: PSX closing prices, adjusted for bonus issues, rights issues and splits (earlier prices restated to today's share count); price returns, dividends not added back.":"",
+    lines.some(l=>l.mk)?"Commodities, currencies and world indices: daily closes from Yahoo Finance, each carried onto PSX trading days; Richards Bay coal is the API4 benchmark kept on the portal.":"",
+    "Volatility: yearly spread of daily moves. Worst fall: largest drop from a peak within the period. Beta and correlation: daily moves against the index."].filter(Boolean);
+  return `<article class="rep" id="snap"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div>
+      <div class="tt2"><div class="tt"><h1>Performance comparison${ixName?` vs ${esc(ixName)}`:""}</h1>${repWhen()}</div></div></header>
+    <div class="rb"><div class="cmp-rh">${lines.map(l=>`<span><i style="background:${l.color}"></i>${esc(cmpNm(l))}${l.ix&&est?" (estimate)":""}</span>`).join("")}<em>${esc(st.rng)} · ${esc(period)} · every line starts at 0%</em></div>
+      ${T.length?`<div class="kt"><h2>Key findings</h2><ul>${T.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+      <div class="rs nl"><h2>1 · Performance, rebased to 0%</h2>${cmpStaticSvg(L)}</div>
+      <div class="rs nl"><h2>2 · Return and risk</h2>${tbl}</div></div>
+    <footer class="rf"><b>Notes and sources:</b> ${notes.join(" ")}
+      <b>Disclaimer:</b> prepared by Forward Edge for information only — past performance does not indicate future results; not investment advice.</footer></article>`;
+}
+function openCompareReport(){ if(!CMP.last||!CMP.last.lines.length) return toast("Choose an index or shares to compare first"); SNAPK="cmp"; openSnapshot(true); }
 /* ---------------- announcements: every company's PSX announcements in one feed, with notifications for new ones ---------------- */
 const ANN={data:null, kinds:["Results","Payouts","Board meeting","Material information","Takeover / shareholding","Director dealing","Unusual price / volume","Credit rating","General meeting","Management","Briefing","Other"]};
 const annKnown=()=>{ try{ return new Set(JSON.parse(localStorage.getItem("fe.annKnown")||"[]")); }catch(e){ return new Set(); } };
