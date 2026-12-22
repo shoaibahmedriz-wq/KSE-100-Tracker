@@ -5299,7 +5299,14 @@ function postNews(test){ const it=(typeof NEWS!=="undefined"&&NEWS.data&&NEWS.da
 const postTrim=(t,n=150)=>{ t=String(t||"").replace(/\s+/g," ").trim(); return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,"")+"…":t; };
 
 /* ---- the data for each kind of post ---- */
+const postAbs=v=>fmt(Math.abs(v)*100,Math.abs(v)<0.1?1:0)+"%";
+const postSma=(c,n)=>c&&c.length>=n?c.slice(-n).reduce((t,v)=>t+v,0)/n:null;
+function postRate(){ const ev=(CMP.ev&&CMP.ev.events)||[]; let r=null; ev.forEach(e=>{ if(e.k==="policy"&&e.r!=null) r=e.r; }); return r; }
+function postTrend(price, s50, s200){ if(!price||!s200) return null; const a=price/s200-1, b=s50?price/s50-1:null; if(Math.abs(a)>0.6||(b!=null&&Math.abs(b)>0.5)) return null;
+  return {a, b, txt:`${postAbs(a)} ${a>=0?"above":"below"} its 200-day average${b!=null?` and ${postAbs(b)} ${b>=0?"above":"below"} its 50-day`:""}`, word:a>=0&&(b==null||b>=0)?"up":a<0&&(b==null||b<0)?"down":"mixed"}; }
+function postRsi(r){ return r==null?null:r>=70?`RSI ${fmt(r,0)} is in overbought territory, where rallies often pause`:r<=30?`RSI ${fmt(r,0)} is oversold, where selling often eases`:null; }
 async function postBuild(kind, arg, rng){
+  if(!CMP.ev||!CMP.ev.events){ try{ CMP.ev=CMP.ev||{}; CMP.ev.events=(await (await fetch("events.json",{cache:"no-cache"})).json()).events||[]; }catch(e){} }
   const ix=S.data.index||{}, lv=ix.live||{}, tc=ix.tech||{}, W=postWhen(), C=S.data.companies||[], all=postRows();
   const kseLevel=lv.level||tc.close, kseChg=lv.level&&lv.change!=null?lv.change/(lv.level-lv.change):tc.dayChange, ksePts=lv.level&&lv.change!=null?lv.change:(tc.close&&tc.prevClose?tc.close-tc.prevClose:null);
   const rows=C.filter(r=>r.dayChg!=null), up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length;
@@ -5314,8 +5321,18 @@ async function postBuild(kind, arg, rng){
       const s=await postSeries("@KSE100",rng).catch(()=>null); if(s&&s.c.length>1) P.chart={type:"line", rng, series:[{label:"KSE-100", color:"#e2367a", d:s.d, v:s.c}], abs:true, dec:0};
       P.stats=[{l:"1 month",v:postPc(R["1M"]?.value),dir:postDir(R["1M"]?.value)},{l:"Year to date",v:postPc(R.YTD?.value),dir:postDir(R.YTD?.value)},{l:"1 year",v:postPc(R["1Y"]?.value),dir:postDir(R["1Y"]?.value)},{l:"Up / down",v:`${up} / ${dn}`,dir:up>dn?1:dn>up?-1:0}];
       P.bullets=[lifts.length?`Biggest lifts: ${lifts.map(r=>`${r.sym} +${fmt(r.idxPts,0)} pts`).join(", ")}`:"", drags.length?`Biggest drags: ${drags.map(r=>`${r.sym} ${fmt(r.idxPts,0)} pts`).join(", ")}`:"", tc.trend?`Trend: ${String(tc.trend).toLowerCase()}${tc.rsi14!=null?`, RSI ${fmt(tc.rsi14,0)}`:""}${ix.pe?` · index P/E ${fmt(ix.pe,1)}x`:""}`:""].filter(Boolean);
-      P.lead=lead; P.points=[...P.bullets, `${up} shares rose and ${dn} fell`, R.YTD?.value!=null?`Year to date: ${postPc(R.YTD.value)}; over one year: ${postPc(R["1Y"]?.value)}`:""].filter(Boolean);
+      P.lead=lead; P.points=[...P.bullets.filter(b=>!/^Trend:/.test(b)), `${up} shares rose and ${dn} fell`, R.YTD?.value!=null?`Year to date: ${postPc(R.YTD.value)}; over one year: ${postPc(R["1Y"]?.value)}`:""].filter(Boolean);
       P.news=nw.map(x=>x.t); P.ask="Where do you see the KSE-100 heading next?";
+      { const A=[], dv=tc.vol30?tc.vol30/Math.sqrt(250):null, n=up+dn;
+        if(kseChg!=null&&dv){ const x=Math.abs(kseChg)/dv; A.push(x>=2?`A big session: the ${postPc(kseChg,2)} move is about ${fmt(x,1)}× a typical day (±${fmt(dv*100,1)}%).`:x<0.5?`A quiet session — smaller than a typical day's move of ±${fmt(dv*100,1)}%.`:`A normal-sized move; a typical day is about ±${fmt(dv*100,1)}%.`); }
+        if(n){ const br=up/n; A.push(kseChg>0&&br<0.45?`The gain was narrow: only ${up} of ${n} shares rose, so a few heavyweights carried the index.`:kseChg<0&&br>0.55?`Despite the fall, more shares rose (${up}) than fell (${dn}) — the selling was concentrated in a few large names.`:br>=0.65?`Participation was broad: ${up} shares rose against ${dn}.`:br<=0.35?`Selling was broad: ${dn} shares fell against ${up}.`:`Breadth was mixed (${up} up, ${dn} down), pointing to stock-specific trading.`); }
+        if(ksePts&&Math.abs(ksePts)>0){ const top=(ksePts>0?lifts:drags), sh=top.reduce((t,r)=>t+r.idxPts,0)/ksePts; if(top.length&&sh>0.4&&sh<5) A.push(`${top.map(r=>r.sym).join(", ")} alone account for ${fmt(Math.min(sh,1)*100,0)}% of the index's ${ksePts>0?"gain":"fall"}.`); }
+        const T=postTrend(kseLevel,tc.sma50,tc.sma200); if(T) A.push(`The KSE-100 is ${T.txt} — ${T.word==="up"?"the longer-term uptrend is intact":T.word==="down"?"the trend is still pointing down":"the trend is mixed"}.`);
+        const rs=postRsi(tc.rsi14); if(rs) A.push(rs+".");
+        if(tc.support&&tc.resistance&&tc.support.value<kseLevel&&tc.resistance.value>kseLevel) A.push(`Levels to watch: support near ${fmt(tc.support.value,0)} and resistance near ${fmt(tc.resistance.value,0)}.`);
+        if(tc.high52&&tc.high52.fromHigh!=null&&tc.high52.fromHigh<-0.03) A.push(`It sits ${postAbs(tc.high52.fromHigh)} below its 52-week high of ${fmt(tc.high52.value,0)}.`);
+        const pr=postRate(); if(ix.pe) A.push(`Valuation: ${fmt(ix.pe,1)}x trailing earnings, an earnings yield of ${fmt(100/ix.pe,1)}%${pr!=null?` against a ${fmt(pr,1)}% policy rate`:""}.`);
+        P.analysis=A; P.bottom=`${kseChg>0?"Buyers had the upper hand":kseChg<0?"Sellers had the upper hand":"The market marked time"} ${W.word}${T?`, ${T.word==="up"?"within an uptrend":T.word==="down"?"but the bigger trend is still down":"in a market without a clear trend"}`:""}${tc.support&&tc.support.value<kseLevel?`; holding ${fmt(tc.support.value,0)} is the near-term test`:""}.`; }
     } else {
       const s=[...rows].sort((a,b)=>b.dayChg-a.dayChg), g=s.slice(0,5), l=s.slice(-5).reverse();
       P.tag=W.live?"TOP MOVERS · LIVE":"TOP MOVERS"; P.title=`Biggest movers ${W.word}`; P.sub=`${uniName()} shares · ${W.live?W.day:W.lbl}`;
@@ -5323,7 +5340,13 @@ async function postBuild(kind, arg, rng){
       P.chart={type:"bar", items:[...g,...l.slice().reverse()].map(r=>({label:r.sym, v:r.dayChg, note:r.price!=null?`Rs ${fmt(r.price,2)}`:""}))};
       P.stats=[{l:"Rose",v:String(up),dir:1},{l:"Fell",v:String(dn),dir:-1},{l:"Top gainer",v:`${g[0]?.sym||"–"} ${postPc(g[0]?.dayChg)}`,dir:1},{l:"Top loser",v:`${l[0]?.sym||"–"} ${postPc(l[0]?.dayChg)}`,dir:-1}];
       P.bullets=[`Gainers: ${g.slice(0,3).map(r=>`${r.sym} ${postPc(r.dayChg)}`).join(", ")}`, `Losers: ${l.slice(0,3).map(r=>`${r.sym} ${postPc(r.dayChg)}`).join(", ")}`];
-      P.lead=lead; P.points=[...P.bullets, `${up} shares up, ${dn} down`]; P.news=nw.map(x=>x.t); P.ask="Which of these moves surprised you?";
+      P.lead=lead; P.points=[...P.bullets, `${up} shares up, ${dn} down`]; P.news=nw.map(x=>x.t);
+      { const A=[], cnt=a=>{ const m={}; a.forEach(r=>{ if(r.sector) m[r.sector]=(m[r.sector]||0)+1; }); return Object.entries(m).sort((x,y)=>y[1]-x[1])[0]; }, cg=cnt(g), cl=cnt(l);
+        if(cg&&cg[1]>=3) A.push(`${cg[1]} of the top 5 gainers are in ${cg[0]} — a sector move, not just single stocks.`); else A.push(`The top gainers come from different sectors, so the moves look stock-specific.`);
+        if(cl&&cl[1]>=3) A.push(`Selling clustered in ${cl[0]} (${cl[1]} of the 5 biggest losers).`);
+        const hv=[...g,...l].filter(r=>r.volX!=null&&r.volX>=2).sort((a,b)=>b.volX-a.volX)[0]; if(hv) A.push(`${hv.sym} traded ${fmt(hv.volX,1)}× its usual volume — the move came with real conviction.`);
+        const n=up+dn; if(n) A.push(`Market breadth: ${up} up vs ${dn} down (${fmt(up/n*100,0)}% advancing).`);
+        P.analysis=A; P.bottom=n?(up/n>0.6?"A risk-on session with buying spread across the board.":up/n<0.4?"A risk-off session — most shares lost ground.":"A selective market: money rotated into specific names."):""; } P.ask="Which of these moves surprised you?";
       P.tags.push(...g.slice(0,2).map(r=>"#"+r.sym));
     }
     return P;
@@ -5341,7 +5364,14 @@ async function postBuild(kind, arg, rng){
     P.bullets=[top.length?`Largest members: ${top.map(t=>`${t.sy} ${fmt(t.w,1)}%`).join(", ")}`:"", top.some(t=>t.r&&t.r.dayChg!=null)?`Today: ${top.filter(t=>t.r&&t.r.dayChg!=null).map(t=>`${t.sy} ${postPc(t.r.dayChg)}`).join(", ")}`:"", est?"Longer history is an estimate rebuilt from members":""].filter(Boolean);
     P.lead=`The ${label} ${W.live?"is":"closed"} at ${fmt(lvl,0)}${pct!=null?` (${postPc(pct,2)} ${W.live?"today":"on the day"})`:""}.`;
     P.points=[r1!=null?`One month: ${postPc(r1)}; three months: ${postPc(r3)}; one year: ${postPc(r12)}`:"", ...P.bullets.slice(0,2)].filter(Boolean);
-    P.ask=`How are you positioned in the ${label}?`; P.tags.push(postTag(label));
+    P.ask=`How are you positioned in the ${label}?`;
+    { const A=[], c=full&&full.c||[], T=postTrend(c[c.length-1],postSma(c,50),postSma(c,200));
+      if(T) A.push(`The index is ${T.txt} — ${T.word==="up"?"an uptrend":T.word==="down"?"a downtrend":"no clear trend"}.`);
+      if(c.length>250){ const hi=Math.max(...c.slice(-250)), lo=Math.min(...c.slice(-250)), last=c[c.length-1]; A.push(`It is ${postAbs(last/hi-1)} below its 52-week high and ${postAbs(last/lo-1)} above its 52-week low.`); }
+      if(c.length>30){ const rr=c.slice(-31).map((v,i,a)=>i?v/a[i-1]-1:null).filter(v=>v!=null), sd=Math.sqrt(rr.reduce((t,v)=>t+v*v,0)/rr.length); A.push(`Daily swings over the past month average about ±${fmt(sd*100,1)}%.`); }
+      if(name!=="KSE100"){ const k=await cmpSeries("@KSE100").catch(()=>null), k12=postRet(k,366); if(k12!=null&&r12!=null) A.push(`Over one year it ${r12>k12?"outperformed":"lagged"} the KSE-100 (${postPc(r12)} vs ${postPc(k12)}).`); }
+      if(top.length){ const w=top.reduce((t,x)=>t+(x.w||0),0); if(w>30) A.push(`Concentrated: the top ${top.length} members make up ${fmt(w,0)}% of the index, so they drive most of its moves.`); }
+      P.analysis=A; P.bottom=T?`${label}: ${T.word==="up"?"momentum is positive":T.word==="down"?"momentum is negative":"direction is unclear"}${r1!=null?`, with ${postPc(r1)} over the past month`:""}.`:""; } P.tags.push(postTag(label));
     return P;
   }
   if(kind==="co"){
@@ -5357,8 +5387,21 @@ async function postBuild(kind, arg, rng){
     const why=r.driverText||r.why;
     P.bullets=[pat!=null?`${per||"Latest quarter"}: profit ${money(pat)} (${postPc(patY,0)} on a year earlier)${eps!=null?`, EPS Rs ${fmt(eps,2)}${epsLY!=null?` vs Rs ${fmt(epsLY,2)}`:""}`:""}`:"", why?postTrim(why,140):"", r.div&&r.div.yield?`Dividend yield ${fmt(r.div.yield*100,1)}%${r.div.ttm?` (Rs ${fmt(r.div.ttm,2)} over 12 months)`:""}`:"", r.trend?`Price trend: ${String(r.trend).toLowerCase()}${r.rsi!=null?`, RSI ${fmt(r.rsi,0)}`:""}${r.fromHigh!=null?`, ${postPc(r.fromHigh,0)} from its 52-week high`:""}`:""].filter(Boolean);
     P.lead=`${r.name||sym} (PSX: ${sym}) ${W.live?"trades":"closed"} at Rs ${fmt(r.price,2)}${r.dayChg!=null?`, ${postPc(r.dayChg,2)} ${W.live?"today":"on the day"}`:""}.`;
-    P.points=P.bullets; P.news=postNews(x=>(x.syms||[]).includes(sym)).map(x=>x.t); P.about=d&&d.description?postTrim(d.description,200):"";
-    P.ask=`What is your view on ${sym}?`; P.tags.splice(1,0,"#"+sym); P.tags.push(postTag(r.sector));
+    P.points=P.bullets.map(b=>why&&b===postTrim(why,140)?why:b).filter(b=>!/^Price trend:/.test(b)); P.news=postNews(x=>(x.syms||[]).includes(sym)).map(x=>x.t); P.about=d&&d.description?postTrim(d.description,200):"";
+    P.ask=`What is your view on ${sym}?`;
+    { const A=[], f=(d&&d.fund)||{}, t=(d&&d.tech)||{}, sx=(ix.sectors||[]).find(x=>x.sector===r.sector)||{}, spe=r.sectorPe||sx.peMedian, ipe=ix.pe;
+      if(patY!=null) A.push(`Earnings: profit ${patY>=0?"grew":"fell"} ${postAbs(patY)} on a year earlier${q.patQoQ!=null?` and ${q.patQoQ>=0?"rose":"fell"} ${postAbs(q.patQoQ)} from the previous quarter`:""}.`);
+      if(r12!=null&&patY!=null){ const gap=r12-patY; A.push(gap>0.2?`The share price (${postPc(r12,0)} in a year) has run ahead of profit growth — the market is already pricing in more.`:gap<-0.2?`The share price (${postPc(r12,0)} in a year) has lagged profit growth (${postPc(patY,0)}), which has made it cheaper on earnings.`:`The share price (${postPc(r12,0)} in a year) has moved broadly in line with profits.`); }
+      if(pe&&pe>0) A.push(`Valuation: P/E ${fmt(pe,1)}x${spe?` against a sector median of ${fmt(spe,1)}x`:""}${ipe?` and ${fmt(ipe,1)}x for the KSE-100`:""} — ${spe?(pe<spe*0.8?"a discount to its peers":pe>spe*1.2?"a premium to its peers":"in line with peers"):ipe?(pe<ipe?"below the market":"above the market"):""}.`);
+      if(r.div&&r.div.yield) A.push(`Dividend yield of ${fmt(r.div.yield*100,1)}%${postRate()!=null?` (policy rate ${fmt(postRate(),1)}%)`:""}.`);
+      const T=postTrend(r.price,t.sma50,t.sma200); if(T) A.push(`Technically it is ${T.txt}${r.fromHigh!=null?`, ${postAbs(r.fromHigh)} below its 52-week high`:""}.`);
+      const rs=postRsi(r.rsi); if(rs) A.push(rs+".");
+      if(r.volX!=null&&r.volX>=1.8) A.push(`Volume was ${fmt(r.volX,1)}× its 20-day average — strong interest.`);
+      if(r.rank) A.push(`Ranks #${r.rank} of ${r.rankOf} on the portal's score${r.sectorRank?` (#${r.sectorRank} of ${r.sectorOf} in its sector)`:""}.`);
+      const fundGood=(patY||0)>0.1, cheap=spe?pe<spe:ipe?pe<ipe:null, up=T&&T.word==="up";
+      const parts=[fundGood?"earnings are growing":(patY||0)<-0.1?"earnings are under pressure":"earnings are steady", cheap==null?null:cheap?"the valuation is undemanding":"the valuation is full", T?`the chart ${up?"is in an uptrend":T.word==="down"?"is still in a downtrend":"lacks direction"}`:null].filter(Boolean);
+      const sent=parts.length>1?parts.slice(0,-1).join(", ")+" and "+parts[parts.length-1]:parts[0];
+      P.analysis=A; P.bottom=sent.charAt(0).toUpperCase()+sent.slice(1)+(fundGood&&cheap&&up?" — fundamentals and momentum point the same way":fundGood&&T&&T.word==="down"?" — the price has yet to reflect the earnings":"")+"."; } P.tags.splice(1,0,"#"+sym); P.tags.push(postTag(r.sector));
     return P;
   }
   if(kind==="sec"){
@@ -5371,7 +5414,14 @@ async function postBuild(kind, arg, rng){
     P.stats=[{l:"Profit vs last year",v:postPc(sx.patGrowth,0),dir:postDir(sx.patGrowth)},{l:"Year to date",v:postPc(ytd),dir:postDir(ytd)},{l:"Median P/E",v:sx.peMedian?fmt(sx.peMedian,1)+"x":"–",dir:0},{l:"Weight in KSE-100",v:sx.weight!=null?fmt(sx.weight,1)+"%":"–",dir:0}];
     P.bullets=[by1m.length?`Best this month: ${by1m.slice(0,3).map(r=>`${r.sym} ${postPc(r.ret1m)}`).join(", ")}`:"", by1m.length>3?`Weakest: ${by1m.slice(-2).reverse().map(r=>`${r.sym} ${postPc(r.ret1m)}`).join(", ")}`:"", prof.length?`Profit growth leaders: ${prof.slice(0,3).map(r=>`${r.sym} ${postPc(r.psx.patYoY,0)}`).join(", ")}`:""].filter(Boolean);
     P.lead=`${name}: share prices ${postPc(r1)} over the past month${sx.patGrowth!=null?`, with combined profit ${postPc(sx.patGrowth,0)} on a year earlier`:""}.`;
-    P.points=P.bullets; P.ask=`Which ${String(name).toLowerCase()} stock is on your watchlist?`; P.tags.push(postTag(name));
+    P.points=P.bullets; P.ask=`Which ${String(name).toLowerCase()} stock is on your watchlist?`;
+    { const A=[], upN=by1m.filter(r=>r.ret1m>0).length;
+      if(by1m.length) A.push(`Breadth: ${upN} of ${by1m.length} companies rose over the month${upN/by1m.length>0.7?" — a sector-wide move":upN/by1m.length<0.3?" — weakness across the sector":", so stock picking mattered"}.`);
+      if(sx.patGrowth!=null&&ytd!=null){ A.push(ytd-sx.patGrowth>0.15?`Prices (${postPc(ytd)} this year) have risen faster than profits (${postPc(sx.patGrowth,0)}): a re-rating rather than earnings-led gains.`:sx.patGrowth-ytd>0.15?`Profits (${postPc(sx.patGrowth,0)}) have outpaced prices (${postPc(ytd)} this year), so the sector has become cheaper on earnings.`:`Prices and profits have moved roughly together.`); }
+      if(sx.peMedian&&ix.peMedian) A.push(`Median P/E ${fmt(sx.peMedian,1)}x vs ${fmt(ix.peMedian,1)}x for the market — ${sx.peMedian<ix.peMedian*0.85?"cheaper than the market":sx.peMedian>ix.peMedian*1.15?"richer than the market":"in line with the market"}.`);
+      if(by1m.length>2){ const sp=by1m[0].ret1m-by1m[by1m.length-1].ret1m; if(sp>0.15) A.push(`A wide gap of ${fmt(sp*100,0)} points between the best (${by1m[0].sym}) and worst (${by1m[by1m.length-1].sym}) performers.`); }
+      if(sx.weight) A.push(`It is ${fmt(sx.weight,1)}% of the KSE-100, so its moves ${sx.weight>10?"matter a lot":"matter modestly"} for the index.`);
+      P.analysis=A; P.bottom=`${name}: ${(r1||0)>0?"momentum positive":"momentum negative"} over the month, ${sx.patGrowth==null?"profits not yet reported":sx.patGrowth>0.05?"backed by profit growth":sx.patGrowth<-0.05?"while profits are falling":"with profits flat"}.`; } P.tags.push(postTag(name));
     return P;
   }
   if(kind==="season"){
@@ -5383,7 +5433,14 @@ async function postBuild(kind, arg, rng){
     P.stats=[{l:"Reported",v:String(se.reported??"–"),dir:0},{l:"Profit up",v:String(se.up??"–"),dir:1},{l:"Profit down",v:String(se.down??"–"),dir:-1},{l:"Combined profit",v:se.pat!=null?money(se.pat):"–",dir:postDir(se.patGrowth)}];
     P.bullets=[secs.length?`Strongest: ${secs.slice(0,2).map(x=>`${x.sector} ${postPc(x.patGrowth,0)}`).join(", ")}`:"", secs.length>2?`Weakest: ${secs.slice(-2).reverse().map(x=>`${x.sector} ${postPc(x.patGrowth,0)}`).join(", ")}`:""].filter(Boolean);
     P.lead=`${se.reported||"–"} companies have reported ${se.quarter||"the latest quarter"}: combined profit is ${postPc(se.patGrowth)} on ${se.compare||"a year earlier"}, with ${se.up||0} growing and ${se.down||0} declining.`;
-    P.points=P.bullets; P.ask="Which sector's results stood out for you?"; P.tags.push("#EarningsSeason","#CorporateResults");
+    P.points=P.bullets; P.ask="Which sector's results stood out for you?";
+    { const A=[], n=(se.up||0)+(se.down||0);
+      if(n) A.push(`${fmt((se.up||0)/n*100,0)}% of companies grew profits — ${se.up/n>0.6?"a broadly healthy season":se.up/n<0.45?"more misses than gains":"a mixed season"}.`);
+      if(se.patGrowth!=null&&se.salesGrowth!=null) A.push(se.patGrowth>se.salesGrowth?`Profit (${postPc(se.patGrowth)}) grew faster than sales (${postPc(se.salesGrowth)}), so margins widened — helped by lower costs or financing charges.`:`Sales (${postPc(se.salesGrowth)}) grew faster than profit (${postPc(se.patGrowth)}), so margins narrowed.`);
+      const pos=secs.filter(x=>x.patGrowth>0).length; if(secs.length) A.push(`${pos} of ${secs.length} sectors reported higher combined profit.`);
+      const big=(ix.sectors||[]).filter(x=>x.weight>5&&x.patGrowth!=null).sort((a,b)=>b.weight-a.weight).slice(0,3); if(big.length) A.push(`Heavyweight sectors: ${big.map(x=>`${x.sector} ${postPc(x.patGrowth,0)}`).join(", ")}.`);
+      if(ix.pe) A.push(`On these earnings the KSE-100 trades at ${fmt(ix.pe,1)}x.`);
+      P.analysis=A; P.bottom=se.patGrowth!=null?`Corporate earnings are ${se.patGrowth>0.1?"growing at a healthy pace":se.patGrowth>0?"edging up":"shrinking"} — ${se.patGrowth>0?"supportive":"a headwind"} for valuations.`:""; } P.tags.push("#EarningsSeason","#CorporateResults");
     return P;
   }
   if(kind==="cmp"){
@@ -5396,7 +5453,14 @@ async function postBuild(kind, arg, rng){
     P.bullets=[IXm&&oth.length?`${oth.filter(m=>m.vs>0).length} of ${oth.length} beat the ${IXm.l.label}`:"", oth.length>1?`Weakest: ${cmpNm(oth[oth.length-1].l)} ${postPc(oth[oth.length-1].tot,0)}`:"", (()=>{ const v=oth.filter(m=>m.vol!=null).sort((a,b)=>b.vol-a.vol)[0]; return v?`Most volatile: ${cmpNm(v.l)} (${fmt(v.vol*100,0)}% a year)`:""; })()].filter(Boolean);
     P.lead=`How ${L.lines.map(l=>cmpNm(l)).join(", ")} performed over ${L.st.rng} (${dateTxt(L.dates[0])} to ${dateTxt(L.dates[L.dates.length-1])}).`;
     P.points=[...M.filter(m=>m.tot!=null).sort((a,b)=>b.tot-a.tot).map(m=>`${cmpNm(m.l)}: ${postPc(m.tot)}`), ...P.bullets.slice(0,1)];
-    P.ask="Which of these would you hold for the next year?"; L.lines.filter(l=>!l.ix&&!l.mk).slice(0,3).forEach(l=>P.tags.push("#"+l.k));
+    P.ask="Which of these would you hold for the next year?";
+    { const A=[], ok=M.filter(m=>m.tot!=null);
+      if(ok.length>1){ const s2=[...ok].sort((a,b)=>b.tot-a.tot); A.push(`A ${fmt((s2[0].tot-s2[s2.length-1].tot)*100,0)}-point gap between the best (${cmpNm(s2[0].l)}) and the worst (${cmpNm(s2[s2.length-1].l)}).`); }
+      const ra=ok.filter(m=>m.vol).map(m=>({m,r:m.tot/m.vol})).sort((a,b)=>b.r-a.r)[0]; if(ra&&ok.length>1) A.push(`Best return for the risk taken: ${cmpNm(ra.m.l)} (${postPc(ra.m.tot,0)} with ${fmt(ra.m.vol*100,0)}% yearly volatility).`);
+      const dv=oth.filter(m=>m.corr!=null).sort((a,b)=>a.corr-b.corr)[0]; if(IXm&&dv&&dv.corr<0.4) A.push(`${cmpNm(dv.l)} moved largely independently of the index (correlation ${fmt(dv.corr,2)}) — useful for diversification.`);
+      const hb=oth.filter(m=>m.beta!=null).sort((a,b)=>b.beta-a.beta)[0]; if(IXm&&hb&&hb.beta>1.2) A.push(`${cmpNm(hb.l)} amplifies the market (beta ${fmt(hb.beta,2)}): bigger gains in rallies, bigger losses in sell-offs.`);
+      const dd=ok.sort((a,b)=>a.dd-b.dd)[0]; if(dd&&dd.dd<-0.15) A.push(`Deepest drop along the way: ${cmpNm(dd.l)} ${postPc(dd.dd,0)} from its peak.`);
+      P.analysis=A; P.bottom=best&&IXm?`${oth.filter(m=>m.vs>0).length?`${oth.filter(m=>m.vs>0).map(m=>cmpNm(m.l)).join(", ")} beat the ${IXm.l.label}`:`None beat the ${IXm.l.label}`} over ${L.st.rng}${IXm.tot!=null?` (${postPc(IXm.tot,0)})`:""}.`:""; } L.lines.filter(l=>!l.ix&&!l.mk).slice(0,3).forEach(l=>P.tags.push("#"+l.k));
     return P;
   }
   throw new Error("Unknown post type");
@@ -5407,12 +5471,15 @@ function postCaption(P, tone){
   const tags=[...new Set(P.tags)], li=tone==="li";
   const pts=(P.points||[]).filter(Boolean).slice(0,5), news=(P.news||[]).slice(0,li?2:1);
   if(li){
-    return [`📊 ${P.title} — ${P.when.live?P.when.day:P.when.lbl}`, "", P.lead, "", pts.length?"Key points:":"", ...pts.map(p=>`▪️ ${p}`),
-      news.length?"":null, ...news.map(n=>`📰 In the news: ${n}`), P.about?"":null, P.about?`About: ${P.about}`:null, "", P.ask, "",
-      "Data: Pakistan Stock Exchange (PSX), analysed by Forward Edge. For information only — not investment advice.", "", tags.slice(0,6).join(" ")].filter(x=>x!=null).join("\n").replace(/\n{3,}/g,"\n\n");
+    const an=(P.analysis||[]).slice(0,5);
+    return [`📊 ${P.title} — ${P.when.live?P.when.day:P.when.lbl}`, "", P.lead, "", pts.length?"📌 Key numbers":"", ...pts.slice(0,4).map(p=>`▪️ ${p}`),
+      an.length?"":null, an.length?"🔍 Quick analysis":null, ...an.map(a=>`• ${a}`),
+      news.length?"":null, ...news.map(n=>`📰 In the news: ${n}`), P.bottom?"":null, P.bottom?`💡 Bottom line: ${P.bottom}`:null, "", `❓ ${P.ask}`, "",
+      "Data: Pakistan Stock Exchange (PSX), analysed by Forward Edge. Observations from the data, not a recommendation — not investment advice.", "", tags.slice(0,6).join(" ")].filter(x=>x!=null).join("\n").replace(/\n{3,}/g,"\n\n");
   }
   const em=P.hero&&P.hero.dir>0?"📈":P.hero&&P.hero.dir<0?"📉":"📊";
-  return [`${em} ${P.title}`, P.lead, ".", ...pts.slice(0,4).map(p=>`🔹 ${p}`), ...news.map(n=>`📰 ${n}`), ".", `💬 ${P.ask}`, ".", "⚠️ Not investment advice. Data: PSX · Forward Edge", ".",
+  const an=(P.analysis||[]).slice(0,3);
+  return [`${em} ${P.title}`, P.lead, ".", ...pts.slice(0,3).map(p=>`🔹 ${p}`), ...(an.length?[".","🔍 What it means:",...an.map(a=>`➡️ ${a}`)]:[]), ...news.map(n=>`📰 ${n}`), ...(P.bottom?[".",`💡 ${P.bottom}`]:[]), ".", `💬 ${P.ask}`, ".", "⚠️ Not investment advice. Data: PSX · Forward Edge", ".",
     [...tags, "#PSXUpdate","#PakistanStocks","#Stocks","#Finance","#WealthBuilding","#ForwardEdge"].slice(0,15).join(" ")].join("\n");
 }
 
