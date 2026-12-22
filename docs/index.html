@@ -5502,7 +5502,7 @@ function postDraw(cv, P, fk){
   postRR(g,pad,hy,L,L,L*.25); g.fillStyle=lg; g.fill(); g.strokeStyle="#fff"; g.lineWidth=L*.088; g.lineCap="round"; g.lineJoin="round";
   const k=L/32; g.beginPath(); g.moveTo(pad+6*k,hy+22*k); g.lineTo(pad+13*k,hy+15*k); g.lineTo(pad+17*k,hy+19*k); g.lineTo(pad+25*k,hy+10*k); g.stroke(); g.beginPath(); g.moveTo(pad+19.5*k,hy+10*k); g.lineTo(pad+25*k,hy+10*k); g.lineTo(pad+25*k,hy+15.5*k); g.stroke();
   g.textBaseline="alphabetic"; g.fillStyle=TX; g.font=font(30*s,800); g.fillText("Forward Edge",pad+L+16*s,hy+L*.5); g.fillStyle=MU; g.font=font(15*s,600); g.fillText("PSX  STRATEGIC  INTELLIGENCE",pad+L+16*s,hy+L*.5+24*s);
-  g.textAlign="right"; g.fillStyle=MU; g.font=font(20*s,600); g.fillText(P.when.live?P.when.day:P.when.lbl,W-pad,hy+L*.5); g.font=font(16*s,500); g.fillText("Pakistan Stock Exchange",W-pad,hy+L*.5+24*s); g.textAlign="left";
+  g.textAlign="right"; g.fillStyle=MU; g.font=font(20*s,600); g.fillText(P.when.live?P.when.day:P.when.lbl,W-pad,hy+L*.5+8*s); g.textAlign="left";
   // left column (or the whole width): tag, title, hero
   const colW=land?W*.42:W-2*pad; let y=hy+L+(land?40:56)*s;
   g.font=font(18*s,800); const tw=g.measureText(P.tag).width+28*s; postRR(g,pad,y-22*s,tw,34*s,17*s); g.fillStyle="rgba(226,54,122,.18)"; g.fill(); g.fillStyle="#fb6fa6"; g.fillText(P.tag,pad+14*s,y+1*s); y+=(land?52:62)*s;
