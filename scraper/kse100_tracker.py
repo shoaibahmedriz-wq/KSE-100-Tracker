@@ -2298,6 +2298,45 @@ def write_market_charts():
     log.info("Market histories written: %d", len(hs))
 
 
+def update_news_archive(keep_days=1100, per_day=40):
+    """Keep every headline that touches Pakistan's market, by day, so the Compare report can show the news
+    around a past move (the live feed only holds about three days)."""
+    try:
+        import news
+        nd = news.collect(SITE_DATA / "summary.json")
+    except Exception as e:
+        log.info("News archive not updated: %s", e)
+        return
+    p = SITE_DATA / "news_hist.json"
+    try:
+        arc = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        arc = {"days": {}}
+    days = arc.setdefault("days", {})
+    pkt = dt.timezone(dt.timedelta(hours=5))
+    for x in nd.get("items", []):
+        if not (x.get("pk") or x.get("syms")):
+            continue
+        try:
+            day = dt.datetime.fromisoformat(x["at"].replace("Z", "+00:00")).astimezone(pkt).date().isoformat()
+        except Exception:
+            continue
+        lst = days.setdefault(day, [])
+        key = re.sub(r"\W+", "", x["t"].lower())[:80]
+        if any(re.sub(r"\W+", "", y["t"].lower())[:80] == key for y in lst):
+            continue
+        lst.append({k: x.get(k) for k in ("t", "u", "s", "at", "tags", "syms")})
+    cut = (dt.date.today() - dt.timedelta(days=keep_days)).isoformat()
+    for day in list(days):
+        if day < cut:
+            del days[day]
+        else:
+            days[day] = sorted(days[day], key=lambda y: y["at"])[:per_day]
+    arc["updated"] = dt.datetime.now(pkt).isoformat(timespec="minutes")
+    p.write_text(json.dumps(arc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    log.info("News archive: %d days", len(days))
+
+
 def _n_items(p):
     return sum(len(v) for v in (p.get("statements") or {}).values())
 
@@ -2535,6 +2574,7 @@ def main(argv=None):
                 write_chart("KSE100", itech)
                 write_index_charts(state)
                 write_market_charts()
+                update_news_archive()
                 state["index"] = {**(state.get("index") or {}), "tech": itech, "sessions": len(index_eod),
                                   "since": index_eod[0]["d"] if index_eod else None,
                                   "updated": dt.datetime.now().isoformat(timespec="minutes")}

@@ -765,7 +765,7 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .rep .keep{break-inside:avoid;page-break-inside:avoid} .rep table.fx{table-layout:fixed} .rep table.fx td{overflow-wrap:anywhere}
 @media (max-width:760px){ .rep .kpis{grid-template-columns:repeat(3,1fr)} .rep .g2,.rep .g3{grid-template-columns:1fr} .rep .rh{flex-wrap:wrap} .rep .rh .tt{margin-left:0;text-align:left} .rep .bars .r{grid-template-columns:110px 1fr 52px} }
 .rep .cmp-rh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:11.5px;margin:0 0 8px} .rep .cmp-rh span{display:inline-flex;align-items:center;gap:5px;font-weight:600} .rep .cmp-rh i{width:12px;height:3px;border-radius:2px;display:inline-block} .rep .cmp-rh em{margin-left:auto;font-style:normal;color:#64748b}
-.rep .cmp-story p{margin:0 0 6px;font-size:11px;line-height:1.5} .rep table.ct{width:100%;border-collapse:collapse;font-size:10px;table-layout:auto;font-variant-numeric:tabular-nums} .rep table.ct th,.rep table.ct td{padding:4px 3px;text-align:right;border-bottom:1px solid #e5e7eb;white-space:nowrap} .rep table.ct th.l,.rep table.ct td.l{text-align:left} .rep table.ct th{color:#64748b;font-weight:600;font-size:9.5px} .rep table.ct td.l i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px} .rep table.ct small{color:#64748b;font-weight:400}
+.rep .cmp-story p{margin:0 0 4px;font-size:11px;line-height:1.5} .rep ul.cmp-why{margin:0 0 8px;padding-left:16px;font-size:10.5px;line-height:1.45;color:#334155} .rep ul.cmp-why li{margin:0 0 2px} .rep ol.cmp-bd{margin:4px 0 0;padding-left:20px;font-size:10.5px;line-height:1.45} .rep ol.cmp-bd li{margin:0 0 3px} .rep ol.cmp-bd a{color:#64748b;font-size:9.5px} .rep table.ct{width:100%;border-collapse:collapse;font-size:10px;table-layout:auto;font-variant-numeric:tabular-nums} .rep table.ct th,.rep table.ct td{padding:4px 3px;text-align:right;border-bottom:1px solid #e5e7eb;white-space:nowrap} .rep table.ct th.l,.rep table.ct td.l{text-align:left} .rep table.ct th{color:#64748b;font-weight:600;font-size:9.5px} .rep table.ct td.l i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px} .rep table.ct small{color:#64748b;font-weight:400}
 .cmp-ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 14px;margin:12px 0}
 .cmp-ctl label{font-size:13px;color:var(--ink-2);display:flex;gap:6px;align-items:center} .cmp-ctl select,.cmp-add input{border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;font-size:14px;background:var(--surface);color:var(--ink)}
 .cmp-add{display:flex;gap:6px;flex:1;min-width:240px} .cmp-add input{flex:1}
@@ -4202,13 +4202,45 @@ function cmpMetrics(L){ const {lines,dates}=L, n=dates.length;
 const cmpPc=v=>v==null?"–":`${v>0?"+":v<0?"−":""}${fmt(Math.abs(v)*100,Math.abs(v)<0.1?1:0)}%`;
 const cmpLv=(l,v)=>v==null?"–":l.ix?`${fmt(v,0)} pts`:l.mk?`${fmt(v,l.dec??2)}${l.u?" "+l.u.replace(/^(\$|Rs|US cents) per /,(a,b)=>b+"/").replace("ounce","oz").replace("barrel","bbl").replace("tonne","t").replace("pound","lb").replace("bushel","bu"):""}`:`Rs ${fmt(v,v<100?2:1)}`;
 const cmpNm=l=>l.ix?l.label:l.mk?(l.sh||l.label):l.k;
-function cmpStaticSvg(L, W=760, H=290){ const {lines,dates}=L, n=dates.length, Lm=50, R=118, T=10, B=24;
+/* reasons behind the moves: dated market events (events.json), the headline archive, company announcements and results, oil */
+const CMPDAY=864e5, cmpT=s=>new Date(String(s).slice(0,10)+"T00:00:00Z").getTime();
+async function cmpEvidence(){ const L=CMP.last, E=CMP.ev||(CMP.ev={});
+  const jobs=[];
+  if(!E.events) jobs.push(fetch("events.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>E.events=(j.events||[]).sort((a,b)=>a.d<b.d?-1:1)).catch(()=>E.events=[]));
+  if(!E.news) jobs.push(getJSON("news_hist.json").then(j=>E.news=j.days||{}).catch(()=>E.news={}));
+  E.co=E.co||{}; (L?L.lines:[]).filter(l=>!l.ix&&!l.mk&&!(l.k in E.co)).forEach(l=>jobs.push(getCo(l.k).then(c=>E.co[l.k]=c).catch(()=>E.co[l.k]=null)));
+  if(!E.brent) jobs.push(cmpSeries("~BZ_F").then(c=>E.brent=c).catch(()=>E.brent={d:[],c:[]}));
+  await Promise.all(jobs); return E; }
+const cmpSent=t=>{ t=String(t||"").trim(); if(t===t.toUpperCase()) t=t.toLowerCase().replace(/(^|[.:]\s+)([a-z])/g,(a,b,c)=>b+c.toUpperCase()).replace(/\b(psx|kse|ogdcl|ipp|lng|rlng|sbp|imf|eps|fy\d*|pkr|usd|cfo|ceo|agm|eogm|ltd|q[1-4])\b/gi,m=>m.toUpperCase()); return t.length>110?t.slice(0,107).replace(/\s+\S*$/,"")+"…":t; };
+const cmpDom=u=>{ try{ return new URL(u).hostname.replace(/^www\.|^amp\./,""); }catch(e){ return ""; } };
+// curated market events from a few days before a trading day up to that day
+function cmpEvNear(ds, back=3){ const t=cmpT(ds); return ((CMP.ev||{}).events||[]).filter(e=>{ const x=cmpT(e.d); return x<=t&&x>=t-back*CMPDAY; }).sort((a,b)=>((a.k==="market")-(b.k==="market"))||cmpT(b.d)-cmpT(a.d)); }
+// archived headlines from the day before and the day itself
+function cmpNewsNear(ds, sym){ const days=(CMP.ev||{}).news||{}, t=cmpT(ds), out=[];
+  [-1,0].forEach(k=>{ const d=new Date(t+k*CMPDAY).toISOString().slice(0,10); (days[d]||[]).forEach(x=>{ if(sym?(x.syms||[]).includes(sym):/\b(PSX|KSE|bourse|stocks?)\b/i.test(x.t)) out.push(x); }); });
+  return out.slice(-2); }
+// the company's own results and announcements from 4 days before to the day after
+function cmpCoNear(sym, ds){ const co=((CMP.ev||{}).co||{})[sym]; if(!co) return []; const t=cmpT(ds), inW=x=>{ const v=cmpT(x); return v>=t-4*CMPDAY&&v<=t+CMPDAY; }, out=[];
+  const q=co.quarterly||{}, months=q.months||[];
+  (co.results||[]).filter(r=>r.date&&inW(r.date)&&r.type!=="notice").slice(0,1).forEach(r=>{
+    const m=/(\w{3})\w*\s+(\d{4})\s*$/.exec(r.period||""); let i=m?months.findIndex(x=>x.endsWith(`${m[1]} ${m[2]}`)):-1, txt=`results for the ${esc((r.period||"period").toLowerCase().replace(/ended/,"to"))} came out on ${esc(dateTxt(r.date))}`;
+    const e=q.eps||[]; if(i>=0&&e[i]!=null){ txt+=`: EPS Rs ${fmt(e[i],2)}`; if(i>=4&&e[i-4]!=null&&e[i-4]>0) txt+=` against Rs ${fmt(e[i-4],2)} a year earlier (${cmpPc(e[i]/e[i-4]-1)})`; }
+    if(r.payout) txt+=`; ${esc(String(r.payout).replace(/^./,c=>c.toLowerCase()))}`;
+    out.push(txt); });
+  (co.announcements||[]).filter(a=>a.date&&inW(a.date)&&!(out.length&&a.tab==="Financial Results")&&!/^(transmission|notice of|disclosure of interest|change in shareholding)/i.test(a.title||"")).slice(0,2)
+    .forEach(a=>out.push(`announced on ${esc(dateTxt(a.date))}: “${esc(cmpSent(a.title))}”`));
+  return out; }
+// Brent's move over the three days to a date (oil shares)
+function cmpBrent(ds){ const b=(CMP.ev||{}).brent; if(!b||!b.d.length) return null; const t=cmpT(ds); let j=-1; for(let i=0;i<b.d.length;i++){ if(cmpT(b.d[i])<=t) j=i; else break; }
+  let k=j; while(k>0&&cmpT(b.d[k])>t-4*CMPDAY) k--; return j>0&&k>=0&&b.c[k]?b.c[j]/b.c[k]-1:null; }
+function cmpStaticSvg(L, W=760, H=290, marks=[]){ const {lines,dates}=L, n=dates.length, Lm=50, R=118, T=marks.length?22:10, B=24;
   const allv=lines.flatMap(l=>l.vals.filter(v=>v!=null)); let mn=Math.min(0,...allv), mx=Math.max(0,...allv); const pad=(mx-mn)*0.08||0.02; mn-=pad; mx+=pad;
   const x=i=>Lm+(W-Lm-R)*i/(n-1), y=v=>T+(H-T-B)*(mx-v)/(mx-mn);
   const pth=a=>{ let d="",on=false; a.forEach((v,i)=>{ if(v==null){on=false;return;} d+=(on?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1); on=true; }); return d; };
   let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" role="img" aria-label="Performance comparison">`;
   niceTicks(mn,mx,5).forEach(t=>{ const z=Math.abs(t)<1e-9; s+=`<line x1="${Lm}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="${z?"#64748b":"#e5e7eb"}" ${z?'stroke-dasharray="3 3"':""}/><text x="${Lm-5}" y="${y(t)+3.5}" font-size="9.5" text-anchor="end" fill="#64748b">${t>0?"+":""}${fmt(t*100,0)}%</text>`; });
   [0,Math.floor(n/4),Math.floor(n/2),Math.floor(3*n/4),n-1].forEach(i=>{ s+=`<text x="${x(i)}" y="${H-6}" font-size="9.5" text-anchor="${i===0?"start":i===n-1?"end":"middle"}" fill="#64748b">${new Date(dates[i]).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"2-digit"})}</text>`; });
+  marks.forEach(m=>{ const xx=x(m.i).toFixed(1); s+=`<line x1="${xx}" x2="${xx}" y1="${T-4}" y2="${H-B}" stroke="#94a3b8" stroke-width="0.8" stroke-dasharray="2 3"/><circle cx="${xx}" cy="${T-11}" r="7" fill="#0f172a"/><text x="${xx}" y="${T-7.5}" font-size="9" font-weight="700" text-anchor="middle" fill="#fff">${m.num}</text>`; });
   lines.slice().sort((a,b)=>a.ix-b.ix).forEach(l=>{ s+=`<path d="${pth(l.vals)}" fill="none" stroke="${l.color}" stroke-width="${l.ix?2.4:1.6}" stroke-linejoin="round"/>`; });
   const ends=lines.map(l=>{ let j=n-1; while(j>0&&l.vals[j]==null) j--; return {l,v:l.vals[j],yy:y(l.vals[j]??0),raw:[...l.raw].reverse().find(v=>v!=null)}; }).sort((a,b)=>a.yy-b.yy);
   for(let i=1;i<ends.length;i++) if(ends[i].yy-ends[i-1].yy<24) ends[i].yy=ends[i-1].yy+24;
@@ -4229,7 +4261,7 @@ function cmpStory(L, M){
                  :` It rose to its high of ${cmpLv(l,m.hi)} on ${d(m.hiAt)} (${cmpPc(m.hi/m.start-1)} from the start), then fell to its low of ${cmpLv(l,m.lo)} on ${d(m.loAt)}${iLo<n-1?`, and ${m.end>m.lo*1.02?`recovered ${cmpPc(m.end/m.lo-1)} from there`:`stayed near that low`}`:""}.`;
     }
     if(m.dd<-0.08&&m.ddAt) t+=` Its deepest fall from a peak was ${fmt(Math.abs(m.dd)*100,1)}%, bottoming on ${d(m.ddAt)}.`;
-    if(up&&up.c>0.03) t+=` Biggest one-day rise: ${cmpPc(up.c)} on ${d(dates[up.i])}${dn&&dn.c<-0.03?`; biggest one-day fall: ${cmpPc(dn.c)} on ${d(dates[dn.i])}`:""}.`;
+    const big=[up&&up.c>0.025?{...up,w:"rise"}:null, dn&&dn.c<-0.025?{...dn,w:"fall"}:null].filter(Boolean).sort((a,b)=>a.i-b.i);
     if(IX&&!l.ix&&m.vs!=null){
       const gap=v.map((x,i)=>x!=null&&IX.vals[i]!=null?(1+x)/(1+IX.vals[i])-1:null); let best=null, worst=null;
       gap.forEach((g,i)=>{ if(g==null) return; if(!best||g>best.g) best={g,i}; if(!worst||g<worst.g) worst={g,i}; });
@@ -4237,14 +4269,41 @@ function cmpStory(L, M){
       if(best&&worst&&best.g-worst.g>0.05) t+=` — furthest ${best.g>=0?"ahead":"behind"} (${cmpPc(best.g)} relative) on ${d(dates[best.i])}${worst.g<0?`, furthest behind (${cmpPc(worst.g)}) on ${d(dates[worst.i])}`:""}`;
       t+=m.corr!=null?`. ${m.corr>=0.7?"It moved closely with the market":m.corr>=0.4?"It moved partly with the market":"It moved largely on its own"} (correlation ${fmt(m.corr,2)}${m.beta!=null?`, beta ${fmt(m.beta,2)}: ${m.beta>1.1?"bigger swings than the index":m.beta<0.9?"smaller swings than the index":"swings about the same as the index"}`:""}).`:".";
     }
-    return t; };
+    const why=big.map(b=>`<li><b class="${b.c>0?"pu":"pd"}">${b.c>0?"▲":"▼"} ${cmpPc(b.c)}</b> on ${d(dates[b.i])}, its biggest one-day ${b.w}: ${cmpWhy(L,l,b.i,b.c,used)}</li>`);
+    return `<p>${t}</p>${why.length?`<ul class="cmp-why">${why.join("")}</ul>`:""}`; };
+  const used=new Set();
   const order=[...M.filter(m=>m.l.ix), ...M.filter(m=>!m.l.ix&&m.tot!=null).sort((a,b)=>b.tot-a.tot)];
-  return order.map(m=>`<p>${path(m)}</p>`).join("");
+  return order.map(m=>path(m)).join("");
 }
+// why a line moved on day i: the market events, the market as a whole, the company's own news, oil — stated as what coincided, never guessed
+function cmpWhy(L, l, i, c, used){ const {dates}=L, ds=dates[i], IX=L.lines.find(x=>x.ix), bits=[];
+  const ev=cmpEvNear(ds), e0=ev[0];
+  if(e0){ const k=e0.d+e0.t; bits.push(used.has(k)?`the same event as above (${esc(dateTxt(e0.d))})`:`${cmpT(e0.d)===cmpT(ds)?"that day":`on ${esc(dateTxt(e0.d))}`}, ${esc(/^[A-Z][a-z]/.test(e0.t)&&!/^(US|SBP|IMF|PSX|KSE|PM|Israel|Iran|India|Pakistan|Federal|Middle|Moody|S&P|Fitch|General|Islamabad|China|Brent|Oil|Hopes|Renewed)\b/.test(e0.t)?e0.t.charAt(0).toLowerCase()+e0.t.slice(1):e0.t)}`); used.add(k); }
+  let own=false;
+  if(IX&&!l.ix&&IX.raw[i]!=null&&IX.raw[i-1]!=null){ const ixc=IX.raw[i]/IX.raw[i-1]-1;
+    if(Math.abs(ixc)>=0.015&&Math.sign(ixc)===Math.sign(c)) bits.push(`the whole market moved with it (${esc(IX.label)} ${cmpPc(ixc)} the same day)`);
+    else { own=true; bits.push(`the ${esc(IX.label)} moved ${cmpPc(ixc)} that day, so the move was specific to ${esc(cmpNm(l))}`); } }
+  if(!l.ix&&!l.mk){ cmpCoNear(l.k,ds).forEach(x=>bits.push(`the company's ${x}`));
+    const sec=(((CMP.ev||{}).co||{})[l.k]||{}).sector||""; if(/oil|gas|explor|refin|petrol/i.test(sec)){ const b=cmpBrent(ds); if(b!=null&&Math.abs(b)>=0.03) bits.push(`Brent crude moved ${cmpPc(b)} over the same few days`); } }
+  const nw=cmpNewsNear(ds, !l.ix&&!l.mk?l.k:null); if(nw.length) bits.push(`in the news: ${nw.map(x=>`“${esc(cmpSent(x.t))}” (${esc(x.s||cmpDom(x.u))})`).join("; ")}`);
+  if(!bits.length||(own&&bits.length===1)) bits.push(`no dated news or company announcement for this day is on record in the portal`);
+  const out=bits.join("; "); return out.charAt(0).toUpperCase()+out.slice(1)+".";
+}
+// the market backdrop: dated events inside the period, each with the index's move around it
+function cmpBackdrop(L){ const {lines,dates}=L, n=dates.length, IX=lines.find(l=>l.ix), t0=cmpT(dates[0]), t1=cmpT(dates[n-1]);
+  const all=((CMP.ev||{}).events||[]), ev=all.filter(e=>cmpT(e.d)>=t0&&cmpT(e.d)<=t1);
+  const policy=e=>e.k==="policy"&&e.r!=null; let prevR=null; const rateAt=t=>{ let r=null; all.forEach(e=>{ if(policy(e)&&cmpT(e.d)<=t) r=e.r; }); return r; };
+  // keep the major events and every policy-rate change; trim to 12
+  const keep=ev.filter(e=>{ if(policy(e)){ const r0=rateAt(cmpT(e.d)-CMPDAY); return e.major||r0==null||r0!==e.r; } return e.major||e.k!=="market"; });
+  let pick=keep.length>12?keep.filter(e=>e.major||policy(e)).slice(-12):keep;
+  const mv=e=>{ if(!IX) return null; const t=cmpT(e.d); let a=-1,b=-1; dates.forEach((d,i)=>{ const v=cmpT(d); if(v<t) a=i; if(b<0&&v>=t) b=i; }); if(a<0||b<0) return null; const c=Math.min(n-1,b+2); return IX.raw[a]&&IX.raw[c]?{p:IX.raw[c]/IX.raw[a]-1,to:dates[c]}:null; };
+  const items=pick.map(e=>({e, m:mv(e)})), r0=rateAt(t0), r1=rateAt(t1);
+  return {items, marks:items.map((x,j)=>({j, i:Math.max(0,dates.findIndex(d=>cmpT(d)>=cmpT(x.e.d))), num:j+1})).filter(m=>m.i>=0), rate:r0!=null&&r1!=null?{r0,r1}:null}; }
 function compareReportHTML(){
   const L=CMP.last; if(!L||!L.lines.length) return `<article class="rep" id="snap"><div class="rb"><div class="kt">Open the Compare page and choose what to compare first.</div></div></article>`;
   const {lines,dates,st}=L, n=dates.length, M=cmpMetrics(L), IXm=M.find(m=>m.l.ix), oth=M.filter(m=>!m.l.ix&&m.tot!=null);
   const period=`${dateTxt(dates[0])} – ${dateTxt(dates[n-1])}`, ixName=IXm?IXm.l.label:null, est=st.ix&&st.ix!=="KSE100";
+  const BD=cmpBackdrop(L);
   const T=[];
   if(IXm) T.push(`<b>${esc(ixName)}</b>${est?" (estimate)":""} ${IXm.tot>=0?"rose":"fell"} <b>${cmpPc(IXm.tot)}</b>, from ${cmpLv(IXm.l,IXm.start)} to ${cmpLv(IXm.l,IXm.end)}.`);
   if(oth.length){ const s=[...oth].sort((a,b)=>b.tot-a.tot), b=s[0], w=s[s.length-1];
@@ -4262,18 +4321,21 @@ function compareReportHTML(){
   const notes=[ixName&&!est?"KSE-100: PSX's official daily closes.":"", est?`${esc(ixName)} is an estimate rebuilt from today's members and weights (prices only); PSX publishes past daily closes only for the KSE-100. Tested on the KSE-100, the method's day-to-day moves match (correlation 0.999) but it trailed the official index by 5.5 pts over the last year because dividends and past membership changes are not included.`:"",
     lines.some(l=>!l.ix&&!l.mk)?"Shares: PSX closing prices, adjusted for bonus issues, rights issues and splits (earlier prices restated to today's share count); price returns, dividends not added back.":"",
     lines.some(l=>l.mk)?"Commodities, currencies and world indices: daily closes from Yahoo Finance, each carried onto PSX trading days; Richards Bay coal is the API4 benchmark kept on the portal.":"",
+    "Reasons: market events are from dated news reports (Dawn, Business Recorder, Express Tribune, Arab News, the State Bank and others), headlines from the portal's news archive, and company results and announcements from PSX; they are what coincided with each move, not a claim of sole cause.",
     "Volatility: yearly spread of daily moves. Worst fall: largest drop from a peak within the period. Beta and correlation: daily moves against the index."].filter(Boolean);
   return `<article class="rep" id="snap"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div>
       <div class="tt2"><div class="tt"><h1>Performance comparison${ixName?` vs ${esc(ixName)}`:""}</h1>${repWhen()}</div></div></header>
     <div class="rb"><div class="cmp-rh">${lines.map(l=>`<span><i style="background:${l.color}"></i>${esc(cmpNm(l))}${l.ix&&est?" (estimate)":""}</span>`).join("")}<em>${esc(st.rng)} · ${esc(period)} · every line starts at 0%</em></div>
-      <div class="rs nl"><h2>1 · Performance, rebased to 0%</h2>${cmpStaticSvg(L)}</div>
+      <div class="rs nl"><h2>1 · Performance, rebased to 0%</h2>${cmpStaticSvg(L,760,290,BD.marks)}${BD.marks.length?`<div class="muted" style="font-size:9.5px;margin-top:2px">Numbered markers: market events listed in section 3.</div>`:""}</div>
       ${T.length?`<div class="kt"><h2>Key findings</h2><ul>${T.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
-      <div class="rs nl cmp-story"><h2>2 · What happened</h2>${cmpStory(L,M)}</div>
-      <div class="rs nl"><h2>3 · Return and risk</h2>${tbl}</div></div>
+      <div class="rs nl cmp-story"><h2>2 · What happened, and why</h2>${cmpStory(L,M)}</div>
+      ${BD.items.length||BD.rate?`<div class="rs nl cmp-story"><h2>3 · Market backdrop: what moved the market over the period</h2>${BD.rate?`<p>The State Bank's policy rate was <b>${fmt(BD.rate.r0,1)}%</b> at the start of the period and <b>${fmt(BD.rate.r1,1)}%</b> at the end${BD.rate.r1<BD.rate.r0?" — lower borrowing costs usually support share prices, banks' margins aside":BD.rate.r1>BD.rate.r0?" — higher borrowing costs usually weigh on share prices":""}.</p>`:""}
+        ${BD.items.length?`<ol class="cmp-bd">${BD.items.map(x=>`<li><b>${esc(dateTxt(x.e.d))}</b> — ${esc(x.e.t)}${x.m?`. <span class="${x.m.p>=0?"pu":"pd"}">${esc(IXm.l.label)} ${cmpPc(x.m.p)}</span> from the close before to ${esc(dateTxt(x.m.to))}`:""}${x.e.src?` <a href="${esc(x.e.src)}" target="_blank" rel="noopener">${esc(cmpDom(x.e.src))}</a>`:""}</li>`).join("")}</ol>`:""}</div>`:""}
+      <div class="rs nl"><h2>${BD.items.length||BD.rate?4:3} · Return and risk</h2>${tbl}</div></div>
     <footer class="rf"><b>Notes and sources:</b> ${notes.join(" ")}
       <b>Disclaimer:</b> prepared by Forward Edge for information only — past performance does not indicate future results; not investment advice.</footer></article>`;
 }
-function openCompareReport(){ if(!CMP.last||!CMP.last.lines.length) return toast("Choose an index or shares to compare first"); SNAPK="cmp"; openSnapshot(true); }
+async function openCompareReport(){ if(!CMP.last||!CMP.last.lines.length) return toast("Choose an index or shares to compare first"); try{ await cmpEvidence(); }catch(e){} SNAPK="cmp"; openSnapshot(true); }
 /* ---------------- announcements: every company's PSX announcements in one feed, with notifications for new ones ---------------- */
 const ANN={data:null, kinds:["Results","Payouts","Board meeting","Material information","Takeover / shareholding","Director dealing","Unusual price / volume","Credit rating","General meeting","Management","Briefing","Other"]};
 const annKnown=()=>{ try{ return new Set(JSON.parse(localStorage.getItem("fe.annKnown")||"[]")); }catch(e){ return new Set(); } };
