@@ -1527,6 +1527,22 @@ def dividend_summary(st, fy_end, fv, eps_ttm, price=None, stated_text=None):
                 n += 1
             last = d
         return n or 1
+    # 5) a report whose dividend sentence was summarised ("Final cash dividend: 10%", "Interim cash dividend: Rs 3 per
+    #    share") but gave no dated event: the payment belongs to the year of that report
+    for h in hist.values():
+        if h.get("type") != "report" or (h.get("date") or "") < cutoff or h.get("div_events") or not h.get("current_dividend"):
+            continue
+        t, pe_ = h["current_dividend"], h.get("period_end") or ""
+        if not re.match(r"\d{4}-\d{2}", pe_) or not fy_end or re.search(r"\bnil\b|\bno\b", t, re.I) or not re.search(r"final|interim", t, re.I):
+            continue
+        a_ = re.search(r"rs\.?\s*([\d.]+)", t, re.I)
+        pc = re.search(r"([\d.]+)\s*%", t)
+        dps = float(a_.group(1)) if a_ else (round(float(pc.group(1)) * fv / 100, 4) if pc and fv else None)
+        if not dps or dps > (fv or 10) * 30:
+            continue
+        y, mo = int(pe_[:4]), int(pe_[5:7])
+        kind = "final" if re.search(r"final", t, re.I) else "interim"
+        nn[(y if mo <= fy_end else y + 1, kind, round(dps, 4))].append(h.get("date") or "")
     for (fy_, kind, dps), dates in nn.items():
         have = [e for e in evs if e["fy"] == fy_ and e["kind"] == kind and same(e["dps"], dps)]
         if kind == "final":
