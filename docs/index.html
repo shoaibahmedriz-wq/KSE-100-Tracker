@@ -4075,9 +4075,11 @@ function cmpState(){ if(!S.cmp){ let q={}; try{ q=JSON.parse(localStorage.getIte
 function cmpSave(){ try{ localStorage.setItem("fe.cmp",JSON.stringify(S.cmp)); }catch(e){} }
 async function cmpSeries(key){
   if(CMP.cache[key]) return CMP.cache[key];
-  const file=key.startsWith("@")?(key==="@KSE100"?"charts/KSE100.json":`charts/IX_${key.slice(1)}.json`):`charts/${key}.json`;
-  const c=await getJSON(file); const out={d:c.d||[], c:c.c||[]}; CMP.cache[key]=out; return out;
+  const file=key.startsWith("@")?(key==="@KSE100"?"charts/KSE100.json":`charts/IX_${key.slice(1)}.json`):key.startsWith("~")?`charts/MK_${key.slice(1)}.json`:`charts/${key}.json`;
+  const c=await getJSON(file); const out={d:c.d||[], c:c.c||[], n:c.n, sh:c.sh, u:c.u, dec:c.dec}; CMP.cache[key]=out; return out;
 }
+async function cmpMarkets(){ if(!CMP.mk){ try{ CMP.mk=await getJSON("charts/MK__list.json"); }catch(e){ CMP.mk=[]; } } return CMP.mk; }
+const cmpName=k=>k.startsWith("~")?(((CMP.mk||[]).find(m=>m.k===k.slice(1))||{}).n||k.slice(1)):k;
 const CMP_RANGES=[["1M",21],["3M",63],["6M",126],["YTD","ytd"],["1Y",252],["3Y",756],["5Y",1260],["Max",0]];
 function cmpStart(dates, rng){
   const last=dates[dates.length-1]; if(!last) return "";
@@ -4090,11 +4092,12 @@ async function comparePage(){
   if(!(PRIVATE()&&S.pw)){ app.innerHTML=`<h1>Compare performance</h1><div class="lock" style="margin-top:12px">🔒 Comparing price performance needs your prices — <button class="btn primary" id="cmpUnlock">Show prices</button></div>`; $("#cmpUnlock").onclick=()=>showUnlock(); return; }
   const ixList=Object.keys(IDX_LABEL).filter(k=>k!=="HBLTTI");
   const all=(S.data.all||S.data.companies||[]);
-  app.innerHTML=`<div class="cmp-top"><div><h1 style="margin:0">Compare performance</h1><div class="muted small">Every line starts at 0% on the first day of the range, so you see who gained or lost more — adjusted for bonus issues and splits.</div></div></div>
+  app.innerHTML=`<div class="cmp-top"><div><h1 style="margin:0">Compare performance</h1><div class="muted small">Shares, PSX indices, commodities, currencies and world indices on one chart. Every line starts at 0% on the first day of the range, so you see what gained or lost more.</div></div></div>
     <div class="card cmp-ctl">
       <label>Index <select id="cmpIx"><option value="">None</option>${ixList.map(k=>`<option value="${k}" ${st.ix===k?"selected":""}>${esc(IDX_LABEL[k]||k)}</option>`).join("")}</select></label>
       <div class="cmp-add"><input id="cmpQ" list="cmpL" placeholder="Add a share: symbol or name…" autocomplete="off"><datalist id="cmpL">${all.map(r=>`<option value="${esc(r.sym)}">${esc(r.name||"")}</option>`).join("")}</datalist>
         ${S.watch.size?`<button class="btn" id="cmpMine" title="Add the shares you follow">★ My list</button>`:""}</div>
+      <label>Markets <select id="cmpMk"><option value="">Add a commodity, currency or world index…</option></select></label>
       <div class="cmp-chips" id="cmpChips"></div>
       <div class="chips cmp-rng">${CMP_RANGES.map(([k])=>`<button class="chip ${st.rng===k?"on":""}" data-rng="${k}">${k}</button>`).join("")}</div>
     </div>
@@ -4106,12 +4109,15 @@ async function comparePage(){
   $("#cmpQ").onkeydown=e=>{ if(e.key==="Enter"){ add(e.target.value); e.target.value=""; } };
   if($("#cmpMine")) $("#cmpMine").onclick=()=>{ [...S.watch].forEach(s=>{ if(!st.syms.includes(s)&&st.syms.length<8) st.syms.push(s); }); cmpSave(); cmpDraw(); };
   $("#cmpIx").onchange=e=>{ st.ix=e.target.value; cmpSave(); cmpDraw(); };
+  cmpMarkets().then(mk=>{ const sel=$("#cmpMk"); if(!sel) return; if(!mk.length){ sel.innerHTML='<option value="">Markets arrive with the next update</option>'; return; }
+    const groups=[...new Set(mk.map(m=>m.g))]; sel.innerHTML='<option value="">Add a commodity, currency or world index…</option>'+groups.map(g=>`<optgroup label="${esc(g)}">${mk.filter(m=>m.g===g).map(m=>`<option value="~${esc(m.k)}">${esc(m.n)}${m.u?` (${esc(m.u)})`:""}</option>`).join("")}</optgroup>`).join("");
+    sel.onchange=e=>{ const v=e.target.value; e.target.value=""; if(!v||st.syms.includes(v)) return; if(st.syms.length>=8) return toast("Up to 8 lines at a time"); st.syms.push(v); cmpSave(); cmpDraw(); }; cmpChips(); });
   app.querySelectorAll("[data-rng]").forEach(b=>b.onclick=()=>{ st.rng=b.dataset.rng; cmpSave(); app.querySelectorAll("[data-rng]").forEach(x=>x.classList.toggle("on",x===b)); cmpDraw(); });
   if(!LOGOS) loadLogos().then(()=>cmpChips());
   cmpDraw();
 }
 function cmpChips(){ const st=cmpState(), el=$("#cmpChips"); if(!el) return;
-  el.innerHTML=st.syms.map((s,i)=>`<span class="cmp-chip" style="--c:${CMP_COLORS[(i+1)%CMP_COLORS.length]}"><i></i>${logoImg(s,"anl")}<b>${esc(s)}</b><button data-rm="${esc(s)}" title="Remove">×</button></span>`).join("")||`<span class="muted small">Add one or more shares to compare${st.ix?" with the index":""}.</span>`;
+  el.innerHTML=st.syms.map((s,i)=>`<span class="cmp-chip" style="--c:${CMP_COLORS[(i+1)%CMP_COLORS.length]}"><i></i>${s.startsWith("~")?"":logoImg(s,"anl")}<b>${esc(cmpName(s))}</b><button data-rm="${esc(s)}" title="Remove">×</button></span>`).join("")||`<span class="muted small">Add one or more shares to compare${st.ix?" with the index":""}.</span>`;
   el.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ st.syms=st.syms.filter(x=>x!==b.dataset.rm); cmpSave(); cmpDraw(); }); }
 async function cmpDraw(){
   const st=cmpState(); cmpChips();
@@ -4124,16 +4130,20 @@ async function cmpDraw(){
   // common calendar: the dates of the first series (index if chosen), others carried forward
   const base=ser[0][1].d, lastD=base[base.length-1], start=cmpStart(base,st.rng);
   const dates=base.filter(d=>d>=start); if(dates.length<2){ ch.innerHTML='<div class="muted small">Not enough history for this range.</div>'; return; }
-  const lines=ser.map(([k,v],i)=>{ const m=new Map(v.d.map((d,j)=>[d,v.c[j]])); let last=null, b=null; const vals=dates.map(d=>{ const x=m.get(d); if(x!=null) last=x; if(b==null&&last!=null) b=last; return last!=null&&b?last/b-1:null; });
-    const label=k.startsWith("@")?(IDX_LABEL[k.slice(1)]||k.slice(1)):k; const ci=k.startsWith("@")?0:(st.syms.indexOf(k)+1);
-    return {k,label,color:CMP_COLORS[ci%CMP_COLORS.length],ix:k.startsWith("@"),vals,raw:dates.map(d=>m.get(d)??null),first:v.d[0]}; });
+  const lines=ser.map(([k,v],i)=>{ const m=new Map(v.d.map((d,j)=>[d,v.c[j]])); let last=null, b=null;
+    if(k.startsWith("~")){ let j=0; const vd=v.d; const pre=dates[0]; while(j<vd.length&&vd[j]<pre) j++; last=j>0?v.c[j-1]:null; }
+    const vals=dates.map(d=>{ const x=m.get(d); if(x!=null) last=x; if(b==null&&last!=null) b=last; return last!=null&&b?last/b-1:null; });
+    const label=k.startsWith("@")?(IDX_LABEL[k.slice(1)]||k.slice(1)):k.startsWith("~")?(v.n||cmpName(k)):k; const ci=k.startsWith("@")?0:(st.syms.indexOf(k)+1);
+    // a market traded on other days: carry its last close onto PSX's days
+    const raw=dates.map(d=>m.get(d)??null); if(k.startsWith("~")){ let lst=null; const vd=v.d; let j=0; for(let i=0;i<dates.length;i++){ while(j<vd.length&&vd[j]<=dates[i]){ lst=v.c[j]; j++; } raw[i]=lst; } }
+    return {k,label,sh:v.sh,color:CMP_COLORS[ci%CMP_COLORS.length],ix:k.startsWith("@"),mk:k.startsWith("~"),u:v.u,dec:v.dec,vals,raw,first:v.d[0]}; });
   // chart
-  const W=Math.max(360,ch.clientWidth||800), H=Math.round(Math.min(380,Math.max(240,W*0.36))), L=52, R=104, T=12, B=26, n=dates.length;
+  const W=Math.max(360,ch.clientWidth||800), H=Math.round(Math.min(380,Math.max(240,W*0.36))), L=52, R=112, T=12, B=26, n=dates.length;
   const allv=lines.flatMap(l=>l.vals.filter(v=>v!=null)); let mn=Math.min(0,...allv), mx=Math.max(0,...allv); const pad=(mx-mn)*0.08||0.02; mn-=pad; mx+=pad;
   const x=i=>L+(W-L-R)*i/(n-1), y=v=>T+(H-T-B)*(mx-v)/(mx-mn);
   const pth=a=>{ let d="",on=false; a.forEach((v,i)=>{ if(v==null){on=false;return;} d+=(on?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1); on=true; }); return d; };
   const tk=niceTicks(mn,mx,5), pc=v=>`${v>0?"+":""}${fmt(v*100,Math.abs(v)<0.1?1:0)}%`;
-  const lv=(l,v)=>v==null?"–":l.ix?`${fmt(v,0)} pts`:`Rs ${fmt(v,v<100?2:1)}`;   // index level or share price
+  const lv=(l,v)=>v==null?"–":l.ix?`${fmt(v,0)} pts`:l.mk?`${fmt(v,l.dec??2)}${l.u?" "+l.u.replace(/^(\$|Rs|US cents) per /,(a,b)=>b+"/"):""}`:`Rs ${fmt(v,v<100?2:1)}`;   // index level, share price or market price
   let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Performance comparison">`;
   tk.forEach(t=>{ svg+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="${Math.abs(t)<1e-9?"var(--ink-2)":"var(--line)"}" ${Math.abs(t)<1e-9?'stroke-dasharray="3 3"':""}/><text x="${L-6}" y="${y(t)+4}" font-size="10.5" text-anchor="end" fill="var(--ink-2)">${pc(t)}</text>`; });
   const xt=[0,Math.floor(n/4),Math.floor(n/2),Math.floor(3*n/4),n-1], fd=d=>{ const t=new Date(d); return t.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:n>300?"2-digit":undefined}); };
@@ -4143,7 +4153,7 @@ async function cmpDraw(){
   for(let i=1;i<ends.length;i++) if(ends[i].yy-ends[i-1].yy<26) ends[i].yy=ends[i-1].yy+26;
   lines.slice().sort((a,b)=>a.ix-b.ix).forEach(l=>{ svg+=`<path d="${pth(l.vals)}" fill="none" stroke="${l.color}" stroke-width="${l.ix?2.6:1.8}" stroke-linejoin="round" ${l.ix?"":'opacity=".95"'}/>`; });
   ends.forEach(e=>{ if(e.v==null) return; let j=n-1; while(j>0&&e.l.raw[j]==null) j--;
-    svg+=`<text x="${W-R+6}" y="${e.yy}" font-size="11.5" font-weight="700" fill="${e.l.color}">${esc(e.l.ix?"Index":e.l.k)} ${pc(e.v)}</text><text x="${W-R+6}" y="${e.yy+12}" font-size="10.5" fill="var(--ink-2)">${lv(e.l,e.l.raw[j])}</text>`; });
+    svg+=`<text x="${W-R+6}" y="${e.yy}" font-size="11.5" font-weight="700" fill="${e.l.color}">${esc(e.l.ix?"Index":e.l.mk?(e.l.sh||e.l.label).slice(0,11):e.l.k)} ${pc(e.v)}</text><text x="${W-R+6}" y="${e.yy+12}" font-size="10.5" fill="var(--ink-2)">${lv(e.l,e.l.raw[j])}</text>`; });
   svg+=`<line id="cmpX" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--ink-2)" stroke-width="1" opacity="0"/><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" id="cmpHit"/></svg><div class="cmp-tip" id="cmpTip" hidden></div>`;
   ch.innerHTML=svg;
   const hit=$("#cmpHit"), tip=$("#cmpTip"), xl=$("#cmpX");
@@ -4161,14 +4171,14 @@ async function cmpDraw(){
     let peak=-1e9, dd=0; l.raw.forEach(v=>{ if(v==null) return; peak=Math.max(peak,v); dd=Math.min(dd,v/peak-1); });
     let beta=null, corr=null; if(ixr&&!l.ix){ const pr=r.map((v,i)=>[v,ixr[i]]).filter(([a,b])=>a!=null&&b!=null); if(pr.length>10){ const ma=pr.reduce((s,[a])=>s+a,0)/pr.length, mb=pr.reduce((s,[,b])=>s+b,0)/pr.length; let cv=0,va=0,vb=0; pr.forEach(([a,b])=>{cv+=(a-ma)*(b-mb);va+=(a-ma)**2;vb+=(b-mb)**2;}); beta=vb?cv/vb:null; corr=va&&vb?cv/Math.sqrt(va*vb):null; } }
     const ann=tot!=null&&yrs>=0.95?Math.pow(1+tot,1/yrs)-1:null, short=l.first>dates[0];
-    return `<tr><td class="l"><span class="cmp-dot" style="background:${l.color}"></span>${l.ix?`<b>${esc(l.label)}</b>`:`<a href="#/c/${esc(l.k)}/tech"><b>${esc(l.k)}</b></a>`}${short?` <span class="muted small" title="Listed or history starts ${esc(l.first)}">since ${esc(dateTxt(l.first))}</span>`:""}</td>
+    return `<tr><td class="l"><span class="cmp-dot" style="background:${l.color}"></span>${l.ix||l.mk?`<b>${esc(l.label)}</b>`:`<a href="#/c/${esc(l.k)}/tech"><b>${esc(l.k)}</b></a>`}${short?` <span class="muted small" title="Listed or history starts ${esc(l.first)}">since ${esc(dateTxt(l.first))}</span>`:""}</td>
       <td>${lv(l,l.raw.find(v=>v!=null))}</td><td>${lv(l,[...l.raw].reverse().find(v=>v!=null))}</td>
       <td class="${tot>=0?"pu":"pd"}"><b>${tot!=null?pc(tot):"–"}</b></td><td>${ann!=null?pc(ann):"–"}</td>
       <td class="${!l.ix&&ixTot!=null&&tot!=null?(tot-ixTot>=0?"pu":"pd"):""}">${!l.ix&&ixTot!=null&&tot!=null?`${tot-ixTot>=0?"+":"−"}${fmt(Math.abs(tot-ixTot)*100,1)} pts`:"–"}</td>
       <td>${vol!=null?fmt(vol*100,0)+"%":"–"}</td><td class="pd">${fmt(dd*100,1)}%</td><td>${beta!=null?fmt(beta,2):"–"}</td><td>${corr!=null?fmt(corr,2):"–"}</td></tr>`; };
   const ordered=[...lines.filter(l=>l.ix), ...lines.filter(l=>!l.ix).sort((a,b)=>(b.vals[n-1]??-9)-(a.vals[n-1]??-9))];
   tb.innerHTML=`<table class="cmp-t"><thead><tr><th class="l">${esc(st.rng)} · ${esc(dateTxt(dates[0]))} – ${esc(dateTxt(dates[n-1]))}</th><th title="Index level or share price on the first day of the range">Start</th><th title="Index level or share price on the last day">Latest</th><th>Return</th><th title="Average yearly return over the range (ranges of a year or more)">A year</th><th title="Return minus the index's return, in percentage points">Vs index</th><th title="How much the price swings, as a yearly figure">Volatility</th><th title="Largest fall from a peak inside the range">Worst fall</th><th title="How much it tends to move when the index moves 1%">Beta</th><th title="How closely its daily moves follow the index (1 = always together)">Correlation</th></tr></thead><tbody>${ordered.map(row).join("")}</tbody></table>
-    <div class="muted small" style="padding:8px 14px 12px">Price returns; dividends are not added back. Prices before a bonus issue, rights issue or split are adjusted to today's share count, so an older "Start" price can differ from what traded that day.${st.ix&&st.ix!=="KSE100"?` The ${esc(IDX_LABEL[st.ix]||st.ix)} before its first recorded close is rebuilt from today's members and weights.`:""}${missing.length?` No price history yet for ${esc(missing.join(", "))}.`:""}</div>`;
+    <div class="muted small" style="padding:8px 14px 12px">Price returns; dividends are not added back. Commodities, currencies and world markets are daily closes from Yahoo Finance, carried over PSX's trading days; Richards Bay coal is the benchmark price kept on the portal. Prices before a bonus issue, rights issue or split are adjusted to today's share count, so an older "Start" price can differ from what traded that day.${st.ix&&st.ix!=="KSE100"?` The ${esc(IDX_LABEL[st.ix]||st.ix)} before its first recorded close is rebuilt from today's members and weights.`:""}${missing.length?` No price history yet for ${esc(missing.join(", "))}.`:""}</div>`;
 }
 /* ---------------- announcements: every company's PSX announcements in one feed, with notifications for new ones ---------------- */
 const ANN={data:null, kinds:["Results","Payouts","Board meeting","Material information","Takeover / shareholding","Director dealing","Unusual price / volume","Credit rating","General meeting","Management","Briefing","Other"]};

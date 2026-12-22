@@ -14,6 +14,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import re
 
 import requests
 
@@ -146,6 +147,78 @@ def _coal_richards_bay(session):
             "m1": (last["price"] / m1 - 1) if m1 else None, "yoy": (last["price"] / yago - 1) if yago else None,
             "at": int(dt.datetime(d.year, d.month, d.day, 17, tzinfo=dt.timezone.utc).timestamp()),
             "spark": [x["price"] for x in pts[-30:]], "src": last.get("src") or doc.get("source") or "API4 Richards Bay"}
+
+
+def history(session, sym, rng="10y"):
+    """Daily closes for the Compare page: {"d": [...dates], "c": [...closes]}."""
+    for host in ("query1", "query2"):
+        try:
+            r = session.get(f"https://{host}.finance.yahoo.com/v8/finance/chart/{requests.utils.quote(sym)}",
+                            params={"range": rng, "interval": "1d"}, timeout=30)
+            if r.status_code != 200:
+                continue
+            res = ((r.json().get("chart") or {}).get("result") or [None])[0]
+            if not res:
+                continue
+            ts = res.get("timestamp") or []
+            cl = ((res.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
+            off = (res.get("meta") or {}).get("gmtoffset") or 0
+            out = {}
+            for t, c in zip(ts, cl):
+                if c is not None and c > 0:
+                    out[dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date().isoformat()] = round(c, 4)
+            if len(out) > 20:
+                ds = sorted(out)
+                return {"d": ds, "c": [out[d] for d in ds]}
+        except Exception:
+            continue
+    return None
+
+
+SHORT = {"PKR=X": "USD/PKR", "AEDPKR=X": "AED/PKR", "SARPKR=X": "SAR/PKR", "GBPPKR=X": "GBP/PKR", "EURPKR=X": "EUR/PKR",
+         "BZ=F": "Brent", "CL=F": "WTI", "NG=F": "Nat gas", "GC=F": "Gold", "SI=F": "Silver", "HG=F": "Copper", "CT=F": "Cotton",
+         "ZW=F": "Wheat", "ZL=F": "Soy oil", "^N225": "Nikkei", "^HSI": "Hang Seng", "000001.SS": "Shanghai", "^BSESN": "Sensex",
+         "^KS11": "KOSPI", "^TWII": "Taiwan", "^AXJO": "ASX 200", "^STI": "STI", "^JKSE": "Jakarta", "^TASI.SR": "Tadawul",
+         "DFMGI.AE": "DFM", "^GSPC": "S&P 500", "^DJI": "Dow", "^IXIC": "Nasdaq", "^VIX": "VIX", "^FTSE": "FTSE 100",
+         "^GDAXI": "DAX", "^FCHI": "CAC 40", "DX-Y.NYB": "DXY", "EURUSD=X": "EUR/USD", "CNY=X": "USD/CNY", "INR=X": "USD/INR",
+         "^TNX": "US 10Y", "BTC-USD": "Bitcoin", "GOLD-PKR": "Gold/tola", "COAL-RB": "Coal RB"}
+
+
+def safe_key(sym):
+    return re.sub(r"[^A-Za-z0-9]", "_", sym)
+
+
+def histories():
+    """Daily history of every market on the World-markets list (commodities, currencies, world indices),
+    plus Richards Bay coal from its price file and gold per tola in rupees. Keyed by a file-safe symbol."""
+    s = requests.Session()
+    s.headers.update(UA)
+    with ThreadPoolExecutor(6) as ex:
+        got = list(ex.map(lambda w: (w, history(s, w[2])), WATCH))
+    out = {}
+    for (grp, label, sym, unit, dec), h in got:
+        if h:
+            out[safe_key(sym)] = {**h, "s": sym, "n": label, "sh": SHORT.get(sym, label), "g": grp, "u": unit, "dec": dec}
+    g, p = out.get(safe_key("GC=F")), out.get(safe_key("PKR=X"))
+    if g and p:
+        pm = dict(zip(p["d"], p["c"]))
+        ds, cs, last = [], [], None
+        for d, c in zip(g["d"], g["c"]):
+            last = pm.get(d, last)
+            if last:
+                ds.append(d)
+                cs.append(round(c * last / 31.1035 * 11.6638, 0))
+        out["GOLD_PKR"] = {"d": ds, "c": cs, "s": "GOLD-PKR", "n": "Gold per tola (international, in rupees)", "sh": "Gold/tola", "g": "Pakistan", "u": "Rs per tola", "dec": 0}
+    try:
+        here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", COAL_FILE)
+        with open(here, encoding="utf-8") as f:
+            pts = sorted(json.load(f).get("history", []), key=lambda x: x["date"])
+        if len(pts) > 3:
+            out["COAL_RB"] = {"d": [x["date"] for x in pts], "c": [float(x["price"]) for x in pts], "s": "COAL-RB",
+                              "n": "Coal, Richards Bay API4", "sh": "Coal RB", "g": "Commodities", "u": "$ per tonne", "dec": 2}
+    except Exception:
+        pass
+    return out
 
 
 def collect():

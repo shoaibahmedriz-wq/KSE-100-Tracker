@@ -2241,6 +2241,24 @@ def write_index_charts(state):
     log.info("Index histories written for %d indices", n)
 
 
+
+def write_market_charts():
+    """Commodities, currencies and world indices for the Compare page (daily, ~10 years), one file each."""
+    try:
+        import markets
+        hs = markets.histories()
+    except Exception as e:
+        log.info("Market histories not read: %s", e)
+        return
+    base = (VAULT_SITE if VAULT else SITE_DATA) / "charts"
+    base.mkdir(parents=True, exist_ok=True)
+    for k, h in hs.items():
+        (base / f"MK_{k}.json").write_text(json.dumps(h, separators=(",", ":")), encoding="utf-8")
+    (base / "MK__list.json").write_text(json.dumps([{"k": k, "n": h["n"], "g": h["g"], "u": h["u"]} for k, h in hs.items()],
+                                                   separators=(",", ":")), encoding="utf-8")
+    log.info("Market histories written: %d", len(hs))
+
+
 def _n_items(p):
     return sum(len(v) for v in (p.get("statements") or {}).values())
 
@@ -2477,6 +2495,7 @@ def main(argv=None):
                 itech = an.technicals(index_eod, noun="index", cur="") if len(index_eod) >= 30 else None
                 write_chart("KSE100", itech)
                 write_index_charts(state)
+                write_market_charts()
                 state["index"] = {**(state.get("index") or {}), "tech": itech, "sessions": len(index_eod),
                                   "since": index_eod[0]["d"] if index_eod else None,
                                   "updated": dt.datetime.now().isoformat(timespec="minutes")}
