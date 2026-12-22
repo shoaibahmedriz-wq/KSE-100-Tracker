@@ -1043,7 +1043,7 @@ async function load(){
   const newsP=loadNews().then(()=>coverTick("news",NEWS.data?"done":"skip")).catch(()=>coverTick("news","skip"));
   let opened=false;
   const pricesP = pw ? (async()=>{
-      try{ const files=await openVault(pw); S.vault=files; S.data=normData(files["summary.json"])||S.pub; S.cache={}; S.pw=pw; opened=true; coverTick("px","done");
+      try{ const files=await openVault(pw); S.vault=files; S.data=normData(files["summary.json"])||S.pub; S.cache={}; S.pw=pw; opened=true; coverTick("px","done"); loadIntraAll();
         await Promise.all([ withTimeout(pollLive(true),4000).then(()=>coverTick("live","done")), loadMkt().then(()=>coverTick("mkt",MKT.data?"done":"skip")) ]);
       }catch(e){ coverTick("px","skip"); coverTick("live","skip"); coverTick("mkt","skip"); if(e.message!=="none"){ try{localStorage.removeItem(VAULT_KEY);}catch(x){} } }
     })() : Promise.resolve();
@@ -3552,7 +3552,7 @@ async function openDelivery(){
   draw(); if(!ghTok()) msg("One-time: connect GitHub (below) to save changes and send to the list from here.");
 }
 // used by the scheduled sender (headless browser on GitHub): build the snapshot and return the PDF + a short summary
-window.feReady = () => !!(S.data && S.vault && S.pw);
+window.feReady = () => { if(!(S.data && S.vault && S.pw)) return false; if(!S.intraDone){ loadIntraAll(); return false; } return true; };
 window.feSnapshotExport = async () => {
   await Promise.all([pollLive(true),loadMkt(),loadNews()].map(p=>Promise.resolve(p).catch(()=>{})));
   await openSnapshot(); await new Promise(r=>setTimeout(r,1500));
@@ -3640,7 +3640,19 @@ function sessionFrac(){
 }
 const paceX = r => r.volX==null ? null : r.volX/sessionFrac();
 const paceText = r => { const p=paceX(r), f=sessionFrac(); if(p==null) return ""; return f<0.99 ? `on pace for ${fmt(p,1)}× a normal day` : `${fmt(p,1)}× a normal day`; };
-function intraday(){ if(S.liveIntra) return S.liveIntra; const I=S.vault&&S.vault["intraday.json"]; if(!I) return null; const k=Object.keys(I).sort().pop(); return k?{date:k,...I[k]}:null; }
+// the minute-by-minute history (last 3 sessions, every share) is its own sealed file, loaded just after start
+// so the main bundle stays small; today's minutes also arrive with the live feed
+function loadIntraAll(){ const V=S.vault; if(!V||!S.pw) return Promise.resolve();
+  if(V["intraday.json"]){ S.intraDone=true; return Promise.resolve(); }
+  if(S.intraP&&S.intraFor===V) return S.intraP;
+  S.intraFor=V; S.intraDone=false; if(S.chartP) delete S.chartP["charts/_intraday.json"];
+  S.intraP=getJSON("charts/_intraday.json").then(x=>{ if(S.vault===V) V["intraday.json"]=x; }).catch(()=>{ if(S.vault===V) V["intraday.json"]={}; })
+    .finally(()=>{ S.intraDone=true; redrawIntra(); });
+  return S.intraP; }
+function redrawIntra(){ try{ drawIdxIntra(); }catch(e){}
+  try{ const I=intraday(), d=S.curChart&&S.curChart.d; if(d&&$("#intra")&&I&&I.px&&I.px[d.sym]) intradayChart($("#intra"), I.t, I.px[d.sym], I.vol[d.sym], S.curChart.prev, `${d.sym} share price (Rs)`, d.sym); }catch(e){}
+  try{ if($("#snapBg")&&!SNAPK) openSnapshot(true); }catch(e){} }
+function intraday(){ if(S.liveIntra) return S.liveIntra; const I=S.vault&&S.vault["intraday.json"]; if(!I){ loadIntraAll(); return null; } const k=Object.keys(I).sort().pop(); return k?{date:k,...I[k]}:null; }
 function liveBadge(){
   const at=S.data.priceAsOf; if(!PRIVATE()||!at) return "";
   const t=at.slice(11,16), d=at.slice(0,10), today=pktNow().toISOString().slice(0,10);
@@ -3744,6 +3756,10 @@ function applyLive(){ if(S.data) normData(S.data);
   S.data.priceAsOf=(L.at||"").slice(0,16); S.data.index=S.data.index||{}; S.data.index.live={...L.index, at:L.at};
   if(L.indices) for(const o of L.indices){ const x=(S.data.index.indices||[]).find(i=>i.name===o.name); if(x) Object.assign(x,{level:o.level,change:o.change,pct:o.pct,high:o.high,low:o.low}); }
   if(L.intraday) S.liveIntra=L.intraday;
+  else if(S.liveIntra&&L.at&&S.liveIntra.date===L.at.slice(0,10)){ const I=S.liveIntra, hm=L.at.slice(11,16);   // between full series: add this minute from the prices
+    if(I.t&&I.t[I.t.length-1]!==hm&&hm>(I.t[I.t.length-1]||"")){ I.t.push(hm); I.idx&&I.idx.push(L.index&&L.index.level!=null?L.index.level:null);
+      for(const k in (I.px||{})){ const x=(L.stocks||{})[k]; I.px[k].push(x?x[0]:null); if(I.vol&&I.vol[k]) I.vol[k].push(x?x[2]:null); }
+      if(I.ix) for(const k in I.ix){ const o=(L.indices||[]).find(i=>i.name===k); I.ix[k].push(o&&o.level!=null?o.level:null); } } }
   checkAlerts();
 }
 setInterval(()=>pollLive(false), 4000);
@@ -3875,7 +3891,7 @@ function drawIdxIntra(){
   else el.innerHTML=`<div class="muted small" style="padding:10px 0">No minute-by-minute prices for ${esc(SX.label)}'s shares are kept for this session. The chart fills in from the next trading session. Level, change and breadth above are for ${esc(SX.label)}.</div>`;
 }
 function intraSessions(sym){
-  const V=(S.vault&&S.vault["intraday.json"])||{}, days=Object.keys(V).sort().map(k=>({date:k,...V[k]}));
+  if(S.vault&&!S.vault["intraday.json"]) loadIntraAll(); const V=(S.vault&&S.vault["intraday.json"])||{}, days=Object.keys(V).sort().map(k=>({date:k,...V[k]}));
   const L=S.liveIntra; if(L&&L.date){ const i=days.findIndex(x=>x.date===L.date); if(i>=0) days[i]={...L}; else days.push({...L}); }
   const ixn = sym&&sym[0]==="@" ? sym.slice(1) : null, mem = memberSet(ixn||"KSE100");
   const idxVol = x => { const V=x.vol||{}, ks=Object.keys(V).filter(k=>!mem||mem.has(k)); if(!ks.length) return null;

@@ -50,7 +50,7 @@ def wk(d):
     return dt.date.fromisoformat(d).weekday() >= 5
 
 
-stocks = [p for p in CH.glob("*.enc") if not p.name.startswith(("IX_", "MK_", "KSE100"))]
+stocks = [p for p in CH.glob("*.enc") if not p.name.startswith(("IX_", "MK_", "KSE100", "_"))]
 n_ok = 0
 big_moves = Counter()
 for p in sorted(stocks):

@@ -120,7 +120,11 @@ def publish_news():
         git("remote", "add", "origin", url)
     else:
         git("remote", "set-url", "origin", url)
-    r = git("push", "-q", "-f", "origin", *news_refs(git, dt.datetime.now(PKT)))
+    for i in range(3):                                  # another publisher may be pushing at the same moment
+        r = git("push", "-q", "-f", "origin", *news_refs(git, dt.datetime.now(PKT)))
+        if not r.returncode:
+            break
+        time.sleep(5 * (i + 1))
     log(f"news {len(nd['items'])} headlines" + (f", markets {len(md['rows'])} prices" if pw else "") + (" - publish FAILED " + r.stderr[:150] if r.returncode else ""))
 
 

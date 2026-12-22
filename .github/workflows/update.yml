@@ -136,4 +136,11 @@ jobs:
         run: sleep 45
       - id: deploy_retry
         if: steps.deploy.outcome == 'failure'
+        continue-on-error: true       # an earlier publish can still be finishing: wait longer and try once more
+        uses: actions/deploy-pages@v4
+      - name: Wait for the earlier publish to finish
+        if: steps.deploy.outcome == 'failure' && steps.deploy_retry.outcome == 'failure'
+        run: sleep 120
+      - id: deploy_retry2
+        if: steps.deploy.outcome == 'failure' && steps.deploy_retry.outcome == 'failure'
         uses: actions/deploy-pages@v4

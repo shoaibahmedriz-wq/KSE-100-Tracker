@@ -1918,7 +1918,9 @@ def live_loop(max_minutes=340, every=15):
         live = {"at": now.isoformat(timespec="seconds"), "index": lv, "indices": idx_list,
                 "stocks": {c["symbol"]: [c.get("price"), c.get("chg_pct"), c.get("volume"), c.get("idx_points"), c.get("ldcp")]
                            for c in cons + allrows if c.get("price") is not None},
-                "intraday": {"date": now.date().isoformat(), **today} if today else None}
+                # the full minute series once a minute (the page adds the in-between minutes from the prices):
+                # keeps the 15-second download small on phones
+                "intraday": {"date": now.date().isoformat(), **today} if today and (cycle % 4 == 1 or not lv_refs) else None}
         sealed = vault.seal(live, pw)
         (work / "live.enc").write_text(sealed, encoding="utf-8")
         # a copy named after its minute: a new file name is never served stale by GitHub's 5-minute file cache,
@@ -2962,7 +2964,7 @@ def build_site(state):
         files[f.relative_to(VAULT_SITE).as_posix()] = json.loads(f.read_text(encoding="utf-8"))
     intr = load_intraday()
     if intr:
-        files["intraday.json"] = intr
+        files["charts/_intraday.json"] = intr          # sealed on its own below: loaded after the page opens
     if "summary.json" in files:
         files["summary.json"]["priceAsOf"] = state.get("priceAsOf")
         files["summary.json"].setdefault("index", {})["live"] = (state.get("index") or {}).get("live")
