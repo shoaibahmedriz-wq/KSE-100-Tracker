@@ -684,7 +684,10 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .flg td[data-v]{cursor:pointer;font-variant-numeric:tabular-nums} .flg .l{text-align:left} .flg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px} .flg tr.sel td{box-shadow:inset 0 -2px 0 var(--accent,#1a5fd0)} .flg tr.tot td{font-weight:600;border-top:2px solid var(--line)}
 .fl-key{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:6px;align-items:center} .fl-key button{border:0;background:none;cursor:pointer;font:inherit;font-size:12.5px;color:var(--ink);display:inline-flex;align-items:center;gap:5px;padding:2px 4px;border-radius:6px} .fl-key button.off{opacity:.35;text-decoration:line-through} .fl-key i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .fl-gross{display:flex;flex-direction:column;gap:5px} .fgr{display:grid;grid-template-columns:minmax(150px,210px) 1fr 150px;gap:10px;align-items:center;font-size:13px} .fgb{display:flex;flex-direction:column;gap:2px} .fgb b{display:block;height:8px;border-radius:4px} .fgb b.b{background:var(--up)} .fgb b.s{background:var(--down)}
-.fl-day{margin-top:8px;font-size:13px} .fl-dayg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:12.5px} .fl-dayg span.up{color:var(--up)} .fl-dayg span.dn{color:var(--down)} .kpi i.up{color:var(--up)} .kpi i.dn{color:var(--down)}
+.fl-day{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface-2)} .fd-h{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline}
+.fd-d{font-weight:700;font-size:15px} .fd-k{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px} .fd-k b.up{color:var(--up)} .fd-k b.dn{color:var(--down)} .fd-k small.up{color:var(--up)} .fd-k small.dn{color:var(--down)}
+.fd-g{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px} @media (max-width:900px){ .fd-g{grid-template-columns:1fr} } .fd-g .dvr{font-size:12.5px;padding:2px 4px} .fd-g .dvn b,.fd-g .dvp b{height:11px}
+ .fl-dayg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:12.5px} .fl-dayg span.up{color:var(--up)} .fl-dayg span.dn{color:var(--down)} .kpi i.up{color:var(--up)} .kpi i.dn{color:var(--down)}
 .scr-pre{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px} .scr-conds{display:flex;flex-direction:column;gap:6px}
 .scr-c{display:flex;flex-wrap:wrap;gap:6px;align-items:center} .scr-c select,.scr-c input,.scr-row select,.scr-row input{font:inherit;font-size:13.5px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)} .scr-c input{width:96px}
 .scr-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px} .scr-row label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink-2)}
@@ -6022,7 +6025,7 @@ function flFmt(v,u,sign=true){ if(v==null||isNaN(v)) return "–"; const s=sign?
   if(u==="vol") return `${s}${a>=1e6?fmt(a/1e6,1)+"m":fmt(a/1e3,0)+"k"} shares`;
   return `${s}$${a>=1e6?fmt(a/1e6,2)+"M":fmt(a/1e3,0)+"k"}`; }
 function flDiv(items, o={}){   // diverging bars; items: {id,label,sub,v,color}
-  const mx=Math.max(...items.map(i=>Math.abs(i.v||0)),1);
+  const mx=o.max||Math.max(...items.map(i=>Math.abs(i.v||0)),1);
   return `<div class="dvb">${items.map(i=>`<div class="dvr ${o.sel===i.id?"sel":""} ${o.click?"clk":""}" ${o.click?`data-${o.click}="${esc(i.id)}"`:""} title="${esc(i.label)}: ${esc(flFmt(i.v,o.u))}${i.tip?" · "+esc(i.tip):""}">
     <span class="dvl">${i.color?`<i style="background:${i.color}"></i>`:""}${esc(i.label)}${i.sub?` <small>${esc(i.sub)}</small>`:""}</span>
     <span class="dvn">${(i.v||0)<0?`<b style="width:${Math.abs(i.v)/mx*100}%"></b>`:""}</span><span class="dvp">${(i.v||0)>0?`<b style="width:${i.v/mx*100}%"></b>`:""}</span>
@@ -6138,10 +6141,14 @@ async function anFlows(){
   anChart($("#flC"),[{d:cD,v:cV,color:"#2563eb",area:true,raw:true,label:"Running total",tip:v=>`${v>=0?"+":"−"}$${fmt(Math.abs(v),1)}M`}],{start,h:110,zero:true,fmt:v=>`${v>0?"+":""}${fmt(v,0)}`});
   if((FL.type&&!useT)||(FL.sector&&!useS)) $("#flD").insertAdjacentHTML("beforebegin",`<div class="muted small">Day-by-day detail for one investor type or sector builds up from today; the chart shows all foreign flows until enough days are recorded.</div>`);
   // click the daily chart: that day's detail
-  const dayBox=$("#flDay"), showDay=d=>{ const x=D.find(y=>y.d===d)||{}, t=TD[d], s=SD[d], prev=D[D.findIndex(y=>y.d===d)-1];
-      dayBox.innerHTML=`<b>${esc(anDate(d))}</b>: foreign ${flFmt(x.usd,"usd")} (${flFmt(x.pkr,"pkr")})${x.close?` · KSE-100 ${fmt(x.close,0)}${prev&&prev.close?` (${anPc((x.close/prev.close-1)*100,2)})`:""}`:""}
-        ${t?`<div class="fl-dayg">${Object.entries(t).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="${anCls(v)}">${esc(tLabel[k]||k)} ${flFmt(v,"usd")}</span>`).join("")}</div>`:`<div class="muted small">Investor-type detail for single days is kept from 22 December 2026 onwards.</div>`}
-        ${s?`<div class="fl-dayg">${Object.entries(s).filter(([,v])=>Math.abs(v)>=1000).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="${anCls(v)}">${esc(sLabel[k]||k)} ${flFmt(v,"usd")}</span>`).join("")}</div>`:""}`; };
+  const dayBox=$("#flDay"), showDay=d=>{ const x=D.find(y=>y.d===d)||{}, t=TD[d], sd=SD[d], i0=D.findIndex(y=>y.d===d), prev=D[i0-1], kc=x.close&&prev&&prev.close?(x.close/prev.close-1)*100:null;
+      const sideOf=Object.fromEntries(types.map(y=>[y.key,y.side]));
+      const tItems=t?Object.entries(t).map(([k,v])=>({id:k,label:tLabel[k]||k,v,color:flCol(k),side:sideOf[k]})):[];
+      dayBox.innerHTML=`<div class="fd-h"><div><span class="fd-d">${esc(anDate(d))}</span><span class="muted small"> · click another day on the chart to change</span></div>
+          <div class="fd-k"><span>Foreign net <b class="${anCls(x.usd)}">${flFmt(x.usd,"usd")}</b> <small class="muted">${flFmt(x.pkr,"pkr")}</small></span>${x.close?`<span>KSE-100 <b>${fmt(x.close,0)}</b> <small class="${anCls(kc)}">${kc!=null?anPc(kc,2):""}</small></span>`:""}</div></div>
+        ${t?`<div class="fd-g"><div><div class="fl-sub">Foreign investors</div>${flDiv(tItems.filter(i=>i.side==="foreign").sort((a,b)=>b.v-a.v),{u:"usd",max:Math.max(...tItems.map(i=>Math.abs(i.v)),1)})}<div class="fl-sub">Local investors</div>${flDiv(tItems.filter(i=>i.side!=="foreign").sort((a,b)=>b.v-a.v),{u:"usd",max:Math.max(...tItems.map(i=>Math.abs(i.v)),1)})}</div>
+          <div><div class="fl-sub">Foreign investors by sector</div>${sd?flDiv(Object.entries(sd).map(([k,v])=>({id:k,label:sLabel[k]||k,v})).filter(i=>Math.abs(i.v)>=1000).sort((a,b)=>b.v-a.v),{u:"usd"}):'<div class="muted small">No sector split for this day.</div>'}</div></div>`
+          :`<div class="muted small" style="margin-top:6px">The split by investor type and sector is kept for each day from 22 December 2026 onwards; for earlier days only the total is available.</div>`}`; };
   showDay(last.d);
   { const c=$("#flD"); if(c&&c._redraw) c._redraw(showDay); }
   // month by month stacked bars by investor type
