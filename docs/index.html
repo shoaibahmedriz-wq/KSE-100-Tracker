@@ -5279,7 +5279,10 @@ const POST_RNG=[["1M",31],["3M",92],["6M",183],["1Y",366],["3Y",1096],["5Y",1827
 const postPc=(v,d=1)=>{ if(v==null||isNaN(v)) return "–"; if(d===0&&Math.abs(v)<0.095) d=1; const r=Number((Math.abs(v)*100).toFixed(d)); return `${r===0?"":v>0?"+":"−"}${fmt(r,d)}%`; };
 const postDir=v=>v==null?0:v>0.0005?1:v<-0.0005?-1:0;
 const postTag=s=>"#"+String(s||"").replace(/&/g,"And").replace(/[^A-Za-z0-9]+/g," ").trim().split(/\s+/).map(w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join("");
-const postWhen=()=>{ const n=pktNow(), ls=lastSession(); return {day:n.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}), live:ls.live, word:ls.word, lbl:ls.lbl}; };
+const postWhen=()=>{ const ls=lastSession(); let d=new Date((((S.data.index||{}).live||{}).at||S.data.priceAsOf||pktNow().toISOString()).slice(0,10)+"T00:00:00Z");
+  if(ls.live) d=new Date(pktNow().toISOString().slice(0,10)+"T00:00:00Z"); while(d.getUTCDay()===0||d.getUTCDay()===6) d=new Date(d-864e5);
+  const full=d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).replace(/^(\w+) /,"$1, ");
+  return {day:full, live:ls.live, word:ls.word, lbl:full}; };
 const postRows=()=>(S.data&&(S.data.all||S.data.companies))||[];
 function postContext(){ const h=location.hash||"#/"; let m;
   if((m=h.match(/^#\/c\/([A-Z0-9\-]+)/))) return {kind:"co",arg:m[1]};
@@ -5501,7 +5504,7 @@ function postDraw(cv, P, fk){
   const L=Math.round(54*s), hy=pad+6*s; const lg=g.createLinearGradient(pad,hy+L,pad+L,hy); lg.addColorStop(0,"#862878"); lg.addColorStop(.55,"#b02868"); lg.addColorStop(1,"#da2862");
   postRR(g,pad,hy,L,L,L*.25); g.fillStyle=lg; g.fill(); g.strokeStyle="#fff"; g.lineWidth=L*.088; g.lineCap="round"; g.lineJoin="round";
   const k=L/32; g.beginPath(); g.moveTo(pad+6*k,hy+22*k); g.lineTo(pad+13*k,hy+15*k); g.lineTo(pad+17*k,hy+19*k); g.lineTo(pad+25*k,hy+10*k); g.stroke(); g.beginPath(); g.moveTo(pad+19.5*k,hy+10*k); g.lineTo(pad+25*k,hy+10*k); g.lineTo(pad+25*k,hy+15.5*k); g.stroke();
-  g.textBaseline="alphabetic"; g.fillStyle=TX; g.font=font(30*s,800); g.fillText("Forward Edge",pad+L+16*s,hy+L*.5); g.fillStyle=MU; g.font=font(15*s,600); g.fillText("PSX  STRATEGIC  INTELLIGENCE",pad+L+16*s,hy+L*.5+24*s);
+  g.textBaseline="alphabetic"; g.fillStyle=TX; g.font=font(30*s,800); g.fillText("Forward Edge",pad+L+16*s,hy+L*.5+11*s);
   g.textAlign="right"; g.fillStyle=MU; g.font=font(20*s,600); g.fillText(P.when.live?P.when.day:P.when.lbl,W-pad,hy+L*.5+8*s); g.textAlign="left";
   // left column (or the whole width): tag, title, hero
   const colW=land?W*.42:W-2*pad; let y=hy+L+(land?40:56)*s;
@@ -5554,7 +5557,7 @@ function postChart(g,C,x,y,w,h,s,font){
   g.font=font(16*s,600); const yl=Math.max(...niceTicks(mn,mx,4).map(t=>g.measureText(lab(t)).width))+12*s, endW=C.pct?200*s:0;
   const top=C.pct?0:44*s, X=i=>x+yl+(w-yl-endW)*i/Math.max(1,n-1), Y=v=>y+top+(h-26*s-top)*(mx-v)/(mx-mn);
   let lastY=-1e9; niceTicks(mn,mx,4).slice().reverse().forEach(t=>{ const yy=Y(t); if(yy-lastY<24*s) return; lastY=yy; if(yy<y-2||yy>y+h-26*s+2) return; g.strokeStyle=C.pct&&Math.abs(t)<1e-9?"rgba(255,255,255,.3)":GR; g.lineWidth=1; g.beginPath(); g.moveTo(x+yl,yy); g.lineTo(x+w-endW,yy); g.stroke(); g.fillStyle=MU; g.textAlign="right"; g.fillText(lab(t),x+yl-10*s,yy+5*s); g.textAlign="left"; });
-  const ds=ser[0].d; [0,Math.floor((n-1)/2),n-1].forEach((i,k)=>{ g.fillStyle=MU; g.textAlign=k===0?"left":k===2?"right":"center"; g.fillText(new Date(ds[i]).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"2-digit"}),X(i),y+h); }); g.textAlign="left";
+  const ds=ser[0].d; [0,Math.floor((n-1)/2),n-1].forEach((i,k)=>{ g.fillStyle=MU; g.textAlign=k===0?"left":k===2?"right":"center"; g.fillText(new Date(ds[i]).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}).replace("Sept","Sep"),X(i),y+h); }); g.textAlign="left";
   const path=z=>{ g.beginPath(); let on=false; z.v.forEach((v,i)=>{ if(v==null){on=false;return;} on?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)); on=true; }); };
   if(ser.length===1){ const z=ser[0]; path(z); const i1=z.v.length-1; g.lineTo(X(i1),y+h-26*s); g.lineTo(X(z.v.findIndex(v=>v!=null)),y+h-26*s); g.closePath();
     const ar=g.createLinearGradient(0,y,0,y+h); ar.addColorStop(0,"rgba(226,54,122,.38)"); ar.addColorStop(1,"rgba(226,54,122,0)"); g.fillStyle=ar; g.fill(); }
