@@ -675,6 +675,8 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 #fl-sum{margin-top:12px}
 .fl-ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center} .fl-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px} @media (max-width:900px){ .fl-2{grid-template-columns:1fr} }
 .fl-sub{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);margin:8px 0 4px}
+.dvb.pair .dvr{grid-template-columns:minmax(120px,1.3fr) 1fr 86px 1fr 86px} .dvb.pair .hdr{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)} .dvb.pair .pc{text-align:center}
+.dvb.pair .pb{display:grid;grid-template-columns:1fr 1fr}
 .dvb{display:flex;flex-direction:column;gap:3px} .dvr{display:grid;grid-template-columns:minmax(120px,190px) 1fr 1fr 96px;align-items:center;gap:0;padding:3px 4px;border-radius:6px;font-size:13px}
 .dvr.clk{cursor:pointer} .dvr.clk:hover{background:var(--surface-2)} .dvr.sel{background:color-mix(in srgb,var(--accent,#1a5fd0) 12%,transparent);box-shadow:inset 3px 0 0 var(--accent,#1a5fd0)}
 .dvl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px} .dvl i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px} .dvl small{color:var(--ink-2)}
@@ -6054,6 +6056,10 @@ function flSummary(F, per, u){
   I.push(`Over the last 20 sessions foreigners were net ${sum20>=0?"buyers":"sellers"} of ${flFmt(Math.abs(sum20),"usd",false)}, buying on ${buy20} of 20 days; current streak: ${streak} day${streak===1?"":"s"} of net ${last.usd>=0?"buying":"selling"}.`);
   return {D,n,last,months,P,per,p,types,secs,grid,sLabel,kseChg,fipiV,lipiV,buyer,seller,streak,sum20,buy20,I,mLab};
 }
+function flPair(items, o={}){   // items: {id,label,f,l} -> one row per sector, foreign and local side by side on one scale
+  const mx=Math.max(...items.flatMap(i=>[Math.abs(i.f||0),Math.abs(i.l||0)]),1), bar=v=>`<span class="dvn">${(v||0)<0?`<b style="width:${Math.abs(v)/mx*100}%"></b>`:""}</span><span class="dvp">${(v||0)>0?`<b style="width:${v/mx*100}%"></b>`:""}</span>`;
+  return `<div class="dvb pair"><div class="dvr hdr"><span></span><span class="pc">Foreign</span><span></span><span class="pc">Local</span><span></span></div>${items.map(i=>`<div class="dvr ${o.sel===i.id?"sel":""} ${o.click?"clk":""}" ${o.click?`data-${o.click}="${esc(i.id)}"`:""} title="${esc(i.label)}: foreign ${esc(flFmt(i.f,o.u))}, local ${esc(flFmt(i.l,o.u))}">
+    <span class="dvl">${esc(i.label)}</span><span class="pb">${bar(i.f)}</span><span class="dvv ${anCls(i.f)}">${esc(flFmt(i.f,o.u))}</span><span class="pb">${bar(i.l)}</span><span class="dvv ${anCls(i.l)}">${esc(flFmt(i.l,o.u))}</span></div>`).join("")}</div>`; }
 async function anFlows(){
   const el=$("#anBody"), F=await anGet("flows.json");
   if(!F||!F.days||!F.days.length){ el.innerHTML='<div class="empty">Investor-flow data arrives with the next update.</div>'; return; }
@@ -6095,10 +6101,9 @@ async function anFlows(){
         <div class="fl-sub">Foreign investors</div>${flDiv(types.filter(t=>t.side==="foreign").map((t,i)=>({id:t.key,label:t.label,v:flVal(t,u),color:flCol(t.key,i)})).sort((a,b)=>b.v-a.v),{u,click:"flt",sel:FL.type})}
         <div class="fl-sub">Local investors</div>${flDiv(types.filter(t=>t.side!=="foreign").map((t,i)=>({id:t.key,label:t.label,v:flVal(t,u),color:flCol(t.key,i+3)})).sort((a,b)=>b.v-a.v),{u,click:"flt",sel:FL.type})}
         ${FL.type?`<div class="small" style="margin-top:6px"><a href="#" id="flClrT">✕ Clear ${esc(tLabel[FL.type]||"")}</a></div>`:""}</div></div>
-      <div class="card"><div class="hd">3 · By sector <small>${FL.type?`${esc(tLabel[FL.type]||"")} only`:FL.fview==="local"?"local investors":"foreign investors"} · click a sector</small>
-        <span class="rng" style="margin-left:auto">${FL.type?"":[["both","Foreign"],["local","Local"]].map(([k,t])=>`<button class="chip2 ${k===FL.fview?"on":""}" data-flv="${k}">${t}</button>`).join("")}</span></div><div class="bd">
+      <div class="card"><div class="hd">3 · By sector <small>${FL.type?`${esc(tLabel[FL.type]||"")} only`:"foreign and local investors"} · click a sector</small></div><div class="bd">
         ${(()=>{ if(FL.type){ const g=grid.filter(x=>x.client===FL.type); if(!g.length) return '<div class="muted small">No sector split for this period.</div>'; return flDiv(g.map(x=>({id:x.sector,label:sLabel[x.sector]||x.sector,v:u==="pkr"?x.pkr:x.usd})).filter(x=>Math.abs(x.v)>0).sort((a,b)=>b.v-a.v),{u:u==="vol"?"usd":u,click:"fls",sel:FL.sector}); }
-          return secs.length?flDiv(secs.map(s=>({id:s.key,label:s.label,v:flVal(FL.fview==="local"?s.local:s.foreign,u)})).sort((a,b)=>b.v-a.v),{u,click:"fls",sel:FL.sector}):'<div class="muted small">No sector split for this period.</div>'; })()}
+          return secs.length?flPair(secs.map(x=>({id:x.key,label:x.label,f:flVal(x.foreign,u),l:flVal(x.local,u)})).sort((a,b)=>b.f-a.f),{u,click:"fls",sel:FL.sector}):'<div class="muted small">No sector split for this period.</div>'; })()}
         ${FL.sector?`<div class="small" style="margin-top:6px"><a href="#" id="flClrS">✕ Clear ${esc(sLabel[FL.sector]||"")}</a></div>`:""}</div></div></div>
 
     ${grid.length?`<div class="card" id="fl-grid" style="margin-top:12px"><div class="hd">4 · Who traded what: investor type × sector <small>${esc(p.label)} · net US$ · green bought, red sold · hover a cell</small><button class="btn" id="flCsv" style="margin-left:auto">⬇ CSV</button></div><div class="bd tablewrap">${flGrid(types,secs,grid)}</div></div>`:""}
@@ -6146,9 +6151,8 @@ async function anFlows(){
       const tItems=t?Object.entries(t).map(([k,v])=>({id:k,label:tLabel[k]||k,v,color:flCol(k),side:sideOf[k]})):[];
       dayBox.innerHTML=`<div class="fd-h"><div><span class="fd-d">${esc(anDate(d))}</span><span class="muted small"> · click another day on the chart to change</span></div>
           <div class="fd-k"><span>Foreign net <b class="${anCls(x.usd)}">${flFmt(x.usd,"usd")}</b> <small class="muted">${flFmt(x.pkr,"pkr")}</small></span>${x.close?`<span>KSE-100 <b>${fmt(x.close,0)}</b> <small class="${anCls(kc)}">${kc!=null?anPc(kc,2):""}</small></span>`:""}</div></div>
-        ${t?`<div class="fd-g"><div><div class="fl-sub">Foreign investors</div>${flDiv(tItems.filter(i=>i.side==="foreign").sort((a,b)=>b.v-a.v),{u:"usd",max:Math.max(...tItems.map(i=>Math.abs(i.v)),1)})}<div class="fl-sub">Local investors</div>${flDiv(tItems.filter(i=>i.side!=="foreign").sort((a,b)=>b.v-a.v),{u:"usd",max:Math.max(...tItems.map(i=>Math.abs(i.v)),1)})}</div>
-          <div><div class="fl-sub">Foreign investors by sector</div>${sd?flDiv(Object.entries(sd).map(([k,v])=>({id:k,label:sLabel[k]||k,v})).filter(i=>Math.abs(i.v)>=1000).sort((a,b)=>b.v-a.v),{u:"usd"}):'<div class="muted small">No sector split for this day.</div>'}</div></div>`
-          :`<div class="muted small" style="margin-top:6px">The split by investor type and sector is kept for each day from 22 December 2026 onwards; for earlier days only the total is available.</div>`}`; };
+        ${sd?`<div class="fl-sub" style="margin-top:8px">Flows by sector</div>${flPair(Object.entries(sd).map(([k,v])=>({id:k,label:sLabel[k]||k,f:v,l:-v})).filter(i=>Math.abs(i.f)>=1000).sort((a,b)=>b.f-a.f),{u:"usd"})}<div class="small muted" style="margin-top:4px">For the split by investor type, choose “Latest day” above (section 3).</div>`
+          :`<div class="muted small" style="margin-top:6px">The sector split is kept for each day from 22 December 2026 onwards; for earlier days only the total is available.</div>`}`; };
   showDay(last.d);
   { const c=$("#flD"); if(c&&c._redraw) c._redraw(showDay); }
   // month by month stacked bars by investor type
