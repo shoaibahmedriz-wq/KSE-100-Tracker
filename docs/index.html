@@ -6151,7 +6151,8 @@ async function anFlows(){
       const tItems=t?Object.entries(t).map(([k,v])=>({id:k,label:tLabel[k]||k,v,color:flCol(k),side:sideOf[k]})):[];
       dayBox.innerHTML=`<div class="fd-h"><div><span class="fd-d">${esc(anDate(d))}</span><span class="muted small"> · click another day on the chart to change</span></div>
           <div class="fd-k"><span>Foreign net <b class="${anCls(x.usd)}">${flFmt(x.usd,"usd")}</b> <small class="muted">${flFmt(x.pkr,"pkr")}</small></span>${x.close?`<span>KSE-100 <b>${fmt(x.close,0)}</b> <small class="${anCls(kc)}">${kc!=null?anPc(kc,2):""}</small></span>`:""}</div></div>
-        ${sd?`<div class="fl-sub" style="margin-top:8px">Flows by sector</div>${flPair(Object.entries(sd).map(([k,v])=>({id:k,label:sLabel[k]||k,f:v,l:-v})).filter(i=>Math.abs(i.f)>=1000).sort((a,b)=>b.f-a.f),{u:"usd"})}<div class="small muted" style="margin-top:4px">For the split by investor type, choose “Latest day” above (section 3).</div>`
+        ${FL.per==="latest"&&d===last.d?`<div class="small muted" style="margin-top:6px">This is the day selected above, so its breakdown by investor type and sector is in section 3 below. Click another day on the chart to see that day here.</div>`
+          :sd?`<div class="fl-sub" style="margin-top:8px">Flows by sector</div>${flPair(Object.entries(sd).map(([k,v])=>({id:k,label:sLabel[k]||k,f:v,l:-v})).filter(i=>Math.abs(i.f)>=1000).sort((a,b)=>b.f-a.f),{u:"usd"})}<div class="small muted" style="margin-top:4px">For the split by investor type, choose “Latest day” above (section 3).</div>`
           :`<div class="muted small" style="margin-top:6px">The sector split is kept for each day from 22 December 2026 onwards; for earlier days only the total is available.</div>`}`; };
   showDay(last.d);
   { const c=$("#flD"); if(c&&c._redraw) c._redraw(showDay); }
