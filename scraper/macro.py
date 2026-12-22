@@ -15,7 +15,8 @@ import requests
 
 UA = {"User-Agent": "Mozilla/5.0 (KSE-100 tracker; economic data)"}
 CPI_URL = "https://www.pbs.gov.pk/cpi"
-FX_URL = "https://www.sbp.org.pk/assets/document/forex.pdf"
+FX_URLS = ["https://www.sbp.org.pk/Ecodata/forex.pdf", "https://www.sbp.org.pk/assets/document/forex.pdf"]
+FX_URL = FX_URLS[0]
 MON = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
 
 
@@ -41,13 +42,19 @@ def cpi(session):
 
 def reserves(session):
     """{'YYYY-MM-DD': [sbp, banks, total]} in US$ million, week-end and month-end levels listed in the release."""
-    r = session.get(FX_URL, timeout=60)
-    r.raise_for_status()
     import pdfplumber
     text = ""
-    with pdfplumber.open(io.BytesIO(r.content)) as pdf:
-        for p in pdf.pages:
-            text += (p.extract_text() or "") + "\n"
+    for u in FX_URLS:                                   # the State Bank serves the release under two addresses; read both
+        try:
+            r = session.get(u, timeout=60)
+            if r.ok and r.content[:4] == b"%PDF":
+                with pdfplumber.open(io.BytesIO(r.content)) as pdf:
+                    for p in pdf.pages:
+                        text += (p.extract_text() or "") + "\n"
+        except Exception:
+            continue
+    if not text:
+        raise ValueError("reserves release not available")
     out = {}
     num = r"(-?[\d,]+\.\d)"
     for m in re.finditer(r"(?<![\d.,])(\d{1,2})-([A-Za-z]{3})-(\d{2,4})\s*(?:R|P|\*|1/)?\s+" + num + r"\s+" + num + r"\s+" + num, text):   # week-end: 19-Sep-25
@@ -94,7 +101,7 @@ def update(path: Path):
         notes.append(f"reserves not read: {e}")
     if data:
         data["updated"] = dt.datetime.now(dt.timezone(dt.timedelta(hours=5))).isoformat(timespec="minutes")
-        data["sources"] = {"cpi": CPI_URL, "reserves": FX_URL}
+        data["sources"] = {"cpi": CPI_URL, "reserves": FX_URLS[0]}
         path.write_text(json.dumps(data, separators=(",", ":"), sort_keys=True), encoding="utf-8")
     return "; ".join(notes)
 
