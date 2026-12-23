@@ -18,6 +18,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -q -r requirements.txt
-      - run: python tools/site_chk.py 2>&1 | head -120
+      - run: pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null 2>&1
+      - run: python tools/perf_real.py 2>&1 | head -120
         env:
           PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD || secrets.SHOAIB }}
