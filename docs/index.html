@@ -6182,13 +6182,14 @@ const FTM=AN.ftm=AN.ftm||{per:"week",charts:{},res:{}};
 function ftWindow(F,per){ const last=(F.days||[]).slice(-1)[0]?.d; if(!last) return null; const L=new Date(last+"T00:00:00Z");
   let from=last; if(per==="week"){ const d=new Date(L); d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7)); from=d.toISOString().slice(0,10); } else if(per==="month") from=last.slice(0,8)+"01";
   const n=(F.days||[]).filter(x=>x.d>=from&&x.d<=last).length||1; return {from,to:last,n,label:per==="latest"?anDate(last):per==="week"?`week to ${anDate(last)}`:`${new Date(last+"T00:00:00Z").toLocaleDateString("en-GB",{month:"long",timeZone:"UTC"})} to ${anDate(last)}`}; }
-async function ftChart(sym){ if(FTM.charts[sym]!==undefined) return FTM.charts[sym]; try{ FTM.charts[sym]=await getJSON(`charts/${sym}.json`); }catch(e){ FTM.charts[sym]=null; } return FTM.charts[sym]; }
+async function ftTV(){ if(FTM.tvp) return FTM.tvp; FTM.tvp=(async()=>{ try{ const T=await getJSON("charts/TV__all.json"); if(T&&T.d&&T.s){ for(const [sym,[,row]] of Object.entries(T.s)){ const d=[],c=[],v=[]; row.forEach((x,i)=>{ if(x){ d.push(T.d[i]); c.push(x[0]); v.push(x[1]); } }); FTM.charts[sym]={d,c,v}; } FTM.tvAll=T; } }catch(e){} return FTM.tvAll||null; })(); return FTM.tvp; }
+async function ftChart(sym){ await ftTV(); if(FTM.charts[sym]!==undefined) return FTM.charts[sym]; try{ FTM.charts[sym]=await getJSON(`charts/${sym}.json`); }catch(e){ FTM.charts[sym]=null; } return FTM.charts[sym]; }
 const rsF=v=>{ const a=Math.abs(v); return `Rs ${a>=1e9?fmt(a/1e9,2)+"bn":a>=1e6?fmt(a/1e6,1)+"M":fmt(a/1e3,0)+"k"}`; };
 async function ftMatch(sec,F,per){
   const W=ftWindow(F,per), P=(F.periods||{})[per==="latest"?"latest":per]; if(!W||!P) return null;
   const fs=(P.sectors||[]).find(x=>x.key===sec.key); if(!fs||!fs.foreign) return null;
   const flow=fs.foreign.pkr||0, fvol=fs.foreign.vol||0, buy=flow>0, Pstar=fvol?Math.abs(flow/fvol):null;
-  const mem=(S.data.companies||[]).filter(r=>FT_MAP[sec.key](r.sector)&&r.price>0).sort((a,b)=>(b.avgVol20||0)*b.price-(a.avgVol20||0)*a.price);
+  const mem=(S.data.all||S.data.companies||[]).filter(r=>FT_MAP[sec.key](r.sector)&&r.price>0).sort((a,b)=>(b.avgVol20||0)*b.price-(a.avgVol20||0)*a.price);
   const top=mem.slice(0,14), out=[];
   await Promise.all(top.map(r=>ftChart(r.sym)));
   let secTV=0;
@@ -6301,7 +6302,7 @@ async function ftCheck(){ try{ const a=ftStore(); if(!a.length||Date.now()-ftLas
 /* ---- traded value & volume of every share and sector, against the foreign flows ---- */
 const TV=AN.tv=AN.tv||{per:"week",open:null,sort:"tv"};
 const tvSec=r=>{ for(const k in FT_MAP) if(FT_MAP[k](r.sector)) return k; return "other"; };
-async function tvLoad(prog){ const rows=(S.data.companies||[]).filter(r=>r.price>0); let i=0, done=0;
+async function tvLoad(prog){ const rows=(S.data.all||S.data.companies||[]).filter(r=>r.price>0); await ftTV(); if(FTM.tvAll) return rows; let i=0, done=0;
   const work=async()=>{ while(i<rows.length){ const r=rows[i++]; await ftChart(r.sym); done++; if(prog&&done%20===0) prog(done,rows.length); } };
   await Promise.all(Array.from({length:8},work)); return rows; }
 function tvCalc(F,per,rows){
@@ -6328,35 +6329,34 @@ async function tvRender(F){
   const C=tvCalc(F,TV.per,rows); if(!C){ B.innerHTML='<div class="muted small">No data for this period.</div>'; return; }
   const pct=(a,b)=>b?`${fmt(Math.abs(a)/b*100,1)}%`:"–", vsU=(a,n)=>n?`<span class="${anCls(a-n)}">${a>=n?"+":"−"}${fmt(Math.abs(a/n-1)*100,0)}%</span>`:"–";
   const fpx=f=>f&&f.vol?Math.abs(f.pkr/f.vol):null;
-  const head=`<thead><tr><th class="l">Sector</th><th>Traded value</th><th>Volume (shares)</th><th title="Traded value against the 20 sessions before, scaled to the same number of days">Value vs usual</th><th>Foreign net<br><small>Rs · shares</small></th><th title="Foreign net as a share of all trading in the sector">Foreign share<br><small>of value · of volume</small></th><th title="Average price of the shares foreigners traded vs the sector's average traded price">Avg price<br><small>foreign · sector</small></th></tr></thead>`;
+  const head=`<thead><tr><th class="l">Sector</th><th>Traded value</th><th>Volume (shares)</th><th title="Traded value against the 20 sessions before, scaled to the same number of days">Value vs usual</th><th>Foreign net<br><small>Rs · shares</small></th><th title="Foreign net as a share of all trading in the sector">Foreign share<br><small>of value · of volume</small></th></tr></thead>`;
   const secRow=x=>{ const f=x.f, fp=fpx(f), sp=x.v?x.tv/x.v:null;
     return `<tr class="tv-s ${TV.open===x.key?"open":""}" data-tvs="${esc(x.key)}"><td class="l"><span class="tv-car">${TV.open===x.key?"▾":"▸"}</span> <b>${esc(x.label)}</b> <small class="muted">${x.n} shares</small></td><td><b>Rs ${tvN(x.tv)}</b></td><td>${tvN(x.v)}</td><td>${vsU(x.tv,x.ntv)}</td>
-      <td class="${anCls(f&&f.pkr)}">${f?`<b>Rs ${tvSgn(f.pkr)}</b><br><small>${tvSgn(f.vol)} sh</small>`:"–"}</td><td><span class="tv-bar"><b class="${f&&f.pkr<0?"n":"p"}" style="width:${f&&x.tv?Math.min(100,Math.abs(f.pkr)/x.tv*100*5):0}%"></b></span>${f?pct(f.pkr,x.tv):"–"}<br><small class="muted">${f?pct(f.vol,x.v)+" of volume":""}</small></td>
-      <td>${fp&&sp?`Rs ${fmt(fp,1)}<br><small class="muted">sector ${fmt(sp,1)}</small>`:"–"}</td></tr>`+(TV.open===x.key?`<tr class="tv-x"><td colspan="7">${tvShares(C,x)}</td></tr>`:""); };
+      <td class="${anCls(f&&f.pkr)}">${f?`<b>Rs ${tvSgn(f.pkr)}</b><br><small>${tvSgn(f.vol)} sh</small>`:"–"}</td><td><span class="tv-bar"><b class="${f&&f.pkr<0?"n":"p"}" style="width:${f&&x.tv?Math.min(100,Math.abs(f.pkr)/x.tv*100*5):0}%"></b></span>${f?pct(f.pkr,x.tv):"–"}<br><small class="muted">${f?pct(f.vol,x.v)+" of volume":""}</small></td></tr>`+(TV.open===x.key?`<tr class="tv-x"><td colspan="6">${tvShares(C,x)}</td></tr>`:""); };
   const tot=C.tot, f=tot.f;
   B.innerHTML=`<div class="ft-pt" style="margin-top:0"><span class="muted small">Period:</span>${[["latest","Latest day"],["week","This week"],["month","This month"]].map(([k,l])=>`<button class="fl-chip ${TV.per===k?"on":""}" data-tvp="${k}">${l}</button>`).join("")}<span class="muted small" style="margin-left:6px">${esc(C.W.label)} · same days as the NCCPL flows</span><button class="btn" id="tvCsv" style="margin-left:auto">⬇ CSV</button></div>
     <div class="tv-k"><div><small>Market traded value</small><b>Rs ${tvN(tot.tv)}</b><i>${vsU(tot.tv,tot.ntv)} vs usual</i></div><div><small>Market volume</small><b>${tvN(tot.v)} shares</b><i>${C.shares.length} shares traded</i></div>
       <div><small>Foreign net (FIPI)</small><b class="${anCls(f.pkr)}">Rs ${tvSgn(f.pkr)}</b><i>${flFmt(f.usd,"usd")}</i></div><div><small>Foreign share of value</small><b>${pct(f.pkr||0,tot.tv)}</b><i>net foreign ÷ all trading</i></div></div>
-    <div class="tablewrap"><table class="scr-t tv-t">${head}<tbody>${C.secs.map(secRow).join("")}<tr class="tv-tot"><td class="l"><b>All shares</b></td><td><b>Rs ${tvN(tot.tv)}</b></td><td><b>${tvN(tot.v)}</b></td><td>${vsU(tot.tv,tot.ntv)}</td><td class="${anCls(f.pkr)}"><b>Rs ${tvSgn(f.pkr)}</b><br><small>${tvSgn(f.vol)} sh</small></td><td>${pct(f.pkr||0,tot.tv)}<br><small class="muted">${pct(f.vol||0,tot.v)} of volume</small></td><td></td></tr></tbody></table></div>
-    <p class="note">Traded value = each day's closing price × shares traded, added up over the same days as the NCCPL figures. NCCPL publishes only <b>net</b> foreign buying or selling, so "foreign share" is the net amount as a share of all trading in the sector — foreigners' total buying and selling was larger. The foreign average price is the sector's foreign net rupees ÷ net shares.</p>`;
+    <div class="tablewrap"><table class="scr-t tv-t">${head}<tbody>${C.secs.map(secRow).join("")}<tr class="tv-tot"><td class="l"><b>All shares</b></td><td><b>Rs ${tvN(tot.tv)}</b></td><td><b>${tvN(tot.v)}</b></td><td>${vsU(tot.tv,tot.ntv)}</td><td class="${anCls(f.pkr)}"><b>Rs ${tvSgn(f.pkr)}</b><br><small>${tvSgn(f.vol)} sh</small></td><td>${pct(f.pkr||0,tot.tv)}<br><small class="muted">${pct(f.vol||0,tot.v)} of volume</small></td></tr></tbody></table></div>
+    <p class="note">Traded value = each day's closing price × shares traded, added up over the same days as the NCCPL figures. NCCPL publishes only <b>net</b> foreign buying or selling, so "foreign share" is the net amount as a share of all trading in the sector — foreigners' total buying and selling was larger.</p>`;
   B.onclick=e=>{ const p=e.target.closest("[data-tvp]"); if(p){ TV.per=p.dataset.tvp; tvRender(F); return; }
     const r=e.target.closest("[data-tvs]"); if(r){ TV.open=TV.open===r.dataset.tvs?null:r.dataset.tvs; tvRender(F); return; }
     const so=e.target.closest("[data-tvo]"); if(so){ TV.sort=so.dataset.tvo; tvRender(F); return; }
-    if(e.target.closest("#tvCsv")){ const L=[["Sector","Share","Name","Traded value Rs","Volume","Avg price","Value vs usual %","Price change %","Share of sector value %","Sector foreign net Rs","Sector foreign net shares"]];
-      C.secs.forEach(x=>C.shares.filter(y=>y.sec===x.key).sort((a,b)=>b.tv-a.tv).forEach(y=>L.push([x.label,y.sym,y.name||"",Math.round(y.tv),Math.round(y.v),y.vwap?y.vwap.toFixed(2):"",y.ntv?((y.tv/y.ntv-1)*100).toFixed(1):"",y.chg!=null?y.chg.toFixed(2):"",x.tv?(y.tv/x.tv*100).toFixed(2):"",x.f?x.f.pkr:"",x.f?x.f.vol:""])));
+    if(e.target.closest("#tvCsv")){ const L=[["Sector","Share","Name","Traded value Rs","Volume","Value vs usual %","Price change %","Share of sector value %","Sector foreign net Rs","Sector foreign net shares"]];
+      C.secs.forEach(x=>C.shares.filter(y=>y.sec===x.key).sort((a,b)=>b.tv-a.tv).forEach(y=>L.push([x.label,y.sym,y.name||"",Math.round(y.tv),Math.round(y.v),y.ntv?((y.tv/y.ntv-1)*100).toFixed(1):"",y.chg!=null?y.chg.toFixed(2):"",x.tv?(y.tv/x.tv*100).toFixed(2):"",x.f?x.f.pkr:"",x.f?x.f.vol:""])));
       const csv=L.map(l=>l.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n"), a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download=`Forward-Edge-traded-value-${TV.per}-${C.W.to}.csv`; a.click(); } };
 }
 function tvShares(C,x){
   const f=x.f, af=f?Math.abs(f.pkr):0, fv=f?Math.abs(f.vol):0, fp=f&&f.vol?Math.abs(f.pkr/f.vol):null;
   const L=C.shares.filter(y=>y.sec===x.key).sort((a,b)=>TV.sort==="v"?b.v-a.v:TV.sort==="x"?((b.ntv?b.tv/b.ntv:0)-(a.ntv?a.tv/a.ntv:0)):b.tv-a.tv);
   const th=(k,l,t)=>`<th ${k?`data-tvo="${k}" class="${TV.sort===k?"on":""}" style="cursor:pointer"`:""} title="${t||""}">${l}${TV.sort===k?" ▾":""}</th>`;
-  return `<div class="tv-in">${f?`<div class="small" style="margin-bottom:6px">Foreigners were net ${f.pkr>=0?"buyers":"sellers"} of <b>Rs ${tvN(f.pkr)}</b> (${tvN(f.vol)} shares, average Rs ${fmt(fp||0,1)}) in ${esc(x.label)}. The last three columns compare each share with that flow.</div>`:`<div class="small muted" style="margin-bottom:6px">NCCPL gives no foreign figure for this group.</div>`}
-    <table class="scr-t tv-t2"><thead><tr><th class="l">Share</th>${th("tv","Traded value")}${th("v","Volume")}<th>Avg price</th>${th("x","Value vs usual","Against the 20 sessions before")}<th>Price change</th><th>% of sector value</th>${f?`<th title="The share's traded value ÷ the foreign net rupees, and its volume ÷ the foreign net shares">Could carry the flow?<br><small>value · volume</small></th><th title="How close its average price is to the foreign average price">Price vs foreign avg</th>`:""}</tr></thead><tbody>
-    ${L.slice(0,60).map(y=>`<tr><td class="l"><a href="#/c/${esc(y.sym)}"><b>${esc(y.sym)}</b></a> <small class="muted">${esc((y.name||"").slice(0,24))}</small></td><td>Rs ${tvN(y.tv)}</td><td>${tvN(y.v)}</td><td>${y.vwap?fmt(y.vwap,2):"–"}</td>
+  return `<div class="tv-in">${f?`<div class="small" style="margin-bottom:6px">Foreigners were net ${f.pkr>=0?"buyers":"sellers"} of <b>Rs ${tvN(f.pkr)}</b> (${tvN(f.vol)} shares) in ${esc(x.label)}. The last column compares each share's trading with that flow.</div>`:`<div class="small muted" style="margin-bottom:6px">NCCPL gives no foreign figure for this group.</div>`}
+    <table class="scr-t tv-t2"><thead><tr><th class="l">Share</th>${th("tv","Traded value")}${th("v","Volume")}${th("x","Value vs usual","Against the 20 sessions before")}<th>Price change</th><th>% of sector value</th>${f?`<th title="The share's traded value ÷ the foreign net rupees, and its volume ÷ the foreign net shares">Could carry the flow?<br><small>value · volume</small></th>`:""}</tr></thead><tbody>
+    ${L.slice(0,60).map(y=>`<tr><td class="l"><a href="#/c/${esc(y.sym)}"><b>${esc(y.sym)}</b></a> <small class="muted">${esc((y.name||"").slice(0,24))}</small></td><td>Rs ${tvN(y.tv)}</td><td>${tvN(y.v)}</td>
       <td>${y.ntv?`<span class="${anCls(y.tv-y.ntv)}">${y.tv>=y.ntv?"+":"−"}${fmt(Math.abs(y.tv/y.ntv-1)*100,0)}%</span>`:"–"}</td><td class="${anCls(y.chg)}">${y.chg!=null?anPc(y.chg,1):"–"}</td><td>${x.tv?fmt(y.tv/x.tv*100,1)+"%":"–"}</td>
-      ${f?`<td><span class="${af&&y.tv>=af?"tv-ok":""}">${af?fmt(y.tv/af,1)+"×":"–"}</span> · <span class="${fv&&y.v>=fv?"tv-ok":""}">${fv?fmt(y.v/fv,1)+"×":"–"}</span></td><td>${fp&&y.vwap?`<span class="${Math.abs(y.vwap/fp-1)<0.15?"tv-ok":""}">${y.vwap>=fp?"+":"−"}${fmt(Math.abs(y.vwap/fp-1)*100,0)}%</span>`:"–"}</td>`:""}</tr>`).join("")}
+      ${f?`<td><span class="${af&&y.tv>=af?"tv-ok":""}">${af?fmt(y.tv/af,1)+"×":"–"}</span> · <span class="${fv&&y.v>=fv?"tv-ok":""}">${fv?fmt(y.v/fv,1)+"×":"–"}</span></td>`:""}</tr>`).join("")}
     </tbody></table>${L.length>60?`<div class="small muted">Showing the 60 most traded of ${L.length}; the CSV has all of them.</div>`:""}
-    ${f?`<div class="small muted" style="margin-top:4px"><span class="tv-ok">Green</span> = could carry the whole foreign flow by value or volume (1× or more), or traded within 15% of the foreign average price.</div>`:""}</div>`;
+    ${f?`<div class="small muted" style="margin-top:4px"><span class="tv-ok">Green</span> = the share alone traded at least as much as the whole foreign flow (1× or more), by value or by volume.</div>`:""}</div>`;
 }
 async function anFlows(){
   const el=$("#anBody"), F=await anGet("flows.json");
