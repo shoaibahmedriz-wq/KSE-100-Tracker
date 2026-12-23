@@ -6833,11 +6833,12 @@ hlLoad(); setInterval(hlLoad, 2*60*1000);
     if(shown) return; shown=true;
     const bar=document.createElement("div"); bar.id="verBar";
     bar.innerHTML=`<span>✨ The portal has been updated.</span><button id="verGo">Reload now</button><span class="muted small" id="verCd"></span><button id="verX" title="Later">✕</button>`;
-    document.body.appendChild(bar); let n=45, stop=false;
+    document.body.appendChild(bar); let n=10, stop=false;
     $("#verGo").onclick=()=>reload(v); $("#verX").onclick=()=>{ stop=true; bar.remove(); };
     const t=setInterval(()=>{ if(stop) return clearInterval(t); if(busy()){ $("#verCd").textContent="(will reload when you're done)"; return; } n--; $("#verCd").textContent=`reloading in ${n}s`; if(n<=0){ clearInterval(t); reload(v); } },1000);
   }catch(e){} }
-  setInterval(chk, 3*60*1000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) chk(); });
+  let lastChk=0; const soon=()=>{ if(Date.now()-lastChk>20000){ lastChk=Date.now(); chk(); } };
+  setInterval(chk, 60*1000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) soon(); }); addEventListener("focus",soon); addEventListener("hashchange",soon);
 })();
 </script>
 <script>
