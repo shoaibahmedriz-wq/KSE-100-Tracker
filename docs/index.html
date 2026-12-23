@@ -707,6 +707,13 @@ details.ft-why>div{margin-top:4px;padding:7px 9px;background:var(--surface-2);bo
 .ft-pt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px} .ft-fp{font-size:12px;padding:6px 8px;background:var(--surface-2);border-radius:7px;margin-bottom:4px;line-height:1.45}
 .ft-row{grid-template-columns:auto auto 1fr auto!important} .ft-mt{font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;white-space:nowrap} .ft-mt.s{background:rgba(22,128,60,.13);color:var(--up)} .ft-mt.p{background:rgba(245,158,11,.15);color:#b45309} .ft-mt.w{background:var(--surface-2);color:var(--ink-2)}
 .ft-ck{font-size:11px;margin-right:7px;white-space:nowrap} .ft-ck.y{color:var(--up)} .ft-ck.n{color:var(--ink-2);opacity:.75} details.ft-why>div p{margin:3px 0}
+.tv-pb{height:5px;background:var(--surface-2);border-radius:3px;margin-top:6px;overflow:hidden} .tv-pb b{display:block;height:100%;background:var(--accent,#2563eb)}
+.tv-k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0} @media(max-width:800px){.tv-k{grid-template-columns:1fr 1fr}} .tv-k>div{border:1px solid var(--line);border-radius:9px;padding:8px 10px;display:flex;flex-direction:column}
+.tv-k small{font-size:11px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.03em} .tv-k b{font-size:17px} .tv-k b.up{color:var(--up)} .tv-k b.dn{color:var(--down)} .tv-k i{font-style:normal;font-size:12px;color:var(--ink-2)}
+.tv-t tr.tv-s{cursor:pointer} .tv-t tr.tv-s:hover td{background:var(--surface-2)} .tv-t tr.open td{background:var(--surface-2)} .tv-car{display:inline-block;width:12px;color:var(--ink-2)} .tv-tot td{border-top:2px solid var(--line)}
+.tv-x>td{padding:0!important;background:var(--surface-2)} .tv-in{padding:10px 12px 12px 26px} .tv-t2{background:var(--surface)} .tv-t2 th.on{color:var(--accent,#2563eb)}
+.tv-bar{display:inline-block;width:46px;height:6px;background:var(--surface-2);border-radius:3px;margin-right:6px;vertical-align:middle;overflow:hidden} .tv-bar b{display:block;height:100%} .tv-bar b.p{background:var(--up)} .tv-bar b.n{background:var(--down)}
+.tv-ok{color:var(--up);font-weight:700} .tv-t th small,.tv-t2 th small{font-weight:400;color:var(--ink-2)} .tv-t td small{font-size:11.5px}
 .ft-head{font-size:16px;font-weight:600;line-height:1.45} .ft-head .up{color:var(--up)} .ft-head .dn{color:var(--down)}
 .ft-empty{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:9px;font-size:13px;color:var(--ink-2)}
 .ft-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:6px}
@@ -6291,6 +6298,66 @@ async function ftCheck(){ try{ const a=ftStore(); if(!a.length||Date.now()-ftLas
   a.forEach(t=>{ const x=sc[t.key]; if(!x) return; const st=x.score>=25?"buy":x.score<=-25?"sell":"flat"; if(st!==t.state){ const msg=`${t.sym}: foreign flows in ${x.label} ${st==="buy"?"have turned to buying":st==="sell"?"have turned to selling":"have faded"} (score ${x.score>0?"+":""}${x.score})`;
       (t.changes=t.changes||[]).push({d:pktNow().toISOString().slice(0,10),st,score:x.score}); toast("🔔 "+msg); try{ if(window.Notification&&Notification.permission==="granted") new Notification("Forward Edge flow tracker",{body:msg}); }catch(e){} t.state=st; ch=true; } });
   if(ch) ftSave(a); }catch(e){} }
+/* ---- traded value & volume of every share and sector, against the foreign flows ---- */
+const TV=AN.tv=AN.tv||{per:"week",open:null,sort:"tv"};
+const tvSec=r=>{ for(const k in FT_MAP) if(FT_MAP[k](r.sector)) return k; return "other"; };
+async function tvLoad(prog){ const rows=(S.data.companies||[]).filter(r=>r.price>0); let i=0, done=0;
+  const work=async()=>{ while(i<rows.length){ const r=rows[i++]; await ftChart(r.sym); done++; if(prog&&done%20===0) prog(done,rows.length); } };
+  await Promise.all(Array.from({length:8},work)); return rows; }
+function tvCalc(F,per,rows){
+  const W=ftWindow(F,per), P=(F.periods||{})[per==="latest"?"latest":per]; if(!W||!P) return null;
+  const fl=Object.fromEntries((P.sectors||[]).map(x=>[x.key,x])), secs={};
+  const shares=[];
+  for(const r of rows){ const H=FTM.charts[r.sym]; if(!H||!H.d||!H.v) continue; const D=H.d, i0=D.findIndex(d=>d>=W.from); if(i0<0) continue; let i1=D.length-1; while(i1>=0&&D[i1]>W.to) i1--; if(i1<i0) continue;
+    let tv=0,v=0; for(let i=i0;i<=i1;i++){ tv+=(H.c[i]||0)*(H.v[i]||0); v+=(H.v[i]||0); }
+    let ntv=0,nv=0,nn=0; for(let i=Math.max(0,i0-20);i<i0;i++){ ntv+=(H.c[i]||0)*(H.v[i]||0); nv+=(H.v[i]||0); nn++; } const k=i1-i0+1;
+    const base=H.c[i0-1]||H.c[i0], sk=tvSec(r);
+    const x={sym:r.sym,name:r.name,sec:sk,tv,v,vwap:v?tv/v:null,ntv:nn?ntv/nn*k:null,nv:nn?nv/nn*k:null,chg:base?(H.c[i1]/base-1)*100:null};
+    shares.push(x); const S2=secs[sk]=secs[sk]||{key:sk,label:(fl[sk]||{}).label||(sk==="other"?"All other sectors":sk),tv:0,v:0,ntv:0,nv:0,n:0,f:(fl[sk]||{}).foreign||null};
+    S2.tv+=tv; S2.v+=v; S2.ntv+=x.ntv||0; S2.nv+=x.nv||0; S2.n++; }
+  const all=Object.values(secs).sort((a,b)=>b.tv-a.tv), tot={tv:all.reduce((t,x)=>t+x.tv,0),v:all.reduce((t,x)=>t+x.v,0),ntv:all.reduce((t,x)=>t+x.ntv,0),f:(P.fipi||{})};
+  return {W,secs:all,shares,tot,P};
+}
+const tvN=v=>{ const a=Math.abs(v||0); return a>=1e9?fmt(a/1e9,2)+"bn":a>=1e6?fmt(a/1e6,1)+"M":a>=1e3?fmt(a/1e3,0)+"k":fmt(a,0); };
+const tvSgn=v=>v==null?"–":`${v>=0?"+":"−"}${tvN(v)}`;
+async function tvRender(F){
+  const box=$("#tvBody"); if(!box) return;
+  if(!S.vault){ box.innerHTML='<div class="muted small">Unlock the portal to see trading figures.</div>'; return; }
+  const rows=await tvLoad((d,n)=>{ const b=$("#tvBody"); if(b&&!b.dataset.ready) b.innerHTML=`<div class="muted small">Reading each share's trading… ${d} of ${n}</div><div class="tv-pb"><b style="width:${d/n*100}%"></b></div>`; });
+  const B=$("#tvBody"); if(!B) return; B.dataset.ready=1;
+  const C=tvCalc(F,TV.per,rows); if(!C){ B.innerHTML='<div class="muted small">No data for this period.</div>'; return; }
+  const pct=(a,b)=>b?`${fmt(Math.abs(a)/b*100,1)}%`:"–", vsU=(a,n)=>n?`<span class="${anCls(a-n)}">${a>=n?"+":"−"}${fmt(Math.abs(a/n-1)*100,0)}%</span>`:"–";
+  const fpx=f=>f&&f.vol?Math.abs(f.pkr/f.vol):null;
+  const head=`<thead><tr><th class="l">Sector</th><th>Traded value</th><th>Volume (shares)</th><th title="Traded value against the 20 sessions before, scaled to the same number of days">Value vs usual</th><th>Foreign net<br><small>Rs · shares</small></th><th title="Foreign net as a share of all trading in the sector">Foreign share<br><small>of value · of volume</small></th><th title="Average price of the shares foreigners traded vs the sector's average traded price">Avg price<br><small>foreign · sector</small></th></tr></thead>`;
+  const secRow=x=>{ const f=x.f, fp=fpx(f), sp=x.v?x.tv/x.v:null;
+    return `<tr class="tv-s ${TV.open===x.key?"open":""}" data-tvs="${esc(x.key)}"><td class="l"><span class="tv-car">${TV.open===x.key?"▾":"▸"}</span> <b>${esc(x.label)}</b> <small class="muted">${x.n} shares</small></td><td><b>Rs ${tvN(x.tv)}</b></td><td>${tvN(x.v)}</td><td>${vsU(x.tv,x.ntv)}</td>
+      <td class="${anCls(f&&f.pkr)}">${f?`<b>Rs ${tvSgn(f.pkr)}</b><br><small>${tvSgn(f.vol)} sh</small>`:"–"}</td><td><span class="tv-bar"><b class="${f&&f.pkr<0?"n":"p"}" style="width:${f&&x.tv?Math.min(100,Math.abs(f.pkr)/x.tv*100*5):0}%"></b></span>${f?pct(f.pkr,x.tv):"–"}<br><small class="muted">${f?pct(f.vol,x.v)+" of volume":""}</small></td>
+      <td>${fp&&sp?`Rs ${fmt(fp,1)}<br><small class="muted">sector ${fmt(sp,1)}</small>`:"–"}</td></tr>`+(TV.open===x.key?`<tr class="tv-x"><td colspan="7">${tvShares(C,x)}</td></tr>`:""); };
+  const tot=C.tot, f=tot.f;
+  B.innerHTML=`<div class="ft-pt" style="margin-top:0"><span class="muted small">Period:</span>${[["latest","Latest day"],["week","This week"],["month","This month"]].map(([k,l])=>`<button class="fl-chip ${TV.per===k?"on":""}" data-tvp="${k}">${l}</button>`).join("")}<span class="muted small" style="margin-left:6px">${esc(C.W.label)} · same days as the NCCPL flows</span><button class="btn" id="tvCsv" style="margin-left:auto">⬇ CSV</button></div>
+    <div class="tv-k"><div><small>Market traded value</small><b>Rs ${tvN(tot.tv)}</b><i>${vsU(tot.tv,tot.ntv)} vs usual</i></div><div><small>Market volume</small><b>${tvN(tot.v)} shares</b><i>${C.shares.length} shares traded</i></div>
+      <div><small>Foreign net (FIPI)</small><b class="${anCls(f.pkr)}">Rs ${tvSgn(f.pkr)}</b><i>${flFmt(f.usd,"usd")}</i></div><div><small>Foreign share of value</small><b>${pct(f.pkr||0,tot.tv)}</b><i>net foreign ÷ all trading</i></div></div>
+    <div class="tablewrap"><table class="scr-t tv-t">${head}<tbody>${C.secs.map(secRow).join("")}<tr class="tv-tot"><td class="l"><b>All shares</b></td><td><b>Rs ${tvN(tot.tv)}</b></td><td><b>${tvN(tot.v)}</b></td><td>${vsU(tot.tv,tot.ntv)}</td><td class="${anCls(f.pkr)}"><b>Rs ${tvSgn(f.pkr)}</b><br><small>${tvSgn(f.vol)} sh</small></td><td>${pct(f.pkr||0,tot.tv)}<br><small class="muted">${pct(f.vol||0,tot.v)} of volume</small></td><td></td></tr></tbody></table></div>
+    <p class="note">Traded value = each day's closing price × shares traded, added up over the same days as the NCCPL figures. NCCPL publishes only <b>net</b> foreign buying or selling, so "foreign share" is the net amount as a share of all trading in the sector — foreigners' total buying and selling was larger. The foreign average price is the sector's foreign net rupees ÷ net shares.</p>`;
+  B.onclick=e=>{ const p=e.target.closest("[data-tvp]"); if(p){ TV.per=p.dataset.tvp; tvRender(F); return; }
+    const r=e.target.closest("[data-tvs]"); if(r){ TV.open=TV.open===r.dataset.tvs?null:r.dataset.tvs; tvRender(F); return; }
+    const so=e.target.closest("[data-tvo]"); if(so){ TV.sort=so.dataset.tvo; tvRender(F); return; }
+    if(e.target.closest("#tvCsv")){ const L=[["Sector","Share","Name","Traded value Rs","Volume","Avg price","Value vs usual %","Price change %","Share of sector value %","Sector foreign net Rs","Sector foreign net shares"]];
+      C.secs.forEach(x=>C.shares.filter(y=>y.sec===x.key).sort((a,b)=>b.tv-a.tv).forEach(y=>L.push([x.label,y.sym,y.name||"",Math.round(y.tv),Math.round(y.v),y.vwap?y.vwap.toFixed(2):"",y.ntv?((y.tv/y.ntv-1)*100).toFixed(1):"",y.chg!=null?y.chg.toFixed(2):"",x.tv?(y.tv/x.tv*100).toFixed(2):"",x.f?x.f.pkr:"",x.f?x.f.vol:""])));
+      const csv=L.map(l=>l.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n"), a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download=`Forward-Edge-traded-value-${TV.per}-${C.W.to}.csv`; a.click(); } };
+}
+function tvShares(C,x){
+  const f=x.f, af=f?Math.abs(f.pkr):0, fv=f?Math.abs(f.vol):0, fp=f&&f.vol?Math.abs(f.pkr/f.vol):null;
+  const L=C.shares.filter(y=>y.sec===x.key).sort((a,b)=>TV.sort==="v"?b.v-a.v:TV.sort==="x"?((b.ntv?b.tv/b.ntv:0)-(a.ntv?a.tv/a.ntv:0)):b.tv-a.tv);
+  const th=(k,l,t)=>`<th ${k?`data-tvo="${k}" class="${TV.sort===k?"on":""}" style="cursor:pointer"`:""} title="${t||""}">${l}${TV.sort===k?" ▾":""}</th>`;
+  return `<div class="tv-in">${f?`<div class="small" style="margin-bottom:6px">Foreigners were net ${f.pkr>=0?"buyers":"sellers"} of <b>Rs ${tvN(f.pkr)}</b> (${tvN(f.vol)} shares, average Rs ${fmt(fp||0,1)}) in ${esc(x.label)}. The last three columns compare each share with that flow.</div>`:`<div class="small muted" style="margin-bottom:6px">NCCPL gives no foreign figure for this group.</div>`}
+    <table class="scr-t tv-t2"><thead><tr><th class="l">Share</th>${th("tv","Traded value")}${th("v","Volume")}<th>Avg price</th>${th("x","Value vs usual","Against the 20 sessions before")}<th>Price change</th><th>% of sector value</th>${f?`<th title="The share's traded value ÷ the foreign net rupees, and its volume ÷ the foreign net shares">Could carry the flow?<br><small>value · volume</small></th><th title="How close its average price is to the foreign average price">Price vs foreign avg</th>`:""}</tr></thead><tbody>
+    ${L.slice(0,60).map(y=>`<tr><td class="l"><a href="#/c/${esc(y.sym)}"><b>${esc(y.sym)}</b></a> <small class="muted">${esc((y.name||"").slice(0,24))}</small></td><td>Rs ${tvN(y.tv)}</td><td>${tvN(y.v)}</td><td>${y.vwap?fmt(y.vwap,2):"–"}</td>
+      <td>${y.ntv?`<span class="${anCls(y.tv-y.ntv)}">${y.tv>=y.ntv?"+":"−"}${fmt(Math.abs(y.tv/y.ntv-1)*100,0)}%</span>`:"–"}</td><td class="${anCls(y.chg)}">${y.chg!=null?anPc(y.chg,1):"–"}</td><td>${x.tv?fmt(y.tv/x.tv*100,1)+"%":"–"}</td>
+      ${f?`<td><span class="${af&&y.tv>=af?"tv-ok":""}">${af?fmt(y.tv/af,1)+"×":"–"}</span> · <span class="${fv&&y.v>=fv?"tv-ok":""}">${fv?fmt(y.v/fv,1)+"×":"–"}</span></td><td>${fp&&y.vwap?`<span class="${Math.abs(y.vwap/fp-1)<0.15?"tv-ok":""}">${y.vwap>=fp?"+":"−"}${fmt(Math.abs(y.vwap/fp-1)*100,0)}%</span>`:"–"}</td>`:""}</tr>`).join("")}
+    </tbody></table>${L.length>60?`<div class="small muted">Showing the 60 most traded of ${L.length}; the CSV has all of them.</div>`:""}
+    ${f?`<div class="small muted" style="margin-top:4px"><span class="tv-ok">Green</span> = could carry the whole foreign flow by value or volume (1× or more), or traded within 15% of the foreign average price.</div>`:""}</div>`;
+}
 async function anFlows(){
   const el=$("#anBody"), F=await anGet("flows.json");
   if(!F||!F.days||!F.days.length){ el.innerHTML='<div class="empty">Investor-flow data arrives with the next update.</div>'; return; }
@@ -6310,7 +6377,7 @@ async function anFlows(){
         ${months.length?`<select id="flMon" class="fl-sel"><option value="">A past month…</option>${months.slice().reverse().map(k=>`<option value="m:${k}" ${FL.per==="m:"+k?"selected":""}>${esc(X.mLab(k))}</option>`).join("")}</select>`:""}
         <span class="fl-lab" style="margin-left:auto">Show in</span>${[["usd","US$"],["pkr","Rupees"],["vol","Shares"]].map(([k,t])=>`<button class="chip2 ${k===u?"on":""}" data-flu="${k}">${t}</button>`).join("")}</div>
       ${FL.type||FL.sector?`<div class="fl-filt">Following: ${FL.type?`<span class="fl-chip">${esc(tLabel[FL.type]||FL.type)} <button data-flx="type" title="Stop following">✕</button></span>`:""}${FL.sector?`<span class="fl-chip">${esc(sLabel[FL.sector]||FL.sector)} <button data-flx="sector" title="Stop following">✕</button></span>`:""}</div>`:""}
-      <nav class="fl-nav">${[["fl-sum","1 · Summary"],["fl-daily","2 · Day by day"],["fl-who","3 · By investor and sector"],["fl-grid","4 · Who traded what"],["fl-month","5 · Month by month"],["fl-track","6 · Flow tracker"]].map(([id,t])=>`<a href="#" data-jump="${id}">${t}</a>`).join("")}
+      <nav class="fl-nav">${[["fl-sum","1 · Summary"],["fl-daily","2 · Day by day"],["fl-who","3 · By investor and sector"],["fl-grid","4 · Who traded what"],["fl-month","5 · Month by month"],["fl-track","6 · Flow tracker"],["fl-tv","7 · Traded value"]].map(([id,t])=>`<a href="#" data-jump="${id}">${t}</a>`).join("")}
         <details class="fl-help"><summary>What are FIPI and LIPI?</summary><div class="small">FIPI is <b>foreign investors' portfolio investment</b>: shares bought minus shares sold on PSX by foreign companies, overseas Pakistanis and foreign individuals. LIPI is the same for <b>local investors</b> (individuals, mutual funds, banks, insurers, brokers and others). Every share a foreigner sells is bought by a local, so the two always net to zero: the question is who is buying from whom. NCCPL, the exchange's clearing house, publishes the figures after each session.</div></details></nav>
     </div></div>
     <div class="card" id="fl-sum"><div class="hd">1 · Summary <small>${esc(p.label)}</small></div><div class="bd">
@@ -6347,6 +6414,7 @@ async function anFlows(){
         ${anLegend([["var(--up)","Bought"],["var(--down)","Sold"]])}</div></div>`; })()}
 
     ${ftTracker(F)}
+    <div class="card" id="fl-tv" style="margin-top:12px"><div class="hd">7 · Traded value and volume vs foreign flows <small>every share on PSX, by sector · click a sector to see its shares</small></div><div class="bd" id="tvBody"><div class="muted small">Reading each share's trading…</div></div></div>
 
     <p class="note">Source: National Clearing Company of Pakistan (NCCPL) foreign and local investor portfolio investment, as republished by <a href="https://www.investify.pk/fipi-lipi" target="_blank" rel="noopener">investify.pk</a> (NCCPL's own site cannot be read automatically). Each period is checked before use: foreign and local totals cancel, and every investor type adds up from its sector split. Gross buying and selling are not shown: the published figures do not reconcile with the net totals. Check figures you present against <a href="https://www.nccpl.com.pk/en/market-information/fipi-lipi/fipi-sector-wise" target="_blank" rel="noopener">NCCPL</a>. Updated ${esc(F.updated?anDate(F.updated):"")}. Daily history from ${esc(anDate(D[0].d))}.</p>`;
 
@@ -6355,7 +6423,7 @@ async function anFlows(){
   { const m=$("#flMon"); if(m) m.onchange=()=>{ if(m.value){ FL.per=m.value; anFlows(); } }; }
   el.querySelectorAll("[data-flx]").forEach(b=>b.onclick=()=>{ FL[b.dataset.flx]=null; anFlows(); });
   el.querySelectorAll("[data-jump]").forEach(a=>a.onclick=e=>{ e.preventDefault(); const t=document.getElementById(a.dataset.jump); if(t) window.scrollTo({top:t.getBoundingClientRect().top+scrollY-(document.querySelector("header")?.offsetHeight||0)-12,behavior:"smooth"}); });
-  $("#flRep").onclick=()=>openFlowsReport(); ftWire(el,F); ftLast=0; ftCheck();
+  $("#flRep").onclick=()=>openFlowsReport(); ftWire(el,F); tvRender(F); ftLast=0; ftCheck();
   el.querySelectorAll("[data-flu]").forEach(b=>b.onclick=()=>{ FL.unit=b.dataset.flu; anFlows(); });
   el.querySelectorAll("[data-flr]").forEach(b=>b.onclick=()=>{ FL.rng=b.dataset.flr; anFlows(); });
   el.querySelectorAll("[data-flv]").forEach(b=>b.onclick=()=>{ FL.fview=b.dataset.flv; anFlows(); });
