@@ -3294,7 +3294,7 @@ function snapshotHTML(){
   return `<article class="rep" id="snap" style="${repThemeStyle()}"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>KSE-100 strategic intelligence</span></div>
       <div class="tt"><h1>Market snapshot</h1>${repWhen()}</div></header>
     <div class="rb">${(()=>{ const X=snapNarrative(ph,P,C,tc,rows,lv,pc,M,N,secs,lifts,drags), col=(t,ic,o)=>o.h||o.p.length?`<div class="nc"><h2>${ic} ${t}</h2>${o.h?`<div class="nh2">${o.h}</div>`:""}<p class="np">${o.p.slice(0,3).join(" ")}</p></div>`:"";
-      const L=X.lab||["What has happened","What's happening now","What to expect next"]; return `<div class="narr">${col(L[0],"◀",X.past)}${col(L[1],"●",X.now)}${col(L[2],"▶",X.next)}</div>`; })()}${kpis}<div class="flow">${s1}${s2}${s3}${s4}${s6?s6.replace('<div class="rs">','<div class="rs half6">'):""}</div>${s7}${evReportHTML(e=>e.kse,"KSE-100 companies")}${s5}</div>
+      const L=X.lab||["What has happened","What's happening now","What to expect next"]; return `<div class="narr">${col(L[0],"◀",X.past)}${col(L[1],"●",X.now)}${col(L[2],"▶",X.next)}</div>`; })()}${kpis}<div class="flow">${s1}${s2}${s3}${s4}${s6?s6.replace('<div class="rs">','<div class="rs half6">'):""}</div>${s7}${(()=>{ const k=typeof evUpcoming==="function"?evUpcoming(7,e=>e.kse).length:0; return k>=3?evReportHTML(e=>e.kse,"KSE-100 companies"):evReportHTML(null,"all listed companies"); })()}${s5}</div>
     <footer class="rf"><b>Sources:</b> PSX (prices${P&&S.data.priceAsOf?` as of ${esc(S.data.priceAsOf.slice(11,16))}`:""}, index and closing data) · Yahoo Finance (world prices, ~15 min delayed) · ${esc(srcs||"local and international news outlets")}. Volume and value are KSE-100 totals; impact notes are automated readings of headlines.
       <b>Disclaimer:</b> prepared by Forward Edge for personal information only — not investment advice or a recommendation to buy or sell any security.</footer></article>`;
 }
@@ -3536,7 +3536,7 @@ function companyReportHTML(sym){
   return `<article class="rep" id="snap" style="${repThemeStyle()}"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div>
       <div class="tt2">${logoImg(sym)}<div class="tt"><h1>${esc(name)} report</h1>${repWhen()}</div></div></header>
     <div class="rb">${T.length?`<div class="kt"><h2>Key takeaways</h2><ul>${T.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}${kpis}
-      ${sV}<div class="flow">${s1}${s3}${s4}${s5}</div>${s6}</div>
+      ${sV}<div class="flow">${s1}${s3}${s4}${s5}</div>${evReportHTML(e=>e.sym===sym,"this company",45,"7")}${s6}</div>
     <footer class="rf"><b>Sources:</b> PSX (prices${P&&S.data.priceAsOf?` as of ${esc(S.data.priceAsOf.slice(11,16))}`:""}, results, company profile and announcements) · the company's own reports · Yahoo Finance (world prices, ~15 min delayed) · news outlets. Readings combine the signals listed; they are not a recommendation.
       <b>Disclaimer:</b> prepared by Forward Edge for personal information only — not investment advice or a recommendation to buy or sell any security.</footer></article>`;
 }
@@ -3544,7 +3544,7 @@ let LOGOS=null;   // which companies have a logo saved: {SYM:"png"|"svg"}
 async function loadLogos(){ if(LOGOS) return LOGOS; try{ const r=await fetch("logos/index.json",{cache:"no-cache"}); LOGOS=r.ok?await r.json():{}; }catch(e){ LOGOS={}; } return LOGOS; }
 const logoImg=(sym,cls="clogo")=>{ if(LOGOS&&!LOGOS[sym]){ const iss=((S.data&&(S.data.all||S.data.companies)||[]).find(x=>x.sym===sym)||{}).issuer||(S.cache[sym]||{}).issuer; if(iss&&LOGOS[iss]) sym=iss; } return LOGOS&&LOGOS[sym]?`<span class="${cls}"><img src="logos/${esc(sym)}.${LOGOS[sym]}?v=${encodeURIComponent((document.querySelector('meta[name=fe-build]')||{}).content||"")}" alt="${esc(sym)} logo" onerror="this.parentNode.remove()"></span>`:"" };
 async function openCompanyReport(sym){ try{ await Promise.all([getCo(sym), loadLogos()]); }catch(e){} SNAPK="c:"+sym; openSnapshot(true); }
-function snapFileName(){ const n=pktNow(), p2=x=>String(x).padStart(2,"0"); return `Forward-Edge-${SNAPK==="cmp"?"Performance-Comparison":SNAPK==="flows"?"Investor-Flows-FIPI-LIPI":SNAPK==="rot"?"Sector-Rotation":SNAPK.startsWith("c:")?`${SNAPK.slice(2)}-Company-Report`:SNAPK?`${SNAPK}-Index-Report`:"Market-Snapshot"}-${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())}-${p2(n.getHours())}${p2(n.getMinutes())}.pdf`; }
+function snapFileName(){ const n=pktNow(), p2=x=>String(x).padStart(2,"0"); return `Forward-Edge-${SNAPK==="cmp"?"Performance-Comparison":SNAPK==="flows"?"Investor-Flows-FIPI-LIPI":SNAPK==="rot"?"Sector-Rotation":SNAPK==="ev"?"Corporate-Calendar":SNAPK.startsWith("c:")?`${SNAPK.slice(2)}-Company-Report`:SNAPK?`${SNAPK}-Index-Report`:"Market-Snapshot"}-${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())}-${p2(n.getHours())}${p2(n.getMinutes())}.pdf`; }
 function loadScript(src){ return new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src=src; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); }); }
 async function snapPdf(btn){
   const old=btn.textContent; btn.textContent="Preparing PDF…"; btn.disabled=true;
@@ -3590,8 +3590,8 @@ async function openSnapshot(keep){
   $("#snapBg")?.remove();
   const bg=document.createElement("div"); bg.id="snapBg"; document.body.appendChild(bg);
   const draw=()=>{ const y=bg.scrollTop; const ixs=(((S.data.index||{}).indices)||[]).filter(i=>i.members);
-    const pickR=`<select id="snapKind" title="Which report: the market snapshot, or a full report on one index"><option value="">Market snapshot</option>${SNAPK==="cmp"?`<option value="cmp" selected>Performance comparison</option>`:""}${SNAPK==="flows"?`<option value="flows" selected>Foreign &amp; local investor flows</option>`:""}${SNAPK==="rot"?`<option value="rot" selected>Sector rotation</option>`:""}${SNAPK.startsWith("c:")?`<option value="${esc(SNAPK)}" selected>${esc(SNAPK.slice(2))} — company report</option>`:""}${ixs.map(i=>`<option value="${esc(i.name)}" ${i.name===SNAPK?"selected":""}>${esc(IDX_LABEL[i.name]||i.label||i.name)} — index report</option>`).join("")}</select>`;
-    bg.innerHTML=`<div id="snapBar">${pickR}<button class="pri" id="snapPdf" title="Download a one-page A4 PDF with logo, title and sources">⬇ Save PDF</button><button id="snapPrint" title="Print on one A4 page">🖨 Print</button><button id="snapCopy" title="Copy as text">📋 Copy</button><button id="snapRead" title="Read the key points aloud">🔊 Read</button><button id="snapPost" title="Make a LinkedIn or Instagram post (image + caption) of this">📣 Post</button><button id="snapAsk" title="Ask the AI assistant for an analyst view">🤖 Analyst view</button><button id="snapShare" title="Send now from this device — WhatsApp, Gmail, Outlook… with the PDF attached">📲 Share</button><button id="snapSend" title="Email or WhatsApp this snapshot automatically on a schedule">📤 Auto-send</button><button id="snapRef" title="Refresh with the newest data">↻ Refresh</button><button id="snapX" title="Close (Esc)">✕ Close</button></div>${SNAPK==="cmp"?compareReportHTML():SNAPK==="flows"?flowsReportHTML():SNAPK==="rot"?rotReportHTML():SNAPK.startsWith("c:")?companyReportHTML(SNAPK.slice(2)):SNAPK?indexReportHTML(SNAPK):snapshotHTML()}`; balanceFlow(bg); bg.scrollTop=y; wire(); };
+    const pickR=`<select id="snapKind" title="Which report: the market snapshot, or a full report on one index"><option value="">Market snapshot</option>${SNAPK==="cmp"?`<option value="cmp" selected>Performance comparison</option>`:""}${SNAPK==="flows"?`<option value="flows" selected>Foreign &amp; local investor flows</option>`:""}${SNAPK==="rot"?`<option value="rot" selected>Sector rotation</option>`:""}${SNAPK==="ev"?`<option value="ev" selected>Corporate calendar</option>`:""}${SNAPK.startsWith("c:")?`<option value="${esc(SNAPK)}" selected>${esc(SNAPK.slice(2))} — company report</option>`:""}${ixs.map(i=>`<option value="${esc(i.name)}" ${i.name===SNAPK?"selected":""}>${esc(IDX_LABEL[i.name]||i.label||i.name)} — index report</option>`).join("")}</select>`;
+    bg.innerHTML=`<div id="snapBar">${pickR}<button class="pri" id="snapPdf" title="Download a one-page A4 PDF with logo, title and sources">⬇ Save PDF</button><button id="snapPrint" title="Print on one A4 page">🖨 Print</button><button id="snapCopy" title="Copy as text">📋 Copy</button><button id="snapRead" title="Read the key points aloud">🔊 Read</button><button id="snapPost" title="Make a LinkedIn or Instagram post (image + caption) of this">📣 Post</button><button id="snapAsk" title="Ask the AI assistant for an analyst view">🤖 Analyst view</button><button id="snapShare" title="Send now from this device — WhatsApp, Gmail, Outlook… with the PDF attached">📲 Share</button><button id="snapSend" title="Email or WhatsApp this snapshot automatically on a schedule">📤 Auto-send</button><button id="snapRef" title="Refresh with the newest data">↻ Refresh</button><button id="snapX" title="Close (Esc)">✕ Close</button></div>${SNAPK==="cmp"?compareReportHTML():SNAPK==="flows"?flowsReportHTML():SNAPK==="rot"?rotReportHTML():SNAPK==="ev"?eventsReportHTML():SNAPK.startsWith("c:")?companyReportHTML(SNAPK.slice(2)):SNAPK?indexReportHTML(SNAPK):snapshotHTML()}`; balanceFlow(bg); bg.scrollTop=y; wire(); };
   const wire=()=>{
     bg.onclick=e=>{ if(e.target===bg) closeSnapshot(); if(e.target.closest("[data-snapgo]")) closeSnapshot(); };
     $("#snapX").onclick=closeSnapshot;
@@ -3602,7 +3602,7 @@ async function openSnapshot(keep){
     $("#snapCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(snapText()); $("#snapCopy").textContent="✓ Copied"; }catch(e){ $("#snapCopy").textContent="Copy failed"; } };
     $("#snapPrint").onclick=()=>window.print();
     $("#snapRead").onclick=()=>{ try{ asSpeak(snapSpeech(), true); }catch(e){} };
-    $("#snapPost").onclick=()=>{ const k=SNAPK; closeSnapshot(); openPost(k==="cmp"?{kind:"cmp"}:k==="flows"?{kind:"flows",arg:FL.per}:k==="rot"?{kind:"rot"}:k.startsWith("c:")?{kind:"co",arg:k.slice(2)}:k?{kind:"ix",arg:k}:{kind:"mkt"}); };
+    $("#snapPost").onclick=()=>{ const k=SNAPK; closeSnapshot(); openPost(k==="cmp"?{kind:"cmp"}:k==="flows"?{kind:"flows",arg:FL.per}:k==="rot"?{kind:"rot"}:k==="ev"?{kind:"events"}:k.startsWith("c:")?{kind:"co",arg:k.slice(2)}:k?{kind:"ix",arg:k}:{kind:"mkt"}); };
     $("#snapAsk").onclick=()=>{ closeSnapshot(); try{ if(!AS.open) asToggle(true); asAsk(SNAPK==="flows"?`Explain the foreign and local investor flows on PSX for ${(flSummary(AN.flData,FL.per,"usd").p||{}).label||"the latest period"}: who bought and sold, in which sectors, and what it means for the market.`:SNAPK==="cmp"?`Compare the performance of ${(CMP.last&&CMP.last.lines||[]).map(l=>cmpNm(l)).join(", ")} over ${(CMP.last||{}).st?.rng||"the period"}: which did better and why, and what it means for an investor.`:SNAPK.startsWith("c:")?`Give me an analyst view of ${SNAPK.slice(2)} right now: its price action, latest results, valuation, technicals, dividends and the news that affects it, and what to watch.`:SNAPK?`Give me an analyst view of the ${IDX_LABEL[SNAPK]||SNAPK} index right now: its level, what is driving it, its valuation and trend, the key news and global cues, and what to watch.`:"Give me an analyst view of the market right now: the index, what is driving it, the key news and global cues, and what to watch."); }catch(e){} };
     const u=$("#snapUnlock"); if(u) u.onclick=()=>{ closeSnapshot(); showUnlock(); };
   };
@@ -5784,24 +5784,27 @@ async function postBuild(kind, arg, rng){
     return P;
   }
   if(kind==="events"){
-    await loadEvents(); const t=evToday(), end=evAdd(t,7), E=((EV.data&&EV.data.events)||[]).filter(e=>e.date>=t&&e.date<=end&&evCat(e)!=="board").sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||""));
+    await loadEvents(); const t=evToday(), end=evAdd(t,7), all=evUpcoming(7), K=all.filter(e=>e.kse), E=K.length>=5?K:all, who=K.length>=5?"KSE-100 companies":"listed companies";
     if(!E.length) throw new Error("No corporate events found for the next 7 days");
-    const K=E.filter(e=>e.kse), pick=(K.length>=4?K:E), n=k=>E.filter(e=>evCat(e)===k||(k==="closure"&&evCat(e)==="bonus")).length;
-    const days=[...new Set(E.map(e=>e.date))].sort();
-    const lab=e=>e.type==="board"?"results":e.type==="agm"?"AGM":e.type==="eogm"?"EOGM":e.div?`Rs ${fmt(e.div,2)} dividend, books close`:e.bonus_pct?`${fmt(e.bonus_pct,1)}% bonus, books close`:"books close";
-    P.tag="CORPORATE CALENDAR"; P.title="The week ahead on PSX: "+[[n("results"),"results"],[n("gm"),"general meetings"],[n("closure"),"book closures"]].filter(x=>x[0]).map(x=>`${x[0]} ${x[0]===1?x[1].replace(/s$/,"").replace(/meeting$/,"meeting"):x[1]}`).slice(0,2).join(", "); P.sub=`${evDay(t,{day:"numeric",month:"long"})} – ${evDay(end,{day:"numeric",month:"long",year:"numeric"})}`;
-    P.hero={v:String(E.length), unit:"corporate events in the next 7 days", chg:`${n("closure")} book closures`, dir:0, cdir:0, big:true};
-    P.chart={type:"bar", full:true, title:"Events per day", items:days.map(d=>({label:evDay(d), v:E.filter(e=>e.date===d).length})), fmt:v=>String(v)};
-    P.stats=[{l:"Results meetings",v:String(n("results")),dir:0},{l:"AGMs / EOGMs",v:String(n("gm")),dir:0},{l:"Book closures",v:String(n("closure")),dir:0},{l:"With a cash dividend",v:String(E.filter(e=>e.div).length),dir:1}];
+    const cat=k=>E.filter(e=>evCat(e)===k||(k==="closure"&&evCat(e)==="bonus")), res=cat("results"), gm=cat("gm"), cl=cat("closure"), divs=cl.filter(e=>e.div);
+    // the most useful first: dividends you can still catch, then results, then meetings
+    const rank=e=>e.div?0:evCat(e)==="results"?1:e.bonus_pct||e.right_pct?2:evCat(e)==="gm"?3:4;
+    const top=[...E].sort((a,b)=>rank(a)-rank(b)||a.date.localeCompare(b.date)).slice(0,8).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||""));
+    const short=e=>{ const x=evDesc(e), r=evRow(e.sym)||{}; return e.type==="board"?`results${e.period?` (${e.period==="year"?"full year":e.period})`:""}`:e.div?`Rs ${fmt(e.div,2)} dividend${r.price?` · ${fmt(e.div/r.price*100,1)}% yield`:""} · buy by ${evDay(evWork(e.date,2),{day:"numeric",month:"short"})}`:e.bonus_pct?`${fmt(e.bonus_pct,1)}% bonus · books close`:e.type==="agm"?"AGM":e.type==="eogm"?"EOGM"+(e.election?" · director election":""):x.main; };
+    P.tag="CORPORATE CALENDAR"; P.title="The week ahead on PSX";
+    P.sub=[[res.length,"results meeting"],[divs.length,"cash dividend"],[gm.length,"general meeting"]].filter(x=>x[0]).map(x=>`${x[0]} ${x[1]}${x[0]>1?"s":""}`).join(" · ")+` · ${evDay(t,{day:"numeric",month:"short"})} – ${evDay(end,{day:"numeric",month:"short"})}`;
+    P.hero=null;
+    P.chart={type:"agenda", title:`Key dates for ${who}`, rows:top.map(e=>({d:evDay(e.date,{weekday:"short",day:"numeric",month:"short"}), ic:evDesc(e).ic, c:EV_T[evCat(e)].c, sym:e.sym, txt:short(e)}))};
+    P.stats=[{l:"📊 Results",v:String(res.length),dir:0},{l:"💰 Cash dividends",v:String(divs.length),dir:1},{l:"📕 Book closures",v:String(cl.length),dir:0},{l:"👥 AGMs / EOGMs",v:String(gm.length),dir:0}];
     { const hd=`Week of ${evDay(t,{day:"numeric",month:"long",year:"numeric"})}`; P.when={...P.when, day:hd, lbl:hd}; }
-    P.src="PSX notices"; P.tags=["#PSX","#KSE100","#CorporateCalendar","#Dividends","#BoardMeeting","#PakistanStockExchange","#StockMarket","#Pakistan"];
-    P.bullets=pick.slice(0,3).map(e=>`${evDay(e.date)}: ${e.sym} ${lab(e)}`);
-    P.lead=`${E.length} corporate events are lined up on PSX over the next seven days: ${n("results")} board meetings to approve results, ${n("gm")} general meetings and ${n("closure")} book closures.`;
-    P.points=pick.slice(0,6).map(e=>`${evDay(e.date)} — ${e.sym}: ${lab(e)}${e.time&&e.type!=="closure"?` (${e.time})`:""}`);
-    const dv=E.filter(e=>e.div).sort((a,b)=>b.div-a.div);
-    P.analysis=[n("results")?`Results meetings: ${E.filter(e=>evCat(e)==="results").slice(0,5).map(e=>e.sym).join(", ")}${n("results")>5?" and more":""}.`:"", dv.length?`Dividends with books closing this week: ${dv.slice(0,4).map(e=>`${e.sym} Rs ${fmt(e.div,2)}`).join(", ")}. To qualify, buy before the books close.`:"", n("gm")?`General meetings: ${E.filter(e=>evCat(e)==="gm").slice(0,4).map(e=>`${e.sym} (${e.type.toUpperCase()})`).join(", ")}.`:""].filter(Boolean);
-    P.bottom=`A busy calendar for ${n("results")>=5?"results":"shareholders"}: check the dates for the shares you own.`;
-    P.ask="Which of these results are you watching?";
+    P.src="PSX notices"; P.tags=["#PSX","#KSE100","#CorporateCalendar","#Dividends","#Results","#PakistanStockExchange","#StockMarket","#Pakistan"];
+    P.bullets=[]; P.lead=`The PSX week ahead for ${who}: ${res.length} results meetings, ${divs.length} cash dividends with books closing and ${gm.length} general meetings.`;
+    P.points=top.slice(0,6).map(e=>`${evDay(e.date)} — ${e.sym}: ${short(e)}`);
+    P.analysis=[res.length?`Results due: ${res.slice(0,6).map(e=>`${e.sym} (${evDay(e.date,{weekday:"short"})})`).join(", ")}${res.length>6?" and more":""}.`:"",
+      divs.length?`Dividends: ${divs.slice(0,4).map(e=>{ const r=evRow(e.sym)||{}; return `${e.sym} Rs ${fmt(e.div,2)}${r.price?` (${fmt(e.div/r.price*100,1)}% yield)`:""}, buy by ${evDay(evWork(e.date,2),{weekday:"short",day:"numeric",month:"short"})}`; }).join("; ")}.`:"",
+      gm.length?`General meetings: ${gm.slice(0,4).map(e=>`${e.sym} ${e.type.toUpperCase()}${e.election?" (director election)":""}`).join(", ")}.`:""].filter(Boolean);
+    P.bottom=divs.length?"To receive a dividend, you must own the share before its books close — check the buy-by dates.":"A results-heavy week: prices can move sharply on the day results come out.";
+    P.ask="Which of these are you watching this week?";
     return P;
   }
   if(kind==="flowsec"){
@@ -5949,6 +5952,16 @@ function postChart(g,Ch,x,y,w,h,s,font,C){
   postRR(g,x,y,w,h,18*s); g.fillStyle=C.LT?"rgba(255,255,255,.75)":"rgba(255,255,255,.035)"; g.fill(); if(C.LT){ g.strokeStyle=C.edge; g.lineWidth=1; g.stroke(); }
   const ip=18*s; x+=ip; y+=ip; w-=2*ip; h-=2*ip;
   if(Ch.title){ g.fillStyle=MU; g.font=font(17*s,700); g.fillText(Ch.title.toUpperCase(),x,y+14*s); y+=30*s; h-=30*s; }
+  if(Ch.type==="agenda"){
+    const R=Ch.rows||[]; if(!R.length) return; const rh=Math.min(64*s,h/R.length), fs=Math.max(15,Math.min(21,rh/s*.36))*s; let prev="";
+    R.forEach((r,i)=>{ const yy=y+i*rh, cy=yy+rh/2;
+      if(i){ g.strokeStyle=C.grid||"rgba(255,255,255,.08)"; g.lineWidth=1; g.beginPath(); g.moveTo(x,yy); g.lineTo(x+w,yy); g.stroke(); }
+      g.textBaseline="middle"; g.textAlign="left";
+      if(r.d!==prev){ g.fillStyle=C.MU; g.font=font(fs*.86,700); g.fillText(r.d.toUpperCase(),x,cy); prev=r.d; }
+      const px=x+150*s; g.fillStyle=r.c; postRR(g,px,cy-rh*.32,5*s,rh*.64,2.5*s); g.fill();
+      g.font=font(fs*1.05,800); g.fillStyle=C.TX||"#fff"; g.fillText(`${r.ic} ${r.sym}`,px+16*s,cy); const sw=g.measureText(`${r.ic} ${r.sym}`).width;
+      g.font=font(fs,600); g.fillStyle=C.SUB||C.MU; g.fillText(postFit(g,r.txt,w-(px+16*s+sw+14*s-x)),px+16*s+sw+14*s,cy); });
+    g.textBaseline="alphabetic"; return; }
   if(Ch.type==="rrg"){
     const pts=Ch.pts||[]; if(!pts.length) return; const all=pts.flatMap(p=>p.t), dx=Math.max(1.5,...all.map(v=>Math.abs(v[0]-100)))*1.15, dy=Math.max(1,...all.map(v=>Math.abs(v[1]-100)))*1.15;
     const X=v=>x+w*(v-(100-dx))/(2*dx), Y=v=>y+h*((100+dy)-v)/(2*dy), QC=ROT_QC;
@@ -6950,6 +6963,7 @@ function createPage(){
       ${card("🏢","Company report","One company for an investor or trader: price, results, valuation, dividends, technicals and news.",coIn("crCo"),"Open report","r-co")}
       ${card("🌍","Foreign & local flows","FIPI and LIPI for a period: who bought and sold, by investor type and sector, day by day and month by month.",perSel("crFl"),"Open report","r-fl")}
       ${card("🔄","Sector rotation","Which sectors lead the KSE-100 and which are catching up, with the rotation chart and returns.","","Open report","r-rot")}
+      ${card("📅","Corporate calendar","The next 14 days: results meetings with last figures, dividends with the last day to buy and yield, book closures and AGMs.","","Open report","r-ev")}
       ${card("📊","Performance comparison","Shares, indices, commodities or currencies on one chart, with the reasons behind the biggest moves.",cmpOk?`<span class="small muted">Current comparison: ${esc(CMP.last.lines.map(l=>cmpNm(l)).join(", ").slice(0,90))}</span>`:`<span class="small muted">Choose what to compare on the Compare page first.</span>`,cmpOk?"Open report":"Go to Compare","r-cmp")}
     </div>
     <h2 class="cr-h">📣 Posts for LinkedIn and Instagram</h2><div class="cr-g">
@@ -6973,6 +6987,7 @@ function createPage(){
     else if(k==="r-co"){ const v=co("crCo"); if(v){ SNAPK="c:"+v; openSnapshot(true); } }
     else if(k==="r-fl"){ if(!(await need())) return toast("Investor-flow data is not available yet"); FL.per=$("#crFl").value; openFlowsReport(); }
     else if(k==="r-rot") openRotReport();
+    else if(k==="r-ev") openEventsReport();
     else if(k==="r-cmp"){ if(cmpOk) openCompareReport(); else location.hash="#/compare"; }
     else if(k==="p-co"){ const v=co("cpCo"); if(v) openPost({kind:"co",arg:v}); }
     else if(k==="p-ix") openPost({kind:"ix",arg:$("#cpIx").value});
@@ -7046,21 +7061,59 @@ async function evPage(tab, keep){
   const note=`<p class="note">Dates are read from each company's PSX notice (board meetings, AGMs/EOGMs, book closures, dividends) · updated ${esc(dtTime((EV.data||{}).generated)||"–")}. Click 📅 to add an event to your own calendar.</p>`;
   if(tab==="results") app.innerHTML=annShell(tab,"",evResultsHTML()+note);
   else if(tab==="dividends") app.innerHTML=annShell(tab,"",evDivHTML()+note);
-  else app.innerHTML=annShell("calendar",`<div class="seg">${[["agenda","Day by day"],["month","Month"]].map(([k,l])=>`<button class="${EV.f.view===k?"on":""}" data-evv="${k}">${l}</button>`).join("")}</div><button class="btn" id="evIcsAll" title="Save every upcoming event shown to your calendar">📅 Add all to my calendar</button>`,evCalHTML()+note);
+  else app.innerHTML=annShell("calendar",`<div class="seg">${[["agenda","Day by day"],["month","Month"]].map(([k,l])=>`<button class="${EV.f.view===k?"on":""}" data-evv="${k}">${l}</button>`).join("")}</div><button class="btn" id="evIcsAll" title="Save every upcoming event shown to your calendar">📅 Add all to my calendar</button><button class="btn" id="evRep" title="A report of the next 14 days">📄 Report</button><button class="btn" data-post="events" title="A post of the coming week">📣 Post</button>`,evCalHTML()+note);
   annWire(re);
   app.querySelectorAll("[data-evt]").forEach(b=>b.onclick=()=>{ const k=b.dataset.evt, T=EV.f.types; EV.f.types=T.includes(k)?T.filter(x=>x!==k):[...T,k]; evSaveF(); re(); });
   app.querySelectorAll("[data-evm]").forEach(b=>b.onclick=()=>{ EV.month=b.dataset.evm; re(); });
   app.querySelectorAll("[data-evv]").forEach(b=>b.onclick=()=>{ EV.f.view=b.dataset.evv; evSaveF(); re(); });
   app.querySelectorAll("[data-evday]").forEach(b=>b.onclick=()=>{ EV.day=b.dataset.evday; re(); const d=$("#evDayBox"); if(d) d.scrollIntoView({behavior:"smooth",block:"nearest"}); });
+  if($("#evRep")) $("#evRep").onclick=()=>openEventsReport();
   const all=$("#evIcsAll"); if(all) all.onclick=()=>{ const L=evList().filter(e=>e.date>=evToday()); if(!L.length) return toast("Nothing upcoming with these filters"); evIcs(L,"Forward-Edge-corporate-calendar"); toast(`📅 ${L.length} events saved — open the file to add them to your calendar`); };
   if(keep) scrollTo(0,y);
 }
-function evReportHTML(keep, who){
-  if(typeof EV==="undefined"||!EV.data) return "";
-  const t=evToday(), L=(EV.data.events||[]).filter(e=>e.date>=t&&e.date<=evAdd(t,7)&&keep(e)&&evCat(e)!=="board").slice(0,10);
-  if(!L.length) return "";
-  const what=e=>e.type==="board"?`Results${e.period?` (${e.period==="year"?"full year":e.period})`:""}`:e.type==="agm"?"AGM":e.type==="eogm"?"EOGM":e.type==="closure"?`Books close${e.div?` · Rs ${fmt(e.div,2)} dividend`:e.bonus_pct?` · ${fmt(e.bonus_pct,1)}% bonus`:""}`:"Payout";
-  return `<div class="rs"><h2>8 · Corporate events, next 7 days <small>${who}</small></h2><table class="fx"><thead><tr><th class="l">Date</th><th class="l">Company</th><th class="l">Event</th></tr></thead><tbody>${L.map(e=>`<tr><td class="l">${esc(evDay(e.date))}${e.time?` <span class="mut">${esc(e.time)}</span>`:""}</td><td class="l"><a href="#/c/${esc(e.sym)}" data-snapgo>${esc(e.sym)}</a></td><td class="l">${EV_T[evCat(e)].ic} ${esc(what(e))}</td></tr>`).join("")}</tbody></table></div>`;
+// one event in plain words: what it is and the numbers that matter (last result, payout, last day to buy, yield)
+function evDesc(e){
+  const r=evRow(e.sym)||{}, u=r.unc||r.con||{}, t=evToday();
+  if(e.type==="board"){ const per=e.period?(e.period==="year"?"full-year":e.period.replace("period","")+"")+" results":"results";
+    return {k:"Results", ic:"📊", main:`Board meets to approve ${per}${e.period_end?` to ${evDay(e.period_end,{day:"numeric",month:"short",year:"numeric"})}`:""}`,
+      extra:[u.eps!=null?`last EPS Rs ${fmt(u.eps,2)}${r.period?` (${r.period.replace(/^Quarter ended /,"Q to ").replace(/^Half year ended /,"H1 to ").replace(/^Year ended /,"FY to ")})`:""}`:"", u.patYoY!=null?`profit ${u.patYoY>=0?"+":"−"}${fmt(Math.abs(u.patYoY)*100,0)}% then`:""].filter(Boolean).join(" · ")}; }
+  if(e.type==="agm"||e.type==="eogm") return {k:e.type==="agm"?"AGM":"EOGM", ic:"👥", main:(e.type==="agm"?"Annual general meeting":"Extraordinary general meeting")+(e.election?" — election of directors":""), extra:e.venue?e.venue.replace(/^the\s+/i,"").replace(/[,\s]+(situated|located)(\s+at)?\b.*$/i,"").slice(0,60):""};
+  if(e.type==="closure"){ const buy=evWork(e.date,2), y=e.div&&r.price?e.div/r.price*100:null;
+    const what=e.div?`Rs ${fmt(e.div,2)} cash dividend${e.div_kind?` (${e.div_kind})`:""}`:e.bonus_pct?`${fmt(e.bonus_pct,1)}% bonus shares`:e.right_pct?`${fmt(e.right_pct,1)}% right shares`:e.purpose==="meeting"?"for the general meeting":e.purpose==="right"?"right issue":"entitlement";
+    return {k:e.div?"Dividend":e.bonus_pct||e.right_pct||e.purpose==="bonus"||e.purpose==="right"?"Bonus / right":"Book closure", ic:e.div?"💰":e.bonus_pct||e.purpose==="bonus"?"🎁":"📕",
+      main:`Books close${e.to&&e.to!==e.date?` to ${evDay(e.to)}`:""} — ${what}`, extra:[e.div||e.bonus_pct||e.right_pct?`buy by ${evDay(buy)}${buy<t?" (passed)":""}`:"", y!=null?`yield ${fmt(y,1)}%`:""].filter(Boolean).join(" · ")}; }
+  if(e.type==="payout") return {k:"Payout", ic:"💰", main:`Payout declared: ${e.div?`Rs ${fmt(e.div,2)} cash`:""}${e.bonus_pct?` ${fmt(e.bonus_pct,1)}% bonus`:""}`, extra:"book closure to be announced"};
+  return {k:"Event", ic:"📌", main:e.title||"", extra:""};
+}
+function evUpcoming(days, keep){ if(typeof EV==="undefined"||!EV.data) return []; const t=evToday();
+  return (EV.data.events||[]).filter(e=>e.date>=t&&e.date<=evAdd(t,days)&&evCat(e)!=="board"&&(!keep||keep(e))).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||"")); }
+// section used inside the snapshot, index and company reports
+function evReportHTML(keep, who, days=7, num="8"){
+  let L=evUpcoming(days, keep); if(!L.length) return "";
+  const more=L.length>12; L=L.slice(0,12);
+  return `<div class="rs ev-rs"><h2>${num} · Corporate events, next ${days} days <small>${who}</small></h2><table class="fx"><thead><tr><th class="l">Date</th><th class="l">Company</th><th class="l">Event</th><th class="l">Worth knowing</th></tr></thead><tbody>${L.map(e=>{ const x=evDesc(e);
+    return `<tr><td class="l" style="white-space:nowrap">${esc(evDay(e.date))}${e.time?`<br><span class="mut">${esc(e.time)}</span>`:""}</td><td class="l"><a href="#/c/${esc(e.sym)}" data-snapgo>${esc(e.sym)}</a></td><td class="l" style="white-space:normal">${x.ic} ${esc(x.main)}</td><td class="l mut" style="white-space:normal">${esc(x.extra||"")}</td></tr>`; }).join("")}</tbody></table>${more?`<div class="mut" style="font-size:10.5px;margin-top:3px">More on the portal: Announcements → Calendar.</div>`:""}</div>`;
+}
+// the dedicated report: the next two weeks for investors
+async function openEventsReport(){ await loadEvents(); SNAPK="ev"; openSnapshot(true); }
+function eventsReportHTML(){
+  const t=evToday(), W=AN.evDays||14, F=EV.f||{}, keep=e=>(F.who==="kse"?e.kse:F.who==="mine"?S.watch.has(e.sym):true);
+  const L=evUpcoming(W, keep), cat=k=>L.filter(e=>evCat(e)===k||(k==="closure"&&evCat(e)==="bonus"));
+  const res=cat("results"), gm=cat("gm"), cl=cat("closure"), divs=cl.filter(e=>e.div).sort((a,b)=>(b.div/((evRow(b.sym)||{}).price||1e9))-(a.div/((evRow(a.sym)||{}).price||1e9)));
+  const who=F.who==="kse"?"KSE-100 companies":F.who==="mine"?"companies on your list":"all listed companies";
+  const dstr=pktNow().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const tbl=(list,cols)=>`<table class="fx"><thead><tr>${cols.map(c=>`<th class="l">${c}</th>`).join("")}</tr></thead><tbody>`+list+`</tbody></table>`;
+  const kpi=(l,v,sub)=>`<div class="kpi"><span>${l}</span><b>${v}</b>${sub?`<i>${sub}</i>`:""}</div>`;
+  const days=[...new Set(L.map(e=>e.date))];
+  const busiest=days.map(d=>[d,L.filter(e=>e.date===d).length]).sort((a,b)=>b[1]-a[1])[0];
+  return `<article class="rep" id="snap" style="${repThemeStyle()}"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div><div class="rd">${repWhen()}</div></header>
+    <h1 class="rt">Corporate calendar: the next ${W} days</h1><div class="rs0">${esc(dstr)} · ${esc(who)} · dates read from each company's PSX notice</div>
+    <div class="kpis">${kpi("Results meetings",res.length,res.length?`first: ${esc(res[0].sym)}, ${esc(evDay(res[0].date))}`:"")}${kpi("Cash dividends",divs.length,divs.length?`highest yield: ${esc(divs[0].sym)}`:"")}${kpi("Book closures",cl.length,"")}${kpi("AGMs / EOGMs",gm.length,busiest?`busiest day: ${esc(evDay(busiest[0]))}`:"")}</div>
+    <div class="rb"><div class="rs"><h2>1 · In short</h2><p>${L.length?`${L.length} corporate events over the next ${W} days for ${esc(who)}: ${res.length} board meetings to approve results, ${divs.length} cash dividends with books closing, ${cl.length-divs.length} other book closures and ${gm.length} general meetings.${divs.length?` To receive a dividend you must buy before the books close — the last day to buy is shown for each.`:""}`:"No corporate events found for this period."}</p></div>
+    ${res.length?`<div class="rs"><h2>2 · Results coming</h2>${tbl(res.map(e=>{ const x=evDesc(e); return `<tr><td class="l" style="white-space:nowrap">${esc(evDay(e.date))}${e.time?` <span class="mut">${esc(e.time)}</span>`:""}</td><td class="l"><b>${esc(e.sym)}</b> <span class="mut">${esc(((evRow(e.sym)||{}).name||e.name||"").replace(/ (Limited|Ltd\.?)$/i,"").slice(0,28))}</span></td><td class="l" style="white-space:normal">${esc(x.main.replace(/^Board meets to approve /,""))}</td><td class="l mut" style="white-space:normal">${esc(x.extra||"–")}</td></tr>`; }).join(""),["Meeting","Company","Results for","Last reported"])}</div>`:""}
+    ${cl.length?`<div class="rs"><h2>3 · Dividends and book closures</h2>${tbl(cl.sort((a,b)=>a.date.localeCompare(b.date)).map(e=>{ const r=evRow(e.sym)||{}, buy=evWork(e.date,2), y=e.div&&r.price?e.div/r.price*100:null; return `<tr><td class="l"><b>${esc(e.sym)}</b></td><td class="l">${e.div?`Rs ${fmt(e.div,2)} cash`:e.bonus_pct?`${fmt(e.bonus_pct,1)}% bonus`:e.right_pct?`${fmt(e.right_pct,1)}% right`:`<span class="mut">${esc(e.purpose==="meeting"?"for the general meeting":e.purpose==="right"?"right issue":"entitlement (see notice)")}</span>`}</td><td>${y!=null?fmt(y,1)+"%":"–"}</td><td class="l" style="white-space:nowrap">${e.div||e.bonus_pct||e.right_pct?`<b>${esc(evDay(buy))}</b>${buy<t?' <span class="mut">passed</span>':""}`:"–"}</td><td class="l" style="white-space:nowrap">${esc(evDay(e.date))}${e.to&&e.to!==e.date?` – ${esc(evDay(e.to))}`:""}</td></tr>`; }).join(""),["Company","Payout","Yield","Last day to buy (est.)","Books closed"])}<div class="mut" style="font-size:10.5px;margin-top:3px">Last day to buy: two working days before the books close (T+1 settlement); a public holiday makes it a day earlier. Confirm with your broker.</div></div>`:""}
+    ${gm.length?`<div class="rs"><h2>4 · General meetings</h2>${tbl(gm.map(e=>{ const x=evDesc(e); return `<tr><td class="l" style="white-space:nowrap">${esc(evDay(e.date))}${e.time?` <span class="mut">${esc(e.time)}</span>`:""}</td><td class="l"><b>${esc(e.sym)}</b></td><td class="l" style="white-space:normal">${esc(x.main)}</td><td class="l mut" style="white-space:normal">${esc(x.extra||"")}</td></tr>`; }).join(""),["Date","Company","Meeting","Venue"])}</div>`:""}</div>
+    <footer class="rf">Dates are read from each company's notices to PSX (scanned letters by text recognition); a company can change a date by a later notice. Yield = cash dividend ÷ latest price. Forward Edge analysis · not investment advice.</footer></article>`;
 }
 function evCalHTML(){
   const L=evList(), t=evToday(), by={}; L.forEach(e=>{ (by[e.date]=by[e.date]||[]).push(e); });
