@@ -694,6 +694,12 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .hl-big{margin:12px 0 6px;padding:10px 14px;border-radius:10px;font-weight:700;background:rgba(22,163,74,.1);color:#15803d} .hl-big.warn{background:rgba(245,158,11,.12);color:#b45309} .hl-big.alert{background:rgba(220,38,38,.1);color:#b91c1c} .hl-big.unknown{background:var(--surface-2);color:var(--ink-2)}
 .hl-r{display:flex;gap:10px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:13.5px} .hl-i{width:22px;text-align:center}
 .hl-in{display:grid;grid-template-columns:110px 1fr;gap:8px;font-size:12.5px;padding:5px 2px;border-bottom:1px dashed var(--line)} .hl-in span{color:var(--ink-2)} .hl-in.alert b{color:var(--down)}
+.ft-tks{grid-template-columns:repeat(auto-fill,minmax(400px,1fr))!important} .ft-tk{padding:11px 13px!important}
+.ft-th{display:flex;align-items:center;gap:8px} .ft-th .ft-x{margin-left:auto} .ft-date{font-size:12.5px;margin:6px 0 8px;color:var(--ink-2)} .ft-date b{color:var(--ink)}
+.ft-kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .ft-kv>div{background:var(--surface-2);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;gap:1px}
+.ft-kv small{white-space:nowrap;font-size:10.5px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.03em} .ft-kv b{font-size:13.5px} .ft-kv i{font-style:normal;font-size:12px} .ft-kv .up{color:var(--up)} .ft-kv .dn{color:var(--down)}
+.ft-st2{margin-top:9px;font-size:13.5px} .ft-tk.ok .ft-st2 b{color:var(--up)} .ft-tk.bad .ft-st2 b{color:var(--down)} .ft-tk.mid .ft-st2 b{color:#b45309}
+.ft-ex{font-size:12.5px;color:var(--ink-2);margin-top:3px;line-height:1.45} .ft-wy{margin-top:6px;font-size:12.5px} .ft-wy summary{cursor:pointer;color:var(--accent,#2563eb)} .ft-wy div{color:var(--ink-2);margin-top:4px;line-height:1.45}
 .ft-head{font-size:16px;font-weight:600;line-height:1.45} .ft-head .up{color:var(--up)} .ft-head .dn{color:var(--down)}
 .ft-empty{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:9px;font-size:13px;color:var(--ink-2)}
 .ft-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:6px}
@@ -6169,13 +6175,28 @@ function ftTracker(F){
         <span class="ft-px">${fmt(c.r.price,2)} <small class="${anCls(c.r.ret1m)}">${c.r.ret1m!=null?anPc(c.r.ret1m*100,1)+" 1m":""}</small></span>
         <button class="ft-tb ${tracked.has(c.r.sym)?"on":""}" data-ftt="${esc(c.r.sym)}" data-fts="${up?"buy":"sell"}" data-ftk="${esc(x.key)}" title="${tracked.has(c.r.sym)?"Stop tracking":"Track this share and be told when the sector's flows turn"}">${tracked.has(c.r.sym)?"✓ Tracking":"🔔 Track"}</button>
         <div class="ft-why">${esc(c.why.join(" · ")||"part of the sector")}</div></div>`).join(""):'<div class="muted small">No priced shares in this sector.</div>'}</div></div>`; };
-  const tCards=T.map(t=>{ const r=bySym[t.sym]||{}, x=bySec[t.key]||{score:0,label:t.key}, ch=r.price&&t.price?(r.price/t.price-1)*100:null, ok=t.side==="buy"?x.score>=25:x.score<=-25, turned=t.side==="buy"?x.score<=-25:x.score>=25;
-    const st=ok?["ok","✅",t.side==="buy"?"Foreigners still buying":"Foreigners still selling"]:turned?["bad","⚠️",t.side==="buy"?"Foreigners now selling":"Foreigners now buying"]:["mid","⏸","Flows have faded"];
-    return `<div class="ft-tk ${st[0]}"><div><a href="#/c/${esc(t.sym)}"><b>${esc(t.sym)}</b></a> <span class="muted small">${t.side==="buy"?"buying":"selling"} in ${esc(x.label||t.key)} · since ${esc(anDate(t.added))}</span></div>
-      <div class="ft-tm"><span class="${anCls(ch)}"><b>${ch!=null?anPc(ch,1):"–"}</b> <small class="muted">since tracked</small></span><span class="ft-st">${st[1]} ${st[2]}</span><button class="ft-x" data-ftx="${esc(t.sym)}" title="Stop tracking">✕</button></div></div>`; }).join("");
+  const tCards=T.map(t=>{ const r=bySym[t.sym]||{}, x=bySec[t.key]||{score:0,label:t.label||t.key}, ch=r.price&&t.price?(r.price/t.price-1)*100:null, buy=t.side==="buy";
+    const ok=buy?x.score>=25:x.score<=-25, turned=buy?x.score<=-25:x.score>=25, lab=x.label||t.label||t.key, sc=v=>`${v>0?"+":""}${v}`;
+    const d0=new Date(t.added+"T00:00:00"), days=Math.max(0,Math.round((new Date(pktNow().toISOString().slice(0,10)+"T00:00:00")-d0)/864e5));
+    const when=`${d0.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}${t.time?`, ${t.time}`:""}`;
+    const st=ok?["ok","✅",buy?"Still supported: foreigners are still buying":"Still under pressure: foreigners are still selling"]:turned?["bad","⚠️",buy?"Reason gone: foreigners are now selling":"Pressure lifted: foreigners are now buying"]:["mid","⏸",buy?"Weakening: foreign buying has slowed":"Easing: foreign selling has slowed"];
+    const expl=ok?`Foreigners are still ${buy?"buying":"selling"} ${lab} (flow score ${sc(x.score)}), so the reason you started tracking ${esc(t.sym)} still holds.`
+      :turned?`Foreigners have switched to ${buy?"selling":"buying"} ${lab} (flow score ${sc(x.score)}). The reason you started tracking ${esc(t.sym)} no longer holds.`
+      :`Foreign ${buy?"buying":"selling"} in ${lab} has slowed (flow score ${sc(x.score)}, inside the −25 to +25 "no clear trend" band). The signal is weaker than when you started.`;
+    const pxs=ch==null?"":` ${esc(t.sym)} is ${Math.abs(ch)<0.05?"unchanged":ch>0?`up ${anPc(ch,1).replace("+","")}`:`down ${anPc(ch,1).replace("−","").replace("-","")}`} since then${ch!=null&&Math.abs(ch)>=0.05?(buy===(ch>0)?", in line with the flow.":", against the flow."):"."}`;
+    const why=`When you started, foreigners were ${buy?"buying":"selling"} ${lab} (flow score ${sc(t.score)}${t.score!=null?`, ${strength(t.score).toLowerCase()}`:""}). ${esc(t.sym)} was picked as one of the shares in that sector most likely ${buy?"to receive that money":"to feel that selling"}${t.why&&t.why.length?`: ${esc(t.why.join(", ").toLowerCase())}`:""}.`;
+    const lastCh=(t.changes||[]).slice(-1)[0];
+    return `<div class="ft-tk ${st[0]}"><div class="ft-th"><a href="#/c/${esc(t.sym)}" class="ft-sym">${logoImg(t.sym,"anl")}<b>${esc(t.sym)}</b></a><span class="muted small">${esc((r.name||"").slice(0,32))}</span><button class="ft-x" data-ftx="${esc(t.sym)}" title="Stop tracking">✕</button></div>
+      <div class="ft-date">📅 Tracked since <b>${esc(when)}</b> · ${days===0?"today":days===1?"1 day":days+" days"} · following foreign ${buy?"buying":"selling"} in ${esc(lab)}</div>
+      <div class="ft-kv"><div><small>Price: then → now</small><b>${t.price?fmt(t.price,2):"–"} → ${r.price?fmt(r.price,2):"–"}</b><i class="${anCls(ch)}">${ch!=null?anPc(ch,1):"–"}</i></div>
+        <div><small>Flow score: then → now</small><b>${t.score!=null?sc(t.score):"–"} → <span class="${anCls(x.score)}">${sc(x.score)}</span></b><i class="muted">${x.score>=25?"buying":x.score<=-25?"selling":"no clear trend"}</i></div>
+        <div><small>Foreign flow, month</small><b class="${anCls(x.m)}">${x.m!=null?flFmt(x.m,"usd"):"–"}</b><i class="muted">week ${x.w!=null?flFmt(x.w,"usd"):"–"}</i></div></div>
+      <div class="ft-st2">${st[1]} <b>${st[2]}</b></div>
+      <div class="ft-ex">${expl}${pxs}</div>
+      <details class="ft-wy"><summary>Why it was tracked${lastCh?` · last change ${esc(anDate(lastCh.d))}`:""}</summary><div>${why}${(t.changes||[]).length?`<div style="margin-top:4px">Changes since: ${(t.changes||[]).map(c=>`${esc(anDate(c.d))} ${c.st==="buy"?"foreigners buying":c.st==="sell"?"foreigners selling":"no clear trend"}`).join(" → ")}</div>`:""}</div></details></div>`; }).join("");
   return `<div class="card" id="fl-track" style="margin-top:12px"><div class="hd">6 · Flow tracker <small>which shares the foreign money is likely going into, or coming out of</small></div><div class="bd">
     <div class="ft-head">${head}</div>
-    ${T.length?`<div class="fl-sub" style="margin-top:10px">You are tracking</div><div class="ft-tks">${tCards}</div>`:`<div class="ft-empty">🔔 Press <b>Track</b> on any share below to follow it. You'll see how it moves and get an alert if foreigners change direction in its sector.</div>`}
+    ${T.length?`<div class="fl-sub" style="margin-top:10px">You are tracking</div><div class="small muted" style="margin-bottom:4px">Each card shows when you started, what the foreign flow was then and now, and whether the reason you tracked the share still holds. You get an alert whenever the sector's flow changes.</div><div class="ft-tks">${tCards}</div>`:`<div class="ft-empty">🔔 Press <b>Track</b> on any share below to follow it. You'll see how it moves and get an alert if foreigners change direction in its sector.</div>`}
     ${buyS.length?`<div class="fl-sub" style="margin-top:14px"><span class="up">▲</span> Sectors foreigners are buying, and the shares most likely involved</div><div class="ft-cards">${buyS.map(secCard).join("")}</div>`:""}
     ${sellS.length?`<div class="fl-sub" style="margin-top:14px"><span class="dn">▼</span> Sectors foreigners are selling, and the shares most likely involved</div><div class="ft-cards">${sellS.map(secCard).join("")}</div>`:""}
     ${quiet.length?`<div class="ft-quiet"><span class="muted">No clear trend:</span> ${quiet.map(x=>`<span title="${esc(tip(x))}">${esc(x.label)} <small class="${anCls(x.score)}">${x.score>0?"+":""}${x.score}</small></span>`).join("")}</div>`:""}
@@ -6186,7 +6207,7 @@ function ftTracker(F){
 }
 function ftWire(el,F){
   el.querySelectorAll("[data-ftt]").forEach(b=>b.onclick=()=>{ const a=ftStore(), sym=b.dataset.ftt; if(a.some(t=>t.sym===sym)){ ftSave(a.filter(t=>t.sym!==sym)); }
-    else { const r=(S.data.companies||[]).find(x=>x.sym===sym)||{}, x=ftSectors(F).find(y=>y.key===b.dataset.ftk)||{score:0}; a.push({sym,side:b.dataset.fts,key:b.dataset.ftk,added:pktNow().toISOString().slice(0,10),price:r.price||null,score:x.score,state:b.dataset.fts});
+    else { const r=(S.data.companies||[]).find(x=>x.sym===sym)||{}, x=ftSectors(F).find(y=>y.key===b.dataset.ftk)||{score:0}; const c=ftStocks(x,S.data.companies||[]).find(y=>y.r.sym===sym), n=pktNow(); a.push({sym,side:b.dataset.fts,key:b.dataset.ftk,label:x.label,added:n.toISOString().slice(0,10),time:n.toTimeString().slice(0,5),price:r.price||null,score:x.score,state:b.dataset.fts,why:c?c.why:[],fit:c?c.fit:null,changes:[]});
       ftSave(a); toast(`🔔 Tracking ${sym}: you'll be told when ${x.label||"its sector"}'s flows turn`); try{ if(window.Notification&&Notification.permission==="default") Notification.requestPermission(); }catch(e){} }
     anFlows().then(()=>{ const t=$("#fl-track"); if(t) t.scrollIntoView({block:"start"}); }); });
   el.querySelectorAll("[data-ftx]").forEach(b=>b.onclick=()=>{ ftSave(ftStore().filter(t=>t.sym!==b.dataset.ftx)); anFlows().then(()=>{ const t=$("#fl-track"); if(t) t.scrollIntoView({block:"start"}); }); });
@@ -6195,7 +6216,7 @@ let ftLast=0;
 async function ftCheck(){ try{ const a=ftStore(); if(!a.length||Date.now()-ftLast<36e5) return; ftLast=Date.now(); const F=await anGet("flows.json"); if(!F||!F.periods) return;
   const sc=Object.fromEntries(ftSectors(F).map(x=>[x.key,x])); let ch=false;
   a.forEach(t=>{ const x=sc[t.key]; if(!x) return; const st=x.score>=25?"buy":x.score<=-25?"sell":"flat"; if(st!==t.state){ const msg=`${t.sym}: foreign flows in ${x.label} ${st==="buy"?"have turned to buying":st==="sell"?"have turned to selling":"have faded"} (score ${x.score>0?"+":""}${x.score})`;
-      toast("🔔 "+msg); try{ if(window.Notification&&Notification.permission==="granted") new Notification("Forward Edge flow tracker",{body:msg}); }catch(e){} t.state=st; ch=true; } });
+      (t.changes=t.changes||[]).push({d:pktNow().toISOString().slice(0,10),st,score:x.score}); toast("🔔 "+msg); try{ if(window.Notification&&Notification.permission==="granted") new Notification("Forward Edge flow tracker",{body:msg}); }catch(e){} t.state=st; ch=true; } });
   if(ch) ftSave(a); }catch(e){} }
 async function anFlows(){
   const el=$("#anBody"), F=await anGet("flows.json");
