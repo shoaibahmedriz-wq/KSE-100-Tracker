@@ -738,11 +738,11 @@ details.ft-why>div{margin-top:4px;padding:7px 9px;background:var(--surface-2);bo
 .ev-c{font:inherit;text-align:left;min-height:92px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:5px 6px;cursor:pointer;display:flex;flex-direction:column;gap:2px;overflow:hidden}
 .ev-c.out{opacity:.45} .ev-c.today{border-color:var(--accent,#b02868);box-shadow:inset 0 0 0 1px var(--accent,#b02868)} .ev-c.sel{background:var(--surface-2)} .ev-c:hover{border-color:var(--ink-2)}
 .ev-n{font-size:12px;font-weight:700;color:var(--ink-2)} .ev-p{font-size:11px;font-weight:600;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ev-p.cont{opacity:.55;font-weight:500} .ev-more{font-size:11px;color:var(--ink-2)}
+.ev-p.cont{opacity:.55;font-weight:500} .ev-more{font-size:11px;color:var(--ink-2)} .ev-cnt{font-size:11.5px;font-weight:600;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:700px){ .ev-c{min-height:58px;padding:3px} .ev-p{font-size:9.5px;padding:0 3px} }
 .ev-ag h3{margin:0 0 6px;font-size:15px} .ev-now{font-size:11px;background:var(--accent,#b02868);color:#fff;border-radius:8px;padding:1px 7px;margin-left:6px;font-weight:600}
 .ev-l{display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line);border-left:3px solid var(--c);padding-left:8px;font-size:13.5px;flex-wrap:wrap} .ev-l.past{opacity:.6}
-.ev-ic{width:20px} .ev-d{font-weight:600;min-width:84px} .ev-tm{font-size:12px;color:var(--ink-2);min-width:62px} .ev-s{display:inline-flex;align-items:center;gap:4px;text-decoration:none} .ev-w{flex:1;min-width:200px}
+.ev-ic{width:20px} .ev-tl{font-size:11.5px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:7px;padding:2px 8px;min-width:132px;white-space:nowrap} .ev-nm{font-size:12px;color:var(--ink-2);width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ev-l .ev-s{min-width:78px} .ev-l .ev-tm{width:70px;min-width:70px} .ev-d{font-weight:600;min-width:84px} .ev-tm{font-size:12px;color:var(--ink-2);min-width:62px} .ev-s{display:inline-flex;align-items:center;gap:4px;text-decoration:none} .ev-w{flex:1;min-width:200px}
 .ev-a{display:flex;gap:8px;align-items:center;font-size:12px} .ev-ics{border:0;background:none;cursor:pointer;font-size:15px;padding:0 2px}
 .ev-rt td{vertical-align:top} .ev-out{color:var(--up);font-weight:700} tr.ev-wait td{background:rgba(245,158,11,.07)} tr.ev-gone td{opacity:.55}
 .an-kc{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px} .an-kc small{opacity:.65}
@@ -6884,9 +6884,9 @@ function createPage(){
 </script>
 <script>
 /* ================= Corporate calendar: board meetings, general meetings, book closures, payouts ================= */
-const EV={data:null, p:null, f:(()=>{ try{ return JSON.parse(localStorage.getItem("fe.evF2")||"{}"); }catch(e){ return {}; } })()};
-EV.f={who:"all", sec:"", q:"", types:["results","gm","closure"], view:"month", ...EV.f};
-const evSaveF=()=>{ try{ localStorage.setItem("fe.evF2",JSON.stringify({...EV.f,q:""})); }catch(e){} };
+const EV={data:null, p:null, f:(()=>{ try{ return JSON.parse(localStorage.getItem("fe.evF3")||"{}"); }catch(e){ return {}; } })()};
+EV.f={who:"all", sec:"", q:"", types:["results","gm","closure"], view:"agenda", ...EV.f};
+const evSaveF=()=>{ try{ localStorage.setItem("fe.evF3",JSON.stringify({...EV.f,q:""})); }catch(e){} };
 const EV_T={results:{ic:"📊",l:"Results meeting",c:"#7c3aed"}, board:{ic:"🏛",l:"Board meeting",c:"#64748b"}, gm:{ic:"👥",l:"AGM / EOGM",c:"#0d9488"},
   closure:{ic:"💰",l:"Book closure",c:"#16a34a"}, bonus:{ic:"🎁",l:"Bonus / right",c:"#ea580c"}};
 function evCat(e){ if(e.type==="board") return e.purpose==="results"?"results":"board"; if(e.type==="agm"||e.type==="eogm") return "gm";
@@ -6911,9 +6911,9 @@ function evLine(e, o={}){
     :e.type==="closure"?`Books closed${e.to&&e.to!==e.date?` to ${evDay(e.to)}`:""} — ${e.div?`cash dividend Rs ${fmt(e.div,2)}`:e.bonus_pct?`${fmt(e.bonus_pct,1)}% bonus shares`:e.right_pct?`${fmt(e.right_pct,1)}% right shares`:e.purpose==="meeting"?"for the general meeting":e.purpose==="right"?"right issue":e.purpose==="bonus"?"bonus shares":"entitlement"}`
     :e.type==="payout"?`Payout declared: ${e.div?`Rs ${fmt(e.div,2)} cash dividend`:""}${e.bonus_pct?` ${fmt(e.bonus_pct,1)}% bonus`:""}`:"";
   const past=e.date<evToday(), held=e.status==="held"||past;
-  return `<div class="ev-l ${held?"past":""}" style="--c:${T.c}"><span class="ev-ic">${T.ic}</span>
-    ${o.day?`<span class="ev-d">${esc(evDay(e.date))}</span>`:""}${e.time?`<span class="ev-tm">${esc(e.time)}</span>`:""}
-    <a class="ev-s" href="#/c/${esc(e.sym)}" title="${esc(e.name||"")}">${logoImg(e.sym,"anl")}<b>${esc(e.sym)}</b></a>${S.watch.has(e.sym)?'<span title="On your list">★</span>':""}
+  return `<div class="ev-l ${held?"past":""}" style="--c:${T.c}"><span class="ev-tl">${T.ic} ${c==="bonus"?"Bonus / right":T.l}</span>
+    ${o.day?`<span class="ev-d">${esc(evDay(e.date))}</span>`:""}<span class="ev-tm">${e.time?esc(e.time):""}</span>
+    <a class="ev-s" href="#/c/${esc(e.sym)}" title="${esc(e.name||"")}">${logoImg(e.sym,"anl")}<b>${esc(e.sym)}</b></a><span class="ev-nm">${esc(((r.name||e.name||"")+"").replace(/ (Limited|Ltd\.?)$/i,"").slice(0,30))}</span>${S.watch.has(e.sym)?'<span title="On your list">★</span>':""}
     <span class="ev-w">${esc(what)}${e.venue&&!past?` <small class="muted">· ${esc(e.venue)}</small>`:""}${e.note?` <small class="muted">(${esc(e.note)})</small>`:""}</span>
     <span class="ev-a">${!past?`<button class="ev-ics" data-ics="${esc(evKey(e))}" title="Add to your calendar (Outlook, Google, Apple)">📅</button>`:""}<a href="${esc(e.url)}" target="_blank" rel="noopener" title="${esc(e.title||"PSX notice")}">notice</a></span></div>`; }
 const evKey=e=>[e.sym,e.type,e.date].join("|");
@@ -6945,7 +6945,7 @@ async function evPage(tab, keep){
   const note=`<p class="note">Dates are read from each company's PSX notice (board meetings, AGMs/EOGMs, book closures, dividends) · updated ${esc(dtTime((EV.data||{}).generated)||"–")}. Click 📅 to add an event to your own calendar.</p>`;
   if(tab==="results") app.innerHTML=annShell(tab,"",evResultsHTML()+note);
   else if(tab==="dividends") app.innerHTML=annShell(tab,"",evDivHTML()+note);
-  else app.innerHTML=annShell("calendar",`<div class="seg">${[["month","Month"],["agenda","List"]].map(([k,l])=>`<button class="${EV.f.view===k?"on":""}" data-evv="${k}">${l}</button>`).join("")}</div><button class="btn" id="evIcsAll" title="Save every upcoming event shown to your calendar">📅 Add all to my calendar</button>`,evCalHTML()+note);
+  else app.innerHTML=annShell("calendar",`<div class="seg">${[["agenda","Day by day"],["month","Month"]].map(([k,l])=>`<button class="${EV.f.view===k?"on":""}" data-evv="${k}">${l}</button>`).join("")}</div><button class="btn" id="evIcsAll" title="Save every upcoming event shown to your calendar">📅 Add all to my calendar</button>`,evCalHTML()+note);
   annWire(re);
   app.querySelectorAll("[data-evt]").forEach(b=>b.onclick=()=>{ const k=b.dataset.evt, T=EV.f.types; EV.f.types=T.includes(k)?T.filter(x=>x!==k):[...T,k]; evSaveF(); re(); });
   app.querySelectorAll("[data-evm]").forEach(b=>b.onclick=()=>{ EV.month=b.dataset.evm; re(); });
@@ -6972,12 +6972,13 @@ function evCalHTML(){
   }
   const m=EV.month||t.slice(0,7), first=m+"-01", start=evAdd(first,-((new Date(first+"T00:00:00Z").getUTCDay()+6)%7)), prevM=evAdd(first,-1).slice(0,7), nextM=evAdd(first,32).slice(0,7);
   let cells=""; for(let i=0;i<42;i++){ const d=evAdd(start,i); if(i>=35&&d.slice(0,7)!==m) break; const E=(by[d]||[]), sh=E.slice(0,3);
-    cells+=`<button class="ev-c ${d.slice(0,7)!==m?"out":""} ${d===t?"today":""} ${EV.day===d?"sel":""} ${E.length?"has":""}" data-evday="${d}"><span class="ev-n">${+d.slice(8)}</span>
-      ${sh.map(e=>`<span class="ev-p ${e._cont?"cont":""}" style="--c:${EV_T[evCat(e)].c}">${e._cont?"":EV_T[evCat(e)].ic+" "}${esc(e.sym)}</span>`).join("")}${E.length>3?`<span class="ev-more">+${E.length-3} more</span>`:""}</button>`; }
+    const nk=k=>E.filter(e=>evCat(e)===k||(k==="closure"&&evCat(e)==="bonus")).length, word={results:["result","results"],gm:["meeting","meetings"],closure:["book closure","book closures"],board:["board meeting","board meetings"]};
+    cells+=`<button class="ev-c ${d.slice(0,7)!==m?"out":""} ${d===t?"today":""} ${EV.day===d?"sel":""} ${E.length?"has":""}" data-evday="${d}" title="${esc(E.map(e=>e.sym+": "+EV_T[evCat(e)].l).join("\n"))}"><span class="ev-n">${+d.slice(8)}</span>
+      ${["results","gm","closure","board"].filter(nk).map(k=>`<span class="ev-cnt" style="--c:${EV_T[k].c}">${EV_T[k].ic} ${nk(k)} ${word[k][nk(k)===1?0:1]}</span>`).join("")}</button>`; }
   const dsel=EV.day&&by[EV.day]?EV.day:null;
   return strip+`<div class="card ev-cal"><div class="ev-ch"><button class="btn" data-evm="${prevM}">‹</button><h3>${esc(new Date(first+"T00:00:00Z").toLocaleDateString("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}))}</h3><button class="btn" data-evm="${nextM}">›</button>${m!==t.slice(0,7)?`<button class="btn" data-evm="${t.slice(0,7)}">Today</button>`:""}</div>
     <div class="ev-g">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>`<span class="ev-wd">${x}</span>`).join("")}${cells}</div></div>
-    <div id="evDayBox">${dsel?`<div class="card ev-ag"><h3>${esc(evDay(dsel,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</h3>${by[dsel].map(e=>evLine(e)).join("")}</div>`:`<div class="muted small" style="margin:8px 2px">Click a day to see its events.</div>`}</div>`;
+    <div id="evDayBox">${dsel?`<div class="card ev-ag"><h3>${esc(evDay(dsel,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</h3>${by[dsel].map(e=>evLine(e)).join("")}</div>`:`<div class="muted small" style="margin:8px 2px">Click a day to see which companies and what each event is.</div>`}</div>`;
 }
 function evResultsHTML(){
   const t=evToday(), L=evList().filter(e=>e.type==="board"&&e.purpose==="results"&&e.date>=evAdd(t,-10)).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||""));
