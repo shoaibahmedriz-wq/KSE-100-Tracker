@@ -704,6 +704,9 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 #verBar button{font:inherit;border:0;border-radius:8px;padding:5px 12px;cursor:pointer} #verGo{background:#b02868;color:#fff;font-weight:600} #verX{background:transparent;color:#cbd5e1} #verBar .muted{color:#94a3b8}
 .ft-asof{font-size:12.5px;color:var(--ink-2);margin-top:4px} .ft-asof b{color:var(--ink)} details.ft-why summary{cursor:pointer;list-style:none} details.ft-why summary::-webkit-details-marker{display:none} details.ft-why u{color:var(--accent,#2563eb);text-decoration:none;margin-left:4px} details.ft-why[open] u{display:none}
 details.ft-why>div{margin-top:4px;padding:7px 9px;background:var(--surface-2);border-radius:7px;color:var(--ink);font-size:12.5px;line-height:1.45}
+.ft-pt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px} .ft-fp{font-size:12px;padding:6px 8px;background:var(--surface-2);border-radius:7px;margin-bottom:4px;line-height:1.45}
+.ft-row{grid-template-columns:auto auto 1fr auto!important} .ft-mt{font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;white-space:nowrap} .ft-mt.s{background:rgba(22,128,60,.13);color:var(--up)} .ft-mt.p{background:rgba(245,158,11,.15);color:#b45309} .ft-mt.w{background:var(--surface-2);color:var(--ink-2)}
+.ft-ck{font-size:11px;margin-right:7px;white-space:nowrap} .ft-ck.y{color:var(--up)} .ft-ck.n{color:var(--ink-2);opacity:.75} details.ft-why>div p{margin:3px 0}
 .ft-head{font-size:16px;font-weight:600;line-height:1.45} .ft-head .up{color:var(--up)} .ft-head .dn{color:var(--down)}
 .ft-empty{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:9px;font-size:13px;color:var(--ink-2)}
 .ft-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:6px}
@@ -6167,6 +6170,58 @@ function ftStocks(sec, rows){
         VS>0.3?`Today's volume is ${fmt(r.volX,1)}× its 20-day average, moving the same way as the flow.`:""].filter(Boolean).join(" ");
       return {r,sec,fit,match:Math.round(Math.abs(sec.score)*fit/100),why,expl}; }).sort((a,b)=>b.match-a.match);
 }
+/* ---- matching a sector's foreign flow to the shares that could have carried it ---- */
+const FTM=AN.ftm=AN.ftm||{per:"week",charts:{},res:{}};
+function ftWindow(F,per){ const last=(F.days||[]).slice(-1)[0]?.d; if(!last) return null; const L=new Date(last+"T00:00:00Z");
+  let from=last; if(per==="week"){ const d=new Date(L); d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7)); from=d.toISOString().slice(0,10); } else if(per==="month") from=last.slice(0,8)+"01";
+  const n=(F.days||[]).filter(x=>x.d>=from&&x.d<=last).length||1; return {from,to:last,n,label:per==="latest"?anDate(last):per==="week"?`week to ${anDate(last)}`:`${new Date(last+"T00:00:00Z").toLocaleDateString("en-GB",{month:"long",timeZone:"UTC"})} to ${anDate(last)}`}; }
+async function ftChart(sym){ if(FTM.charts[sym]!==undefined) return FTM.charts[sym]; try{ FTM.charts[sym]=await getJSON(`charts/${sym}.json`); }catch(e){ FTM.charts[sym]=null; } return FTM.charts[sym]; }
+const rsF=v=>{ const a=Math.abs(v); return `Rs ${a>=1e9?fmt(a/1e9,2)+"bn":a>=1e6?fmt(a/1e6,1)+"M":fmt(a/1e3,0)+"k"}`; };
+async function ftMatch(sec,F,per){
+  const W=ftWindow(F,per), P=(F.periods||{})[per==="latest"?"latest":per]; if(!W||!P) return null;
+  const fs=(P.sectors||[]).find(x=>x.key===sec.key); if(!fs||!fs.foreign) return null;
+  const flow=fs.foreign.pkr||0, fvol=fs.foreign.vol||0, buy=flow>0, Pstar=fvol?Math.abs(flow/fvol):null;
+  const mem=(S.data.companies||[]).filter(r=>FT_MAP[sec.key](r.sector)&&r.price>0).sort((a,b)=>(b.avgVol20||0)*b.price-(a.avgVol20||0)*a.price);
+  const top=mem.slice(0,14), out=[];
+  await Promise.all(top.map(r=>ftChart(r.sym)));
+  let secTV=0;
+  for(const r of top){ const H=FTM.charts[r.sym]; if(!H||!H.d||!H.v) continue; const D=H.d, i0=D.findIndex(d=>d>=W.from); if(i0<0) continue; let i1=D.length-1; while(i1>=0&&D[i1]>W.to) i1--; if(i1<i0) continue;
+    let tv=0, v=0; for(let i=i0;i<=i1;i++){ tv+=(H.c[i]||0)*(H.v[i]||0); v+=(H.v[i]||0); }
+    let ntv=0, nn=0; for(let i=Math.max(0,i0-20);i<i0;i++){ ntv+=(H.c[i]||0)*(H.v[i]||0); nn++; } const normal=nn?ntv/nn*(i1-i0+1):null;
+    const base=H.c[i0-1]||H.c[i0], chg=base?(H.c[i1]/base-1)*100:null;
+    secTV+=tv; out.push({r,tv,v,vwap:v?tv/v:null,normal,chg,days:i1-i0+1}); }
+  // the four criteria, each scored 0-1
+  out.forEach(x=>{ const af=Math.abs(flow)||1;
+    const R=x.tv/af, c1=Math.min(1,R);
+    const e=Pstar&&x.vwap?Math.abs(Math.log(x.vwap/Pstar)):null, c2=e==null?0.3:Math.max(0,1-e/0.5);
+    const ex=x.normal!=null?x.tv-x.normal:null, X=ex!=null?ex/af:0, c3=Math.max(0,Math.min(1,X));
+    const c4=x.chg==null?0.5:Math.abs(x.chg)<0.5?0.5:(x.chg>0)===buy?1:0;
+    x.c=[c1,c2,c3,c4]; x.score=Math.round(100*(0.25*c1+0.30*c2+0.25*c3+0.20*c4)); x.R=R; x.e=e; x.ex=ex; x.X=X;
+    x.share=secTV?x.tv/secTV:0;
+    x.lines=[
+      [c1>=0.99,"Size",`Traded ${rsF(x.tv)} in the ${W.label}: ${R>=1?`enough to take the whole foreign ${buy?"buying":"selling"} of ${rsF(flow)}`:`could take ${fmt(R*100,0)}% of the foreign ${buy?"buying":"selling"} of ${rsF(flow)}`} (${fmt(x.share*100,0)}% of the sector's trading).`],
+      [c2>=0.6,"Price fingerprint",Pstar&&x.vwap?`Its average traded price, Rs ${fmt(x.vwap,2)}, is ${e<0.05?"almost exactly":"within "+fmt(Math.abs(x.vwap/Pstar-1)*100,0)+"% of"} the average price of the shares foreigners ${buy?"bought":"sold"} in the sector (Rs ${fmt(Pstar,2)} = ${rsF(flow)} ÷ ${fmt(Math.abs(fvol)/1e6,2)}M shares).`:"No share count for the foreign flow, so the price can't be compared."],
+      [c3>=0.5,"Extra trading",ex==null?"No earlier trading to compare with.":ex>0?`Traded ${rsF(ex)} more than usual for ${x.days} session${x.days>1?"s":""} — ${fmt(X*100,0)}% of the foreign flow.`:`Traded ${rsF(-ex)} less than usual, so no sign of extra money.`],
+      [c4>=1,"Direction",x.chg==null?"No price change to compare.":`Price ${x.chg>=0?"up":"down"} ${fmt(Math.abs(x.chg),1)}% over the same days: ${Math.abs(x.chg)<0.5?"flat":(x.chg>0)===buy?`fits foreign ${buy?"buying":"selling"}`:`against foreign ${buy?"buying":"selling"}`}.`]];
+    x.why=x.lines.filter(l=>l[0]).map(l=>l[1]); x.expl=x.lines.map(l=>`${l[1]}: ${l[2]}`).join(" "); });
+  out.sort((a,b)=>b.score-a.score);
+  return {W,flow,fvol,Pstar,secTV,buy,list:out,foot:secTV?Math.abs(flow)/secTV:null};
+}
+async function ftFill(F){
+  const box=$("#fl-track"); if(!box) return; const tracked=new Set(ftStore().map(t=>t.sym)), per=FTM.per;
+  for(const el of box.querySelectorAll("[data-ftl]")){ const sec=ftSectors(F).find(x=>x.key===el.dataset.ftl); if(!sec) continue;
+    let M=null; try{ M=await ftMatch(sec,F,per); }catch(e){}
+    if(!M||!M.list.length){ el.innerHTML='<div class="muted small">No trading history to match with yet.</div>'; continue; }
+    if(!$("#fl-track")) return;
+    const fl=`<div class="ft-fp"><b>${M.buy?"Bought":"Sold"} ${rsF(M.flow)}</b>${M.fvol?` · ${fmt(Math.abs(M.fvol)/1e6,2)}M shares · avg <b>Rs ${fmt(M.Pstar,2)}</b>/share`:""}<br><span class="muted">${esc(M.W.label)} · sector traded ${rsF(M.secTV)}, foreigners net ${M.foot!=null?fmt(M.foot*100,1)+"%":"–"} of it</span></div>`;
+    el.innerHTML=fl+M.list.slice(0,3).map(x=>{ FTM.res[x.r.sym]={why:x.why,expl:x.expl,score:x.score,per};
+      const rate=x.score>=65?["s","Strong match"]:x.score>=45?["p","Possible"]:["w","Weak"];
+      return `<div class="ft-row"><a href="#/c/${esc(x.r.sym)}" class="ft-sym">${logoImg(x.r.sym,"anl")}<b>${esc(x.r.sym)}</b></a><span class="ft-mt ${rate[0]}" title="Match score ${x.score}/100">${rate[1]} ${x.score}</span>
+        <span class="ft-px">${fmt(x.r.price,2)}</span>
+        <button class="ft-tb ${tracked.has(x.r.sym)?"on":""}" data-ftt="${esc(x.r.sym)}" data-fts="${sec.score>0?"buy":"sell"}" data-ftk="${esc(sec.key)}">${tracked.has(x.r.sym)?"✓ Tracking":"🔔 Track"}</button>
+        <details class="ft-why"><summary>${x.lines.map(l=>`<span class="ft-ck ${l[0]?"y":"n"}">${l[0]?"✓":"✗"} ${l[1]}</span>`).join("")} <u>why?</u></summary><div>${x.lines.map(l=>`<p><b>${l[0]?"✓":"✗"} ${l[1]}.</b> ${esc(l[2])}</p>`).join("")}</div></details></div>`; }).join("");
+  }
+}
 function ftTracker(F){
   const rows=S.data.companies||[], secs=ftSectors(F), T=ftStore(), tracked=new Set(T.map(t=>t.sym)), bySec=Object.fromEntries(secs.map(x=>[x.key,x])), bySym=Object.fromEntries(rows.map(r=>[r.sym,r]));
   const usd=v=>flFmt(v,"usd"), act=secs.filter(x=>x.signal!=="flat"), buyS=act.filter(x=>x.score>0), sellS=act.filter(x=>x.score<0), quiet=secs.filter(x=>x.signal==="flat");
@@ -6176,13 +6231,10 @@ function ftTracker(F){
   const names=a=>a.map(x=>`<b>${esc(x.label)}</b>`).join(a.length>2?", ":" and ").replace(/, (<b>[^<]*<\/b>)$/," and $1");
   const head=buyS.length||sellS.length?`${buyS.length?`Foreign investors are <span class="up">buying</span> ${names(buyS)}`:""}${buyS.length&&sellS.length?" and ":""}${sellS.length?`${buyS.length?"":"Foreign investors are "}<span class="dn">selling</span> ${names(sellS)}`:""}.`:"No sector shows a steady foreign buying or selling trend right now.";
   const tip=s=>`Latest day ${usd(s.d)} · past week ${usd(s.w)} · this month ${usd(s.m)} · fiscal year ${usd(s.fy)}`;
-  const secCard=x=>{ const st=ftStocks(x,rows).slice(0,3), up=x.score>0;
+  const secCard=x=>{ const up=x.score>0;
     return `<div class="ft-card ${up?"b":"s"}"><div class="ft-ch"><div><div class="ft-cn">${esc(x.label)}</div><div class="ft-cs">${strength(x.score)} foreign ${up?"buying":"selling"}</div></div><div class="ft-sc ${up?"up":"dn"}" title="Flow score, −100 to +100">${x.score>0?"+":""}${x.score}</div></div>
       <div class="ft-cf" title="${esc(tip(x))}"><span>Past week <b class="${anCls(x.w)}">${usd(x.w)}</b></span><span>This month <b class="${anCls(x.m)}">${usd(x.m)}</b></span><span title="Oldest to newest: ▲ foreigners bought, ▼ sold">Last 4 months ${months(x)}</span></div>
-      <div class="ft-list">${st.length?st.map(c=>`<div class="ft-row"><a href="#/c/${esc(c.r.sym)}" class="ft-sym">${logoImg(c.r.sym,"anl")}<b>${esc(c.r.sym)}</b></a>${dots(c.fit)}
-        <span class="ft-px">${fmt(c.r.price,2)} <small class="${anCls(c.r.ret1m)}">${c.r.ret1m!=null?anPc(c.r.ret1m*100,1)+" 1m":""}</small></span>
-        <button class="ft-tb ${tracked.has(c.r.sym)?"on":""}" data-ftt="${esc(c.r.sym)}" data-fts="${up?"buy":"sell"}" data-ftk="${esc(x.key)}" title="${tracked.has(c.r.sym)?"Stop tracking":"Track this share and be told when the sector's flows turn"}">${tracked.has(c.r.sym)?"✓ Tracking":"🔔 Track"}</button>
-        <details class="ft-why"><summary>${esc(c.why.join(" · ")||"part of the sector")} <u>why?</u></summary><div>${esc(c.expl)}</div></details></div>`).join(""):'<div class="muted small">No priced shares in this sector.</div>'}</div></div>`; };
+      <div class="ft-list" data-ftl="${esc(x.key)}"><div class="muted small">Matching the flow with each share's trading…</div></div></div>`; };
   const tCards=T.map(t=>{ const r=bySym[t.sym]||{}, x=bySec[t.key]||{score:0,label:t.label||t.key}, ch=r.price&&t.price?(r.price/t.price-1)*100:null, buy=t.side==="buy";
     const ok=buy?x.score>=25:x.score<=-25, turned=buy?x.score<=-25:x.score>=25, lab=x.label||t.label||t.key, sc=v=>`${v>0?"+":""}${v}`;
     const d0=new Date(t.added+"T00:00:00"), days=Math.max(0,Math.round((new Date(pktNow().toISOString().slice(0,10)+"T00:00:00")-d0)/864e5));
@@ -6192,7 +6244,7 @@ function ftTracker(F){
       :turned?`Foreigners have switched to ${buy?"selling":"buying"} ${lab} (flow score ${sc(x.score)}). The reason you started tracking ${esc(t.sym)} no longer holds.`
       :`Foreign ${buy?"buying":"selling"} in ${lab} has slowed (flow score ${sc(x.score)}, inside the −25 to +25 "no clear trend" band). The signal is weaker than when you started.`;
     const pxs=ch==null?"":` ${esc(t.sym)} is ${Math.abs(ch)<0.05?"unchanged":ch>0?`up ${anPc(ch,1).replace("+","")}`:`down ${anPc(ch,1).replace("−","").replace("-","")}`} since then${ch!=null&&Math.abs(ch)>=0.05?(buy===(ch>0)?", in line with the flow.":", against the flow."):"."}`;
-    const why=`When you started, foreigners were ${buy?"buying":"selling"} ${lab} (flow score ${sc(t.score)}${t.score!=null?`, ${strength(t.score).toLowerCase()}`:""}). ${esc(t.sym)} was picked as one of the shares in that sector most likely ${buy?"to receive that money":"to feel that selling"}${t.why&&t.why.length?`: ${esc(t.why.join(", ").toLowerCase())}`:""}.`;
+    const why=`When you started, foreigners were ${buy?"buying":"selling"} ${lab} (flow score ${sc(t.score)}${t.score!=null?`, ${strength(t.score).toLowerCase()}`:""}). ${esc(t.sym)} was picked as one of the shares in that sector most likely ${buy?"to receive that money":"to feel that selling"}${t.match!=null?` (match score ${t.match}/100${t.per?`, ${t.per==="latest"?"latest day":t.per==="week"?"this week":"this month"}'s flow`:""})`:""}.${t.expl?`<div style="margin-top:4px">${esc(t.expl)}</div>`:t.why&&t.why.length?` Reasons: ${esc(t.why.join(", ").toLowerCase())}.`:""}`;
     const lastCh=(t.changes||[]).slice(-1)[0];
     return `<div class="ft-tk ${st[0]}"><div class="ft-th"><a href="#/c/${esc(t.sym)}" class="ft-sym">${logoImg(t.sym,"anl")}<b>${esc(t.sym)}</b></a><span class="muted small">${esc((r.name||"").slice(0,32))}</span><button class="ft-x" data-ftx="${esc(t.sym)}" title="Stop tracking">✕</button></div>
       <div class="ft-date">📅 Tracked since <b>${esc(when)}</b> · ${days===0?"today":days===1?"1 day":days+" days"} · following foreign ${buy?"buying":"selling"} in ${esc(lab)}</div>
@@ -6205,21 +6257,33 @@ function ftTracker(F){
   return `<div class="card" id="fl-track" style="margin-top:12px"><div class="hd">6 · Flow tracker <small>which shares the foreign money is likely going into, or coming out of</small></div><div class="bd">
     <div class="ft-head">${head}</div>
     <div class="ft-asof">📅 Foreign flows up to <b>${esc(anDate((F.days||[]).slice(-1)[0]?.d||""))}</b> (NCCPL publishes each day's figures in the evening) · share prices ${S.live&&S.live.at&&marketOpen()?`live, ${esc(S.live.at.slice(11,16))}`:"at the latest close"} · press <b>🔔 Track</b> on a share to follow it from today</div>
+    <div class="ft-pt"><span class="muted small">Match shares against foreign flows of:</span>${[["latest","Latest day"],["week","This week"],["month","This month"]].map(([k,l])=>`<button class="fl-chip ${FTM.per===k?"on":""}" data-ftp="${k}">${l}</button>`).join("")}</div>
     ${T.length?`<div class="fl-sub" style="margin-top:10px">You are tracking</div><div class="small muted" style="margin-bottom:4px">Each card shows when you started, what the foreign flow was then and now, and whether the reason you tracked the share still holds. You get an alert whenever the sector's flow changes.</div><div class="ft-tks">${tCards}</div>`:`<div class="ft-empty">🔔 Press <b>Track</b> on any share below to follow it. You'll see how it moves and get an alert if foreigners change direction in its sector.</div>`}
     ${buyS.length?`<div class="fl-sub" style="margin-top:14px"><span class="up">▲</span> Sectors foreigners are buying, and the shares most likely involved</div><div class="ft-cards">${buyS.map(secCard).join("")}</div>`:""}
     ${sellS.length?`<div class="fl-sub" style="margin-top:14px"><span class="dn">▼</span> Sectors foreigners are selling, and the shares most likely involved</div><div class="ft-cards">${sellS.map(secCard).join("")}</div>`:""}
     ${quiet.length?`<div class="ft-quiet"><span class="muted">No clear trend:</span> ${quiet.map(x=>`<span title="${esc(tip(x))}">${esc(x.label)} <small class="${anCls(x.score)}">${x.score>0?"+":""}${x.score}</small></span>`).join("")}</div>`:""}
     <details class="fl-help" style="margin-top:12px"><summary>How to read this</summary><div class="small">
       <p><b>The score</b> (−100 to +100) shows how steadily foreigners have been buying (+) or selling (−) a sector: it weighs the latest day, the past week, this month and the last four months (▲ bought, ▼ sold), each against that sector's normal monthly flow. Sectors above +25 or below −25 are shown; the rest are under "No clear trend".</p>
-      <p><b>The shares</b> are the three in each sector that best fit the flow. Foreign funds mostly trade large, heavily traded names, so trading size counts most; a share that has also been doing better (or worse) than its sector, on above-normal volume, fits better. <b>●●●</b> good fit, <b>●●</b> fair, <b>●</b> weak.</p>
+      <p><b>How shares are matched.</b> NCCPL gives each sector's foreign net buying or selling in rupees <i>and</i> in number of shares. For the period you choose (latest day, this week or this month), every major share in the sector is tested on four criteria, using its own daily trading over exactly the same days:</p>
+      <p>✓ <b>Size (25%)</b>: did it trade enough rupees to carry the foreign flow? Full marks if its traded value is at least the size of the flow.<br>
+      ✓ <b>Price fingerprint (30%)</b>: the flow in rupees ÷ the flow in shares gives the average price of the shares foreigners traded. A share whose average traded price is close to that figure is a likely candidate (within 5% scores highest; 50% or more off scores nothing).<br>
+      ✓ <b>Extra trading (25%)</b>: did it trade more than its usual (the 20 sessions before) — and is the extra amount similar to the flow?<br>
+      ✓ <b>Direction (20%)</b>: did its price move the way the flow points (up when foreigners bought, down when they sold)?</p>
+      <p>The three best scores are shown: <b>Strong match</b> 65+, <b>Possible</b> 45–64, <b>Weak</b> below 45. Click <b>why?</b> on any share to see each criterion with its numbers.</p>
       <p>NCCPL reports flows by sector only, so these are leads to check, not proof of what foreigners traded and not advice to buy or sell. "All other sectors" is left out because it can't be tied to particular shares.</p></div></details></div></div>`;
 }
 function ftWire(el,F){
-  el.querySelectorAll("[data-ftt]").forEach(b=>b.onclick=()=>{ const a=ftStore(), sym=b.dataset.ftt; if(a.some(t=>t.sym===sym)){ ftSave(a.filter(t=>t.sym!==sym)); }
-    else { const r=(S.data.companies||[]).find(x=>x.sym===sym)||{}, x=ftSectors(F).find(y=>y.key===b.dataset.ftk)||{score:0}; const c=ftStocks(x,S.data.companies||[]).find(y=>y.r.sym===sym), n=pktNow(); a.push({sym,side:b.dataset.fts,key:b.dataset.ftk,label:x.label,added:n.toISOString().slice(0,10),time:n.toTimeString().slice(0,5),price:r.price||null,score:x.score,state:b.dataset.fts,why:c?c.why:[],fit:c?c.fit:null,changes:[]});
+  const box=$("#fl-track"); if(!box) return;
+  box.onclick=e=>{ const p=e.target.closest("[data-ftp]"); if(p){ FTM.per=p.dataset.ftp; box.querySelectorAll("[data-ftp]").forEach(b=>b.classList.toggle("on",b===p)); ftFill(F); return; }
+    const b=e.target.closest("[data-ftt]"), x2=e.target.closest("[data-ftx]");
+    if(x2){ ftSave(ftStore().filter(t=>t.sym!==x2.dataset.ftx)); anFlows().then(()=>{ const t=$("#fl-track"); if(t) t.scrollIntoView({block:"start"}); }); return; }
+    if(!b) return; const a=ftStore(), sym=b.dataset.ftt;
+    if(a.some(t=>t.sym===sym)) ftSave(a.filter(t=>t.sym!==sym));
+    else { const r=(S.data.companies||[]).find(x=>x.sym===sym)||{}, x=ftSectors(F).find(y=>y.key===b.dataset.ftk)||{score:0}, m=FTM.res[sym]||{}, n=pktNow();
+      a.push({sym,side:b.dataset.fts,key:b.dataset.ftk,label:x.label,added:n.toISOString().slice(0,10),time:n.toTimeString().slice(0,5),price:r.price||null,score:x.score,state:b.dataset.fts,why:m.why||[],expl:m.expl||"",match:m.score??null,per:m.per||FTM.per,changes:[]});
       ftSave(a); toast(`🔔 Tracking ${sym}: you'll be told when ${x.label||"its sector"}'s flows turn`); try{ if(window.Notification&&Notification.permission==="default") Notification.requestPermission(); }catch(e){} }
-    anFlows().then(()=>{ const t=$("#fl-track"); if(t) t.scrollIntoView({block:"start"}); }); });
-  el.querySelectorAll("[data-ftx]").forEach(b=>b.onclick=()=>{ ftSave(ftStore().filter(t=>t.sym!==b.dataset.ftx)); anFlows().then(()=>{ const t=$("#fl-track"); if(t) t.scrollIntoView({block:"start"}); }); });
+    anFlows().then(()=>{ const t=$("#fl-track"); if(t) t.scrollIntoView({block:"start"}); }); };
+  ftFill(F);
 }
 let ftLast=0;
 async function ftCheck(){ try{ const a=ftStore(); if(!a.length||Date.now()-ftLast<36e5) return; ftLast=Date.now(); const F=await anGet("flows.json"); if(!F||!F.periods) return;
