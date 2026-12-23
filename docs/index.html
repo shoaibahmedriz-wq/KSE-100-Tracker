@@ -696,8 +696,8 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .hl-in{display:grid;grid-template-columns:110px 1fr;gap:8px;font-size:12.5px;padding:5px 2px;border-bottom:1px dashed var(--line)} .hl-in span{color:var(--ink-2)} .hl-in.alert b{color:var(--down)}
 .ft-tks{grid-template-columns:repeat(auto-fill,minmax(400px,1fr))!important} .ft-tk{padding:11px 13px!important}
 .ft-th{display:flex;align-items:center;gap:8px} .ft-th .ft-x{margin-left:auto} .ft-date{font-size:12.5px;margin:6px 0 8px;color:var(--ink-2)} .ft-date b{color:var(--ink)}
-.ft-kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .ft-kv>div{background:var(--surface-2);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;gap:1px}
-.ft-kv small{white-space:nowrap;font-size:10.5px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.03em} .ft-kv b{font-size:13.5px} .ft-kv i{font-style:normal;font-size:12px} .ft-kv .up{color:var(--up)} .ft-kv .dn{color:var(--down)}
+.ft-kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} .ft-kv>div{background:var(--surface-2);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;gap:1px}
+.ft-kv small{font-size:10px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.03em} .ft-kv b{font-size:13.5px} .ft-kv i{font-style:normal;font-size:12px} .ft-kv .up{color:var(--up)} .ft-kv .dn{color:var(--down)}
 .ft-st2{margin-top:9px;font-size:13.5px} .ft-tk.ok .ft-st2 b{color:var(--up)} .ft-tk.bad .ft-st2 b{color:var(--down)} .ft-tk.mid .ft-st2 b{color:#b45309}
 .ft-ex{font-size:12.5px;color:var(--ink-2);margin-top:3px;line-height:1.45} .ft-wy{margin-top:6px;font-size:12.5px} .ft-wy summary{cursor:pointer;color:var(--accent,#2563eb)} .ft-wy div{color:var(--ink-2);margin-top:4px;line-height:1.45}
 .ft-head{font-size:16px;font-weight:600;line-height:1.45} .ft-head .up{color:var(--up)} .ft-head .dn{color:var(--down)}
@@ -6188,9 +6188,9 @@ function ftTracker(F){
     const lastCh=(t.changes||[]).slice(-1)[0];
     return `<div class="ft-tk ${st[0]}"><div class="ft-th"><a href="#/c/${esc(t.sym)}" class="ft-sym">${logoImg(t.sym,"anl")}<b>${esc(t.sym)}</b></a><span class="muted small">${esc((r.name||"").slice(0,32))}</span><button class="ft-x" data-ftx="${esc(t.sym)}" title="Stop tracking">✕</button></div>
       <div class="ft-date">📅 Tracked since <b>${esc(when)}</b> · ${days===0?"today":days===1?"1 day":days+" days"} · following foreign ${buy?"buying":"selling"} in ${esc(lab)}</div>
-      <div class="ft-kv"><div><small>Price: then → now</small><b>${t.price?fmt(t.price,2):"–"} → ${r.price?fmt(r.price,2):"–"}</b><i class="${anCls(ch)}">${ch!=null?anPc(ch,1):"–"}</i></div>
-        <div><small>Flow score: then → now</small><b>${t.score!=null?sc(t.score):"–"} → <span class="${anCls(x.score)}">${sc(x.score)}</span></b><i class="muted">${x.score>=25?"buying":x.score<=-25?"selling":"no clear trend"}</i></div>
-        <div><small>Foreign flow, month</small><b class="${anCls(x.m)}">${x.m!=null?flFmt(x.m,"usd"):"–"}</b><i class="muted">week ${x.w!=null?flFmt(x.w,"usd"):"–"}</i></div></div>
+      <div class="ft-kv"><div><small>Price then → now</small><b>${t.price?fmt(t.price,2):"–"} → ${r.price?fmt(r.price,2):"–"}</b><i class="${anCls(ch)}">${ch!=null?anPc(ch,1):"–"}</i></div>
+        <div><small>Flow score then → now</small><b>${t.score!=null?sc(t.score):"–"} → <span class="${anCls(x.score)}">${sc(x.score)}</span></b><i class="muted">${x.score>=25?"buying":x.score<=-25?"selling":"no clear trend"}</i></div>
+        <div><small>Foreign flow this month</small><b class="${anCls(x.m)}">${x.m!=null?flFmt(x.m,"usd"):"–"}</b><i class="muted">week ${x.w!=null?flFmt(x.w,"usd"):"–"}</i></div></div>
       <div class="ft-st2">${st[1]} <b>${st[2]}</b></div>
       <div class="ft-ex">${expl}${pxs}</div>
       <details class="ft-wy"><summary>Why it was tracked${lastCh?` · last change ${esc(anDate(lastCh.d))}`:""}</summary><div>${why}${(t.changes||[]).length?`<div style="margin-top:4px">Changes since: ${(t.changes||[]).map(c=>`${esc(anDate(c.d))} ${c.st==="buy"?"foreigners buying":c.st==="sell"?"foreigners selling":"no clear trend"}`).join(" → ")}</div>`:""}</div></details></div>`; }).join("");
