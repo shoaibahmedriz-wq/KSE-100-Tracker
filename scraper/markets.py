@@ -168,7 +168,7 @@ def cnbc_quotes(session):
                 last, prev = _num(x.get("last")), _num(x.get("previous_day_closing"))
                 if last and prev and last > 0 and prev > 0:
                     out[x.get("symbol")] = {"price": last, "prev": prev, "at": int(at),
-                                            "open": x.get("curmktstatus") == "REG_MKT"}
+                                            "open": x.get("curmktstatus") == "REG_MKT" and time.time() - at < 1800}
         except Exception:
             continue
     return out
