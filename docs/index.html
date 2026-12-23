@@ -287,7 +287,7 @@ ul.points{margin:0;padding-left:18px} ul.points li{margin:7px 0}
 .disclaimer{display:none}
 
 /* ---------- motion & polish ---------- */
-header{background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:saturate(1.6) blur(10px);-webkit-backdrop-filter:saturate(1.6) blur(10px)}
+header{background:var(--surface)}
 .brand{background:linear-gradient(90deg,var(--ink),var(--accent));-webkit-background-clip:text;background-clip:text}
 .brand span{background:linear-gradient(90deg,var(--accent),var(--con));-webkit-background-clip:text;background-clip:text;color:transparent}
 nav a{position:relative;transition:color .2s,background .2s}
@@ -308,11 +308,11 @@ nav a.on::after,nav a:hover::after{transform:scaleX(1)}
 #app.enter .big>.card:nth-child(3),#app.enter .cols2>.card:nth-child(3){animation-delay:.16s}
 #app.enter .big>.card:nth-child(4),#app.enter .cols2>.card:nth-child(4){animation-delay:.24s}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--up);margin-right:5px;vertical-align:1px;box-shadow:0 0 0 0 color-mix(in srgb,var(--up) 60%,transparent);animation:pulse 1.8s infinite}
+.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--up);margin-right:5px;vertical-align:1px;position:relative} .pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--up);animation:pulseR 1.8s infinite;will-change:transform,opacity} @keyframes pulseR{0%{transform:scale(1);opacity:.55}70%{transform:scale(3);opacity:0}100%{transform:scale(3);opacity:0}}
 @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--up) 55%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
 /* ticker tape */
 .tape{border-top:1px solid var(--line);overflow:hidden;height:32px;position:relative;font-size:13px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
-.tape .track{display:flex;width:max-content;animation:tape var(--dur,120s) linear infinite;height:32px;align-items:center}
+.tape .track{display:flex;width:max-content;animation:tape var(--dur,120s) linear infinite;height:32px;align-items:center;will-change:transform;backface-visibility:hidden} .tape{contain:layout paint}
 .tape:hover .track{animation-play-state:paused}
 .tape .ti{display:inline-flex;gap:6px;align-items:center;padding:0 16px;color:var(--ink);white-space:nowrap;border-right:1px solid var(--line)}
 .tape .ti:hover{text-decoration:none;background:var(--surface-2)} .tape .ti b{font-weight:700}
@@ -3861,10 +3861,12 @@ async function pollLive(force){
   }catch(e){} finally{ S.livePolling=false; }
 }
 // ---- smooth live updates: change only what moved, with a soft highlight ----
+const LVQ=[]; let LVR=0;
 function setLive(el, html, dir){
-  if(!el || el.innerHTML===html) return;
-  el.innerHTML=html; el.classList.remove("fl-up","fl-dn","fl"); void el.offsetWidth;
-  el.classList.add(dir>0?"fl-up":dir<0?"fl-dn":"fl");
+  if(!el) return; if(el._h===undefined) el._h=el.innerHTML; if(el._h===html) return;
+  el.innerHTML=html; el._h=html; el.classList.remove("fl-up","fl-dn","fl");
+  LVQ.push([el, dir>0?"fl-up":dir<0?"fl-dn":"fl"]);
+  if(!LVR) LVR=requestAnimationFrame(()=>requestAnimationFrame(()=>{ LVR=0; LVQ.splice(0).forEach(([e,c])=>e.classList.add(c)); }));
 }
 const lvHtml = (kind, r) => kind==="price" ? (r.price!=null?fmt(r.price, r.price<100?2:1):"–")
   : kind==="chg" ? (r.dayChg!=null?`${r.dayChg>=0?"+":""}${fmt(r.dayChg*100,2)}% today`:"")
@@ -3886,6 +3888,7 @@ function patchBlocks(fresh, ids){
   document.querySelectorAll("#app [data-go]").forEach(el=>el.onclick=()=>location.hash="#/c/"+el.dataset.go);
 }
 function liveRefresh(){
+  if(document.hidden){ S.liveDirty=1; return; }
   if(themeMode()==="mood") applyTheme();
   const b=document.querySelector(".livebadge"); if(b) b.outerHTML=liveBadge(); else lockUI();
   patchLiveCells();
@@ -3919,7 +3922,7 @@ function applyLive(){ if(S.data) normData(S.data);
   checkAlerts();
 }
 setInterval(()=>pollLive(false), 4000);
-document.addEventListener("visibilitychange",()=>{ if(!document.hidden) pollLive(false); });
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ if(S.liveDirty){ S.liveDirty=0; try{ liveRefresh(); }catch(e){} } pollLive(false); } });
 
 /* ---------------- smooth view: charts drawn as clean averaged curves (figures and returns always use actual prices) ---------------- */
 const SMOOTH={on:(()=>{ try{ return localStorage.getItem("fe.smooth")==="1"; }catch(e){ return false; } })(), fns:new Map()};
