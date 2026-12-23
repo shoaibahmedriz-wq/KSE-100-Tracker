@@ -19,6 +19,7 @@ jobs:
           cache: pip
       - run: pip install -q -r requirements.txt
       - run: pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null 2>&1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr >/dev/null
       - run: python tools/notice_probe.py 2>&1 | head -400
         env:
           PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD || secrets.SHOAIB }}
