@@ -64,6 +64,33 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
       "Accept": "application/json"}
 
 
+def fx_spikes(cs, sym):
+    """Yahoo's daily rupee files carry short runs of bad closes (one to three days ~3% off, with the days either side
+    agreeing). A run of up to 3 closes that sits more than 1.5% away from both the close before and the close after it,
+    while those two agree within 1%, is dropped. Real moves don't snap back like that."""
+    if not sym.endswith("=X") or len(cs) < 3:
+        return set()
+    bad, good = set(), cs[0]
+    i = 1
+    while i < len(cs) - 1:
+        hit = 0
+        for run in (1, 2, 3):
+            j = i + run
+            if j >= len(cs):
+                break
+            b = cs[j]
+            if abs(good / b - 1) <= 0.01 and all(abs(cs[k] / good - 1) > 0.015 and abs(cs[k] / b - 1) > 0.015 for k in range(i, j)):
+                hit = run
+                break
+        if hit:
+            bad.update(range(i, i + hit))
+            i += hit
+        else:
+            good = cs[i]
+            i += 1
+    return bad
+
+
 def quote(session, sym):
     last = None
     for host in ("query1", "query2"):
@@ -80,23 +107,89 @@ def quote(session, sym):
                 continue
             m, ts = res[0]["meta"], res[0].get("timestamp") or []
             closes = ((res[0].get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
-            pts = [(t, c) for t, c in zip(ts, closes) if c is not None]
+            pts = [(t, c) for t, c in zip(ts, closes) if c is not None and c > 0]
+            drop = fx_spikes([c for t, c in pts], sym)
+            pts = [p for i, p in enumerate(pts) if i not in drop]
             price = m.get("regularMarketPrice")
             if price is None and pts:
                 price = pts[-1][1]
             at = m.get("regularMarketTime")
-            # previous close: the last daily close before the latest price's day
-            day = dt.datetime.fromtimestamp(at or 0, dt.timezone.utc).date()
-            prev = next((c for t, c in reversed(pts) if dt.datetime.fromtimestamp(t, dt.timezone.utc).date() < day), None)
+            # previous close: the last daily close before the latest price's trading day, with days counted in the
+            # exchange's own time zone (Asian bars and Sunday-evening futures sessions start on the previous UTC day)
+            off = m.get("gmtoffset") or 0
+            local = lambda t: dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date()
+            day = local(at or 0)
+            prev = next((c for t, c in reversed(pts) if local(t) < day), None)
             prev = prev if prev is not None else m.get("previousClose") or m.get("chartPreviousClose")
             per = (m.get("currentTradingPeriod") or {}).get("regular") or {}
             now = time.time()
             is_open = bool(per.get("start") and per.get("end") and per["start"] <= now <= per["end"] and at and now - at < 1800)
             return {"price": price, "prev": prev, "at": at, "open": is_open, "spark": [round(c, 4) for t, c in pts[-22:]],
-                    "ccy": m.get("currency")}, None
+                    "ccy": m.get("currency"), "src": "Yahoo"}, None
         except Exception as e:
             last = str(e)[:100]
     return None, last
+
+
+# Second source: CNBC's quote service. Used to catch the two ways Yahoo goes wrong: a price that stops updating
+# (the S&P 500 sat on the previous day's close for a whole session) and a futures series that has rolled to another
+# contract month (Brent). Its official previous close also settles the day's change.
+CNBC = {"PKR=X": "PKR=", "AEDPKR=X": "AEDPKR=", "SARPKR=X": "SARPKR=", "GBPPKR=X": "GBPPKR=", "EURPKR=X": "EURPKR=",
+        "BZ=F": "@LCO.1", "CL=F": "@CL.1", "NG=F": "@NG.1", "GC=F": "@GC.1", "SI=F": "@SI.1", "HG=F": "@HG.1",
+        "CT=F": "@CT.1", "ZW=F": "@W.1", "ZL=F": "@BO.1", "^N225": ".N225", "^HSI": ".HSI", "000001.SS": ".SSEC",
+        "^BSESN": ".BSESN", "^KS11": ".KS11", "^TWII": ".TWII", "^AXJO": ".AXJO", "^STI": ".STI", "^JKSE": ".JKSE",
+        "^TASI.SR": ".TASI", "DFMGI.AE": ".DFMGI", "^GSPC": ".SPX", "^DJI": ".DJI", "^IXIC": ".IXIC", "^VIX": ".VIX",
+        "^FTSE": ".FTSE", "^GDAXI": ".GDAXI", "^FCHI": ".FCHI", "DX-Y.NYB": ".DXY", "EURUSD=X": "EUR=", "CNY=X": "CNY=",
+        "INR=X": "INR=", "^TNX": "US10Y", "BTC-USD": "BTC.CM="}
+
+
+def _num(v):
+    try:
+        return float(str(v).replace(",", "").replace("%", "").replace("+", ""))
+    except Exception:
+        return None
+
+
+def cnbc_quotes(session):
+    out, syms = {}, list(CNBC.values())
+    for i in range(0, len(syms), 12):
+        try:
+            r = session.get("https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol",
+                            params={"symbols": "|".join(syms[i:i + 12]), "requestMethod": "itv", "noform": "1",
+                                    "partnerId": "2", "fund": "1", "exthrs": "1", "output": "json"}, timeout=20)
+            for x in ((r.json().get("FormattedQuoteResult") or {}).get("FormattedQuote") or []):
+                lt = str(x.get("last_time") or "")
+                if "T" not in lt:               # a bare date means no live quote for this market
+                    continue
+                try:
+                    at = dt.datetime.fromisoformat(re.sub(r"([+-]\d\d)(\d\d)$", r"\1:\2", lt)).timestamp()
+                except Exception:
+                    continue
+                last, prev = _num(x.get("last")), _num(x.get("previous_day_closing"))
+                if last and prev and last > 0 and prev > 0:
+                    out[x.get("symbol")] = {"price": last, "prev": prev, "at": int(at),
+                                            "open": x.get("curmktstatus") == "REG_MKT"}
+        except Exception:
+            continue
+    return out
+
+
+def reconcile(sym, y, c):
+    """Pick the right figures from Yahoo (y) and CNBC (c) for one market."""
+    if not c:
+        return y
+    if not y:
+        return {**c, "spark": [], "src": "CNBC"}
+    tol = 0.006 if sym.endswith("=X") else 0.02 if sym in ("BTC-USD", "^VIX", "^TNX", "NG=F") else 0.012
+    stale = c["at"] > (y.get("at") or 0) + 3 * 3600            # Yahoo stopped updating
+    apart = abs(y["price"] / c["price"] - 1) > tol              # a different contract month, or a bad Yahoo price
+    if stale or apart:
+        return {**y, "price": c["price"], "prev": c["prev"], "at": c["at"], "open": c["open"],
+                "spark": (y.get("spark") or [])[:-1] + [c["price"]] if not apart else [], "src": "CNBC"}
+    # same price: take the official previous close when Yahoo's day counting disagrees with it
+    if y.get("prev") and abs(y["prev"] / c["prev"] - 1) > 0.002 and abs(c["at"] - (y.get("at") or 0)) < 12 * 3600:
+        return {**y, "prev": c["prev"], "src": "Yahoo, previous close CNBC"}
+    return y
 
 
 STALE_DAYS = 8          # a price not updated for this long (e.g. a delisted contract) is left out, never shown as live
@@ -169,7 +262,12 @@ def history(session, sym, rng="10y"):
                     out[dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date().isoformat()] = round(c, 4)
             if len(out) > 20:
                 ds = sorted(out)
-                return despike(sym, ds, [out[d] for d in ds])
+                cs = [out[d] for d in ds]
+                bad = fx_spikes(cs, sym)
+                ds, cs = [d for i, d in enumerate(ds) if i not in bad], [c for i, c in enumerate(cs) if i not in bad]
+                h = despike(sym, ds, cs)
+                h["dropped"] += len(bad)
+                return h
         except Exception:
             continue
     return None
@@ -241,8 +339,14 @@ def collect():
     s = requests.Session()
     s.headers.update(UA)
     with ThreadPoolExecutor(6) as ex:
+        cn = ex.submit(cnbc_quotes, s)
         got = list(ex.map(lambda w: (w, *quote(s, w[2])), WATCH))
         coal = ex.submit(coal_richards_bay, s)
+    try:
+        cq = cn.result()
+    except Exception:
+        cq = {}
+    got = [(w, reconcile(w[2], q, cq.get(CNBC.get(w[2], ""))), err if not cq.get(CNBC.get(w[2], "")) else None) for w, q, err in got]
     rows, errors = [], []
     for (grp, label, sym, unit, dec), q, err in got:
         if q is None or q.get("price") is None:
