@@ -15,7 +15,7 @@ import requests
 
 UA = {"User-Agent": "Mozilla/5.0 (KSE-100 tracker; economic data)"}
 CPI_URL = "https://www.pbs.gov.pk/cpi"
-FX_URLS = ["https://www.sbp.org.pk/Ecodata/forex.pdf", "https://www.sbp.org.pk/assets/document/forex.pdf"]
+FX_URLS = ["https://www.sbp.org.pk/assets/document/forex.pdf", "https://www.sbp.org.pk/assets/document/Forex.pdf", "https://www.sbp.org.pk/Ecodata/forex.pdf"]
 FX_URL = FX_URLS[0]
 MON = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
 
@@ -55,6 +55,9 @@ def reserves(session):
             continue
     if not text:
         raise ValueError("reserves release not available")
+    # the PDF text sometimes splits a number after its first digit ("1 7,215.2", "5 ,456.5"): join them back
+    text = re.sub(r"(?<=\s)(\d) (?=\d{1,3}(?:,\d{3})*\.\d)", r"\1", text)
+    text = re.sub(r"(?<=\s)(\d) (?=,\d{3}\.\d)", r"\1", text)
     out = {}
     num = r"(-?[\d,]+\.\d)"
     for m in re.finditer(r"(?<![\d.,])(\d{1,2})-([A-Za-z]{3})-(\d{2,4})\s*(?:R|P|\*|1/)?\s+" + num + r"\s+" + num + r"\s+" + num, text):   # week-end: 19-Sep-25
@@ -95,7 +98,7 @@ def update(path: Path):
     try:
         f = reserves(s)
         if f:
-            data.setdefault("reserves", {}).update({k: v for k, v in f.items() if 2000 < v[2] < 60000})
+            data.setdefault("reserves", {}).update({k: v for k, v in f.items() if 2000 < v[2] < 60000 and abs(v[0] + v[1] - v[2]) < 2})   # total must equal State Bank + banks
             notes.append(f"reserves {len(f)} points to {max(f)}")
     except Exception as e:
         notes.append(f"reserves not read: {e}")

@@ -2292,10 +2292,12 @@ def write_analytics(state):
     comps = state.get("companies") or {}
     base = (VAULT_SITE if VAULT else SITE_DATA) / "charts"
     base.mkdir(parents=True, exist_ok=True)
-    hist = {}
+    hist, tvh = {}, {}
     for sym in comps:
         try:
-            h = [(r["d"], r["c"]) for r in price_history_for(sym) if r.get("c")]
+            rows = price_history_for(sym)
+            h = [(r["d"], r["c"]) for r in rows if r.get("c")]
+            tvh[sym] = {r["d"]: (r["c"], r.get("v") or 0) for r in rows[-130:] if r.get("c")}
         except Exception:
             h = []
         if len(h) >= 60:
@@ -2350,7 +2352,11 @@ def write_analytics(state):
     put("SC__list.json", lst)
     # ---- breadth (KSE-100 members as they are today)
     kse = [sym for sym, st in comps.items() if st.get("kse") and sym in hist]
-    days = sorted({d for sym in kse for d, _ in hist[sym]})[-760:]
+    cnt = {}
+    for sym in kse:
+        for d, _ in hist[sym]:
+            cnt[d] = cnt.get(d, 0) + 1
+    days = sorted(d for d, k in cnt.items() if k >= 0.6 * len(kse))[-760:]     # sessions most members traded
     above50, above200, adv, dec, n_ = [], [], [], [], []
     ser = {sym: dict(hist[sym]) for sym in kse}
     idx = {sym: [d for d, _ in hist[sym]] for sym in kse}
@@ -2444,6 +2450,18 @@ def write_analytics(state):
         except Exception:
             continue
     put("VAL__all.json", vals)
+    # ---- traded value and volume of every share, last 90 sessions (the flows page compares them with NCCPL flows)
+    try:
+        days_tv = sorted({d for m in tvh.values() for d in m})[-90:]
+        tv = {"d": days_tv, "s": {}}
+        for sym, m in tvh.items():
+            row = [[round(m[d][0], 2), int(m[d][1])] if d in m else 0 for d in days_tv]
+            if any(row):
+                tv["s"][sym] = [(comps.get(sym) or {}).get("sector") or "", row]
+        put("TV__all.json", tv)
+        log.info("Traded value file: %d shares, %d days", len(tv["s"]), len(days_tv))
+    except Exception as e:
+        log.info("Traded value file not written: %s", e)
     log.info("Analytics written: %d sectors, breadth %d days, valuation history for %d companies", len(lst), len(days), len(vals))
 
 
@@ -2755,6 +2773,16 @@ def main(argv=None):
                 write_index_charts(state)
                 write_market_charts()
                 update_news_archive()
+                try:
+                    import macro
+                    log.info("Economy: %s", macro.update(SITE_DATA / "macro.json"))
+                except Exception as e:
+                    log.info("Economy data not updated: %s", e)
+                try:
+                    import flows
+                    log.info("%s", flows.update(SITE_DATA / "flows.json"))
+                except Exception as e:
+                    log.info("Investor flows not updated: %s", e)
                 state["index"] = {**(state.get("index") or {}), "tech": itech, "sessions": len(index_eod),
                                   "since": index_eod[0]["d"] if index_eod else None,
                                   "updated": dt.datetime.now().isoformat(timespec="minutes")}
