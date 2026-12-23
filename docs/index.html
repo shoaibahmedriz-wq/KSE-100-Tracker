@@ -756,7 +756,7 @@ details.ft-why>div{margin-top:4px;padding:7px 9px;background:var(--surface-2);bo
 .an-sel{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);max-width:230px} .an-q{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;flex:1;min-width:160px;background:var(--surface);color:var(--ink)}
 .linkbtn{border:0;background:none;color:var(--accent,#2563eb);cursor:pointer;font:inherit;font-size:13px}
 .ev-strip .ev-tc{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:4px 10px;cursor:pointer} .ev-strip .ev-tc small{color:var(--ink-2);margin-left:3px} .ev-strip .ev-tc:not(.on){opacity:.5;text-decoration:line-through}
-svg.rrg g.rs{transition:opacity .15s} svg.rrg text.rs-l2{display:none} svg.rrg.dim g.rs{opacity:.12} svg.rrg.dim g.rs.hl{opacity:1} svg.rrg g.rs.hl text.rs-l2{display:block} svg.rrg g.rs.hl .rs-full{display:block!important} svg.rrg g.rs{cursor:pointer}
+svg.rrg g.rs{transition:opacity .15s} svg.rrg g.rs.rs-faint{opacity:.28} svg.rrg g.rs.rs-faint text{display:none} svg.rrg.dim g.rs.rs-faint.hl text{display:block} .rot-mode{display:flex;align-items:center;gap:8px;margin:0 0 6px} .rot-mode .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden} .rot-mode .seg button{font:inherit;font-size:12.5px;border:0;background:none;padding:5px 11px;cursor:pointer;color:var(--ink-2)} .rot-mode .seg button.on{background:var(--accent,#b02868);color:#fff} svg.rrg text.rs-l2{display:none} svg.rrg.dim g.rs{opacity:.12} svg.rrg.dim g.rs.hl{opacity:1} svg.rrg g.rs.hl text.rs-l2{display:block} svg.rrg g.rs.hl .rs-full{display:block!important} svg.rrg g.rs{cursor:pointer}
 .rot-pick{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;margin:4px 0 8px} .rot-tk{font-size:12px;border:1px solid var(--line);border-radius:14px;padding:2px 9px 2px 6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;background:var(--surface)}
 .rot-tk input{accent-color:var(--c);margin:0} .rot-tk.on{border-color:var(--c);color:var(--c);font-weight:600;background:color-mix(in srgb,var(--c) 8%,transparent)}
 .rot-head{font-size:15px;margin-bottom:10px;line-height:1.5} .rot-q{display:grid;grid-template-columns:repeat(2,1fr);gap:10px} @media(max-width:760px){.rot-q{grid-template-columns:1fr}}
@@ -5768,16 +5768,16 @@ async function postBuild(kind, arg, rng){
   if(kind==="rot"){
     const D=AN.rotD||await rotData(); if(!D) throw new Error("Sector histories are not available yet");
     const rows=AN.rotAll?D.rows:D.rows.filter(r=>r.kse>=2), sel=(AN.rotSel||[]).filter(n=>rows.some(r=>r.n===n)), inQ=q=>rows.filter(r=>r.q===q).sort((a,b)=>(b.r3??-9)-(a.r3??-9));
-    const lead=inQ("Leading"), impr=inQ("Improving"), weak=inQ("Weakening"), lag=inQ("Lagging"), pick=sel.length?rows.filter(r=>sel.includes(r.n)):rows;
-    P.tag="SECTOR ROTATION"; P.title=sel.length===1?`${rotNm(pick[0])}: ${pick[0].q.toLowerCase()} against the KSE-100`:sel.length>1&&sel.length<=3?pick.map(rotNm).join(" vs "):sel.length?`${sel.length} sectors against the KSE-100`:lead.length?`Leading the market: ${lead.slice(0,2).map(rotNm).join(" and ")}`:"Which sectors are leading the KSE-100";
+    const lead=inQ("Leading"), impr=inQ("Improving"), weak=inQ("Weakening"), lag=inQ("Lagging"), pick=sel.length&&(AN.rotMode||"only")==="only"?rows.filter(r=>sel.includes(r.n)):rows, chosen=sel.length?rows.filter(r=>sel.includes(r.n)):[];
+    P.tag="SECTOR ROTATION"; P.title=sel.length===1?`${rotNm(chosen[0])}: ${chosen[0].q.toLowerCase()} against the KSE-100`:sel.length>1&&sel.length<=3?chosen.map(rotNm).join(" vs "):sel.length?`${sel.length} sectors against the KSE-100`:lead.length?`Leading the market: ${lead.slice(0,2).map(rotNm).join(" and ")}`:"Which sectors are leading the KSE-100";
     P.sub=sel.length?`Against the KSE-100 · path over the last 4 weeks, one dot per week`:"Every sector, with its move over the last week";
     P.hero=null;
-    P.chart={type:"rrg", title:"Relative rotation vs KSE-100", pts:pick.map((r,i)=>({l:rotNm(r), q:r.q, c:sel.length?ROT_PAL[Math.max(0,sel.indexOf(r.n))%ROT_PAL.length]:ROT_QC[r.q], t:sel.length?r.tail:r.tail.slice(-2)})), full:!!sel.length};
+    P.chart={type:"rrg", title:"Relative rotation vs KSE-100", pts:[...pick.filter(r=>!sel.includes(r.n)),...pick.filter(r=>sel.includes(r.n))].map(r=>{ const on=sel.includes(r.n); return {l:rotNm(r), q:r.q, c:on?ROT_PAL[Math.max(0,sel.indexOf(r.n))%ROT_PAL.length]:ROT_QC[r.q], t:on?r.tail:r.tail.slice(-2), faint:sel.length>0&&!on}; }), full:!!sel.length};
     P.stats=[{l:"🟢 Leading",v:String(lead.length),dir:1},{l:"🔵 Improving",v:String(impr.length),dir:0},{l:"🟠 Weakening",v:String(weak.length),dir:0},{l:"🔴 Lagging",v:String(lag.length),dir:-1}];
     P.src="PSX"; P.tags=["#PSX","#KSE100","#SectorRotation","#Sectors","#PakistanStockExchange","#StockMarket","#Pakistan","#Investing"];
-    P.bullets=sel.length?pick.slice(0,3).map(r=>`${rotNm(r)}: ${r.q}, ${pctS(r.r3)} in 3 months`):[lead.length?`Leading: ${lead.slice(0,3).map(rotNm).join(", ")}`:"", impr.length?`Catching up: ${impr.slice(0,3).map(rotNm).join(", ")}`:""].filter(Boolean);
-    P.lead=sel.length?`How ${pick.map(rotNm).join(", ")} ${pick.length>1?"are":"is"} moving against the KSE-100 over the last four weeks.`:`Where every PSX sector stands against the KSE-100 right now, and which way each is heading.`;
-    P.points=(sel.length?pick:[...lead.slice(0,2),...impr.slice(0,2),...weak.slice(0,1),...lag.slice(0,1)]).map(r=>`${rotNm(r)}: ${r.q} (${pctS(r.r3)} in 3 months)`);
+    P.bullets=sel.length?chosen.slice(0,3).map(r=>`${rotNm(r)}: ${r.q}, ${pctS(r.r3)} in 3 months`):[lead.length?`Leading: ${lead.slice(0,3).map(rotNm).join(", ")}`:"", impr.length?`Catching up: ${impr.slice(0,3).map(rotNm).join(", ")}`:""].filter(Boolean);
+    P.lead=sel.length?`How ${chosen.map(rotNm).join(", ")} ${chosen.length>1?"are":"is"} moving against the KSE-100 over the last four weeks.`:`Where every PSX sector stands against the KSE-100 right now, and which way each is heading.`;
+    P.points=(sel.length?chosen:[...lead.slice(0,2),...impr.slice(0,2),...weak.slice(0,1),...lag.slice(0,1)]).map(r=>`${rotNm(r)}: ${r.q} (${pctS(r.r3)} in 3 months)`);
     P.analysis=[lead.length?`Leading (ahead of the market and gaining): ${lead.map(rotNm).join(", ")}.`:"", impr.length?`Improving (behind but catching up, often the next leaders): ${impr.map(rotNm).join(", ")}.`:"", weak.length?`Weakening (ahead but losing pace): ${weak.map(rotNm).join(", ")}.`:"", lag.length?`Lagging: ${lag.slice(0,5).map(rotNm).join(", ")}.`:""].filter(Boolean);
     P.bottom=`Sectors tend to move round in a circle: Improving, then Leading, Weakening and Lagging. The KSE-100 is ${pctS(D.kRet(92))} over 3 months.`;
     P.ask="Which sector do you think leads next?";
@@ -5963,20 +5963,20 @@ function postChart(g,Ch,x,y,w,h,s,font,C){
       g.font=font(fs,600); g.fillStyle=C.SUB||C.MU; g.fillText(postFit(g,r.txt,w-(px+16*s+sw+14*s-x)),px+16*s+sw+14*s,cy); });
     g.textBaseline="alphabetic"; return; }
   if(Ch.type==="rrg"){
-    const pts=Ch.pts||[]; if(!pts.length) return; const all=pts.flatMap(p=>p.t), dx=Math.max(1.5,...all.map(v=>Math.abs(v[0]-100)))*1.15, dy=Math.max(1,...all.map(v=>Math.abs(v[1]-100)))*1.15;
+    const pts=Ch.pts||[]; if(!pts.length) return; const all=[...pts.filter(p=>!p.faint).flatMap(p=>p.t),...pts.filter(p=>p.faint).map(p=>p.t[p.t.length-1])], dx=Math.max(1.5,...all.map(v=>Math.abs(v[0]-100)))*1.15, dy=Math.max(1,...all.map(v=>Math.abs(v[1]-100)))*1.15;
     const X=v=>x+w*(v-(100-dx))/(2*dx), Y=v=>y+h*((100+dy)-v)/(2*dy), QC=ROT_QC;
     [["Improving",x,y],["Leading",X(100),y],["Lagging",x,Y(100)],["Weakening",X(100),Y(100)]].forEach(([q,qx,qy])=>{ g.fillStyle=QC[q]+(C.LT?"14":"22"); g.fillRect(qx,qy,q==="Improving"||q==="Lagging"?X(100)-x:x+w-X(100),q==="Improving"||q==="Leading"?Y(100)-y:y+h-Y(100));
       g.fillStyle=QC[q]; g.font=font(16*s,800); g.textAlign=q==="Leading"||q==="Weakening"?"right":"left"; g.textBaseline=q==="Lagging"||q==="Weakening"?"bottom":"top"; g.fillText(q.toUpperCase(), q==="Leading"||q==="Weakening"?x+w-8*s:x+8*s, q==="Lagging"||q==="Weakening"?y+h-6*s:y+6*s); });
     g.textAlign="left"; g.textBaseline="alphabetic"; g.strokeStyle=C.zero; g.lineWidth=1.5*s; g.beginPath(); g.moveTo(X(100),y); g.lineTo(X(100),y+h); g.moveTo(x,Y(100)); g.lineTo(x+w,Y(100)); g.stroke();
     const placed=[];
-    pts.forEach(p=>{ const P2=p.t.map(v=>[X(v[0]),Y(v[1])]), e=P2[P2.length-1];
+    pts.forEach(p=>{ const P2=p.t.map(v=>[X(v[0]),Y(v[1])]), e=P2[P2.length-1]; g.save(); if(p.faint) g.globalAlpha=.28;
       g.strokeStyle=p.c; g.lineCap="round"; g.lineJoin="round";
       if(P2.length>2){ g.globalAlpha=.65; g.lineWidth=2.4*s; g.beginPath(); P2.slice(0,-1).forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])); g.stroke(); P2.slice(0,-1).forEach((q,i)=>{ g.globalAlpha=.35+.5*i/(P2.length-1); g.fillStyle=p.c; g.beginPath(); g.arc(q[0],q[1],4*s,0,7); g.fill(); }); g.globalAlpha=1; }
       if(P2.length>1){ const a=P2[P2.length-2], ang=Math.atan2(e[1]-a[1],e[0]-a[0]); g.lineWidth=3.2*s; g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(e[0]-Math.cos(ang)*10*s,e[1]-Math.sin(ang)*10*s); g.stroke();
         g.fillStyle=p.c; g.beginPath(); g.moveTo(e[0]-Math.cos(ang)*9*s,e[1]-Math.sin(ang)*9*s); g.lineTo(e[0]-Math.cos(ang)*21*s-Math.sin(ang)*7*s,e[1]-Math.sin(ang)*21*s+Math.cos(ang)*7*s); g.lineTo(e[0]-Math.cos(ang)*21*s+Math.sin(ang)*7*s,e[1]-Math.sin(ang)*21*s-Math.cos(ang)*7*s); g.closePath(); g.fill(); }
       g.fillStyle=p.c; g.beginPath(); g.arc(e[0],e[1],8*s,0,7); g.fill(); g.strokeStyle=C.LT?"#fff":"rgba(11,18,36,.9)"; g.lineWidth=2.5*s; g.stroke();
       g.font=font(15*s,700); const lw=g.measureText(p.l).width, lx=e[0]+12*s>x+w-lw?e[0]-12*s-lw:e[0]+12*s, clash=placed.some(b=>Math.abs(b[1]-e[1])<18*s&&lx<b[0]+b[2]&&lx+lw>b[0]);
-      if(!clash||Ch.full){ g.fillStyle=C.SUB||C.MU; g.fillText(p.l,lx,e[1]+5*s); placed.push([lx,e[1],lw]); } });
+      if((!clash||(Ch.full&&!p.faint))&&!(p.faint&&clash)){ g.fillStyle=C.SUB||C.MU; g.fillText(p.l,lx,e[1]+5*s); placed.push([lx,e[1],lw]); } g.restore(); });
     return; }
   if(Ch.type==="bar"){
     const it=Ch.items.slice(0,12); if(!it.length) return; const n=it.length, rowH=h/n, av=it.map(i=>Math.abs(i.v||0)).sort((a,b)=>a-b), med=av[Math.floor(av.length/2)]||0.001, mx=Ch.full?Math.max(0.001,av[av.length-1]):Math.max(0.001,Math.min(av[av.length-1],Math.max(med*3,0.05))), neg=it.some(i=>i.v<0), pos=it.some(i=>i.v>0);
@@ -6237,25 +6237,28 @@ const ROT_QC={Leading:"#16a34a",Weakening:"#d97706",Lagging:"#dc2626",Improving:
 const rotNm=r=>secName(r.n).replace(/ Companies$/,"");
 const ROT_PAL=["#2563eb","#db2777","#16a34a","#ea580c","#7c3aed","#0891b2","#ca8a04","#475569","#dc2626","#0d9488"];
 // the quadrant chart as an SVG: sel = sectors to show with their full 4-week paths (none = every sector with a one-week arrow)
-function rotSVG(rows, W, H, sel, full){
-  const QC=ROT_QC, pad=36, pick=sel&&sel.length?rows.filter(r=>sel.includes(r.n)):rows, showFull=!!(sel&&sel.length)||full;
-  const ends=pick.map(r=>r.tail[r.tail.length-1]), q2=(a,f)=>{ const v=[...a].sort((x,y)=>x-y); return v[Math.min(v.length-1,Math.floor(v.length*f))]; };
-  const ex=ends.map(p=>Math.abs(p[0]-100)), ey=ends.map(p=>Math.abs(p[1]-100)), tx=pick.flatMap(r=>(showFull?r.tail:r.tail.slice(-2)).map(p=>Math.abs(p[0]-100))), ty=pick.flatMap(r=>(showFull?r.tail:r.tail.slice(-2)).map(p=>Math.abs(p[1]-100)));
-  const dx=Math.max(1.5,...ex,tx.length?q2(tx,sel&&sel.length?1:0.9):0)*1.18, dy=Math.max(1,...ey,ty.length?q2(ty,sel&&sel.length?1:0.9):0)*1.18;
+function rotSVG(rows, W, H, sel, full, mode="only"){
+  const QC=ROT_QC, pad=36, hasSel=!!(sel&&sel.length), pick=hasSel&&mode==="only"?rows.filter(r=>sel.includes(r.n)):rows, showFull=hasSel||full;
+  const isSel=r=>hasSel&&sel.includes(r.n), dimOthers=hasSel&&mode==="all";
+  const scaleOn=dimOthers?rows.filter(isSel):pick, ends=scaleOn.map(r=>r.tail[r.tail.length-1]), q2=(a,f)=>{ const v=[...a].sort((x,y)=>x-y); return v[Math.min(v.length-1,Math.floor(v.length*f))]; };
+  const ex=ends.map(p=>Math.abs(p[0]-100)), ey=ends.map(p=>Math.abs(p[1]-100)), tx=scaleOn.flatMap(r=>(showFull?r.tail:r.tail.slice(-2)).map(p=>Math.abs(p[0]-100))), ty=scaleOn.flatMap(r=>(showFull?r.tail:r.tail.slice(-2)).map(p=>Math.abs(p[1]-100)));
+  const ex2=dimOthers?rows.map(r=>Math.abs(r.tail[r.tail.length-1][0]-100)):[], ey2=dimOthers?rows.map(r=>Math.abs(r.tail[r.tail.length-1][1]-100)):[];
+  const dx=Math.max(1.5,...ex,...ex2,tx.length?q2(tx,hasSel?1:0.9):0)*1.18, dy=Math.max(1,...ey,...ey2,ty.length?q2(ty,hasSel?1:0.9):0)*1.18;
   const X=v=>pad+(W-2*pad)*(v-(100-dx))/(2*dx), Y=v=>pad+(H-2*pad)*((100+dy)-v)/(2*dy), uid="r"+Math.random().toString(36).slice(2,7);
   let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" class="rrg"><defs><clipPath id="${uid}c"><rect x="${pad}" y="${pad}" width="${W-2*pad}" height="${H-2*pad}"/></clipPath>
-    ${pick.map((r,i)=>`<marker id="${uid}m${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${sel&&sel.length?ROT_PAL[Math.max(0,sel.indexOf(r.n))%ROT_PAL.length]:QC[r.q]}"/></marker>`).join("")}</defs>`;
+    ${pick.map((r,i)=>`<marker id="${uid}m${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${isSel(r)?ROT_PAL[Math.max(0,sel.indexOf(r.n))%ROT_PAL.length]:QC[r.q]}"/></marker>`).join("")}</defs>`;
   [["Improving",0,0],["Leading",1,0],["Lagging",0,1],["Weakening",1,1]].forEach(([t,i,j])=>{ const c=QC[t], x=i?X(100):pad, y=j?Y(100):pad;
     s+=`<rect x="${x}" y="${y}" width="${i?W-pad-X(100):X(100)-pad}" height="${j?H-pad-Y(100):Y(100)-pad}" fill="${c}" opacity=".06"/><text x="${i?W-pad-6:pad+6}" y="${j?H-pad-8:pad+16}" font-size="12" font-weight="700" text-anchor="${i?"end":"start"}" fill="${c}">${t}</text>`; });
   s+=`<line x1="${X(100)}" x2="${X(100)}" y1="${pad}" y2="${H-pad}" stroke="#94a3b8"/><line x1="${pad}" x2="${W-pad}" y1="${Y(100)}" y2="${Y(100)}" stroke="#94a3b8"/>
     <text x="${W/2}" y="${H-8}" font-size="11" text-anchor="middle" fill="#64748b">Doing better than the KSE-100 →</text><text x="12" y="${H/2}" font-size="11" text-anchor="middle" fill="#64748b" transform="rotate(-90 12 ${H/2})">Getting stronger →</text>`;
   const placed=[];
-  pick.forEach((r,ri)=>{ const c=sel&&sel.length?ROT_PAL[Math.max(0,sel.indexOf(r.n))%ROT_PAL.length]:QC[r.q], p=r.tail.map(t=>[X(t[0]),Y(t[1])]), e=p[p.length-1];
+  (dimOthers?[...pick.filter(r=>!isSel(r)),...pick.filter(isSel)]:pick).forEach((r,ri)=>{ const c=isSel(r)?ROT_PAL[Math.max(0,sel.indexOf(r.n))%ROT_PAL.length]:QC[r.q], p=r.tail.map(t=>[X(t[0]),Y(t[1])]), e=p[p.length-1];
     const line=(pts,w,op,arrow)=>`<polyline points="${pts.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" opacity="${op}" stroke-linejoin="round" stroke-linecap="round" ${arrow?`marker-end="url(#${uid}m${ri})"`:""}/>`;
-    let g=`<g class="rs" data-rs="${esc(r.n)}">`;
-    if(p.length>1) g+=`<g clip-path="url(#${uid}c)"><g class="rs-full" ${showFull?"":'style="display:none"'}>${line(p.slice(0,-1),1.8,.7,false)}${p.slice(0,-1).map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="2.8" fill="${c}" opacity="${(0.35+0.5*i/(p.length-1)).toFixed(2)}"><title>${i===0?"4 weeks ago":(p.length-1-i)+" week"+(p.length-1-i>1?"s":"")+" ago"}</title></circle>`).join("")}${showFull&&sel&&sel.length===1?`<text x="${p[0][0]}" y="${p[0][1]-6}" font-size="9.5" text-anchor="middle" fill="${c}">4 weeks ago</text>`:""}</g>${line(p.slice(-2),2.4,.9,true)}</g>`;
+    const faint=dimOthers&&!isSel(r), fullHere=isSel(r)||(!hasSel&&full);
+    let g=`<g class="rs${faint?" rs-faint":""}" data-rs="${esc(r.n)}">`;
+    if(p.length>1) g+=`<g clip-path="url(#${uid}c)"><g class="rs-full" ${fullHere?"":'style="display:none"'}>${line(p.slice(0,-1),1.8,.7,false)}${p.slice(0,-1).map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="2.8" fill="${c}" opacity="${(0.35+0.5*i/(p.length-1)).toFixed(2)}"><title>${i===0?"4 weeks ago":(p.length-1-i)+" week"+(p.length-1-i>1?"s":"")+" ago"}</title></circle>`).join("")}${isSel(r)&&sel.length===1?`<text x="${p[0][0]}" y="${p[0][1]-6}" font-size="9.5" text-anchor="middle" fill="${c}">4 weeks ago</text>`:""}</g>${line(p.slice(-2),2.4,.9,true)}</g>`;
     const lab=rotNm(r).slice(0,22), lw=lab.length*6.2, clash=placed.some(b=>Math.abs(b[1]-e[1])<13&&e[0]+9<b[0]+b[2]&&e[0]+9+lw>b[0]);
-    g+=`<circle cx="${e[0]}" cy="${e[1]}" r="6.5" fill="${c}" stroke="#fff" stroke-width="2"><title>${esc(secName(r.n))}: ${r.q} · 3 months ${pctS(r.r3)}</title></circle><text class="${clash&&!(sel&&sel.length)?"rs-l2":""}" x="${e[0]+9}" y="${e[1]+4}" font-size="11.5" font-weight="600" fill="currentColor" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(lab)}</text></g>`;
+    g+=`<circle cx="${e[0]}" cy="${e[1]}" r="6.5" fill="${c}" stroke="#fff" stroke-width="2"><title>${esc(secName(r.n))}: ${r.q} · 3 months ${pctS(r.r3)}</title></circle><text class="${clash&&!isSel(r)?"rs-l2":""}" x="${e[0]+9}" y="${e[1]+4}" font-size="11.5" font-weight="600" fill="currentColor" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(lab)}</text></g>`;
     if(!clash) placed.push([e[0]+9,e[1],lw]); s+=g; });
   return s+"</svg>";
 }
@@ -6270,7 +6273,7 @@ function rotReportHTML(){
     <h1 class="rt">Sector rotation: which sectors are leading the KSE-100</h1><div class="rs0">${esc(dstr)} · ${sel.length?`${sel.length} selected sector${sel.length>1?"s":""} with their 4-week paths`:"every sector with its move over the last week"}</div>
     <div class="rb"><div class="rs"><h2>1 · In short</h2><p>${lead.length?`Leading now: <b>${lead.slice(0,4).map(rotNm).join(", ")}</b>.`:"No sector is clearly leading."} ${impr.length?`Catching up: <b>${impr.slice(0,3).map(rotNm).join(", ")}</b>.`:""} KSE-100 over 3 months: ${pctS(D.kRet(92))}.</p>
       <table class="fx"><thead><tr><th class="l">Group</th><th class="l">What it means</th><th class="l">Sectors (3-month change)</th></tr></thead><tbody>${QD.map(([q,w])=>`<tr><td class="l"><b style="color:${ROT_QC[q]}">${q}</b></td><td class="l">${w}</td><td class="l" style="white-space:normal">${inQ(q).map(r=>`${esc(rotNm(r))} ${pctS(r.r3)}`).join(" · ")||"–"}</td></tr>`).join("")}</tbody></table></div>
-    <div class="rs"><h2>2 · Rotation chart</h2><div style="color:#14161a">${rotSVG(rows,760,430,sel,false)}</div><p class="mut" style="font-size:11px">Across: performance against the KSE-100 (right = better). Up: that performance is strengthening. ${sel.length?"Lines show each sector's path over the last 4 weeks, one dot per week.":"Arrows show each sector's move over the last week."} Sectors tend to move round: Improving → Leading → Weakening → Lagging.</p></div>
+    <div class="rs"><h2>2 · Rotation chart</h2><div style="color:#14161a">${rotSVG(rows,760,430,sel,false,AN.rotMode||"only")}</div><p class="mut" style="font-size:11px">Across: performance against the KSE-100 (right = better). Up: that performance is strengthening. ${sel.length?"Lines show each sector's path over the last 4 weeks, one dot per week.":"Arrows show each sector's move over the last week."} Sectors tend to move round: Improving → Leading → Weakening → Lagging.</p></div>
     <div class="rs"><h2>3 · Returns</h2><table class="fx"><thead><tr><th class="l">Sector</th><th class="l">Group</th><th>1 month</th><th>3 months</th><th>6 months</th><th>1 year</th></tr></thead><tbody>${[...(sel.length?rows.filter(r=>sel.includes(r.n)):rows)].sort((a,b)=>(b.r3??-9)-(a.r3??-9)).map(r=>`<tr><td class="l">${esc(rotNm(r))}</td><td class="l" style="color:${ROT_QC[r.q]}">${r.q}</td>${[r.r1,r.r3,r.r6,r.r12].map(v=>`<td class="${v>0?"pu":v<0?"pd":""}">${pctS(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
     <footer class="rf">Each sector is a free-float market-value weighted index of its listed companies (one company capped at 25%), from adjusted daily closes, measured against the KSE-100. Forward Edge analysis · not investment advice.</footer></article>`;
 }
@@ -6289,7 +6292,8 @@ async function anRotation(){
       <div class="rot-q">${QD.map(([q,ic,what,so])=>`<div class="rot-b" style="--c:${QC[q]}"><div class="rot-t">${ic} ${q} <small>${inQ(q).length}</small></div><div class="rot-w">${what}</div><div class="rot-l">${inQ(q).map(r=>`<span data-sec="${esc(r.n)}" title="${esc(secName(r.n))}: ${pctS(r.r3)} over 3 months (KSE-100 ${pctS(kRet(92))})">${esc(nm(r))} <i class="${anCls(r.r3)}">${pctS(r.r3)}</i></span>`).join("")||'<span class="muted">none</span>'}</div><div class="rot-s">${so}</div></div>`).join("")}</div>
       <p class="small muted" style="margin:8px 0 0">Figures are each sector's 3-month change (KSE-100: ${pctS(kRet(92))}). Sectors tend to move round in a circle: Improving → Leading → Weakening → Lagging → Improving.</p>
       <details class="rot-ch" ${AN.rotChart!==false?"open":""}><summary>Show it on the rotation chart</summary>
-        <div class="rot-pick"><span class="small muted">Tick sectors to show only them, with their 4-week paths:</span>${only.slice().sort((a,b)=>rotNm(a).localeCompare(rotNm(b))).map(r=>{ const si=(AN.rotSel||[]).indexOf(r.n); return `<label class="rot-tk ${si>=0?"on":""}" style="--c:${si>=0?ROT_PAL[si%ROT_PAL.length]:ROT_QC[r.q]}"><input type="checkbox" data-rsel="${esc(r.n)}" ${(AN.rotSel||[]).includes(r.n)?"checked":""}> ${esc(rotNm(r))}</label>`; }).join("")}${(AN.rotSel||[]).length?'<button class="linkbtn" id="rotClr">Show all sectors</button>':""}</div>
+        <div class="rot-pick"><span class="small muted">Tick sectors to show only them, with their 4-week paths:</span>${only.slice().sort((a,b)=>rotNm(a).localeCompare(rotNm(b))).map(r=>{ const si=(AN.rotSel||[]).indexOf(r.n); return `<label class="rot-tk ${si>=0?"on":""}" style="--c:${si>=0?ROT_PAL[si%ROT_PAL.length]:ROT_QC[r.q]}"><input type="checkbox" data-rsel="${esc(r.n)}" ${(AN.rotSel||[]).includes(r.n)?"checked":""}> ${esc(rotNm(r))}</label>`; }).join("")}${(AN.rotSel||[]).length?'<button class="linkbtn" id="rotClr">Clear ticks</button>':""}</div>
+        ${(AN.rotSel||[]).length?`<div class="rot-mode"><span class="small muted">Display:</span><div class="seg"><button class="${(AN.rotMode||"only")==="only"?"on":""}" data-rmode="only">Only the ${(AN.rotSel||[]).length} ticked</button><button class="${AN.rotMode==="all"?"on":""}" data-rmode="all">All sectors, ticked ones picked out</button></div></div>`:""}
         ${(AN.rotSel||[]).length?"":`<label class="small"><input type="checkbox" id="rotTail" ${AN.rotTail?"checked":""}> Show every sector's full 4-week path at once</label>`}<div id="rrg"></div>
         <p class="small muted" style="margin:6px 0 0">Across: how the sector is doing against the KSE-100 (right = better). Up and down: whether that is improving (up) or fading (down). The short arrow into each dot shows which way the sector moved over the last week. Point at a sector (on the chart or in the boxes above) to see its full path over 4 weeks, one dot per week.</p></details></div></div>
     <div class="card tablewrap" style="margin-top:12px"><table class="scr-t"><thead><tr><th class="l">Sector</th><th>Quadrant</th><th>1 month</th><th>3 months</th><th>6 months</th><th>1 year</th><th>vs KSE-100, 3 months</th><th>Companies</th></tr></thead><tbody>
@@ -6300,12 +6304,13 @@ async function anRotation(){
   $("#rotRep").onclick=()=>openRotReport();
   el.querySelectorAll("[data-rsel]").forEach(cb=>cb.onchange=()=>{ const n=cb.dataset.rsel, S2=new Set(AN.rotSel||[]); cb.checked?S2.add(n):S2.delete(n); AN.rotSel=[...S2]; AN.rotChart=true; anRotation(); });
   if($("#rotClr")) $("#rotClr").onclick=()=>{ AN.rotSel=[]; anRotation(); };
+  el.querySelectorAll("[data-rmode]").forEach(b=>b.onclick=()=>{ AN.rotMode=b.dataset.rmode; anRotation(); });
   el.querySelector(".rot-ch").ontoggle=e=>{ if(e.target.open===(AN.rotChart!==false)) return; AN.rotChart=e.target.open; if(e.target.open) anRotation(); };
   el.querySelectorAll("[data-sec]").forEach(tr=>tr.onclick=()=>{ S.sector=secName(tr.dataset.sec); S.chip="all"; location.hash="#/companies"; });
   if(AN.rotChart===false) return;
   // quadrant chart
   const box=$("#rrg"), W=Math.max(340,box.clientWidth||700), H=Math.min(560,Math.max(360,W*0.6)), sel=(AN.rotSel||[]).filter(n=>only.some(r=>r.n===n));
-  const s=rotSVG(only,W,H,sel,!!AN.rotTail).replace(/<\/svg>$/,"");
+  const s=rotSVG(only,W,H,sel,!!AN.rotTail,AN.rotMode||"only").replace(/<\/svg>$/,"");
   box.innerHTML=s+"</svg>";
   const svg=box.querySelector("svg"), focus=n=>{ svg.classList.toggle("dim",!!n); svg.querySelectorAll("g.rs").forEach(g=>g.classList.toggle("hl",g.dataset.rs===n)); };
   svg.querySelectorAll("g.rs").forEach(g=>{ g.onmouseenter=()=>focus(g.dataset.rs); g.onmouseleave=()=>focus(null); });
