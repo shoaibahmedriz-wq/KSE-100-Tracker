@@ -687,6 +687,13 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .fm-t td.l{white-space:nowrap;padding-right:10px} .fm-t tr[data-flt]{cursor:pointer} .fm-t tr[data-flt]:hover td.l{color:var(--accent,#2563eb)} .fm-t tr.sel td.l{font-weight:700}
 .fm-h{text-align:center;border-radius:6px;padding:6px 4px;font-variant-numeric:tabular-nums;min-width:58px} .fm-h.t{font-weight:700;outline:1px solid var(--line)}
 .fm-t thead th{background:none!important} .fm-g td{text-align:left!important;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);padding:8px 0 2px} .fm-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+#hlBtn{position:relative} #hlBtn .hl-d{position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#94a3b8;border:1.5px solid var(--surface)}
+#hlBtn[data-st=ok] .hl-d{background:#16a34a} #hlBtn[data-st=warn] .hl-d{background:#f59e0b} #hlBtn[data-st=alert] .hl-d{background:#dc2626;animation:hlp 1.4s infinite} @keyframes hlp{50%{transform:scale(1.4)}}
+#hlBg{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:300;display:flex;align-items:flex-start;justify-content:center;padding:60px 12px;overflow:auto}
+#hlBox{background:var(--surface);border-radius:14px;max-width:620px;width:100%;padding:18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.25)} .hl-h{display:flex;justify-content:space-between;gap:10px} .hl-t{font-size:18px;font-weight:700}
+.hl-big{margin:12px 0 6px;padding:10px 14px;border-radius:10px;font-weight:700;background:rgba(22,163,74,.1);color:#15803d} .hl-big.warn{background:rgba(245,158,11,.12);color:#b45309} .hl-big.alert{background:rgba(220,38,38,.1);color:#b91c1c} .hl-big.unknown{background:var(--surface-2);color:var(--ink-2)}
+.hl-r{display:flex;gap:10px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:13.5px} .hl-i{width:22px;text-align:center}
+.hl-in{display:grid;grid-template-columns:110px 1fr;gap:8px;font-size:12.5px;padding:5px 2px;border-bottom:1px dashed var(--line)} .hl-in span{color:var(--ink-2)} .hl-in.alert b{color:var(--down)}
 .ft-head{font-size:16px;font-weight:600;line-height:1.45} .ft-head .up{color:var(--up)} .ft-head .dn{color:var(--down)}
 .ft-empty{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:9px;font-size:13px;color:var(--ink-2)}
 .ft-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:6px}
@@ -932,6 +939,7 @@ h1{letter-spacing:-.015em}
     <button class="newsbtn ib" id="postBtn" data-post="" title="Create a post for LinkedIn or Instagram: image and caption from what you are looking at">📣</button>
     <button class="newsbtn ib" id="mktBtn" title="World markets: commodities, Asian and world indices, currencies">🌐</button>
     <button class="newsbtn ib" id="newsBtn" title="Market news from Pakistan and around the world">📰</button>
+    <button class="newsbtn ib" id="hlBtn" title="Portal health: what the guardian is watching and fixing"><span class="hl-d"></span>🛡</button>
     <button class="newsbtn ib" id="moreBtn" title="More: theme, guide, prices" aria-haspopup="menu">⋯</button>
     <button class="newsbtn thbtn" id="thBtn" hidden></button>
   </div>
@@ -6449,6 +6457,48 @@ async function mountValHist(d){
   if(ok.length) anChart($("#vhPe"),[{d:h.d,band:[Math.max(0,mean-sd),mean+sd],color:"#2563eb",v:[]},{d:[h.d[0],h.d[h.d.length-1]],v:[mean,mean],color:"#94a3b8",dash:"5 4",w:1.4,raw:true,label:"Average",tip:v=>fmt(v,1)+"x"},{d:h.d,v:pe,color:"#2563eb",label:"P/E",tip:v=>fmt(v,1)+"x"}],{h:190,fmt:v=>fmt(v,0)+"x"});
   if(yV.length>=20) anChart($("#vhY"),[{d:yD,v:yV,color:"#16a34a",label:"Dividend yield",tip:v=>fmt(v,1)+"%"}],{h:150,min:0,fmt:v=>fmt(v,0)+"%"});
 }
+</script>
+<script>
+/* ================= Health: the guardian's report + this page's own self-checks ================= */
+const HL={data:null, errs:0, fixes:[], seen:(()=>{ try{ return localStorage.getItem("fe.hlSeen")||""; }catch(e){ return ""; } })()};
+window.addEventListener("error",()=>{ HL.errs++; }); window.addEventListener("unhandledrejection",()=>{ HL.errs++; });
+async function hlLoad(){
+  if(!RAW_BASE) return; try{ const r=await fetch(RAW_BASE+"watch/watch.json",{cache:"no-cache"}); if(r.ok){ HL.data=await r.json(); hlDot();
+    const inc=(HL.data.incidents||[])[0]; if(inc&&inc.t>HL.seen&&HL.seen&&inc.level!=="warn"&&(Date.now()-new Date(inc.t))<20*60000) toast(`🛡 Fixed automatically: ${inc.what.toLowerCase()} — ${inc.action}`);
+    if(!HL.seen&&inc){ HL.seen=inc.t; try{ localStorage.setItem("fe.hlSeen",HL.seen); }catch(e){} } } }catch(e){} }
+function hlAge(){ return HL.data?(Date.now()-new Date(HL.data.t))/60000:null; }
+function hlState(){ const a=hlAge(); if(!HL.data) return "unknown"; if(a>15) return "warn"; const loc=hlLocal(); return loc.some(x=>x.status==="warn")&&HL.data.overall==="ok"?"warn":HL.data.overall; }
+function hlLocal(){   // checks this page makes on itself
+  const out=[], la=S.live&&S.live.at?(pktNow()-new Date(S.live.at.slice(0,19)))/1000:null;
+  if(S.vault&&marketOpen()) out.push({name:"Prices on this page",status:la==null?"idle":la<120?"ok":"warn",detail:la==null?"Waiting for the first live prices":la<120?`Latest prices ${Math.round(la)} s old`:`Prices ${Math.round(la/60)} min old: fetching again`});
+  out.push({name:"This page",status:HL.errs?"warn":"ok",detail:HL.errs?`${HL.errs} script error(s) since it opened: reload the page if something looks wrong`:"No errors"});
+  if(HL.fixes.length) out.push({name:"Fixed on this page",status:"ok",detail:HL.fixes.slice(-2).join(" · ")});
+  return out; }
+function hlDot(){ const b=$("#hlBtn"); if(!b) return; const st=hlState(); b.dataset.st=st;
+  b.title=st==="ok"?"Portal health: everything is running normally":st==="alert"?"Portal health: a problem needs attention (click)":st==="warn"?"Portal health: something is being fixed (click)":"Portal health"; }
+// the page heals itself: stale live prices are fetched again, an old data file is reloaded
+setInterval(()=>{ try{
+  if(!S.vault||!S.pw||document.hidden) return;
+  if(marketOpen()&&S.live&&S.live.at){ const la=(pktNow()-new Date(S.live.at.slice(0,19)))/1000;
+    if(la>90){ S.liveBad={}; S.liveSlot=null; pollLive(true); if(la>300&&(!HL.lastRef||Date.now()-HL.lastRef>5*60000)){ HL.lastRef=Date.now(); refreshData(); HL.fixes.push(`${pktNow().toTimeString().slice(0,5)} reloaded stale prices`); } } }
+  hlDot(); }catch(e){} }, 30000);
+function openHealth(){
+  const D=HL.data, a=hlAge(), ic={ok:"✅",idle:"⏸",warn:"🛠",fixing:"🛠",alert:"⚠️"};
+  const row=c=>`<div class="hl-r ${c.status}"><span class="hl-i">${ic[c.status]||"•"}</span><div><b>${esc(c.name)}</b><div class="small muted">${esc(c.detail)}</div></div></div>`;
+  const inc=(D&&D.incidents||[]).slice(0,12);
+  const bg=document.createElement("div"); bg.id="hlBg"; bg.innerHTML=`<div id="hlBox" role="dialog" aria-label="Portal health"><div class="hl-h"><div><div class="hl-t">🛡 Portal health</div>
+    <div class="small muted">${D?`The guardian checks everything every ${Math.round((D.every||120)/60)} minutes and fixes problems on its own · last check ${a<1?"just now":Math.round(a)+" min ago"}`:"The guardian's report could not be read yet"}</div></div><button class="btn" id="hlX">✕</button></div>
+    <div class="hl-big ${hlState()}">${{ok:"Everything is running normally",warn:"Something is being fixed automatically",alert:"A problem needs attention",unknown:"Status not available"}[hlState()]}</div>
+    ${a!=null&&a>15?`<div class="hl-r warn"><span class="hl-i">⚠️</span><div><b>Guardian</b><div class="small muted">Its last report is ${Math.round(a)} min old: it restarts itself within 30 minutes</div></div></div>`:""}
+    <div class="fl-sub">Portal</div>${D?(D.checks||[]).map(row).join(""):""}
+    <div class="fl-sub">On this device</div>${hlLocal().map(row).join("")}
+    <div class="fl-sub">Recent automatic fixes</div>${inc.length?inc.map(i=>`<div class="hl-in ${i.level}"><span>${esc(new Date(i.t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}</span><div><b>${esc(i.what)}</b> → ${esc(i.action)}</div></div>`).join(""):'<div class="small muted">Nothing needed fixing recently.</div>'}
+  </div>`;
+  document.body.appendChild(bg); const close=()=>bg.remove(); $("#hlX").onclick=close; bg.onclick=e=>{ if(e.target===bg) close(); };
+  if(inc[0]){ HL.seen=inc[0].t; try{ localStorage.setItem("fe.hlSeen",HL.seen); }catch(e){} }
+}
+$("#hlBtn").onclick=()=>{ hlLoad().then(openHealth); };
+hlLoad(); setInterval(hlLoad, 2*60*1000);
 </script>
 </body>
 </html>

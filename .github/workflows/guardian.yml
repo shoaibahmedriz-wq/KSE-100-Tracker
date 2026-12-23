@@ -1,0 +1,31 @@
+name: Guardian (watches the portal and fixes problems)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"    # backup only: a running guardian makes this exit; it starts its own next run every ~5h40m
+
+permissions:
+  contents: write             # publishes watch.json to the 'watch' branch (status only, no prices)
+  actions: write              # restarts the live feed / keeper, re-runs failed jobs, starts data updates
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            scraper
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests cryptography
+      - name: Watch and repair
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD || secrets.SHOAIB }}
+        run: python scraper/guardian.py
