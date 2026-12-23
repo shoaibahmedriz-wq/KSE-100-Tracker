@@ -1644,7 +1644,7 @@ function newsHead(){
     <div class="nf">${fs.map(([k,t])=>`<button data-nf="${k}" class="${NEWS.f===k?"on":""}">${esc(t)}</button>`).join("")}</div></div>`;
 }
 function drawNews(){
-  const P=$("#newsPane"); if(!P) return; const D=NEWS.data; if(!D){ P.innerHTML=newsHead(); return; }
+  const P=$("#newsPane"); if(!P) return; if(!document.body.classList.contains("news-open")&&P.childElementCount){ newsBadge(); return; }  /* closed panel: only the count changes */ const D=NEWS.data; if(!D){ P.innerHTML=newsHead(); return; }
   const sym=newsSym(); if(NEWS.f==="sym"&&!sym) NEWS.f="top";
   const f=NEWS.f, keep=x=> f==="all"||(f==="top"&&(x.pk||x.tags.length))||(f==="pk"&&x.pk)||(f==="intl"&&!x.pk)||(f==="co"&&x.syms.length)||(f==="sym"&&x.syms.includes(sym))||x.tags.includes(f);
   const rows=D.items.filter(keep).slice(0,150);
@@ -1709,7 +1709,7 @@ function spark(v, up){
   return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${d}L${W},${H}L0,${H}Z" fill="${c}" opacity=".10"/><path d="${d}" fill="none" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
 }
 function drawMkt(){
-  const P=$("#mktPane"); if(!P) return;
+  const P=$("#mktPane"); if(!P) return; if(!document.body.classList.contains("mkt-open")&&P.childElementCount) return;
   const D=MKT.data, head=`<div class="nh"><div class="tt"><h3>🌐 World markets</h3><button class="x" id="mktX" title="Close">✕</button></div>
     <div class="up">${D?`Updated ${ago(D.generated)} · prices delayed ~15 min · ● = market open now · line = last month`:"Commodities, indices and currencies"}</div></div>`;
   if(!S.pw){ P.innerHTML=head+`<div class="lockmsg">World prices are kept with your other private price data.<br><br><button class="btn primary" id="mktUnlock">🔒 Show prices</button></div>`; return; }
