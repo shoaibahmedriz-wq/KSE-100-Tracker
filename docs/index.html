@@ -725,6 +725,10 @@ details.ft-why>div{margin-top:4px;padding:7px 9px;background:var(--surface-2);bo
 #moreBtn{position:relative} #moreBtn .hl-d{position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:transparent}
 #moreBtn[data-st=warn] .hl-d{background:#f59e0b} #moreBtn[data-st=alert] .hl-d{background:#dc2626;animation:hlp 1.4s infinite}
 .hl-st.ok{color:#15803d!important} .hl-st.warn{color:#b45309!important} .hl-st.alert{color:#b91c1c!important}
+.cr-h{font-size:17px;margin:22px 0 10px} .cr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.cr-c{display:flex;gap:12px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface)} .cr-i{font-size:26px;line-height:1} .cr-b{display:flex;flex-direction:column;gap:6px;flex:1}
+.cr-b b{font-size:15px} .cr-b p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.45} .cr-ctl{margin-top:2px} .cr-in{width:100%;font:inherit;font-size:13.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.cr-b .btn{align-self:flex-start;margin-top:auto}
 .ft-head{font-size:16px;font-weight:600;line-height:1.45} .ft-head .up{color:var(--up)} .ft-head .dn{color:var(--down)}
 .ft-empty{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:9px;font-size:13px;color:var(--ink-2)}
 .ft-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:6px}
@@ -1213,6 +1217,7 @@ function route(){
   else if((m = h.match(/^#\/indices(?:\/([A-Z0-9]+))?/))) { navBar("#/indices"); m[1]?indexPage(m[1]):indicesPage(); }
   else if(h.startsWith("#/help")) { navBar("#/help"); help(); }
   else if(h.startsWith("#/announcements")) { navBar("#/announcements"); annPage(); }
+  else if(h.startsWith("#/create")) { navBar("#/create"); createPage(); }
   else if((m = h.match(/^#\/analysis(?:\/(\w+))?/))) { navBar("#/analysis"); analysisPage(m[1]); }
   else if(h.startsWith("#/compare")) { navBar("#/compare"); const q=h.split("?")[1]||""; const add=(q.match(/s=([A-Z0-9,\-]+)/)||[])[1]; if(add){ const st=cmpState(); add.split(",").forEach(x=>{ if(!st.syms.includes(x)&&st.syms.length<CMP_MAX) st.syms.push(x); }); cmpSave(); } comparePage(); }
   else { navBar("#/"); overview(); deskMount(true); }
@@ -6752,10 +6757,59 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") document.querySele
 // ＋ Create: the snapshot report and the social post in one place
 document.addEventListener("click",e=>{ if(!e.target.closest("#crBtn")) return; const old=$("#crMenu"); if(old){ old.remove(); return; }
   const m=document.createElement("div"); m.id="crMenu"; m.className="moremenu"; m.setAttribute("role","menu");
-  m.innerHTML=`<button data-c="snap">⚡ Report <small>a one-page report of what you are looking at (press S)</small></button><button data-c="post">📣 Post <small>image and caption for LinkedIn or Instagram</small></button>`;
+  m.innerHTML=`<button data-c="snap">⚡ Report <small>a one-page report of what you are looking at (press S)</small></button><button data-c="post">📣 Post <small>image and caption for LinkedIn or Instagram</small></button><hr><button data-c="all">📚 All reports and posts <small>every type the portal can make, in one place</small></button>`;
   document.body.appendChild(m); const r=$("#crBtn").getBoundingClientRect(); m.style.top=(r.bottom+6)+"px"; m.style.left=Math.max(8,Math.min(innerWidth-290,r.left))+"px";
-  m.onclick=ev=>{ const b=ev.target.closest("[data-c]"); if(!b) return; m.remove(); if(b.dataset.c==="snap") openSnapshot(); else openPost(); };
+  m.onclick=ev=>{ const b=ev.target.closest("[data-c]"); if(!b) return; m.remove(); if(b.dataset.c==="snap") openSnapshot(); else if(b.dataset.c==="all") location.hash="#/create"; else openPost(); };
   setTimeout(()=>document.addEventListener("click",function h(ev){ if(!ev.target.closest("#crMenu,#crBtn")){ m.remove(); document.removeEventListener("click",h); } }),0); });
+</script>
+<script>
+/* ================= Create: every report and post the portal can make ================= */
+function createPage(){
+  const all=postRows(), ix=S.data.index||{}, ixs=(ix.indices||[]).filter(x=>x.name), secs=(ix.sectors||[]).map(x=>x.sector).filter(Boolean).sort();
+  const F=AN.flData, months=F&&F.months?Object.keys(F.months).sort().reverse():[];
+  const mLab=k=>new Date(k+"-15").toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+  const ixSel=id=>`<select id="${id}" class="cr-in">${(ixs.length?ixs:[{name:"KSE100"}]).map(x=>`<option value="${esc(x.name)}" ${x.name===uniGet()?"selected":""}>${esc(IDX_LABEL[x.name]||x.label||x.name)}</option>`).join("")}</select>`;
+  const coIn=id=>`<input id="${id}" class="cr-in" list="crCos" placeholder="Type a share, e.g. LUCK" autocomplete="off">`;
+  const secSel=id=>`<select id="${id}" class="cr-in">${secs.map(x=>`<option>${esc(x)}</option>`).join("")}</select>`;
+  const perSel=id=>`<select id="${id}" class="cr-in"><option value="latest">Latest day</option><option value="week">This week</option><option value="month">This month</option><option value="fy">Fiscal year to date</option>${months.map(k=>`<option value="m:${k}">${esc(mLab(k))}</option>`).join("")}</select>`;
+  const card=(ico,t,d,ctl,btn,id)=>`<div class="cr-c"><div class="cr-i">${ico}</div><div class="cr-b"><b>${t}</b><p>${d}</p>${ctl?`<div class="cr-ctl">${ctl}</div>`:""}<button class="btn primary" data-cr="${id}">${btn}</button></div></div>`;
+  const cmpOk=typeof CMP!=="undefined"&&CMP.last&&CMP.last.lines&&CMP.last.lines.length;
+  $("#app").innerHTML=`<div class="wrap"><div class="ph"><h1>Reports and posts</h1><p class="sub">Everything the portal can create, in one place. Reports open as one-page documents you can save as PDF, print, share or auto-send; posts give you an image and a caption for LinkedIn or Instagram. News in both follows one rule: only headlines about Pakistan, listed companies or world drivers of the PSX, each story once.</p></div>
+    <datalist id="crCos">${all.map(r=>`<option value="${esc(r.sym)}">${esc(r.name||"")}</option>`).join("")}</datalist>
+    <h2 class="cr-h">📄 Reports</h2><div class="cr-g">
+      ${card("⚡","Market snapshot","The market right now: the index, what moved it, sectors, world markets and market-moving news. Changes with the time of day (pre-open, live, closing wrap).","","Open report","r-snap")}
+      ${card("📈","Index report","A full report on one index: level, trend, valuation, what is driving it, members and news.",ixSel("crIx"),"Open report","r-ix")}
+      ${card("🏢","Company report","One company for an investor or trader: price, results, valuation, dividends, technicals and news.",coIn("crCo"),"Open report","r-co")}
+      ${card("🌍","Foreign & local flows","FIPI and LIPI for a period: who bought and sold, by investor type and sector, day by day and month by month.",perSel("crFl"),"Open report","r-fl")}
+      ${card("📊","Performance comparison","Shares, indices, commodities or currencies on one chart, with the reasons behind the biggest moves.",cmpOk?`<span class="small muted">Current comparison: ${esc(CMP.last.lines.map(l=>cmpNm(l)).join(", ").slice(0,90))}</span>`:`<span class="small muted">Choose what to compare on the Compare page first.</span>`,cmpOk?"Open report":"Go to Compare","r-cmp")}
+    </div>
+    <h2 class="cr-h">📣 Posts for LinkedIn and Instagram</h2><div class="cr-g">
+      ${card("📊","Market today","The KSE-100's day: level, move, what lifted and dragged it.","","Make post","p-mkt")}
+      ${card("🚀","Top movers","The biggest gainers and losers of the session.","","Make post","p-movers")}
+      ${card("📈","An index","Any PSX index: its move, trend and leaders.",ixSel("cpIx"),"Make post","p-ix")}
+      ${card("🏢","A company","One company: price move, results, valuation and its own news.",coIn("cpCo"),"Make post","p-co")}
+      ${card("🏭","A sector","A sector's move and its best and worst shares.",secSel("cpSec"),"Make post","p-sec")}
+      ${card("🧾","Results season","How the latest quarter's results are coming in across the market.","","Make post","p-season")}
+      ${card("📉","Comparison chart","The chart from the Compare page, with who did best.",cmpOk?"":`<span class="small muted">Set up a comparison first.</span>`,cmpOk?"Make post":"Go to Compare","p-cmp")}
+      ${card("🌍","Foreign & local flows","FIPI/LIPI for a period, by investor type.",perSel("cpFl"),"Make post","p-flows")}
+      ${card("🏦","Flows by sector","Where foreign money went in and out, sector by sector.",perSel("cpFs"),"Make post","p-flowsec")}
+    </div></div>`;
+  const need=async()=>{ if(!AN.flData) AN.flData=await anGet("flows.json"); return AN.flData&&AN.flData.periods; };
+  const co=id=>{ const v=($("#"+id).value||"").trim().toUpperCase(); if(!all.some(r=>r.sym===v)){ toast("Choose a share from the list"); return null; } return v; };
+  $("#app").onclick=async e=>{ const b=e.target.closest("[data-cr]"); if(!b) return; const k=b.dataset.cr;
+    if(k==="r-snap"){ SNAPK=""; openSnapshot(true); }
+    else if(k==="r-ix"){ SNAPK=$("#crIx").value; openSnapshot(true); }
+    else if(k==="r-co"){ const v=co("crCo"); if(v){ SNAPK="c:"+v; openSnapshot(true); } }
+    else if(k==="r-fl"){ if(!(await need())) return toast("Investor-flow data is not available yet"); FL.per=$("#crFl").value; openFlowsReport(); }
+    else if(k==="r-cmp"){ if(cmpOk) openCompareReport(); else location.hash="#/compare"; }
+    else if(k==="p-co"){ const v=co("cpCo"); if(v) openPost({kind:"co",arg:v}); }
+    else if(k==="p-ix") openPost({kind:"ix",arg:$("#cpIx").value});
+    else if(k==="p-sec") openPost({kind:"sec",arg:$("#cpSec").value});
+    else if(k==="p-cmp"){ if(cmpOk) openPost({kind:"cmp"}); else location.hash="#/compare"; }
+    else if(k==="p-flows"||k==="p-flowsec"){ if(!(await need())) return toast("Investor-flow data is not available yet"); const per=$(k==="p-flows"?"#cpFl":"#cpFs").value; AN.fl=AN.fl||{}; AN.fl.per=per; openPost({kind:k.slice(2),arg:per}); }
+    else openPost({kind:k.slice(2)}); };
+  if(!AN.flData) anGet("flows.json").then(j=>{ if(j&&j.months&&location.hash.startsWith("#/create")){ AN.flData=j; createPage(); } }).catch(()=>{});
+}
 </script>
 </body>
 </html>
