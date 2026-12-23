@@ -756,6 +756,11 @@ details.ft-why>div{margin-top:4px;padding:7px 9px;background:var(--surface-2);bo
 .an-sel{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);max-width:230px} .an-q{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;flex:1;min-width:160px;background:var(--surface);color:var(--ink)}
 .linkbtn{border:0;background:none;color:var(--accent,#2563eb);cursor:pointer;font:inherit;font-size:13px}
 .ev-strip .ev-tc{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:4px 10px;cursor:pointer} .ev-strip .ev-tc small{color:var(--ink-2);margin-left:3px} .ev-strip .ev-tc:not(.on){opacity:.5;text-decoration:line-through}
+.rot-head{font-size:15px;margin-bottom:10px;line-height:1.5} .rot-q{display:grid;grid-template-columns:repeat(2,1fr);gap:10px} @media(max-width:760px){.rot-q{grid-template-columns:1fr}}
+.rot-b{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:10px 12px} .rot-t{font-weight:700;color:var(--c);font-size:15px} .rot-t small{color:var(--ink-2);font-weight:500}
+.rot-w{font-size:13px;margin:2px 0 8px} .rot-l{display:flex;flex-wrap:wrap;gap:5px} .rot-l span{font-size:12.5px;border:1px solid var(--line);border-radius:14px;padding:2px 9px;cursor:pointer;background:var(--surface)} .rot-l span:hover{border-color:var(--c)}
+.rot-l i{font-style:normal;font-size:11.5px;margin-left:3px} .rot-l i.up{color:var(--up)} .rot-l i.dn{color:var(--down)} .rot-s{font-size:12px;color:var(--ink-2);margin-top:8px}
+.rot-ch{margin-top:12px} .rot-ch summary{cursor:pointer;font-weight:600;color:var(--accent,#2563eb);margin-bottom:6px}
 .ft-head{font-size:16px;font-weight:600;line-height:1.45} .ft-head .up{color:var(--up)} .ft-head .dn{color:var(--down)}
 .ft-empty{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:9px;font-size:13px;color:var(--ink-2)}
 .ft-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:6px}
@@ -6178,14 +6183,25 @@ async function anRotation(){
     return {...s, tail, q, r1:ret(31), r3:ret(92), r6:ret(183), r12:ret(366)}; }).filter(r=>r.tail.length);
   const only=AN.rotAll?rows:rows.filter(r=>r.kse>=2);
   const QC={Leading:"#16a34a",Weakening:"#d97706",Lagging:"#dc2626",Improving:"#2563eb"};
-  el.innerHTML=`<div class="card"><div class="hd">Relative rotation: which sectors lead the KSE-100 <small>each dot is a sector today, its tail the last four weeks</small>
-      <label class="small" style="margin-left:auto"><input type="checkbox" id="rotAll" ${AN.rotAll?"checked":""}> Show every sector</label></div><div class="bd"><div id="rrg"></div>
-      <p class="small muted" style="margin:6px 0 0">Right of centre: the sector is outperforming the KSE-100 (relative strength above its 10-week average). Above centre: that outperformance is gaining pace. Sectors usually travel clockwise: Improving → Leading → Weakening → Lagging.</p></div></div>
+  const QD=[["Leading","🟢","Beating the KSE-100 and still pulling ahead","The market's current leaders."],["Improving","🔵","Behind the KSE-100 but catching up","Often the next leaders — worth watching."],
+    ["Weakening","🟠","Still ahead of the KSE-100 but losing pace","Leaders that may be running out of steam."],["Lagging","🔴","Behind the KSE-100 and falling further back","Out of favour for now."]];
+  const inQ=q=>only.filter(r=>r.q===q).sort((a,b)=>(b.r3??-9)-(a.r3??-9)), nm=r=>secName(r.n).replace(/ Companies$/,"");
+  const lead=inQ("Leading"), impr=inQ("Improving");
+  el.innerHTML=`<div class="card"><div class="hd">Sector rotation: which sectors are leading the market <label class="small" style="margin-left:auto"><input type="checkbox" id="rotAll" ${AN.rotAll?"checked":""}> Show every sector</label></div><div class="bd">
+      <div class="rot-head">${lead.length?`Leading now: <b>${lead.slice(0,4).map(nm).join(", ")}</b>.`:"No sector is clearly leading right now."} ${impr.length?`Catching up: <b>${impr.slice(0,3).map(nm).join(", ")}</b>.`:""}</div>
+      <div class="rot-q">${QD.map(([q,ic,what,so])=>`<div class="rot-b" style="--c:${QC[q]}"><div class="rot-t">${ic} ${q} <small>${inQ(q).length}</small></div><div class="rot-w">${what}</div><div class="rot-l">${inQ(q).map(r=>`<span data-sec="${esc(r.n)}" title="${esc(secName(r.n))}: ${pctS(r.r3)} over 3 months (KSE-100 ${pctS(kRet(92))})">${esc(nm(r))} <i class="${anCls(r.r3)}">${pctS(r.r3)}</i></span>`).join("")||'<span class="muted">none</span>'}</div><div class="rot-s">${so}</div></div>`).join("")}</div>
+      <p class="small muted" style="margin:8px 0 0">Figures are each sector's 3-month change (KSE-100: ${pctS(kRet(92))}). Sectors tend to move round in a circle: Improving → Leading → Weakening → Lagging → Improving.</p>
+      <details class="rot-ch" ${AN.rotChart?"open":""}><summary>Show it on the rotation chart</summary>
+        <label class="small"><input type="checkbox" id="rotTail" ${AN.rotTail?"checked":""}> Show each sector's path over the last 4 weeks</label><div id="rrg"></div>
+        <p class="small muted" style="margin:6px 0 0">Across: how the sector is doing against the KSE-100 (right = better). Up and down: whether that is improving (up) or fading (down). Hover a dot for its name and figures.</p></details></div></div>
     <div class="card tablewrap" style="margin-top:12px"><table class="scr-t"><thead><tr><th class="l">Sector</th><th>Quadrant</th><th>1 month</th><th>3 months</th><th>6 months</th><th>1 year</th><th>vs KSE-100, 3 months</th><th>Companies</th></tr></thead><tbody>
       ${only.sort((a,b)=>(b.r3??-9)-(a.r3??-9)).map(r=>`<tr data-sec="${esc(r.n)}" style="cursor:pointer"><td class="l"><b>${esc(secName(r.n))}</b></td><td><span class="badge" style="background:${QC[r.q]}22;color:${QC[r.q]}">${r.q}</span></td>${[r.r1,r.r3,r.r6,r.r12].map(v=>`<td class="${anCls(v)}">${pctS(v)}</td>`).join("")}<td class="${anCls(r.r3!=null&&kRet(92)!=null?r.r3-kRet(92):null)}">${r.r3!=null&&kRet(92)!=null?`${r.r3-kRet(92)>=0?"+":"−"}${fmt(Math.abs(r.r3-kRet(92))*100,1)} pts`:"–"}</td><td>${r.members}${r.kse?` <span class="muted small">(${r.kse} in KSE-100)</span>`:""}</td></tr>`).join("")}</tbody></table></div>
     <p class="note">Each sector is a free-float market-value weighted index of its listed companies (one company capped at 25%), built from adjusted daily closes. KSE-100 for comparison: ${pctS(kRet(31))} over 1 month, ${pctS(kRet(92))} over 3 months.</p>`;
   $("#rotAll").onchange=e=>{ AN.rotAll=e.target.checked; anRotation(); };
+  $("#rotTail").onchange=e=>{ AN.rotTail=e.target.checked; AN.rotChart=true; anRotation(); };
+  el.querySelector(".rot-ch").ontoggle=e=>{ if(e.target.open===!!AN.rotChart) return; AN.rotChart=e.target.open; if(e.target.open) anRotation(); };
   el.querySelectorAll("[data-sec]").forEach(tr=>tr.onclick=()=>{ S.sector=secName(tr.dataset.sec); S.chip="all"; location.hash="#/companies"; });
+  if(!AN.rotChart) return;
   // quadrant chart
   const box=$("#rrg"), W=Math.max(340,box.clientWidth||700), H=Math.min(520,Math.max(340,W*0.62)), pad=36;
   const xs=only.flatMap(r=>r.tail.map(p=>p[0])), ys=only.flatMap(r=>r.tail.map(p=>p[1]));
@@ -6196,9 +6212,12 @@ async function anRotation(){
     s+=`<rect x="${x}" y="${y}" width="${X(100)-pad}" height="${Y(100)-pad}" fill="${c}" opacity=".06"/><text x="${i?W-pad-6:pad+6}" y="${j?H-pad-8:pad+16}" font-size="12" font-weight="700" text-anchor="${i?"end":"start"}" fill="${c}">${t}</text>`; });
   s+=`<line x1="${X(100)}" x2="${X(100)}" y1="${pad}" y2="${H-pad}" stroke="var(--ink-2)" opacity=".5"/><line x1="${pad}" x2="${W-pad}" y1="${Y(100)}" y2="${Y(100)}" stroke="var(--ink-2)" opacity=".5"/>
     <text x="${W/2}" y="${H-8}" font-size="11" text-anchor="middle" fill="var(--ink-2)">Relative strength vs KSE-100 →</text><text x="12" y="${H/2}" font-size="11" text-anchor="middle" fill="var(--ink-2)" transform="rotate(-90 12 ${H/2})">Momentum of relative strength →</text>`;
+  const placed=[];
   only.forEach(r=>{ const c=QC[r.q], p=r.tail.map(t=>[X(t[0]),Y(t[1])]), e=p[p.length-1];
-    s+=`<path d="${p.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1)).join("")}" fill="none" stroke="${c}" stroke-width="1.6" opacity=".55"/>`+p.slice(0,-1).map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="2" fill="${c}" opacity=".5"/>`).join("")+
-      `<circle cx="${e[0]}" cy="${e[1]}" r="6" fill="${c}"><title>${esc(secName(r.n))}: ${r.q} · 3 months ${pctS(r.r3)}</title></circle><text x="${e[0]+8}" y="${e[1]+4}" font-size="11" font-weight="600" fill="var(--ink)">${esc(secName(r.n).replace(/ Companies$/,"").slice(0,22))}</text>`; });
+    if(AN.rotTail) s+=`<path d="${p.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1)).join("")}" fill="none" stroke="${c}" stroke-width="1.6" opacity=".55"/>`+p.slice(0,-1).map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="2" fill="${c}" opacity=".5"/>`).join("");
+    const lab=secName(r.n).replace(/ Companies$/,"").slice(0,20), lw=lab.length*6.2, clash=placed.some(b=>Math.abs(b[1]-e[1])<13&&e[0]+8<b[0]+b[2]&&e[0]+8+lw>b[0]);
+    s+=`<circle cx="${e[0]}" cy="${e[1]}" r="6" fill="${c}"><title>${esc(secName(r.n))}: ${r.q} · 3 months ${pctS(r.r3)}</title></circle>`+(clash?"":`<text x="${e[0]+8}" y="${e[1]+4}" font-size="11" font-weight="600" fill="var(--ink)">${esc(lab)}</text>`);
+    if(!clash) placed.push([e[0]+8,e[1],lw]); });
   box.innerHTML=s+"</svg>";
 }
 
