@@ -711,9 +711,10 @@ details.ft-why>div{margin-top:4px;padding:7px 9px;background:var(--surface-2);bo
 .tv-k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0} @media(max-width:800px){.tv-k{grid-template-columns:1fr 1fr}} .tv-k>div{border:1px solid var(--line);border-radius:9px;padding:8px 10px;display:flex;flex-direction:column}
 .tv-k small{font-size:11px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.03em} .tv-k b{font-size:17px} .tv-k b.up{color:var(--up)} .tv-k b.dn{color:var(--down)} .tv-k i{font-style:normal;font-size:12px;color:var(--ink-2)}
 .tv-t tr.tv-s{cursor:pointer} .tv-t tr.tv-s:hover td{background:var(--surface-2)} .tv-t tr.open td{background:var(--surface-2)} .tv-car{display:inline-block;width:12px;color:var(--ink-2)} .tv-tot td{border-top:2px solid var(--line)}
-.tv-x>td{padding:0!important;background:var(--surface-2)} .tv-in{padding:10px 12px 12px 26px} .tv-t2{background:var(--surface)} .tv-t2 th.on{color:var(--accent,#2563eb)}
+.tv-x>td{padding:0!important;background:var(--surface-2)} .tv-in{padding:10px 12px 12px 26px;text-align:left} .tv-t2{background:var(--surface)} .tv-t2 th.on{color:var(--accent,#2563eb)}
 .tv-bar{display:inline-block;width:46px;height:6px;background:var(--surface-2);border-radius:3px;margin-right:6px;vertical-align:middle;overflow:hidden} .tv-bar b{display:block;height:100%} .tv-bar b.p{background:var(--up)} .tv-bar b.n{background:var(--down)}
 .tv-ok{color:var(--up);font-weight:700} .tv-t th small,.tv-t2 th small{font-weight:400;color:var(--ink-2)} .tv-t td small{font-size:11.5px}
+.tv-help{text-align:left;white-space:normal;margin-top:8px;font-size:12.5px;border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:var(--surface)} .tv-help summary{cursor:pointer;font-weight:600;color:var(--accent,#2563eb)} .tv-help p{margin:5px 0;line-height:1.45}
 .ft-head{font-size:16px;font-weight:600;line-height:1.45} .ft-head .up{color:var(--up)} .ft-head .dn{color:var(--down)}
 .ft-empty{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:9px;font-size:13px;color:var(--ink-2)}
 .ft-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:6px}
@@ -6354,9 +6355,16 @@ function tvShares(C,x){
     <table class="scr-t tv-t2"><thead><tr><th class="l">Share</th>${th("tv","Traded value")}${th("v","Volume")}${th("x","Value vs usual","Against the 20 sessions before")}<th>Price change</th><th>% of sector value</th>${f?`<th title="The share's traded value ÷ the foreign net rupees, and its volume ÷ the foreign net shares">Could carry the flow?<br><small>value · volume</small></th>`:""}</tr></thead><tbody>
     ${L.slice(0,60).map(y=>`<tr><td class="l"><a href="#/c/${esc(y.sym)}"><b>${esc(y.sym)}</b></a> <small class="muted">${esc((y.name||"").slice(0,24))}</small></td><td>Rs ${tvN(y.tv)}</td><td>${tvN(y.v)}</td>
       <td>${y.ntv?`<span class="${anCls(y.tv-y.ntv)}">${y.tv>=y.ntv?"+":"−"}${fmt(Math.abs(y.tv/y.ntv-1)*100,0)}%</span>`:"–"}</td><td class="${anCls(y.chg)}">${y.chg!=null?anPc(y.chg,1):"–"}</td><td>${x.tv?fmt(y.tv/x.tv*100,1)+"%":"–"}</td>
-      ${f?`<td><span class="${af&&y.tv>=af?"tv-ok":""}">${af?fmt(y.tv/af,1)+"×":"–"}</span> · <span class="${fv&&y.v>=fv?"tv-ok":""}">${fv?fmt(y.v/fv,1)+"×":"–"}</span></td>`:""}</tr>`).join("")}
+      ${f?`<td title="${esc(af?`${y.sym} traded Rs ${tvN(y.tv)}, ${fmt(y.tv/af,1)} times the foreign net flow of Rs ${tvN(af)}; and ${tvN(y.v)} shares, ${fmt(y.v/fv,1)} times the ${tvN(fv)} shares foreigners net ${f.pkr>=0?"bought":"sold"}. ${y.tv>=af?"So on its own it traded enough to carry the whole foreign flow.":"So on its own it could have carried only part of the foreign flow."}`:"")}"><span class="${af&&y.tv>=af?"tv-ok":""}">${af?fmt(y.tv/af,1)+"×":"–"}</span> · <span class="${fv&&y.v>=fv?"tv-ok":""}">${fv?fmt(y.v/fv,1)+"×":"–"}</span></td>`:""}</tr>`).join("")}
     </tbody></table>${L.length>60?`<div class="small muted">Showing the 60 most traded of ${L.length}; the CSV has all of them.</div>`:""}
-    ${f?`<div class="small muted" style="margin-top:4px"><span class="tv-ok">Green</span> = the share alone traded at least as much as the whole foreign flow (1× or more), by value or by volume.</div>`:""}</div>`;
+    ${f&&L[0]?(()=>{ const y=L[0], a1=y.tv/af, a2=y.v/fv;
+      return `<details class="tv-help" open><summary>What does "Could carry the flow?" mean?</summary><div>
+        <p>It compares each share's own trading with the foreign net flow in ${esc(x.label)} over the same days. Two numbers, value · volume:</p>
+        <p><b>Value</b> = the share's traded value ÷ the foreign net rupees. <b>Volume</b> = the shares it traded ÷ the foreign net shares.</p>
+        <p><b>1× or more</b> (green) means this share alone traded at least as much as the whole foreign flow, so it <i>could</i> have carried all of it. Below 1× it could have carried only part: <b>0.4×</b> means at most 40%.</p>
+        <p><b>Example:</b> ${esc(y.sym)} shows <b>${fmt(a1,1)}× · ${fmt(a2,1)}×</b>. It traded Rs ${tvN(y.tv)}, ${fmt(a1,1)} times the foreign net Rs ${tvN(af)}, and ${tvN(y.v)} shares, ${fmt(a2,1)} times the ${tvN(fv)} shares foreigners net ${f.pkr>=0?"bought":"sold"}.</p>
+        <p><b>Why the two numbers can differ:</b> a low-priced share trades many shares for few rupees, so its volume number is high and its value number low (for example 1.1× · 27.6×); an expensive share is the opposite. The value number is the better guide to where the money went.</p>
+        <p class="muted">It shows what was possible, not what happened: NCCPL does not say which shares foreigners traded. Hover over any figure for the same explanation for that share.</p></div></details>`; })():""}</div>`;
 }
 async function anFlows(){
   const el=$("#anBody"), F=await anGet("flows.json");
