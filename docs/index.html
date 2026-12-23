@@ -715,6 +715,16 @@ details.ft-why>div{margin-top:4px;padding:7px 9px;background:var(--surface-2);bo
 .tv-bar{display:inline-block;width:46px;height:6px;background:var(--surface-2);border-radius:3px;margin-right:6px;vertical-align:middle;overflow:hidden} .tv-bar b{display:block;height:100%} .tv-bar b.p{background:var(--up)} .tv-bar b.n{background:var(--down)}
 .tv-ok{color:var(--up);font-weight:700} .tv-t th small,.tv-t2 th small{font-weight:400;color:var(--ink-2)} .tv-t td small{font-size:11.5px}
 .tv-help{text-align:left;white-space:normal;margin-top:8px;font-size:12.5px;border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:var(--surface)} .tv-help summary{cursor:pointer;font-weight:600;color:var(--accent,#2563eb)} .tv-help p{margin:5px 0;line-height:1.45}
+#snapBtn,#hlBtn{display:none!important} @media (max-width:900px){ #nav a,#nav .navgb{font-size:14px!important;padding:7px 8px!important} } @media (max-width:1500px){ .navgb{padding:7px 7px;font-size:14px} } @media (max-width:1340px){ .navgb{padding:7px 6px;font-size:13.5px} } .navg{position:relative;display:inline-block} .navgb{font:inherit;background:none;border:0;cursor:pointer;padding:7px 10px;border-radius:8px;color:var(--ink-2);font-weight:500;white-space:nowrap}
+.navgb:hover,.navg.on .navgb{color:var(--ink)} .navg.on .navgb{background:var(--surface-2)} .navgb .car{font-size:10px;opacity:.7}
+.navm{display:none;position:absolute;top:calc(100% + 4px);left:0;min-width:290px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(15,23,42,.16);padding:6px;z-index:200}
+.navg.open .navm{display:block} @media (hover:hover){ .navg:hover .navm{display:block} .navg:hover::after{content:"";position:absolute;left:0;right:0;top:100%;height:6px} }
+.navm a{display:flex!important;flex-direction:column;padding:8px 10px!important;border-radius:8px;color:var(--ink)!important;white-space:normal!important} .navm a::after{display:none!important} .navm a:hover,.navm a.on{background:var(--surface-2);text-decoration:none}
+.navm a b{font-weight:600;font-size:14px} .navm a small{color:var(--ink-2);font-size:12px;font-weight:400}
+.crbtn{font-weight:600;padding:6px 12px!important;white-space:nowrap} #crMenu button small,#moreMenu button small{display:block;font-size:11.5px;color:var(--ink-2);font-weight:400}
+#moreBtn{position:relative} #moreBtn .hl-d{position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:transparent}
+#moreBtn[data-st=warn] .hl-d{background:#f59e0b} #moreBtn[data-st=alert] .hl-d{background:#dc2626;animation:hlp 1.4s infinite}
+.hl-st.ok{color:#15803d!important} .hl-st.warn{color:#b45309!important} .hl-st.alert{color:#b91c1c!important}
 .ft-head{font-size:16px;font-weight:600;line-height:1.45} .ft-head .up{color:var(--up)} .ft-head .dn{color:var(--down)}
 .ft-empty{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:9px;font-size:13px;color:var(--ink-2)}
 .ft-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:6px}
@@ -956,12 +966,12 @@ h1{letter-spacing:-.015em}
     <button class="qs" id="qsBtn" title="Find any company (Ctrl+K or /)">🔍 <span>Search</span><kbd>Ctrl K</kbd></button>
     <div class="modesw" id="modeSw" title="Choose what the portal puts first"></div>
     <span class="tsep"></span>
-    <button class="newsbtn ib snapbtn" id="snapBtn" title="Snapshot report: the market right now on one page (press S)">⚡</button>
-    <button class="newsbtn ib" id="postBtn" data-post="" title="Create a post for LinkedIn or Instagram: image and caption from what you are looking at">📣</button>
+    <button class="newsbtn crbtn" id="crBtn" title="Create a report or a social-media post from what you are looking at" aria-haspopup="menu">＋ Create</button>
+    <button class="newsbtn ib snapbtn" id="snapBtn" hidden></button>
     <button class="newsbtn ib" id="mktBtn" title="World markets: commodities, Asian and world indices, currencies">🌐</button>
     <button class="newsbtn ib" id="newsBtn" title="Market news from Pakistan and around the world">📰</button>
-    <button class="newsbtn ib" id="hlBtn" title="Portal health: what the guardian is watching and fixing"><span class="hl-d"></span>🛡</button>
-    <button class="newsbtn ib" id="moreBtn" title="More: theme, guide, prices" aria-haspopup="menu">⋯</button>
+    <button class="newsbtn ib" id="hlBtn" hidden></button>
+    <button class="newsbtn ib" id="moreBtn" title="More: portal health, theme, guide, prices" aria-haspopup="menu"><span class="hl-d"></span>⋯</button>
     <button class="newsbtn thbtn" id="thBtn" hidden></button>
   </div>
 </div><div class="subbar"><div class="wrap sb"><div id="uniSlot"></div><div class="meta" id="meta"></div><div class="tape" id="tape" hidden></div></div></div></header>
@@ -1179,12 +1189,16 @@ document.addEventListener("keydown", e=>{
 // empty figure tiles ("–") are dropped so grids stay full and even
 function tidyPage(){ setTimeout(()=>document.querySelectorAll("#app .kpis .kpi").forEach(k=>{ const b=k.querySelector(":scope>b"), v=k.querySelector(":scope>b+span"); if(b&&v&&/^[–-]?$/.test(v.textContent.trim())) k.remove(); }),0); }
 function navBar(active){
-  const items=[["#/","Overview"],["#/companies","Companies"],["#/sectors","Sectors"],["#/market","Market"],["#/indices","Indices"],["#/compare","Compare"],["#/analysis","Analysis"],["#/announcements","Announcements"]];
+  const items=[["#/","Home"],["Markets",[["#/market","Market today","Prices, movers and the index right now"],["#/indices","Indices","KSE-100, KMI-30 and every PSX index"],["#/sectors","Sectors","How each sector is doing"]]],["#/companies","Companies"],
+    ["Analysis",[["#/compare","Compare charts","Shares, indices, commodities on one chart"],["#/analysis/screener","Screener","Find shares by your own rules"],["#/analysis/flows","Foreign & local flows","FIPI / LIPI, tracker, traded value"],["#/analysis/rotation","Sector rotation","Which sectors are leading"],["#/analysis/breadth","Market breadth","How many shares are rising"],["#/analysis/economy","Economy","Interest rate, inflation, reserves, rupee"]]],["#/announcements","Announcements"]];
   const all=(S.data&&S.data.all)||[], cnt=u=>u==="ALLSHR"?all.length:all.filter(r=>(r.idx||[]).includes(u)||(u==="KSE100"&&r.kse)).length;
   const tagged=all.some(r=>r.idx&&r.idx.length);
   setTimeout(annBadge,0);
-  $("#nav").innerHTML = items.map(([h,t])=>`<a href="${h}" class="${active===h?"on":""}">${t}</a>`).join("")
-    ;
+  const hh=location.hash||"#/", isOn=h=>h==="#/"?active==="#/":hh.startsWith(h)||active===h;
+  $("#nav").innerHTML = items.map(([h,t])=>Array.isArray(t)
+      ?`<div class="navg ${t.some(([x])=>isOn(x)||x.startsWith(active+"/"))?"on":""}"><button class="navgb" aria-haspopup="menu">${h} <span class="car">▾</span></button><div class="navm" role="menu">${t.map(([x,l,d])=>`<a href="${x}" class="${isOn(x)?"on":""}" role="menuitem"><b>${l}</b><small>${d}</small></a>`).join("")}</div></div>`
+      :`<a href="${h}" class="${active===h?"on":""}">${t}</a>`).join("");
+  $("#nav").querySelectorAll(".navgb").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const g=b.parentNode, o=g.classList.contains("open"); $("#nav").querySelectorAll(".navg").forEach(x=>x.classList.remove("open")); if(!o){ g.classList.add("open"); const m=g.querySelector(".navm"); if(innerWidth<900){ const r=b.getBoundingClientRect(); m.style.position="fixed"; m.style.top=(r.bottom+4)+"px"; m.style.left="8px"; m.style.right="8px"; m.style.minWidth="0"; } else { m.style.position=m.style.top=m.style.left=m.style.right=m.style.minWidth=""; } } });
   const slot=$("#uniSlot"); if(slot) slot.innerHTML = (tagged?`<label class="unisel" title="Which shares every page shows"><span>Showing</span><select id="uniSel">${UNIS.map(([u,n])=>`<option value="${u}" ${u===uniGet()?"selected":""}>${n} (${cnt(u)})</option>`).join("")}${(((S.data.index||{}).indices)||[]).filter(x=>!UNIS.some(([u])=>u===x.name)&&x.members).map(x=>`<option value="${esc(x.name)}" ${x.name===uniGet()?"selected":""}>${esc(x.label||x.name)} (${x.members})</option>`).join("")}</select></label>`:"");
   const sel=$("#uniSel"); if(sel) sel.onchange=()=>setUni(sel.value);
 }
@@ -3665,12 +3679,14 @@ function moreMenu(){
   const old=$("#moreMenu"); if(old){ old.remove(); return; }
   const m=document.createElement("div"); m.id="moreMenu"; m.className="moremenu"; m.setAttribute("role","menu");
   const pw=!!S.vault;
-  m.innerHTML=`<button data-post="" >📣 Create a LinkedIn / Instagram post</button><button data-a="theme">🎨 Theme and colours</button><a href="#/help" data-a="go">📖 Guide: how to read the portal</a><a href="#/help" data-a="go">🩺 Data status</a>
+  const hs=typeof hlState==="function"?hlState():"unknown";
+  m.innerHTML=`<button data-a="health">🛡 Portal health <small class="hl-st ${hs}">${{ok:"all normal",warn:"fixing something",alert:"needs attention",unknown:""}[hs]||""}</small></button><button data-a="theme">🎨 Theme and colours</button><a href="#/help" data-a="go">📖 Guide: how to read the portal</a><a href="#/help" data-a="go">🩺 Data status</a>
     <hr><button data-a="lock">${pw?"🔒 Hide prices on this device":"🔓 Show prices"}</button>`;
   document.body.appendChild(m);
   const r=$("#moreBtn").getBoundingClientRect(); m.style.top=(r.bottom+6)+"px"; m.style.left=Math.max(8,Math.min(innerWidth-250,r.right-240))+"px";
   m.onclick=e=>{ const b=e.target.closest("[data-a],[data-post]"); if(!b) return; m.remove();
     if(b.dataset.a==="theme") themePicker();
+    if(b.dataset.a==="health"){ hlLoad().then(openHealth); }
     if(b.dataset.a==="lock"){ const x=$("#lockBtn")||$("#unlockBtn"); if(x) x.click(); } };
   setTimeout(()=>document.addEventListener("click",function h(e){ if(!e.target.closest("#moreMenu,#moreBtn")){ m.remove(); document.removeEventListener("click",h); } }),0);
 }
@@ -6644,7 +6660,7 @@ function hlLocal(){   // checks this page makes on itself
   out.push({name:"This page",status:HL.errs?"warn":"ok",detail:HL.errs?`${HL.errs} script error(s) since it opened: reload the page if something looks wrong`:"No errors"});
   if(HL.fixes.length) out.push({name:"Fixed on this page",status:"ok",detail:HL.fixes.slice(-2).join(" · ")});
   return out; }
-function hlDot(){ const b=$("#hlBtn"); if(!b) return; const st=hlState(); b.dataset.st=st;
+function hlDot(){ const b=$("#moreBtn"); if(!b) return; const st=hlState(); b.dataset.st=st;
   b.title=st==="ok"?"Portal health: everything is running normally":st==="alert"?"Portal health: a problem needs attention (click)":st==="warn"?"Portal health: something is being fixed (click)":"Portal health"; }
 // the page heals itself: stale live prices are fetched again, an old data file is reloaded
 setInterval(()=>{ try{
@@ -6689,6 +6705,17 @@ hlLoad(); setInterval(hlLoad, 2*60*1000);
   }catch(e){} }
   setInterval(chk, 3*60*1000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) chk(); });
 })();
+</script>
+<script>
+document.addEventListener("click",e=>{ if(!e.target.closest(".navg")) document.querySelectorAll("#nav .navg.open").forEach(x=>x.classList.remove("open")); if(e.target.closest(".navm a")) document.querySelectorAll("#nav .navg").forEach(x=>x.classList.remove("open")); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") document.querySelectorAll("#nav .navg.open").forEach(x=>x.classList.remove("open")); });
+// ＋ Create: the snapshot report and the social post in one place
+document.addEventListener("click",e=>{ if(!e.target.closest("#crBtn")) return; const old=$("#crMenu"); if(old){ old.remove(); return; }
+  const m=document.createElement("div"); m.id="crMenu"; m.className="moremenu"; m.setAttribute("role","menu");
+  m.innerHTML=`<button data-c="snap">⚡ Report <small>a one-page report of what you are looking at (press S)</small></button><button data-c="post">📣 Post <small>image and caption for LinkedIn or Instagram</small></button>`;
+  document.body.appendChild(m); const r=$("#crBtn").getBoundingClientRect(); m.style.top=(r.bottom+6)+"px"; m.style.left=Math.max(8,Math.min(innerWidth-290,r.left))+"px";
+  m.onclick=ev=>{ const b=ev.target.closest("[data-c]"); if(!b) return; m.remove(); if(b.dataset.c==="snap") openSnapshot(); else openPost(); };
+  setTimeout(()=>document.addEventListener("click",function h(ev){ if(!ev.target.closest("#crMenu,#crBtn")){ m.remove(); document.removeEventListener("click",h); } }),0); });
 </script>
 </body>
 </html>
