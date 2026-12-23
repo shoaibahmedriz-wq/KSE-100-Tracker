@@ -756,6 +756,7 @@ details.ft-why>div{margin-top:4px;padding:7px 9px;background:var(--surface-2);bo
 .an-sel{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);max-width:230px} .an-q{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;flex:1;min-width:160px;background:var(--surface);color:var(--ink)}
 .linkbtn{border:0;background:none;color:var(--accent,#2563eb);cursor:pointer;font:inherit;font-size:13px}
 .ev-strip .ev-tc{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:4px 10px;cursor:pointer} .ev-strip .ev-tc small{color:var(--ink-2);margin-left:3px} .ev-strip .ev-tc:not(.on){opacity:.5;text-decoration:line-through}
+svg.rrg g.rs{transition:opacity .15s} svg.rrg text.rs-l2{display:none} svg.rrg.dim g.rs{opacity:.12} svg.rrg.dim g.rs.hl{opacity:1} svg.rrg g.rs.hl text.rs-l2{display:block} svg.rrg g.rs.hl .rs-full{display:block!important} svg.rrg g.rs{cursor:pointer}
 .rot-head{font-size:15px;margin-bottom:10px;line-height:1.5} .rot-q{display:grid;grid-template-columns:repeat(2,1fr);gap:10px} @media(max-width:760px){.rot-q{grid-template-columns:1fr}}
 .rot-b{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:10px 12px} .rot-t{font-weight:700;color:var(--c);font-size:15px} .rot-t small{color:var(--ink-2);font-weight:500}
 .rot-w{font-size:13px;margin:2px 0 8px} .rot-l{display:flex;flex-wrap:wrap;gap:5px} .rot-l span{font-size:12.5px;border:1px solid var(--line);border-radius:14px;padding:2px 9px;cursor:pointer;background:var(--surface)} .rot-l span:hover{border-color:var(--c)}
@@ -6191,34 +6192,46 @@ async function anRotation(){
       <div class="rot-head">${lead.length?`Leading now: <b>${lead.slice(0,4).map(nm).join(", ")}</b>.`:"No sector is clearly leading right now."} ${impr.length?`Catching up: <b>${impr.slice(0,3).map(nm).join(", ")}</b>.`:""}</div>
       <div class="rot-q">${QD.map(([q,ic,what,so])=>`<div class="rot-b" style="--c:${QC[q]}"><div class="rot-t">${ic} ${q} <small>${inQ(q).length}</small></div><div class="rot-w">${what}</div><div class="rot-l">${inQ(q).map(r=>`<span data-sec="${esc(r.n)}" title="${esc(secName(r.n))}: ${pctS(r.r3)} over 3 months (KSE-100 ${pctS(kRet(92))})">${esc(nm(r))} <i class="${anCls(r.r3)}">${pctS(r.r3)}</i></span>`).join("")||'<span class="muted">none</span>'}</div><div class="rot-s">${so}</div></div>`).join("")}</div>
       <p class="small muted" style="margin:8px 0 0">Figures are each sector's 3-month change (KSE-100: ${pctS(kRet(92))}). Sectors tend to move round in a circle: Improving → Leading → Weakening → Lagging → Improving.</p>
-      <details class="rot-ch" ${AN.rotChart?"open":""}><summary>Show it on the rotation chart</summary>
-        <label class="small"><input type="checkbox" id="rotTail" ${AN.rotTail?"checked":""}> Show each sector's path over the last 4 weeks</label><div id="rrg"></div>
-        <p class="small muted" style="margin:6px 0 0">Across: how the sector is doing against the KSE-100 (right = better). Up and down: whether that is improving (up) or fading (down). Hover a dot for its name and figures.</p></details></div></div>
+      <details class="rot-ch" ${AN.rotChart!==false?"open":""}><summary>Show it on the rotation chart</summary>
+        <label class="small"><input type="checkbox" id="rotTail" ${AN.rotTail?"checked":""}> Show every sector's full 4-week path at once</label><div id="rrg"></div>
+        <p class="small muted" style="margin:6px 0 0">Across: how the sector is doing against the KSE-100 (right = better). Up and down: whether that is improving (up) or fading (down). The short arrow into each dot shows which way the sector moved over the last week. Point at a sector (on the chart or in the boxes above) to see its full path over 4 weeks, one dot per week.</p></details></div></div>
     <div class="card tablewrap" style="margin-top:12px"><table class="scr-t"><thead><tr><th class="l">Sector</th><th>Quadrant</th><th>1 month</th><th>3 months</th><th>6 months</th><th>1 year</th><th>vs KSE-100, 3 months</th><th>Companies</th></tr></thead><tbody>
       ${only.sort((a,b)=>(b.r3??-9)-(a.r3??-9)).map(r=>`<tr data-sec="${esc(r.n)}" style="cursor:pointer"><td class="l"><b>${esc(secName(r.n))}</b></td><td><span class="badge" style="background:${QC[r.q]}22;color:${QC[r.q]}">${r.q}</span></td>${[r.r1,r.r3,r.r6,r.r12].map(v=>`<td class="${anCls(v)}">${pctS(v)}</td>`).join("")}<td class="${anCls(r.r3!=null&&kRet(92)!=null?r.r3-kRet(92):null)}">${r.r3!=null&&kRet(92)!=null?`${r.r3-kRet(92)>=0?"+":"−"}${fmt(Math.abs(r.r3-kRet(92))*100,1)} pts`:"–"}</td><td>${r.members}${r.kse?` <span class="muted small">(${r.kse} in KSE-100)</span>`:""}</td></tr>`).join("")}</tbody></table></div>
     <p class="note">Each sector is a free-float market-value weighted index of its listed companies (one company capped at 25%), built from adjusted daily closes. KSE-100 for comparison: ${pctS(kRet(31))} over 1 month, ${pctS(kRet(92))} over 3 months.</p>`;
   $("#rotAll").onchange=e=>{ AN.rotAll=e.target.checked; anRotation(); };
   $("#rotTail").onchange=e=>{ AN.rotTail=e.target.checked; AN.rotChart=true; anRotation(); };
-  el.querySelector(".rot-ch").ontoggle=e=>{ if(e.target.open===!!AN.rotChart) return; AN.rotChart=e.target.open; if(e.target.open) anRotation(); };
+  el.querySelector(".rot-ch").ontoggle=e=>{ if(e.target.open===(AN.rotChart!==false)) return; AN.rotChart=e.target.open; if(e.target.open) anRotation(); };
   el.querySelectorAll("[data-sec]").forEach(tr=>tr.onclick=()=>{ S.sector=secName(tr.dataset.sec); S.chip="all"; location.hash="#/companies"; });
-  if(!AN.rotChart) return;
+  if(AN.rotChart===false) return;
   // quadrant chart
-  const box=$("#rrg"), W=Math.max(340,box.clientWidth||700), H=Math.min(520,Math.max(340,W*0.62)), pad=36;
-  const xs=only.flatMap(r=>r.tail.map(p=>p[0])), ys=only.flatMap(r=>r.tail.map(p=>p[1]));
-  const dx=Math.max(1.5,...xs.map(v=>Math.abs(v-100)))*1.15, dy=Math.max(1,...ys.map(v=>Math.abs(v-100)))*1.15;
+  const box=$("#rrg"), W=Math.max(340,box.clientWidth||700), H=Math.min(560,Math.max(360,W*0.6)), pad=36, tails=true, full=!!AN.rotTail;
+  const ends=only.map(r=>r.tail[r.tail.length-1]), q2=(a,f)=>{ const v=[...a].sort((x,y)=>x-y); return v[Math.min(v.length-1,Math.floor(v.length*f))]; };
+  const ex=ends.map(p=>Math.abs(p[0]-100)), ey=ends.map(p=>Math.abs(p[1]-100)), tx=tails?only.flatMap(r=>r.tail.map(p=>Math.abs(p[0]-100))):[], ty=tails?only.flatMap(r=>r.tail.map(p=>Math.abs(p[1]-100))):[];
+  const dx=Math.max(1.5,...ex,tx.length?q2(tx,0.9):0)*1.18, dy=Math.max(1,...ey,ty.length?q2(ty,0.9):0)*1.18;   // the odd far-off path is cut at the edge, not allowed to squash everyone else
   const X=v=>pad+(W-2*pad)*(v-(100-dx))/(2*dx), Y=v=>pad+(H-2*pad)*((100+dy)-v)/(2*dy);
-  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" class="rrg"><defs><clipPath id="rrgClip"><rect x="${pad}" y="${pad}" width="${W-2*pad}" height="${H-2*pad}"/></clipPath>
+    ${Object.entries(QC).map(([q,c])=>`<marker id="rA${q}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join("")}</defs>`;
   [["Improving",0,0,QC.Improving],["Leading",1,0,QC.Leading],["Lagging",0,1,QC.Lagging],["Weakening",1,1,QC.Weakening]].forEach(([t,i,j,c])=>{ const x=i?X(100):pad, y=j?Y(100):pad;
-    s+=`<rect x="${x}" y="${y}" width="${X(100)-pad}" height="${Y(100)-pad}" fill="${c}" opacity=".06"/><text x="${i?W-pad-6:pad+6}" y="${j?H-pad-8:pad+16}" font-size="12" font-weight="700" text-anchor="${i?"end":"start"}" fill="${c}">${t}</text>`; });
+    s+=`<rect x="${x}" y="${y}" width="${i?W-pad-X(100):X(100)-pad}" height="${j?H-pad-Y(100):Y(100)-pad}" fill="${c}" opacity=".06"/><text x="${i?W-pad-6:pad+6}" y="${j?H-pad-8:pad+16}" font-size="12" font-weight="700" text-anchor="${i?"end":"start"}" fill="${c}">${t}</text>`; });
   s+=`<line x1="${X(100)}" x2="${X(100)}" y1="${pad}" y2="${H-pad}" stroke="var(--ink-2)" opacity=".5"/><line x1="${pad}" x2="${W-pad}" y1="${Y(100)}" y2="${Y(100)}" stroke="var(--ink-2)" opacity=".5"/>
-    <text x="${W/2}" y="${H-8}" font-size="11" text-anchor="middle" fill="var(--ink-2)">Relative strength vs KSE-100 →</text><text x="12" y="${H/2}" font-size="11" text-anchor="middle" fill="var(--ink-2)" transform="rotate(-90 12 ${H/2})">Momentum of relative strength →</text>`;
-  const placed=[];
+    <text x="${W/2}" y="${H-8}" font-size="11" text-anchor="middle" fill="var(--ink-2)">Doing better than the KSE-100 →</text><text x="12" y="${H/2}" font-size="11" text-anchor="middle" fill="var(--ink-2)" transform="rotate(-90 12 ${H/2})">Getting stronger →</text>`;
+  const placed=[], gs=[];
   only.forEach(r=>{ const c=QC[r.q], p=r.tail.map(t=>[X(t[0]),Y(t[1])]), e=p[p.length-1];
-    if(AN.rotTail) s+=`<path d="${p.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1)).join("")}" fill="none" stroke="${c}" stroke-width="1.6" opacity=".55"/>`+p.slice(0,-1).map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="2" fill="${c}" opacity=".5"/>`).join("");
-    const lab=secName(r.n).replace(/ Companies$/,"").slice(0,20), lw=lab.length*6.2, clash=placed.some(b=>Math.abs(b[1]-e[1])<13&&e[0]+8<b[0]+b[2]&&e[0]+8+lw>b[0]);
-    s+=`<circle cx="${e[0]}" cy="${e[1]}" r="6" fill="${c}"><title>${esc(secName(r.n))}: ${r.q} · 3 months ${pctS(r.r3)}</title></circle>`+(clash?"":`<text x="${e[0]+8}" y="${e[1]+4}" font-size="11" font-weight="600" fill="var(--ink)">${esc(lab)}</text>`);
-    if(!clash) placed.push([e[0]+8,e[1],lw]); });
+    let g=`<g class="rs" data-rs="${esc(r.n)}">`;
+    if(p.length>1){
+      const line=(pts,w,op,arrow)=>`<polyline points="${pts.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" opacity="${op}" stroke-linejoin="round" stroke-linecap="round" ${arrow?`marker-end="url(#rA${r.q})"`:""}/>`;
+      // always: the last week as a short arrow (direction of travel); the full 4 weeks when pointed at, or for all when chosen
+      g+=`<g clip-path="url(#rrgClip)"><g class="rs-full" ${full?"":'style="display:none"'}>${line(p,1.8,.75,false)}${p.slice(0,-1).map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="2.6" fill="${c}" opacity="${(0.3+0.5*i/(p.length-1)).toFixed(2)}"><title>${i===0?"4 weeks ago":(p.length-1-i)+" week"+(p.length-1-i>1?"s":"")+" ago"}</title></circle>`).join("")}</g>
+        ${line(p.slice(-2),2.4,.9,true)}</g>`; }
+    const lab=secName(r.n).replace(/ Companies$/,"").slice(0,20), lw=lab.length*6.2, clash=placed.some(b=>Math.abs(b[1]-e[1])<13&&e[0]+9<b[0]+b[2]&&e[0]+9+lw>b[0]);
+    g+=`<circle cx="${e[0]}" cy="${e[1]}" r="6.5" fill="${c}" stroke="var(--surface)" stroke-width="2"><title>${esc(secName(r.n))}: ${r.q} · 3 months ${pctS(r.r3)}</title></circle>`+
+      `<text class="${clash?"rs-l2":""}" x="${e[0]+9}" y="${e[1]+4}" font-size="11.5" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--surface)" stroke-width="3">${esc(lab)}</text></g>`;
+    if(!clash) placed.push([e[0]+9,e[1],lw]); gs.push(g); });
+  s+=gs.join("");
   box.innerHTML=s+"</svg>";
+  const svg=box.querySelector("svg"), focus=n=>{ svg.classList.toggle("dim",!!n); svg.querySelectorAll("g.rs").forEach(g=>g.classList.toggle("hl",g.dataset.rs===n)); };
+  svg.querySelectorAll("g.rs").forEach(g=>{ g.onmouseenter=()=>focus(g.dataset.rs); g.onmouseleave=()=>focus(null); });
+  el.querySelectorAll(".rot-l [data-sec]").forEach(c=>{ c.onmouseenter=()=>focus(c.dataset.sec); c.onmouseleave=()=>focus(null); });
 }
 
 /* ================= 3. Market breadth ================= */
