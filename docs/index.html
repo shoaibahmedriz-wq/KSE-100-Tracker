@@ -757,6 +757,8 @@ details.ft-why>div{margin-top:4px;padding:7px 9px;background:var(--surface-2);bo
 .linkbtn{border:0;background:none;color:var(--accent,#2563eb);cursor:pointer;font:inherit;font-size:13px}
 .ev-strip .ev-tc{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:4px 10px;cursor:pointer} .ev-strip .ev-tc small{color:var(--ink-2);margin-left:3px} .ev-strip .ev-tc:not(.on){opacity:.5;text-decoration:line-through}
 svg.rrg g.rs{transition:opacity .15s} svg.rrg text.rs-l2{display:none} svg.rrg.dim g.rs{opacity:.12} svg.rrg.dim g.rs.hl{opacity:1} svg.rrg g.rs.hl text.rs-l2{display:block} svg.rrg g.rs.hl .rs-full{display:block!important} svg.rrg g.rs{cursor:pointer}
+.rot-pick{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;margin:4px 0 8px} .rot-tk{font-size:12px;border:1px solid var(--line);border-radius:14px;padding:2px 9px 2px 6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;background:var(--surface)}
+.rot-tk input{accent-color:var(--c);margin:0} .rot-tk.on{border-color:var(--c);color:var(--c);font-weight:600;background:color-mix(in srgb,var(--c) 8%,transparent)}
 .rot-head{font-size:15px;margin-bottom:10px;line-height:1.5} .rot-q{display:grid;grid-template-columns:repeat(2,1fr);gap:10px} @media(max-width:760px){.rot-q{grid-template-columns:1fr}}
 .rot-b{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:10px 12px} .rot-t{font-weight:700;color:var(--c);font-size:15px} .rot-t small{color:var(--ink-2);font-weight:500}
 .rot-w{font-size:13px;margin:2px 0 8px} .rot-l{display:flex;flex-wrap:wrap;gap:5px} .rot-l span{font-size:12.5px;border:1px solid var(--line);border-radius:14px;padding:2px 9px;cursor:pointer;background:var(--surface)} .rot-l span:hover{border-color:var(--c)}
@@ -3542,7 +3544,7 @@ let LOGOS=null;   // which companies have a logo saved: {SYM:"png"|"svg"}
 async function loadLogos(){ if(LOGOS) return LOGOS; try{ const r=await fetch("logos/index.json",{cache:"no-cache"}); LOGOS=r.ok?await r.json():{}; }catch(e){ LOGOS={}; } return LOGOS; }
 const logoImg=(sym,cls="clogo")=>{ if(LOGOS&&!LOGOS[sym]){ const iss=((S.data&&(S.data.all||S.data.companies)||[]).find(x=>x.sym===sym)||{}).issuer||(S.cache[sym]||{}).issuer; if(iss&&LOGOS[iss]) sym=iss; } return LOGOS&&LOGOS[sym]?`<span class="${cls}"><img src="logos/${esc(sym)}.${LOGOS[sym]}?v=${encodeURIComponent((document.querySelector('meta[name=fe-build]')||{}).content||"")}" alt="${esc(sym)} logo" onerror="this.parentNode.remove()"></span>`:"" };
 async function openCompanyReport(sym){ try{ await Promise.all([getCo(sym), loadLogos()]); }catch(e){} SNAPK="c:"+sym; openSnapshot(true); }
-function snapFileName(){ const n=pktNow(), p2=x=>String(x).padStart(2,"0"); return `Forward-Edge-${SNAPK==="cmp"?"Performance-Comparison":SNAPK==="flows"?"Investor-Flows-FIPI-LIPI":SNAPK.startsWith("c:")?`${SNAPK.slice(2)}-Company-Report`:SNAPK?`${SNAPK}-Index-Report`:"Market-Snapshot"}-${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())}-${p2(n.getHours())}${p2(n.getMinutes())}.pdf`; }
+function snapFileName(){ const n=pktNow(), p2=x=>String(x).padStart(2,"0"); return `Forward-Edge-${SNAPK==="cmp"?"Performance-Comparison":SNAPK==="flows"?"Investor-Flows-FIPI-LIPI":SNAPK==="rot"?"Sector-Rotation":SNAPK.startsWith("c:")?`${SNAPK.slice(2)}-Company-Report`:SNAPK?`${SNAPK}-Index-Report`:"Market-Snapshot"}-${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())}-${p2(n.getHours())}${p2(n.getMinutes())}.pdf`; }
 function loadScript(src){ return new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src=src; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); }); }
 async function snapPdf(btn){
   const old=btn.textContent; btn.textContent="Preparing PDF…"; btn.disabled=true;
@@ -3588,8 +3590,8 @@ async function openSnapshot(keep){
   $("#snapBg")?.remove();
   const bg=document.createElement("div"); bg.id="snapBg"; document.body.appendChild(bg);
   const draw=()=>{ const y=bg.scrollTop; const ixs=(((S.data.index||{}).indices)||[]).filter(i=>i.members);
-    const pickR=`<select id="snapKind" title="Which report: the market snapshot, or a full report on one index"><option value="">Market snapshot</option>${SNAPK==="cmp"?`<option value="cmp" selected>Performance comparison</option>`:""}${SNAPK==="flows"?`<option value="flows" selected>Foreign &amp; local investor flows</option>`:""}${SNAPK.startsWith("c:")?`<option value="${esc(SNAPK)}" selected>${esc(SNAPK.slice(2))} — company report</option>`:""}${ixs.map(i=>`<option value="${esc(i.name)}" ${i.name===SNAPK?"selected":""}>${esc(IDX_LABEL[i.name]||i.label||i.name)} — index report</option>`).join("")}</select>`;
-    bg.innerHTML=`<div id="snapBar">${pickR}<button class="pri" id="snapPdf" title="Download a one-page A4 PDF with logo, title and sources">⬇ Save PDF</button><button id="snapPrint" title="Print on one A4 page">🖨 Print</button><button id="snapCopy" title="Copy as text">📋 Copy</button><button id="snapRead" title="Read the key points aloud">🔊 Read</button><button id="snapPost" title="Make a LinkedIn or Instagram post (image + caption) of this">📣 Post</button><button id="snapAsk" title="Ask the AI assistant for an analyst view">🤖 Analyst view</button><button id="snapShare" title="Send now from this device — WhatsApp, Gmail, Outlook… with the PDF attached">📲 Share</button><button id="snapSend" title="Email or WhatsApp this snapshot automatically on a schedule">📤 Auto-send</button><button id="snapRef" title="Refresh with the newest data">↻ Refresh</button><button id="snapX" title="Close (Esc)">✕ Close</button></div>${SNAPK==="cmp"?compareReportHTML():SNAPK==="flows"?flowsReportHTML():SNAPK.startsWith("c:")?companyReportHTML(SNAPK.slice(2)):SNAPK?indexReportHTML(SNAPK):snapshotHTML()}`; balanceFlow(bg); bg.scrollTop=y; wire(); };
+    const pickR=`<select id="snapKind" title="Which report: the market snapshot, or a full report on one index"><option value="">Market snapshot</option>${SNAPK==="cmp"?`<option value="cmp" selected>Performance comparison</option>`:""}${SNAPK==="flows"?`<option value="flows" selected>Foreign &amp; local investor flows</option>`:""}${SNAPK==="rot"?`<option value="rot" selected>Sector rotation</option>`:""}${SNAPK.startsWith("c:")?`<option value="${esc(SNAPK)}" selected>${esc(SNAPK.slice(2))} — company report</option>`:""}${ixs.map(i=>`<option value="${esc(i.name)}" ${i.name===SNAPK?"selected":""}>${esc(IDX_LABEL[i.name]||i.label||i.name)} — index report</option>`).join("")}</select>`;
+    bg.innerHTML=`<div id="snapBar">${pickR}<button class="pri" id="snapPdf" title="Download a one-page A4 PDF with logo, title and sources">⬇ Save PDF</button><button id="snapPrint" title="Print on one A4 page">🖨 Print</button><button id="snapCopy" title="Copy as text">📋 Copy</button><button id="snapRead" title="Read the key points aloud">🔊 Read</button><button id="snapPost" title="Make a LinkedIn or Instagram post (image + caption) of this">📣 Post</button><button id="snapAsk" title="Ask the AI assistant for an analyst view">🤖 Analyst view</button><button id="snapShare" title="Send now from this device — WhatsApp, Gmail, Outlook… with the PDF attached">📲 Share</button><button id="snapSend" title="Email or WhatsApp this snapshot automatically on a schedule">📤 Auto-send</button><button id="snapRef" title="Refresh with the newest data">↻ Refresh</button><button id="snapX" title="Close (Esc)">✕ Close</button></div>${SNAPK==="cmp"?compareReportHTML():SNAPK==="flows"?flowsReportHTML():SNAPK==="rot"?rotReportHTML():SNAPK.startsWith("c:")?companyReportHTML(SNAPK.slice(2)):SNAPK?indexReportHTML(SNAPK):snapshotHTML()}`; balanceFlow(bg); bg.scrollTop=y; wire(); };
   const wire=()=>{
     bg.onclick=e=>{ if(e.target===bg) closeSnapshot(); if(e.target.closest("[data-snapgo]")) closeSnapshot(); };
     $("#snapX").onclick=closeSnapshot;
@@ -3600,7 +3602,7 @@ async function openSnapshot(keep){
     $("#snapCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(snapText()); $("#snapCopy").textContent="✓ Copied"; }catch(e){ $("#snapCopy").textContent="Copy failed"; } };
     $("#snapPrint").onclick=()=>window.print();
     $("#snapRead").onclick=()=>{ try{ asSpeak(snapSpeech(), true); }catch(e){} };
-    $("#snapPost").onclick=()=>{ const k=SNAPK; closeSnapshot(); openPost(k==="cmp"?{kind:"cmp"}:k==="flows"?{kind:"flows",arg:FL.per}:k.startsWith("c:")?{kind:"co",arg:k.slice(2)}:k?{kind:"ix",arg:k}:{kind:"mkt"}); };
+    $("#snapPost").onclick=()=>{ const k=SNAPK; closeSnapshot(); openPost(k==="cmp"?{kind:"cmp"}:k==="flows"?{kind:"flows",arg:FL.per}:k==="rot"?{kind:"rot"}:k.startsWith("c:")?{kind:"co",arg:k.slice(2)}:k?{kind:"ix",arg:k}:{kind:"mkt"}); };
     $("#snapAsk").onclick=()=>{ closeSnapshot(); try{ if(!AS.open) asToggle(true); asAsk(SNAPK==="flows"?`Explain the foreign and local investor flows on PSX for ${(flSummary(AN.flData,FL.per,"usd").p||{}).label||"the latest period"}: who bought and sold, in which sectors, and what it means for the market.`:SNAPK==="cmp"?`Compare the performance of ${(CMP.last&&CMP.last.lines||[]).map(l=>cmpNm(l)).join(", ")} over ${(CMP.last||{}).st?.rng||"the period"}: which did better and why, and what it means for an investor.`:SNAPK.startsWith("c:")?`Give me an analyst view of ${SNAPK.slice(2)} right now: its price action, latest results, valuation, technicals, dividends and the news that affects it, and what to watch.`:SNAPK?`Give me an analyst view of the ${IDX_LABEL[SNAPK]||SNAPK} index right now: its level, what is driving it, its valuation and trend, the key news and global cues, and what to watch.`:"Give me an analyst view of the market right now: the index, what is driving it, the key news and global cues, and what to watch."); }catch(e){} };
     const u=$("#snapUnlock"); if(u) u.onclick=()=>{ closeSnapshot(); showUnlock(); };
   };
@@ -5545,7 +5547,7 @@ load();
 /* ---------------- social posts: a branded image and a ready caption for LinkedIn or Instagram, for any view ---------------- */
 const POST={kind:"mkt", arg:null, fmt:"sq", rng:"3M", tone:"li", data:null, style:"auto"};
 const POST_FMT={sq:[1080,1080,"Square 1080×1080 — Instagram and LinkedIn feed"], pt:[1080,1350,"Portrait 1080×1350 — Instagram feed"], ls:[1200,627,"Landscape 1200×627 — LinkedIn"], st:[1080,1920,"Story 1080×1920 — Instagram story"]};
-const POST_KINDS=[["mkt","Market today (KSE-100)"],["movers","Top movers"],["ix","An index"],["co","A company"],["sec","A sector"],["season","Results season"],["cmp","Comparison chart"],["flows","Foreign & local investor flows"],["flowsec","Investor flows by sector"],["events","This week's corporate events"]];
+const POST_KINDS=[["mkt","Market today (KSE-100)"],["movers","Top movers"],["ix","An index"],["co","A company"],["sec","A sector"],["season","Results season"],["cmp","Comparison chart"],["flows","Foreign & local investor flows"],["flowsec","Investor flows by sector"],["events","This week's corporate events"],["rot","Sector rotation"]];
 const POST_RNG=[["1M",31],["3M",92],["6M",183],["1Y",366],["3Y",1096],["5Y",1827]];
 const postPc=(v,d=1)=>{ if(v==null||isNaN(v)) return "–"; if(d===0&&Math.abs(v)<0.095) d=1; const r=Number((Math.abs(v)*100).toFixed(d)); return `${r===0?"":v>0?"+":"−"}${fmt(r,d)}%`; };
 const postDir=v=>v==null?0:v>0.0005?1:v<-0.0005?-1:0;
@@ -5763,6 +5765,24 @@ async function postBuild(kind, arg, rng){
     P.ask="Do foreign flows drive your view of PSX?";
     return P;
   }
+  if(kind==="rot"){
+    const D=AN.rotD||await rotData(); if(!D) throw new Error("Sector histories are not available yet");
+    const rows=AN.rotAll?D.rows:D.rows.filter(r=>r.kse>=2), sel=(AN.rotSel||[]).filter(n=>rows.some(r=>r.n===n)), inQ=q=>rows.filter(r=>r.q===q).sort((a,b)=>(b.r3??-9)-(a.r3??-9));
+    const lead=inQ("Leading"), impr=inQ("Improving"), weak=inQ("Weakening"), lag=inQ("Lagging"), pick=sel.length?rows.filter(r=>sel.includes(r.n)):rows;
+    P.tag="SECTOR ROTATION"; P.title=sel.length===1?`${rotNm(pick[0])}: ${pick[0].q.toLowerCase()} against the KSE-100`:sel.length>1&&sel.length<=3?pick.map(rotNm).join(" vs "):sel.length?`${sel.length} sectors against the KSE-100`:lead.length?`Leading the market: ${lead.slice(0,2).map(rotNm).join(" and ")}`:"Which sectors are leading the KSE-100";
+    P.sub=sel.length?`Against the KSE-100 · path over the last 4 weeks, one dot per week`:"Every sector, with its move over the last week";
+    P.hero=null;
+    P.chart={type:"rrg", title:"Relative rotation vs KSE-100", pts:pick.map((r,i)=>({l:rotNm(r), q:r.q, c:sel.length?ROT_PAL[Math.max(0,sel.indexOf(r.n))%ROT_PAL.length]:ROT_QC[r.q], t:sel.length?r.tail:r.tail.slice(-2)})), full:!!sel.length};
+    P.stats=[{l:"🟢 Leading",v:String(lead.length),dir:1},{l:"🔵 Improving",v:String(impr.length),dir:0},{l:"🟠 Weakening",v:String(weak.length),dir:0},{l:"🔴 Lagging",v:String(lag.length),dir:-1}];
+    P.src="PSX"; P.tags=["#PSX","#KSE100","#SectorRotation","#Sectors","#PakistanStockExchange","#StockMarket","#Pakistan","#Investing"];
+    P.bullets=sel.length?pick.slice(0,3).map(r=>`${rotNm(r)}: ${r.q}, ${pctS(r.r3)} in 3 months`):[lead.length?`Leading: ${lead.slice(0,3).map(rotNm).join(", ")}`:"", impr.length?`Catching up: ${impr.slice(0,3).map(rotNm).join(", ")}`:""].filter(Boolean);
+    P.lead=sel.length?`How ${pick.map(rotNm).join(", ")} ${pick.length>1?"are":"is"} moving against the KSE-100 over the last four weeks.`:`Where every PSX sector stands against the KSE-100 right now, and which way each is heading.`;
+    P.points=(sel.length?pick:[...lead.slice(0,2),...impr.slice(0,2),...weak.slice(0,1),...lag.slice(0,1)]).map(r=>`${rotNm(r)}: ${r.q} (${pctS(r.r3)} in 3 months)`);
+    P.analysis=[lead.length?`Leading (ahead of the market and gaining): ${lead.map(rotNm).join(", ")}.`:"", impr.length?`Improving (behind but catching up, often the next leaders): ${impr.map(rotNm).join(", ")}.`:"", weak.length?`Weakening (ahead but losing pace): ${weak.map(rotNm).join(", ")}.`:"", lag.length?`Lagging: ${lag.slice(0,5).map(rotNm).join(", ")}.`:""].filter(Boolean);
+    P.bottom=`Sectors tend to move round in a circle: Improving, then Leading, Weakening and Lagging. The KSE-100 is ${pctS(D.kRet(92))} over 3 months.`;
+    P.ask="Which sector do you think leads next?";
+    return P;
+  }
   if(kind==="events"){
     await loadEvents(); const t=evToday(), end=evAdd(t,7), E=((EV.data&&EV.data.events)||[]).filter(e=>e.date>=t&&e.date<=end&&evCat(e)!=="board").sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||""));
     if(!E.length) throw new Error("No corporate events found for the next 7 days");
@@ -5929,6 +5949,22 @@ function postChart(g,Ch,x,y,w,h,s,font,C){
   postRR(g,x,y,w,h,18*s); g.fillStyle=C.LT?"rgba(255,255,255,.75)":"rgba(255,255,255,.035)"; g.fill(); if(C.LT){ g.strokeStyle=C.edge; g.lineWidth=1; g.stroke(); }
   const ip=18*s; x+=ip; y+=ip; w-=2*ip; h-=2*ip;
   if(Ch.title){ g.fillStyle=MU; g.font=font(17*s,700); g.fillText(Ch.title.toUpperCase(),x,y+14*s); y+=30*s; h-=30*s; }
+  if(Ch.type==="rrg"){
+    const pts=Ch.pts||[]; if(!pts.length) return; const all=pts.flatMap(p=>p.t), dx=Math.max(1.5,...all.map(v=>Math.abs(v[0]-100)))*1.15, dy=Math.max(1,...all.map(v=>Math.abs(v[1]-100)))*1.15;
+    const X=v=>x+w*(v-(100-dx))/(2*dx), Y=v=>y+h*((100+dy)-v)/(2*dy), QC=ROT_QC;
+    [["Improving",x,y],["Leading",X(100),y],["Lagging",x,Y(100)],["Weakening",X(100),Y(100)]].forEach(([q,qx,qy])=>{ g.fillStyle=QC[q]+(C.LT?"14":"22"); g.fillRect(qx,qy,q==="Improving"||q==="Lagging"?X(100)-x:x+w-X(100),q==="Improving"||q==="Leading"?Y(100)-y:y+h-Y(100));
+      g.fillStyle=QC[q]; g.font=font(16*s,800); g.textAlign=q==="Leading"||q==="Weakening"?"right":"left"; g.textBaseline=q==="Lagging"||q==="Weakening"?"bottom":"top"; g.fillText(q.toUpperCase(), q==="Leading"||q==="Weakening"?x+w-8*s:x+8*s, q==="Lagging"||q==="Weakening"?y+h-6*s:y+6*s); });
+    g.textAlign="left"; g.textBaseline="alphabetic"; g.strokeStyle=C.zero; g.lineWidth=1.5*s; g.beginPath(); g.moveTo(X(100),y); g.lineTo(X(100),y+h); g.moveTo(x,Y(100)); g.lineTo(x+w,Y(100)); g.stroke();
+    const placed=[];
+    pts.forEach(p=>{ const P2=p.t.map(v=>[X(v[0]),Y(v[1])]), e=P2[P2.length-1];
+      g.strokeStyle=p.c; g.lineCap="round"; g.lineJoin="round";
+      if(P2.length>2){ g.globalAlpha=.65; g.lineWidth=2.4*s; g.beginPath(); P2.slice(0,-1).forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])); g.stroke(); P2.slice(0,-1).forEach((q,i)=>{ g.globalAlpha=.35+.5*i/(P2.length-1); g.fillStyle=p.c; g.beginPath(); g.arc(q[0],q[1],4*s,0,7); g.fill(); }); g.globalAlpha=1; }
+      if(P2.length>1){ const a=P2[P2.length-2], ang=Math.atan2(e[1]-a[1],e[0]-a[0]); g.lineWidth=3.2*s; g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(e[0]-Math.cos(ang)*10*s,e[1]-Math.sin(ang)*10*s); g.stroke();
+        g.fillStyle=p.c; g.beginPath(); g.moveTo(e[0]-Math.cos(ang)*9*s,e[1]-Math.sin(ang)*9*s); g.lineTo(e[0]-Math.cos(ang)*21*s-Math.sin(ang)*7*s,e[1]-Math.sin(ang)*21*s+Math.cos(ang)*7*s); g.lineTo(e[0]-Math.cos(ang)*21*s+Math.sin(ang)*7*s,e[1]-Math.sin(ang)*21*s-Math.cos(ang)*7*s); g.closePath(); g.fill(); }
+      g.fillStyle=p.c; g.beginPath(); g.arc(e[0],e[1],8*s,0,7); g.fill(); g.strokeStyle=C.LT?"#fff":"rgba(11,18,36,.9)"; g.lineWidth=2.5*s; g.stroke();
+      g.font=font(15*s,700); const lw=g.measureText(p.l).width, lx=e[0]+12*s>x+w-lw?e[0]-12*s-lw:e[0]+12*s, clash=placed.some(b=>Math.abs(b[1]-e[1])<18*s&&lx<b[0]+b[2]&&lx+lw>b[0]);
+      if(!clash||Ch.full){ g.fillStyle=C.SUB||C.MU; g.fillText(p.l,lx,e[1]+5*s); placed.push([lx,e[1],lw]); } });
+    return; }
   if(Ch.type==="bar"){
     const it=Ch.items.slice(0,12); if(!it.length) return; const n=it.length, rowH=h/n, av=it.map(i=>Math.abs(i.v||0)).sort((a,b)=>a-b), med=av[Math.floor(av.length/2)]||0.001, mx=Ch.full?Math.max(0.001,av[av.length-1]):Math.max(0.001,Math.min(av[av.length-1],Math.max(med*3,0.05))), neg=it.some(i=>i.v<0), pos=it.some(i=>i.v>0);
     const lw=Math.min(w*.32,190*s), vw=104*s, bx=x+lw, bw=w-lw-vw, zero=neg&&pos?bx+bw/2:neg?bx+bw:bx, half=neg&&pos?bw/2:bw;
@@ -6169,9 +6205,9 @@ function screensCheck(){ ftCheck(); try{ if(!S.vault||!S.data) return; const a=s
   if(changed) scrStore(a); }catch(e){} }
 
 /* ================= 2. Sector rotation ================= */
-async function anRotation(){
-  const el=$("#anBody"), lst=await anGet("charts/SC__list.json"), K=await cmpSeries("@KSE100").catch(()=>null);
-  if(!lst||!lst.length||!K){ el.innerHTML='<div class="empty">Sector histories arrive with the next update.</div>'; return; }
+async function rotData(){
+  const lst=await anGet("charts/SC__list.json"), K=await cmpSeries("@KSE100").catch(()=>null);
+  if(!lst||!lst.length||!K) return null;
   const ser=await Promise.all(lst.map(x=>anGet(`charts/SC_${x.k}.json`).then(s=>s&&({...x,...s}))));
   const km=new Map(K.d.map((d,i)=>[d,K.c[i]]));
   const kRet=days=>{ const n=K.d.length-1, cut=new Date(Date.parse(K.d[n])-days*864e5).toISOString().slice(0,10); const i=K.d.findIndex(d=>d>=cut); return i>=0?K.c[n]/K.c[i]-1:null; };
@@ -6182,52 +6218,81 @@ async function anRotation(){
     const ret=days=>{ const cut=new Date(Date.parse(s.d[s.d.length-1])-days*864e5).toISOString().slice(0,10); const i=s.d.findIndex(d=>d>=cut); return i>=0?s.c[s.c.length-1]/s.c[i]-1:null; };
     const last=tail[tail.length-1], q=last?(last[0]>=100?(last[1]>=100?"Leading":"Weakening"):(last[1]>=100?"Improving":"Lagging")):null;
     return {...s, tail, q, r1:ret(31), r3:ret(92), r6:ret(183), r12:ret(366)}; }).filter(r=>r.tail.length);
+  AN.rotD={rows, kRet}; return AN.rotD;
+}
+const ROT_QC={Leading:"#16a34a",Weakening:"#d97706",Lagging:"#dc2626",Improving:"#2563eb"};
+const rotNm=r=>secName(r.n).replace(/ Companies$/,"");
+const ROT_PAL=["#2563eb","#db2777","#16a34a","#ea580c","#7c3aed","#0891b2","#ca8a04","#475569","#dc2626","#0d9488"];
+// the quadrant chart as an SVG: sel = sectors to show with their full 4-week paths (none = every sector with a one-week arrow)
+function rotSVG(rows, W, H, sel, full){
+  const QC=ROT_QC, pad=36, pick=sel&&sel.length?rows.filter(r=>sel.includes(r.n)):rows, showFull=!!(sel&&sel.length)||full;
+  const ends=pick.map(r=>r.tail[r.tail.length-1]), q2=(a,f)=>{ const v=[...a].sort((x,y)=>x-y); return v[Math.min(v.length-1,Math.floor(v.length*f))]; };
+  const ex=ends.map(p=>Math.abs(p[0]-100)), ey=ends.map(p=>Math.abs(p[1]-100)), tx=pick.flatMap(r=>(showFull?r.tail:r.tail.slice(-2)).map(p=>Math.abs(p[0]-100))), ty=pick.flatMap(r=>(showFull?r.tail:r.tail.slice(-2)).map(p=>Math.abs(p[1]-100)));
+  const dx=Math.max(1.5,...ex,tx.length?q2(tx,sel&&sel.length?1:0.9):0)*1.18, dy=Math.max(1,...ey,ty.length?q2(ty,sel&&sel.length?1:0.9):0)*1.18;
+  const X=v=>pad+(W-2*pad)*(v-(100-dx))/(2*dx), Y=v=>pad+(H-2*pad)*((100+dy)-v)/(2*dy), uid="r"+Math.random().toString(36).slice(2,7);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" class="rrg"><defs><clipPath id="${uid}c"><rect x="${pad}" y="${pad}" width="${W-2*pad}" height="${H-2*pad}"/></clipPath>
+    ${pick.map((r,i)=>`<marker id="${uid}m${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${sel&&sel.length?ROT_PAL[Math.max(0,sel.indexOf(r.n))%ROT_PAL.length]:QC[r.q]}"/></marker>`).join("")}</defs>`;
+  [["Improving",0,0],["Leading",1,0],["Lagging",0,1],["Weakening",1,1]].forEach(([t,i,j])=>{ const c=QC[t], x=i?X(100):pad, y=j?Y(100):pad;
+    s+=`<rect x="${x}" y="${y}" width="${i?W-pad-X(100):X(100)-pad}" height="${j?H-pad-Y(100):Y(100)-pad}" fill="${c}" opacity=".06"/><text x="${i?W-pad-6:pad+6}" y="${j?H-pad-8:pad+16}" font-size="12" font-weight="700" text-anchor="${i?"end":"start"}" fill="${c}">${t}</text>`; });
+  s+=`<line x1="${X(100)}" x2="${X(100)}" y1="${pad}" y2="${H-pad}" stroke="#94a3b8"/><line x1="${pad}" x2="${W-pad}" y1="${Y(100)}" y2="${Y(100)}" stroke="#94a3b8"/>
+    <text x="${W/2}" y="${H-8}" font-size="11" text-anchor="middle" fill="#64748b">Doing better than the KSE-100 →</text><text x="12" y="${H/2}" font-size="11" text-anchor="middle" fill="#64748b" transform="rotate(-90 12 ${H/2})">Getting stronger →</text>`;
+  const placed=[];
+  pick.forEach((r,ri)=>{ const c=sel&&sel.length?ROT_PAL[Math.max(0,sel.indexOf(r.n))%ROT_PAL.length]:QC[r.q], p=r.tail.map(t=>[X(t[0]),Y(t[1])]), e=p[p.length-1];
+    const line=(pts,w,op,arrow)=>`<polyline points="${pts.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" opacity="${op}" stroke-linejoin="round" stroke-linecap="round" ${arrow?`marker-end="url(#${uid}m${ri})"`:""}/>`;
+    let g=`<g class="rs" data-rs="${esc(r.n)}">`;
+    if(p.length>1) g+=`<g clip-path="url(#${uid}c)"><g class="rs-full" ${showFull?"":'style="display:none"'}>${line(p.slice(0,-1),1.8,.7,false)}${p.slice(0,-1).map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="2.8" fill="${c}" opacity="${(0.35+0.5*i/(p.length-1)).toFixed(2)}"><title>${i===0?"4 weeks ago":(p.length-1-i)+" week"+(p.length-1-i>1?"s":"")+" ago"}</title></circle>`).join("")}${showFull&&sel&&sel.length===1?`<text x="${p[0][0]}" y="${p[0][1]-6}" font-size="9.5" text-anchor="middle" fill="${c}">4 weeks ago</text>`:""}</g>${line(p.slice(-2),2.4,.9,true)}</g>`;
+    const lab=rotNm(r).slice(0,22), lw=lab.length*6.2, clash=placed.some(b=>Math.abs(b[1]-e[1])<13&&e[0]+9<b[0]+b[2]&&e[0]+9+lw>b[0]);
+    g+=`<circle cx="${e[0]}" cy="${e[1]}" r="6.5" fill="${c}" stroke="#fff" stroke-width="2"><title>${esc(secName(r.n))}: ${r.q} · 3 months ${pctS(r.r3)}</title></circle><text class="${clash&&!(sel&&sel.length)?"rs-l2":""}" x="${e[0]+9}" y="${e[1]+4}" font-size="11.5" font-weight="600" fill="currentColor" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(lab)}</text></g>`;
+    if(!clash) placed.push([e[0]+9,e[1],lw]); s+=g; });
+  return s+"</svg>";
+}
+async function openRotReport(){ const D=AN.rotD||await rotData(); if(!D) return toast("Sector histories are not available yet"); SNAPK="rot"; openSnapshot(true); }
+function rotReportHTML(){
+  const D=AN.rotD; if(!D) return '<div class="empty">Loading…</div>';
+  const rows=AN.rotAll?D.rows:D.rows.filter(r=>r.kse>=2), sel=(AN.rotSel||[]).filter(n=>rows.some(r=>r.n===n));
+  const inQ=q=>rows.filter(r=>r.q===q).sort((a,b)=>(b.r3??-9)-(a.r3??-9)), lead=inQ("Leading"), impr=inQ("Improving");
+  const QD=[["Leading","Beating the KSE-100 and still pulling ahead"],["Improving","Behind the KSE-100 but catching up"],["Weakening","Still ahead of the KSE-100 but losing pace"],["Lagging","Behind the KSE-100 and falling further back"]];
+  const now=pktNow(), dstr=now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  return `<article class="rep" id="snap" style="${repThemeStyle()}"><header class="rh">${FE_LOGO(38)}<div class="wm"><b>Forward Edge</b><span>PSX strategic intelligence</span></div><div class="rd">${repWhen()}</div></header>
+    <h1 class="rt">Sector rotation: which sectors are leading the KSE-100</h1><div class="rs0">${esc(dstr)} · ${sel.length?`${sel.length} selected sector${sel.length>1?"s":""} with their 4-week paths`:"every sector with its move over the last week"}</div>
+    <div class="rb"><div class="rs"><h2>1 · In short</h2><p>${lead.length?`Leading now: <b>${lead.slice(0,4).map(rotNm).join(", ")}</b>.`:"No sector is clearly leading."} ${impr.length?`Catching up: <b>${impr.slice(0,3).map(rotNm).join(", ")}</b>.`:""} KSE-100 over 3 months: ${pctS(D.kRet(92))}.</p>
+      <table class="fx"><thead><tr><th class="l">Group</th><th class="l">What it means</th><th class="l">Sectors (3-month change)</th></tr></thead><tbody>${QD.map(([q,w])=>`<tr><td class="l"><b style="color:${ROT_QC[q]}">${q}</b></td><td class="l">${w}</td><td class="l" style="white-space:normal">${inQ(q).map(r=>`${esc(rotNm(r))} ${pctS(r.r3)}`).join(" · ")||"–"}</td></tr>`).join("")}</tbody></table></div>
+    <div class="rs"><h2>2 · Rotation chart</h2><div style="color:#14161a">${rotSVG(rows,760,430,sel,false)}</div><p class="mut" style="font-size:11px">Across: performance against the KSE-100 (right = better). Up: that performance is strengthening. ${sel.length?"Lines show each sector's path over the last 4 weeks, one dot per week.":"Arrows show each sector's move over the last week."} Sectors tend to move round: Improving → Leading → Weakening → Lagging.</p></div>
+    <div class="rs"><h2>3 · Returns</h2><table class="fx"><thead><tr><th class="l">Sector</th><th class="l">Group</th><th>1 month</th><th>3 months</th><th>6 months</th><th>1 year</th></tr></thead><tbody>${[...(sel.length?rows.filter(r=>sel.includes(r.n)):rows)].sort((a,b)=>(b.r3??-9)-(a.r3??-9)).map(r=>`<tr><td class="l">${esc(rotNm(r))}</td><td class="l" style="color:${ROT_QC[r.q]}">${r.q}</td>${[r.r1,r.r3,r.r6,r.r12].map(v=>`<td class="${v>0?"pu":v<0?"pd":""}">${pctS(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
+    <footer class="rf">Each sector is a free-float market-value weighted index of its listed companies (one company capped at 25%), from adjusted daily closes, measured against the KSE-100. Forward Edge analysis · not investment advice.</footer></article>`;
+}
+async function anRotation(){
+  const el=$("#anBody"), D=await rotData();
+  if(!D){ el.innerHTML='<div class="empty">Sector histories arrive with the next update.</div>'; return; }
+  const {rows, kRet}=D;
   const only=AN.rotAll?rows:rows.filter(r=>r.kse>=2);
   const QC={Leading:"#16a34a",Weakening:"#d97706",Lagging:"#dc2626",Improving:"#2563eb"};
   const QD=[["Leading","🟢","Beating the KSE-100 and still pulling ahead","The market's current leaders."],["Improving","🔵","Behind the KSE-100 but catching up","Often the next leaders — worth watching."],
     ["Weakening","🟠","Still ahead of the KSE-100 but losing pace","Leaders that may be running out of steam."],["Lagging","🔴","Behind the KSE-100 and falling further back","Out of favour for now."]];
   const inQ=q=>only.filter(r=>r.q===q).sort((a,b)=>(b.r3??-9)-(a.r3??-9)), nm=r=>secName(r.n).replace(/ Companies$/,"");
   const lead=inQ("Leading"), impr=inQ("Improving");
-  el.innerHTML=`<div class="card"><div class="hd">Sector rotation: which sectors are leading the market <label class="small" style="margin-left:auto"><input type="checkbox" id="rotAll" ${AN.rotAll?"checked":""}> Show every sector</label></div><div class="bd">
+  el.innerHTML=`<div class="card"><div class="hd">Sector rotation: which sectors are leading the market <label class="small" style="margin-left:auto"><input type="checkbox" id="rotAll" ${AN.rotAll?"checked":""}> Show every sector</label><button class="btn" id="rotRep" title="A one-page report of this, with the sectors you ticked">📄 Report</button><button class="btn" data-post="rot" title="A LinkedIn/Instagram post of the chart, with the sectors you ticked">📣 Post</button></div><div class="bd">
       <div class="rot-head">${lead.length?`Leading now: <b>${lead.slice(0,4).map(nm).join(", ")}</b>.`:"No sector is clearly leading right now."} ${impr.length?`Catching up: <b>${impr.slice(0,3).map(nm).join(", ")}</b>.`:""}</div>
       <div class="rot-q">${QD.map(([q,ic,what,so])=>`<div class="rot-b" style="--c:${QC[q]}"><div class="rot-t">${ic} ${q} <small>${inQ(q).length}</small></div><div class="rot-w">${what}</div><div class="rot-l">${inQ(q).map(r=>`<span data-sec="${esc(r.n)}" title="${esc(secName(r.n))}: ${pctS(r.r3)} over 3 months (KSE-100 ${pctS(kRet(92))})">${esc(nm(r))} <i class="${anCls(r.r3)}">${pctS(r.r3)}</i></span>`).join("")||'<span class="muted">none</span>'}</div><div class="rot-s">${so}</div></div>`).join("")}</div>
       <p class="small muted" style="margin:8px 0 0">Figures are each sector's 3-month change (KSE-100: ${pctS(kRet(92))}). Sectors tend to move round in a circle: Improving → Leading → Weakening → Lagging → Improving.</p>
       <details class="rot-ch" ${AN.rotChart!==false?"open":""}><summary>Show it on the rotation chart</summary>
-        <label class="small"><input type="checkbox" id="rotTail" ${AN.rotTail?"checked":""}> Show every sector's full 4-week path at once</label><div id="rrg"></div>
+        <div class="rot-pick"><span class="small muted">Tick sectors to show only them, with their 4-week paths:</span>${only.slice().sort((a,b)=>rotNm(a).localeCompare(rotNm(b))).map(r=>{ const si=(AN.rotSel||[]).indexOf(r.n); return `<label class="rot-tk ${si>=0?"on":""}" style="--c:${si>=0?ROT_PAL[si%ROT_PAL.length]:ROT_QC[r.q]}"><input type="checkbox" data-rsel="${esc(r.n)}" ${(AN.rotSel||[]).includes(r.n)?"checked":""}> ${esc(rotNm(r))}</label>`; }).join("")}${(AN.rotSel||[]).length?'<button class="linkbtn" id="rotClr">Show all sectors</button>':""}</div>
+        ${(AN.rotSel||[]).length?"":`<label class="small"><input type="checkbox" id="rotTail" ${AN.rotTail?"checked":""}> Show every sector's full 4-week path at once</label>`}<div id="rrg"></div>
         <p class="small muted" style="margin:6px 0 0">Across: how the sector is doing against the KSE-100 (right = better). Up and down: whether that is improving (up) or fading (down). The short arrow into each dot shows which way the sector moved over the last week. Point at a sector (on the chart or in the boxes above) to see its full path over 4 weeks, one dot per week.</p></details></div></div>
     <div class="card tablewrap" style="margin-top:12px"><table class="scr-t"><thead><tr><th class="l">Sector</th><th>Quadrant</th><th>1 month</th><th>3 months</th><th>6 months</th><th>1 year</th><th>vs KSE-100, 3 months</th><th>Companies</th></tr></thead><tbody>
       ${only.sort((a,b)=>(b.r3??-9)-(a.r3??-9)).map(r=>`<tr data-sec="${esc(r.n)}" style="cursor:pointer"><td class="l"><b>${esc(secName(r.n))}</b></td><td><span class="badge" style="background:${QC[r.q]}22;color:${QC[r.q]}">${r.q}</span></td>${[r.r1,r.r3,r.r6,r.r12].map(v=>`<td class="${anCls(v)}">${pctS(v)}</td>`).join("")}<td class="${anCls(r.r3!=null&&kRet(92)!=null?r.r3-kRet(92):null)}">${r.r3!=null&&kRet(92)!=null?`${r.r3-kRet(92)>=0?"+":"−"}${fmt(Math.abs(r.r3-kRet(92))*100,1)} pts`:"–"}</td><td>${r.members}${r.kse?` <span class="muted small">(${r.kse} in KSE-100)</span>`:""}</td></tr>`).join("")}</tbody></table></div>
     <p class="note">Each sector is a free-float market-value weighted index of its listed companies (one company capped at 25%), built from adjusted daily closes. KSE-100 for comparison: ${pctS(kRet(31))} over 1 month, ${pctS(kRet(92))} over 3 months.</p>`;
   $("#rotAll").onchange=e=>{ AN.rotAll=e.target.checked; anRotation(); };
-  $("#rotTail").onchange=e=>{ AN.rotTail=e.target.checked; AN.rotChart=true; anRotation(); };
+  if($("#rotTail")) $("#rotTail").onchange=e=>{ AN.rotTail=e.target.checked; AN.rotChart=true; anRotation(); };
+  $("#rotRep").onclick=()=>openRotReport();
+  el.querySelectorAll("[data-rsel]").forEach(cb=>cb.onchange=()=>{ const n=cb.dataset.rsel, S2=new Set(AN.rotSel||[]); cb.checked?S2.add(n):S2.delete(n); AN.rotSel=[...S2]; AN.rotChart=true; anRotation(); });
+  if($("#rotClr")) $("#rotClr").onclick=()=>{ AN.rotSel=[]; anRotation(); };
   el.querySelector(".rot-ch").ontoggle=e=>{ if(e.target.open===(AN.rotChart!==false)) return; AN.rotChart=e.target.open; if(e.target.open) anRotation(); };
   el.querySelectorAll("[data-sec]").forEach(tr=>tr.onclick=()=>{ S.sector=secName(tr.dataset.sec); S.chip="all"; location.hash="#/companies"; });
   if(AN.rotChart===false) return;
   // quadrant chart
-  const box=$("#rrg"), W=Math.max(340,box.clientWidth||700), H=Math.min(560,Math.max(360,W*0.6)), pad=36, tails=true, full=!!AN.rotTail;
-  const ends=only.map(r=>r.tail[r.tail.length-1]), q2=(a,f)=>{ const v=[...a].sort((x,y)=>x-y); return v[Math.min(v.length-1,Math.floor(v.length*f))]; };
-  const ex=ends.map(p=>Math.abs(p[0]-100)), ey=ends.map(p=>Math.abs(p[1]-100)), tx=tails?only.flatMap(r=>r.tail.map(p=>Math.abs(p[0]-100))):[], ty=tails?only.flatMap(r=>r.tail.map(p=>Math.abs(p[1]-100))):[];
-  const dx=Math.max(1.5,...ex,tx.length?q2(tx,0.9):0)*1.18, dy=Math.max(1,...ey,ty.length?q2(ty,0.9):0)*1.18;   // the odd far-off path is cut at the edge, not allowed to squash everyone else
-  const X=v=>pad+(W-2*pad)*(v-(100-dx))/(2*dx), Y=v=>pad+(H-2*pad)*((100+dy)-v)/(2*dy);
-  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" class="rrg"><defs><clipPath id="rrgClip"><rect x="${pad}" y="${pad}" width="${W-2*pad}" height="${H-2*pad}"/></clipPath>
-    ${Object.entries(QC).map(([q,c])=>`<marker id="rA${q}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join("")}</defs>`;
-  [["Improving",0,0,QC.Improving],["Leading",1,0,QC.Leading],["Lagging",0,1,QC.Lagging],["Weakening",1,1,QC.Weakening]].forEach(([t,i,j,c])=>{ const x=i?X(100):pad, y=j?Y(100):pad;
-    s+=`<rect x="${x}" y="${y}" width="${i?W-pad-X(100):X(100)-pad}" height="${j?H-pad-Y(100):Y(100)-pad}" fill="${c}" opacity=".06"/><text x="${i?W-pad-6:pad+6}" y="${j?H-pad-8:pad+16}" font-size="12" font-weight="700" text-anchor="${i?"end":"start"}" fill="${c}">${t}</text>`; });
-  s+=`<line x1="${X(100)}" x2="${X(100)}" y1="${pad}" y2="${H-pad}" stroke="var(--ink-2)" opacity=".5"/><line x1="${pad}" x2="${W-pad}" y1="${Y(100)}" y2="${Y(100)}" stroke="var(--ink-2)" opacity=".5"/>
-    <text x="${W/2}" y="${H-8}" font-size="11" text-anchor="middle" fill="var(--ink-2)">Doing better than the KSE-100 →</text><text x="12" y="${H/2}" font-size="11" text-anchor="middle" fill="var(--ink-2)" transform="rotate(-90 12 ${H/2})">Getting stronger →</text>`;
-  const placed=[], gs=[];
-  only.forEach(r=>{ const c=QC[r.q], p=r.tail.map(t=>[X(t[0]),Y(t[1])]), e=p[p.length-1];
-    let g=`<g class="rs" data-rs="${esc(r.n)}">`;
-    if(p.length>1){
-      const line=(pts,w,op,arrow)=>`<polyline points="${pts.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" opacity="${op}" stroke-linejoin="round" stroke-linecap="round" ${arrow?`marker-end="url(#rA${r.q})"`:""}/>`;
-      // always: the last week as a short arrow (direction of travel); the full 4 weeks when pointed at, or for all when chosen
-      g+=`<g clip-path="url(#rrgClip)"><g class="rs-full" ${full?"":'style="display:none"'}>${line(p,1.8,.75,false)}${p.slice(0,-1).map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="2.6" fill="${c}" opacity="${(0.3+0.5*i/(p.length-1)).toFixed(2)}"><title>${i===0?"4 weeks ago":(p.length-1-i)+" week"+(p.length-1-i>1?"s":"")+" ago"}</title></circle>`).join("")}</g>
-        ${line(p.slice(-2),2.4,.9,true)}</g>`; }
-    const lab=secName(r.n).replace(/ Companies$/,"").slice(0,20), lw=lab.length*6.2, clash=placed.some(b=>Math.abs(b[1]-e[1])<13&&e[0]+9<b[0]+b[2]&&e[0]+9+lw>b[0]);
-    g+=`<circle cx="${e[0]}" cy="${e[1]}" r="6.5" fill="${c}" stroke="var(--surface)" stroke-width="2"><title>${esc(secName(r.n))}: ${r.q} · 3 months ${pctS(r.r3)}</title></circle>`+
-      `<text class="${clash?"rs-l2":""}" x="${e[0]+9}" y="${e[1]+4}" font-size="11.5" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--surface)" stroke-width="3">${esc(lab)}</text></g>`;
-    if(!clash) placed.push([e[0]+9,e[1],lw]); gs.push(g); });
-  s+=gs.join("");
+  const box=$("#rrg"), W=Math.max(340,box.clientWidth||700), H=Math.min(560,Math.max(360,W*0.6)), sel=(AN.rotSel||[]).filter(n=>only.some(r=>r.n===n));
+  const s=rotSVG(only,W,H,sel,!!AN.rotTail).replace(/<\/svg>$/,"");
   box.innerHTML=s+"</svg>";
   const svg=box.querySelector("svg"), focus=n=>{ svg.classList.toggle("dim",!!n); svg.querySelectorAll("g.rs").forEach(g=>g.classList.toggle("hl",g.dataset.rs===n)); };
   svg.querySelectorAll("g.rs").forEach(g=>{ g.onmouseenter=()=>focus(g.dataset.rs); g.onmouseleave=()=>focus(null); });
@@ -6884,6 +6949,7 @@ function createPage(){
       ${card("📈","Index report","A full report on one index: level, trend, valuation, what is driving it, members and news.",ixSel("crIx"),"Open report","r-ix")}
       ${card("🏢","Company report","One company for an investor or trader: price, results, valuation, dividends, technicals and news.",coIn("crCo"),"Open report","r-co")}
       ${card("🌍","Foreign & local flows","FIPI and LIPI for a period: who bought and sold, by investor type and sector, day by day and month by month.",perSel("crFl"),"Open report","r-fl")}
+      ${card("🔄","Sector rotation","Which sectors lead the KSE-100 and which are catching up, with the rotation chart and returns.","","Open report","r-rot")}
       ${card("📊","Performance comparison","Shares, indices, commodities or currencies on one chart, with the reasons behind the biggest moves.",cmpOk?`<span class="small muted">Current comparison: ${esc(CMP.last.lines.map(l=>cmpNm(l)).join(", ").slice(0,90))}</span>`:`<span class="small muted">Choose what to compare on the Compare page first.</span>`,cmpOk?"Open report":"Go to Compare","r-cmp")}
     </div>
     <h2 class="cr-h">📣 Posts for LinkedIn and Instagram</h2><div class="cr-g">
@@ -6896,6 +6962,7 @@ function createPage(){
       ${card("📉","Comparison chart","The chart from the Compare page, with who did best.",cmpOk?"":`<span class="small muted">Set up a comparison first.</span>`,cmpOk?"Make post":"Go to Compare","p-cmp")}
       ${card("🌍","Foreign & local flows","FIPI/LIPI for a period, by investor type.",perSel("cpFl"),"Make post","p-flows")}
       ${card("🏦","Flows by sector","Where foreign money went in and out, sector by sector.",perSel("cpFs"),"Make post","p-flowsec")}
+      ${card("🔄","Sector rotation","Which sectors lead the KSE-100, on the rotation chart. Uses the sectors you ticked on the Sector rotation page.","","Make post","p-rot")}
       ${card("📅","This week's corporate events","Results meetings, AGMs and book closures coming up in the next 7 days.","","Make post","p-events")}
     </div></div>`;
   const need=async()=>{ if(!AN.flData) AN.flData=await anGet("flows.json"); return AN.flData&&AN.flData.periods; };
@@ -6905,6 +6972,7 @@ function createPage(){
     else if(k==="r-ix"){ SNAPK=$("#crIx").value; openSnapshot(true); }
     else if(k==="r-co"){ const v=co("crCo"); if(v){ SNAPK="c:"+v; openSnapshot(true); } }
     else if(k==="r-fl"){ if(!(await need())) return toast("Investor-flow data is not available yet"); FL.per=$("#crFl").value; openFlowsReport(); }
+    else if(k==="r-rot") openRotReport();
     else if(k==="r-cmp"){ if(cmpOk) openCompareReport(); else location.hash="#/compare"; }
     else if(k==="p-co"){ const v=co("cpCo"); if(v) openPost({kind:"co",arg:v}); }
     else if(k==="p-ix") openPost({kind:"ix",arg:$("#cpIx").value});
