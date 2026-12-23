@@ -747,6 +747,15 @@ details.ft-why>div{margin-top:4px;padding:7px 9px;background:var(--surface-2);bo
 .ev-rt td{vertical-align:top} .ev-out{color:var(--up);font-weight:700} tr.ev-wait td{background:rgba(245,158,11,.07)} tr.ev-gone td{opacity:.55}
 .an-kc{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px} .an-kc small{opacity:.65}
 .ev-home{padding:12px 14px;margin-bottom:14px} .ev-hh{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-bottom:6px;font-size:13.5px} .ev-hh a{margin-left:auto;font-weight:600}
+.an-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px} .an-head h1{margin:0}
+.an-ntf{position:relative} .an-ntp[hidden]{display:none!important} .an-ntp{position:absolute;right:0;top:calc(100% + 6px);z-index:50;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(15,23,42,.16);padding:12px 14px;width:300px;display:flex;flex-direction:column;gap:7px;font-size:13.5px}
+.an-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:6px 0 12px;overflow-x:auto} .an-tabs a{padding:10px 14px;color:var(--ink-2);font-weight:600;border-bottom:3px solid transparent;text-decoration:none;white-space:nowrap;position:relative}
+.an-tabs a.on{color:var(--ink);border-bottom-color:var(--accent,#b02868)} .an-badge{font-style:normal;font-size:10.5px;background:#dc2626;color:#fff;border-radius:9px;padding:0 6px;margin-left:5px;vertical-align:2px}
+.an-bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:12px;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.an-bar .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden} .an-bar .seg button{font:inherit;font-size:13px;border:0;background:none;padding:6px 11px;cursor:pointer;color:var(--ink-2)} .an-bar .seg button.on{background:var(--accent,#b02868);color:#fff}
+.an-sel{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);max-width:230px} .an-q{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;flex:1;min-width:160px;background:var(--surface);color:var(--ink)}
+.linkbtn{border:0;background:none;color:var(--accent,#2563eb);cursor:pointer;font:inherit;font-size:13px}
+.ev-strip .ev-tc{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:4px 10px;cursor:pointer} .ev-strip .ev-tc small{color:var(--ink-2);margin-left:3px} .ev-strip .ev-tc:not(.on){opacity:.5;text-decoration:line-through}
 .ft-head{font-size:16px;font-weight:600;line-height:1.45} .ft-head .up{color:var(--up)} .ft-head .dn{color:var(--down)}
 .ft-empty{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:9px;font-size:13px;color:var(--ink-2)}
 .ft-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:6px}
@@ -4626,33 +4635,49 @@ function annRow(a, rd, showName=true){
     <a class="an-x" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>${showName?`<span class="an-n">${esc((a.name||"").replace(/ (Limited|Ltd\.?)$/i,""))}</span>`:""}</div>`;
 }
 function annPage(keep){
-  const tab=evTab(); if(tab!=="all") return evPage(tab, keep);
-  const app=$("#app"); if(!ANN.data){ app.innerHTML='<div class="empty">Loading announcements…</div>'; loadAnns(); return; }
-  if(!LOGOS){ loadLogos().then(()=>{ if((location.hash||"").startsWith("#/announcements")) annPage(true); }); }
-  S.annF=S.annF||{who:"all",kind:"",q:""}; const F=S.annF, rd=annRead(), sc=annScope();
-  let it=ANN.data.items.filter(a=>(F.who==="all"||(F.who==="kse"&&a.kse)||(F.who==="mine"&&S.watch.has(a.sym))||(F.who==="unread"&&!rd.has(a.url)))&&(!F.kind||a.kind===F.kind));
-  if(F.q){ const q=F.q.toLowerCase(); it=it.filter(a=>(a.sym+" "+(a.name||"")+" "+a.title).toLowerCase().includes(q)); }
+  const tab=evTab(); if(tab!=="latest") return evPage(tab, keep);
+  const app=$("#app"); if(!ANN.data){ app.innerHTML=annShell("latest","",'<div class="empty">Loading announcements…</div>'); loadAnns(); return; }
+  if(!LOGOS){ loadLogos().then(()=>{ if(evTab()==="latest"&&(location.hash||"").startsWith("#/announcements")) annPage(true); }); }
+  S.annF=S.annF||{kind:"",unread:false}; const F=S.annF, G=EV.f, rd=annRead(), rows=Object.fromEntries(((S.data&&S.data.all)||[]).map(r=>[r.sym,r]));
+  let it=ANN.data.items.filter(a=>(G.who==="all"||(G.who==="kse"&&a.kse)||(G.who==="mine"&&S.watch.has(a.sym)))&&(!G.sec||(rows[a.sym]||{}).sector===G.sec)&&(!F.kind||a.kind===F.kind)&&(!F.unread||!rd.has(a.url)));
+  if(G.q){ const q=G.q.toLowerCase(); it=it.filter(a=>(a.sym+" "+(a.name||"")+" "+a.title).toLowerCase().includes(q)); }
   const groups={}; it.slice(0,400).forEach(a=>{ (groups[a.date||"Undated"]=groups[a.date||"Undated"]||[]).push(a); });
-  const cnt=k=>ANN.data.items.filter(a=>a.kind===k).length, unread=annUnread().length;
-  const y=keep?scrollY:0;
-  app.innerHTML=evTabs("all")+`<div class="an-top"><div><h1 style="margin:0">Announcements</h1><div class="muted small">Every listed company's PSX announcements, last 30 days · checked every 15 minutes on weekdays · updated ${esc(dtTime(ANN.data.generated))}</div></div>
-      <div class="an-not">Notify me about <select id="anSc"><option value="all" ${sc==="all"?"selected":""}>every new announcement</option><option value="kse" ${sc==="kse"?"selected":""}>KSE-100 companies</option><option value="mine" ${sc==="mine"?"selected":""}>companies I follow</option><option value="off" ${sc==="off"?"selected":""}>nothing</option></select>
-      ${window.Notification&&Notification.permission!=="granted"?`<button class="btn" id="anPerm">Allow desktop notifications</button>`:""}</div></div>
-    <div class="an-f"><div class="chips">${[["all","All"],["unread",`Unread${unread?` (${unread})`:""}`],["kse","KSE-100"],["mine","★ My list"]].map(([k,t])=>`<button class="chip ${F.who===k?"on":""}" data-who="${k}">${t}</button>`).join("")}</div>
-      <select id="anK" hidden><option value=""></option></select>
-      <input id="anQ" placeholder="Search symbol, company or words…" value="${esc(F.q)}">
-      ${unread?`<button class="btn" id="anAll">Mark all as read</button>`:""}</div>
-    <div class="an-kc"><button class="chip ${!F.kind?"on":""}" data-kind="">All types</button>${ANN.kinds.filter(cnt).map(k=>`<button class="chip ${F.kind===k?"on":""}" data-kind="${esc(k)}">${ANN_ICON[k]||"📄"} ${esc(k)} <small>${cnt(k)}</small></button>`).join("")}</div>
-    ${Object.keys(groups).length?Object.entries(groups).map(([d,l])=>`<div class="card an-g"><h3>${d==="Undated"?d:esc(dateTxt(d))} <small class="muted">${l.length}</small></h3>${l.map(a=>annRow(a,rd)).join("")}</div>`).join(""):`<div class="empty">${F.who==="mine"?"No announcements from the companies you follow in the last 30 days.":"Nothing matches."}</div>`}`;
-  app.querySelectorAll("[data-who]").forEach(b=>b.onclick=()=>{ F.who=b.dataset.who; annPage(); });
-  app.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{ F.kind=b.dataset.kind; annPage(true); });
-  $("#anQ").oninput=e=>{ F.q=e.target.value; clearTimeout(S.anT); S.anT=setTimeout(()=>{ annPage(true); const q=$("#anQ"); q.focus(); q.setSelectionRange(q.value.length,q.value.length); },250); };
-  $("#anSc").onchange=e=>{ try{ localStorage.setItem("fe.annNotify",e.target.value); }catch(x){} annBadge(); toast(e.target.value==="off"?"Announcement notifications off":"Notifications on for "+e.target.selectedOptions[0].text); };
-  if($("#anPerm")) $("#anPerm").onclick=()=>{ try{ Notification.requestPermission().then(()=>annPage(true)); }catch(e){} };
+  const cnt=k=>ANN.data.items.filter(a=>a.kind===k).length, unread=annUnread().length, y=keep?scrollY:0;
+  const bar=`<select id="anK" class="an-sel" title="Type of announcement"><option value="">All types</option>${ANN.kinds.filter(cnt).map(k=>`<option value="${esc(k)}" ${F.kind===k?"selected":""}>${ANN_ICON[k]||"📄"} ${esc(k)} (${cnt(k)})</option>`).join("")}</select>
+    <button class="chip ${F.unread?"on":""}" id="anUn">Unread${unread?` (${unread})`:""}</button>${unread?`<button class="linkbtn" id="anAll">Mark all read</button>`:""}`;
+  app.innerHTML=annShell("latest",bar,`${Object.keys(groups).length?Object.entries(groups).map(([d,l])=>`<div class="card an-g"><h3>${d==="Undated"?d:esc(dateTxt(d))} <small class="muted">${l.length}</small></h3>${l.map(a=>annRow(a,rd)).join("")}</div>`).join(""):`<div class="empty">${G.who==="mine"?"No announcements from the companies you follow in the last 30 days.":"Nothing matches these filters."}</div>`}
+    <p class="note">Every listed company's PSX announcements of the last 30 days, checked every 15 minutes on weekdays · updated ${esc(dtTime(ANN.data.generated))}</p>`);
+  annWire(()=>annPage(true));
+  $("#anK").onchange=e=>{ F.kind=e.target.value; annPage(true); };
+  $("#anUn").onclick=()=>{ F.unread=!F.unread; annPage(true); };
   if($("#anAll")) $("#anAll").onclick=()=>{ const r=annRead(); ANN.data.items.forEach(a=>r.add(a.url)); annSaveRead(r); annBadge(); annPage(true); };
   app.onclick=e=>{ const row=e.target.closest(".an-r"); if(row&&e.target.closest("a.an-x")){ const r=annRead(); r.add(row.dataset.u); annSaveRead(r); row.classList.remove("new"); annBadge(); } };
   if(keep) scrollTo(0,y);
 }
+// one frame for all four views: title, tabs, then one filter bar (companies · sector · search) and the view's own controls
+function annShell(tab, extra, body){
+  const G=EV.f, secs=[...new Set(((S.data&&S.data.all)||[]).map(r=>r.sector).filter(Boolean))].sort(), unread=ANN.data?annUnread().length:0, sc=annScope();
+  const T=[["latest","📢 Latest",unread?`<i class="an-badge">${unread>99?"99+":unread}</i>`:""],["calendar","📅 Calendar",""],["results","📊 Results coming",""],["dividends","💰 Dividends",""]];
+  return `<div class="an-head"><h1>Announcements</h1>
+      <div class="an-ntf"><button class="btn" id="anNtf">🔔 Notifications: ${{all:"all",kse:"KSE-100",mine:"my list",off:"off"}[sc]||"all"}</button>
+        <div class="an-ntp" id="anNtp" hidden><b>Tell me about new announcements from</b>${[["all","Every company"],["kse","KSE-100 companies"],["mine","Companies on my list"],["off","Nobody — notifications off"]].map(([k,l])=>`<label><input type="radio" name="anSc" value="${k}" ${sc===k?"checked":""}> ${l}</label>`).join("")}
+          ${window.Notification&&Notification.permission!=="granted"?`<button class="btn" id="anPerm">Allow desktop notifications</button>`:""}<div class="small muted">Reminders for board meetings and book closures come for companies on ★ your list.</div></div></div></div>
+    <nav class="an-tabs">${T.map(([k,l,b])=>`<a href="#/announcements/${k}" class="${tab===k?"on":""}">${l}${b}</a>`).join("")}</nav>
+    <div class="an-bar"><div class="seg">${[["all","All companies"],["kse","KSE-100"],["mine","★ My list"]].map(([k,l])=>`<button class="${G.who===k?"on":""}" data-evw="${k}">${l}</button>`).join("")}</div>
+      <select id="evSec" class="an-sel"><option value="">All sectors</option>${secs.map(x=>`<option ${G.sec===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
+      <input id="anQ" class="an-q" placeholder="🔍 Company or word…" value="${esc(G.q||"")}">${extra||""}</div>
+    ${body}`;
+}
+function annWire(re){
+  document.querySelectorAll("[data-evw]").forEach(b=>b.onclick=()=>{ EV.f.who=b.dataset.evw; evSaveF(); re(); });
+  const s=$("#evSec"); if(s) s.onchange=()=>{ EV.f.sec=s.value; evSaveF(); re(); };
+  const q=$("#anQ"); if(q) q.oninput=()=>{ EV.f.q=q.value; clearTimeout(S.anT); S.anT=setTimeout(()=>{ re(); const z=$("#anQ"); if(z){ z.focus(); z.setSelectionRange(z.value.length,z.value.length); } },250); };
+  const nb=$("#anNtf"), np=$("#anNtp"); if(nb) nb.onclick=e=>{ e.stopPropagation(); np.hidden=!np.hidden; };
+  if(np) np.onclick=e=>e.stopPropagation();
+  document.querySelectorAll('input[name="anSc"]').forEach(r=>r.onchange=()=>{ try{ localStorage.setItem("fe.annNotify",r.value); }catch(x){} annBadge(); toast(r.value==="off"?"Announcement notifications off":"Notifications on"); re(); });
+  if($("#anPerm")) $("#anPerm").onclick=()=>{ try{ Notification.requestPermission().then(()=>re()); }catch(e){} };
+}
+document.addEventListener("click",e=>{ const p=$("#anNtp"); if(p&&!p.hidden&&!e.target.closest(".an-ntf")) p.hidden=true; });
 setInterval(loadAnns, 2*60*1000);
 /* ---------------- investor / trader desk: one switch decides what the portal puts first ---------------- */
 // technical levels on today's price scale only (a level from before a split or bonus would mislead)
@@ -4763,7 +4788,7 @@ function deskMount(replace){
   el.innerHTML=`<div class="dh"><b class="dt">${m==="trader"?"📈 Trader desk":"💼 Investor desk"}</b><span class="muted small">${m==="trader"?"prices update live · click a share for its chart and levels":"value, income and results · click a share for its numbers"}</span>
       <span class="dsw">Switch to <a href="#" id="dkSw">${m==="trader"?"Investor":"Trader"} view</a></span></div>
     <div class="dw">${w.length?w.map(s=>card(by[s])).join(""):`<div class="dke">☆ <b>Follow</b> any company (button under its name, or the star in Companies) and it appears here with ${m==="trader"?"its live price, trend and RSI":"its P/E, yield and profit growth"}.</div>`}</div>
-    ${(()=>{ const rd=annRead(), mine=(ANN.data&&ANN.data.items||[]).filter(a=>S.watch.has(a.sym)).slice(0,4); return mine.length?`<div class="dan"><h4>📢 Latest from companies you follow <a href="#/announcements" class="small" style="font-weight:400" onclick="S.annF={who:'mine',kind:'',q:''}">all</a></h4>${mine.map(a=>annRow(a,rd,false)).join("")}</div>`:""; })()}
+    ${(()=>{ const rd=annRead(), mine=(ANN.data&&ANN.data.items||[]).filter(a=>S.watch.has(a.sym)).slice(0,4); return mine.length?`<div class="dan"><h4>📢 Latest from companies you follow <a href="#/announcements" class="small" style="font-weight:400" onclick="EV.f.who='mine'">all</a></h4>${mine.map(a=>annRow(a,rd,false)).join("")}</div>`:""; })()}
     ${L.length?`<div class="dls">${L.join("")}</div>`:(m==="trader"&&!P?`<div class="muted small" style="padding:6px 2px">🔒 Trader lists need your prices — <a href="#" id="dkUnlock">Show prices</a>.</div>`:"")}`;
   if(old) old.replaceWith(el); else app.prepend(el);
   $("#dkSw").onclick=e=>{ e.preventDefault(); setMode(feMode()==="trader"?"investor":"trader"); };
@@ -6859,9 +6884,9 @@ function createPage(){
 </script>
 <script>
 /* ================= Corporate calendar: board meetings, general meetings, book closures, payouts ================= */
-const EV={data:null, p:null, f:(()=>{ try{ return JSON.parse(localStorage.getItem("fe.evF")||"{}"); }catch(e){ return {}; } })()};
-EV.f={who:"all", sec:"", types:["results","board","gm","closure"], view:"month", ...EV.f};
-const evSaveF=()=>{ try{ localStorage.setItem("fe.evF",JSON.stringify(EV.f)); }catch(e){} };
+const EV={data:null, p:null, f:(()=>{ try{ return JSON.parse(localStorage.getItem("fe.evF2")||"{}"); }catch(e){ return {}; } })()};
+EV.f={who:"all", sec:"", q:"", types:["results","gm","closure"], view:"month", ...EV.f};
+const evSaveF=()=>{ try{ localStorage.setItem("fe.evF2",JSON.stringify({...EV.f,q:""})); }catch(e){} };
 const EV_T={results:{ic:"📊",l:"Results meeting",c:"#7c3aed"}, board:{ic:"🏛",l:"Board meeting",c:"#64748b"}, gm:{ic:"👥",l:"AGM / EOGM",c:"#0d9488"},
   closure:{ic:"💰",l:"Book closure",c:"#16a34a"}, bonus:{ic:"🎁",l:"Bonus / right",c:"#ea580c"}};
 function evCat(e){ if(e.type==="board") return e.purpose==="results"?"results":"board"; if(e.type==="agm"||e.type==="eogm") return "gm";
@@ -6876,19 +6901,9 @@ function evRow(sym){ return ((S.data&&S.data.all)||[]).find(r=>r.sym===sym)||nul
 function evList(){
   const F=EV.f, all=(EV.data&&EV.data.events)||[], rows=Object.fromEntries(((S.data&&S.data.all)||[]).map(r=>[r.sym,r]));
   return all.filter(e=>{ const r=rows[e.sym]||{}; if(F.who==="kse"&&!(e.kse||r.kse)) return false; if(F.who==="mine"&&!S.watch.has(e.sym)) return false;
-    if(F.who==="idx"&&!((r.idx||[]).includes(uniGet())||(uniGet()==="KSE100"&&r.kse))) return false; if(F.sec&&r.sector!==F.sec) return false;
+    if(F.sec&&r.sector!==F.sec) return false; if(F.q&&!(e.sym+" "+(e.name||r.name||"")+" "+(e.agenda||"")+" "+(e.title||"")).toLowerCase().includes(F.q.toLowerCase())) return false;
     const c=evCat(e); return F.types.includes(c==="bonus"?"closure":c); }); }
-function evTab(){ const m=(location.hash||"").match(/^#\/announcements\/(\w+)/); return m?m[1]:"calendar"; }
-function evTabs(t){ return `<div class="ev-tabs">${[["calendar","📅 Calendar"],["results","📊 Results coming"],["dividends","💰 Dividends"],["all","📢 All announcements"]].map(([k,l])=>`<a href="#/announcements/${k}" class="${t===k?"on":""}">${l}</a>`).join("")}</div>`; }
-function evFilters(withTypes=true){
-  const F=EV.f, secs=[...new Set(((S.data&&S.data.all)||[]).map(r=>r.sector).filter(Boolean))].sort();
-  return `<div class="ev-f"><div class="chips">${[["all","All companies"],["kse","KSE-100"],["idx",`Index: ${esc(uniName())}`],["mine","★ My list"]].filter(([k])=>k!=="idx"||uniGet()!=="KSE100").map(([k,l])=>`<button class="chip ${F.who===k?"on":""}" data-evw="${k}">${l}</button>`).join("")}</div>
-    <select id="evSec"><option value="">All sectors</option>${secs.map(x=>`<option ${F.sec===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
-    ${withTypes?`<div class="chips">${["results","board","gm","closure"].map(k=>`<button class="chip ev-tc ${F.types.includes(k)?"on":""}" data-evt="${k}" style="--c:${EV_T[k].c}"><i></i>${EV_T[k].ic} ${EV_T[k].l}</button>`).join("")}</div>`:""}</div>`; }
-function evWireFilters(rerender){
-  document.querySelectorAll("[data-evw]").forEach(b=>b.onclick=()=>{ EV.f.who=b.dataset.evw; evSaveF(); rerender(); });
-  const s=$("#evSec"); if(s) s.onchange=()=>{ EV.f.sec=s.value; evSaveF(); rerender(); };
-  document.querySelectorAll("[data-evt]").forEach(b=>b.onclick=()=>{ const k=b.dataset.evt, T=EV.f.types; EV.f.types=T.includes(k)?T.filter(x=>x!==k):[...T,k]; evSaveF(); rerender(); }); }
+function evTab(){ const m=(location.hash||"").match(/^#\/announcements\/(\w+)/), t=m?m[1]:"latest"; return t==="all"?"latest":t; }
 function evLine(e, o={}){
   const c=evCat(e), T=EV_T[c], r=evRow(e.sym)||{};
   const what=e.type==="board"?(e.purpose==="results"?`Results${e.period?` — ${e.period==="year"?"full year":e.period} ended ${evDay(e.period_end,{day:"numeric",month:"short",year:"numeric"})}`:""}`:(e.agenda?e.agenda.replace(/^(to consider( and approve)?|primarily to consider|to approve)\s*/i,"").replace(/^\w/,x=>x.toUpperCase()):"Other matters"))
@@ -6925,14 +6940,14 @@ function evAlerts(){ try{
 setTimeout(()=>loadEvents().then(evAlerts), 6000);
 /* the pages */
 async function evPage(tab, keep){
-  const app=$("#app"); if(!EV.data){ app.innerHTML=evTabs(tab)+'<div class="empty">Loading the corporate calendar…</div>'; await loadEvents(); if(evTab()!==tab) return; }
+  const app=$("#app"); if(!EV.data){ app.innerHTML=annShell(tab,"",'<div class="empty">Loading the corporate calendar…</div>'); await loadEvents(); if(evTab()!==tab) return; }
   const y=keep?scrollY:0, re=()=>evPage(tab,true);
-  const head=(t,sub)=>`${evTabs(tab)}<div class="an-top"><div><h1 style="margin:0">${t}</h1><div class="muted small">${sub}</div></div></div>`;
-  const src=`Dates read from each company's PSX notice (board meetings, AGMs/EOGMs, book closures, dividends) · updated ${esc(dtTime((EV.data||{}).generated)||"–")}`;
-  if(tab==="results") app.innerHTML=head("Results coming",src)+evFilters(false)+evResultsHTML();
-  else if(tab==="dividends") app.innerHTML=head("Dividends and book closures",src)+evFilters(false)+evDivHTML();
-  else app.innerHTML=head("Corporate calendar",src)+evFilters(true)+evCalHTML();
-  evWireFilters(re);
+  const note=`<p class="note">Dates are read from each company's PSX notice (board meetings, AGMs/EOGMs, book closures, dividends) · updated ${esc(dtTime((EV.data||{}).generated)||"–")}. Click 📅 to add an event to your own calendar.</p>`;
+  if(tab==="results") app.innerHTML=annShell(tab,"",evResultsHTML()+note);
+  else if(tab==="dividends") app.innerHTML=annShell(tab,"",evDivHTML()+note);
+  else app.innerHTML=annShell("calendar",`<div class="seg">${[["month","Month"],["agenda","List"]].map(([k,l])=>`<button class="${EV.f.view===k?"on":""}" data-evv="${k}">${l}</button>`).join("")}</div><button class="btn" id="evIcsAll" title="Save every upcoming event shown to your calendar">📅 Add all to my calendar</button>`,evCalHTML()+note);
+  annWire(re);
+  app.querySelectorAll("[data-evt]").forEach(b=>b.onclick=()=>{ const k=b.dataset.evt, T=EV.f.types; EV.f.types=T.includes(k)?T.filter(x=>x!==k):[...T,k]; evSaveF(); re(); });
   app.querySelectorAll("[data-evm]").forEach(b=>b.onclick=()=>{ EV.month=b.dataset.evm; re(); });
   app.querySelectorAll("[data-evv]").forEach(b=>b.onclick=()=>{ EV.f.view=b.dataset.evv; evSaveF(); re(); });
   app.querySelectorAll("[data-evday]").forEach(b=>b.onclick=()=>{ EV.day=b.dataset.evday; re(); const d=$("#evDayBox"); if(d) d.scrollIntoView({behavior:"smooth",block:"nearest"}); });
@@ -6947,14 +6962,13 @@ function evReportHTML(keep, who){
   return `<div class="rs"><h2>8 · Corporate events, next 7 days <small>${who}</small></h2><table class="fx"><thead><tr><th class="l">Date</th><th class="l">Company</th><th class="l">Event</th></tr></thead><tbody>${L.map(e=>`<tr><td class="l">${esc(evDay(e.date))}${e.time?` <span class="mut">${esc(e.time)}</span>`:""}</td><td class="l"><a href="#/c/${esc(e.sym)}" data-snapgo>${esc(e.sym)}</a></td><td class="l">${EV_T[evCat(e)].ic} ${esc(what(e))}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function evCalHTML(){
-  const L=evList(), t=evToday(), by={}; L.forEach(e=>{ (by[e.date]=by[e.date]||[]).push(e); if(e.type==="closure"&&e.to&&e.to>e.date){ let d=evAdd(e.date,1); while(d<=e.to){ (by[d]=by[d]||[]).push({...e,_cont:1}); d=evAdd(d,1); } } });
-  const wk0=evAdd(t,-((new Date(t+"T00:00:00Z").getUTCDay()+6)%7)), wk=L.filter(e=>e.date>=wk0&&e.date<=evAdd(wk0,6));
+  const L=evList(), t=evToday(), by={}; L.forEach(e=>{ (by[e.date]=by[e.date]||[]).push(e); });
+  const wk0=evAdd(t,-((new Date(t+"T00:00:00Z").getUTCDay()+6)%7)), all=((EV.data&&EV.data.events)||[]), wk=all.filter(e=>e.date>=wk0&&e.date<=evAdd(wk0,6));
   const cnt=k=>wk.filter(e=>evCat(e)===k||(k==="closure"&&evCat(e)==="bonus")).length;
-  const strip=`<div class="ev-strip"><b>This week</b>${[["results","results meetings"],["board","other board meetings"],["gm","general meetings"],["closure","book closures"]].map(([k,l])=>`<span style="--c:${EV_T[k].c}"><i></i>${cnt(k)} ${l}</span>`).join("")}
-    <span class="ev-sp"></span><button class="chip ${EV.f.view==="month"?"on":""}" data-evv="month">Month</button><button class="chip ${EV.f.view==="agenda"?"on":""}" data-evv="agenda">Next 3 weeks</button><button class="btn" id="evIcsAll" title="Save every upcoming event shown here to your calendar">📅 Add to my calendar</button></div>`;
+  const strip=`<div class="ev-strip"><span class="muted">Show:</span>${["results","gm","closure","board"].map(k=>`<button class="ev-tc ${EV.f.types.includes(k)?"on":""}" data-evt="${k}" style="--c:${EV_T[k].c}"><i></i>${EV_T[k].ic} ${k==="board"?"Other board meetings":EV_T[k].l+"s"} <small>${cnt(k)} this week</small></button>`).join("")}</div>`;
   if(EV.f.view==="agenda"){
     const days=[...new Set(L.filter(e=>e.date>=t&&e.date<=evAdd(t,21)).map(e=>e.date))].sort();
-    return strip+(days.length?days.map(d=>`<div class="card ev-ag"><h3>${esc(evDay(d,{weekday:"long",day:"numeric",month:"long"}))}${d===t?' <span class="ev-now">today</span>':d===evAdd(t,1)?' <span class="ev-now">tomorrow</span>':""}</h3>${by[d].filter(e=>!e._cont).map(e=>evLine(e)).join("")}</div>`).join(""):'<div class="empty">Nothing in the next three weeks with these filters.</div>');
+    return strip+(days.length?days.map(d=>`<div class="card ev-ag"><h3>${esc(evDay(d,{weekday:"long",day:"numeric",month:"long"}))}${d===t?' <span class="ev-now">today</span>':d===evAdd(t,1)?' <span class="ev-now">tomorrow</span>':""}</h3>${by[d].map(e=>evLine(e)).join("")}</div>`).join(""):'<div class="empty">Nothing in the next three weeks with these filters.</div>');
   }
   const m=EV.month||t.slice(0,7), first=m+"-01", start=evAdd(first,-((new Date(first+"T00:00:00Z").getUTCDay()+6)%7)), prevM=evAdd(first,-1).slice(0,7), nextM=evAdd(first,32).slice(0,7);
   let cells=""; for(let i=0;i<42;i++){ const d=evAdd(start,i); if(i>=35&&d.slice(0,7)!==m) break; const E=(by[d]||[]), sh=E.slice(0,3);
