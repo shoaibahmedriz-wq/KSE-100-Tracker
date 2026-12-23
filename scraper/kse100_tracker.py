@@ -2855,6 +2855,10 @@ def main(argv=None):
                 try:
                     if (dt.datetime.now() - dt.datetime.fromisoformat(st["updated"])).total_seconds() < 6 * 3600:
                         st["kse"], st["idx"], st["flag"] = False, c.get("idx") or [], c.get("flag")
+                        try:
+                            read_event_notices(sym, st, http)   # calendar notices already listed are still read
+                        except Exception as e:
+                            log.info("%s: notices not read (%s)", sym, e)
                         continue                     # shares outside KSE-100: their dps page is re-read every 6 hours
                 except ValueError:
                     pass
