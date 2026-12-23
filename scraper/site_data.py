@@ -1339,6 +1339,7 @@ def write_site_data(state, out_dir: Path):
                 ix.pop(k, None)
         idx["summary"] = [x for x in idx.get("summary") or [] if x.startswith("Results for")]
     _write(out_dir / "announcements.json", announcement_feed(comps, rows))
+    _write(out_dir / "events.json", events_feed(comps, rows))
     _write(out_dir / "summary.json", {
         "generated": dt.datetime.now(dt.timezone(dt.timedelta(hours=5))).isoformat(timespec="minutes"),
         "mode": mode, "lastRun": last, "runs": runs[-10:], "index": idx, "companies": rows})
@@ -1356,6 +1357,30 @@ ANN_KINDS = [("Board meeting", r"other than financial results|board (of director
              ("General meeting", r"\bagm\b|\beogm\b|general meeting|election of directors"),
              ("Management", r"change of (director|ceo|chief|company secretary|auditor|cfo)|appointment of|resignation"),
              ("Briefing", r"corporate briefing|analyst briefing")]
+
+
+def events_feed(comps, rows, back=60, ahead=120):
+    """Corporate calendar: board meetings, AGMs/EOGMs, book closures and payouts read from PSX notices."""
+    name = {r["sym"]: r.get("name") for r in rows}
+    kse = {r["sym"] for r in rows if r.get("kse")}
+    lo = (dt.date.today() - dt.timedelta(days=back)).isoformat()
+    hi = (dt.date.today() + dt.timedelta(days=ahead)).isoformat()
+    best = {}
+    for sym, st in comps.items():
+        for url, x in (st.get("events_read") or {}).items():
+            for e in x.get("ev") or []:
+                d = e.get("date")
+                if not d or d < lo or d > hi:
+                    continue
+                k = (sym, e["type"], d)
+                ev = {"sym": sym, "name": name.get(sym) or st.get("name"), "kse": sym in kse, **e,
+                      "url": url, "title": x.get("title"), "filed": x.get("date")}
+                if k not in best or (ev.get("filed") or "") >= (best[k].get("filed") or ""):
+                    if k in best and best[k].get("status") == "held":
+                        ev["status"] = "held"
+                    best[k] = ev
+    out = sorted(best.values(), key=lambda e: (e["date"], e.get("time") or "", e["sym"]))
+    return {"generated": dt.datetime.now(dt.timezone(dt.timedelta(hours=5))).isoformat(timespec="minutes"), "events": out}
 
 
 def announcement_feed(comps, rows, days=30, cap=1000):
