@@ -6,7 +6,7 @@ PROBE=r"""(()=>{ const out={}; const wrap=(n)=>{ const f=window[n]; if(typeof f!
  ['route','applyLive','liveRefresh','drawNews','drawMkt','screensCheck','checkAlerts','buildTape','hlDot','normData','uniApply','drawTable','tidyPage','annBadge','loadNews','loadMkt'].forEach(wrap); window.__PF=out; })()"""
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(); ctx=await b.new_context(viewport={'width':1366,'height':860}); pg=await ctx.new_page()
+        b=await p.chromium.launch(); ctx=await b.new_context(viewport={'width':1366,'height':860}); pg=await ctx.new_page(); cdp=await ctx.new_cdp_session(pg); await cdp.send('Emulation.setCPUThrottlingRate',{'rate':4})
         await pg.add_init_script("window.__LT=[];new PerformanceObserver(l=>l.getEntries().forEach(e=>window.__LT.push([Math.round(e.startTime),Math.round(e.duration),(e.attribution&&e.attribution[0]&&e.attribution[0].containerSrc)||'']))).observe({type:'longtask',buffered:true});")
         await pg.goto(SITE); await pg.evaluate("pw=>localStorage.setItem('kse100.pw',pw)", os.environ["PORTAL_PASSWORD"])
         t=time.time(); await pg.reload(); await pg.wait_for_function("typeof S!=='undefined'&&S.data&&S.vault&&document.querySelector('#app .card')",timeout=120000); print('load+unlock s', round(time.time()-t,2))
