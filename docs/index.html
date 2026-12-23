@@ -2648,7 +2648,7 @@ function hovHide(){ HOV.hide=setTimeout(()=>{ $("#hovCard")?.classList.remove("o
 const stockChips = syms => { const by=Object.fromEntries((S.data.companies||[]).map(r=>[r.sym,r])); const rs=syms.map(s=>by[s]).filter(Boolean); if(!rs.length) return "";
   return `<div class="hvchips">${rs.slice(0,7).map(r=>`<a href="#/c/${esc(r.sym)}" class="hvc">${esc(r.sym)}${PRIVATE()&&r.dayChg!=null?` <span class="${r.dayChg>=0?"up":"down"}">${pctS(r.dayChg)}</span>`:""}</a>`).join("")}</div>`; };
 function newsHover(x){
-  const hits=IMPACT.filter(i=>i.rx.test(x.t+" "+(x.d||"")));
+  const hits=IMPACT.filter(i=>i.rx.test(x.t+" "+(x.d||""))&&impactOk(i,x,x.t+" "+(x.d||"")));
   const syms=[...new Set([...(x.syms||[]), ...hits.flatMap(h=>h.syms)])];
   return `<div class="hvsrc">${esc(x.s)} · ${ago(x.at)}${x.pk?" · 🇵🇰 Pakistan":" · 🌍 World"}</div><div class="hvt">${esc(x.t)}</div>
     ${x.d?`<div class="hvd"><span class="hvlab">Publisher's summary</span>${esc(x.d)}</div>`:""}
@@ -2659,7 +2659,7 @@ function newsHover(x){
 }
 async function newsAI(x){
   if(!LAI.ready||HOV.ai[x.u]||HOV.aiBusy||LAI.busy||AS.busy) return; HOV.aiBusy=true; LAI.busy=true;
-  try{ const eng=LAI.engine, hits=IMPACT.filter(i=>i.rx.test(x.t+" "+(x.d||"")));
+  try{ const eng=LAI.engine, hits=IMPACT.filter(i=>i.rx.test(x.t+" "+(x.d||""))&&impactOk(i,x,x.t+" "+(x.d||"")));
     const msgs=[{role:"system",content:"You explain news for an investor in Pakistan's stock market. In at most 2 short sentences, say what this headline means and how it could affect Pakistani shares or the economy. Use only the information given; if the link to Pakistan is weak, say so. No buy or sell advice."},
       {role:"user",content:`Headline: ${x.t}\nSource: ${x.s}\n${x.d?"Summary: "+x.d+"\n":""}${hits.length?"Context: "+hits.map(h=>h.eff).join(" "):""}`}];
     const st=await eng.chat.completions.create({messages:msgs,stream:true,temperature:0.2,max_tokens:70}); let out="";
@@ -2681,7 +2681,14 @@ function mktHover(r){
 /* ---------- sharper hover summaries: direction-aware impact, live numbers, related news ---------- */
 const UPW = /\b(rise|rises|rising|rose|jump|jumps|jumped|surge|surges|surged|soar|soars|soared|climb|climbs|climbed|gain|gains|gained|higher|rally|rallies|rallied|spike|spikes|record high|up|increase|increases|increased|boost|boosts|strengthen|strengthens|strengthened|appreciat\w*|recover\w*|rebound\w*|expand\w*|beat)\b/i;
 const DNW = /\b(fall|falls|falling|fell|drop|drops|dropped|slump|slumps|slumped|slide|slides|slid|plunge|plunges|plunged|lower|decline|declines|declined|down|decrease\w*|tumble\w*|sink|sinks|sank|weak|weaken\w*|depreciat\w*|slow\w*|contract\w*|miss|misses|losses|crash\w*)\b/i;
-const TOPIC = {oil:"oil prices",rate:"interest rates",rupee:"the rupee",inflation:"inflation",imf:"IMF programme",reserves:"external account",fed:"US rates",gold:"gold",global:"global markets",trade:"trade tensions",cement:"cement",autos:"car sales",fert:"fertilizer",power:"power sector",psx:"Pakistan stocks"};
+const TOPIC = {fta:"new trade deal",reko:"Reko Diq",sugar:"sugar",fuel:"fuel prices",gasx:"gas prices",tax:"taxes",oil:"oil prices",rate:"interest rates",rupee:"the rupee",inflation:"inflation",imf:"IMF programme",reserves:"external account",fed:"US rates",gold:"gold",global:"global markets",trade:"trade tensions",cement:"cement",autos:"car sales",fert:"fertilizer",power:"power sector",psx:"Pakistan stocks"};
+// a theme counts only when the story is about Pakistan, except world drivers that move PSX whatever country they come from
+const NEWS_GLOBAL_K=new Set(["oil","fed","gold","global","trade"]);
+const NEWS_PK_RX=/\b(pakistan\w*|psx|kse-?100|kse|kmi|sbp|state bank|karachi|lahore|islamabad|(?<!(indian|sri lankan|nepalese|nepali|mauritian|seychelles) )rupees?|pkr|ogra|nepra|ecc|fbr|aurangzeb|sharif|cpec|gwadar|punjab|sindh|balochistan|khyber|load ?shedding|wapda|reko diq)\b/i;
+function impactOk(i,x,text){ return /^(Oil prices|Coal|Gold|Global markets|Key partners)$/.test(i.what) || NEWS_PK_RX.test(text) || (x.syms||[]).length>0; }
+const NEWS_OTHER_RX=/\b(india|indian|thailand|thai|vietnam\w*|indonesia\w*|malaysia\w*|philippine\w*|bangladesh\w*|sri lanka\w*|nigeria\w*|kenya\w*|senegal\w*|egypt\w*|turk(ey|ish|iye)|brazil\w*|mexic\w*|argentin\w*|south africa\w*|korea\w*|taiwan\w*|japan\w*|australia\w*|canad\w*)\b/i;
+const NEWS_PK_SRC=/^(ProPakistani|Express Tribune|Dawn|The News|Profit|Mettis)/i;
+function newsRuleOk(r,x,text){ if(NEWS_PK_RX.test(text)||(x.syms||[]).length>0||r.k==="reko"||NEWS_PK_SRC.test(x.s||"")) return true; return NEWS_GLOBAL_K.has(r.k) && !NEWS_OTHER_RX.test(x.t); }
 const DIR_RULES = [
   {k:"psx", rx:/\b(psx|kse-?100|kse|bourse|pakistan stocks?|pakistani stocks?|stock exchange)\b/i, mkt:["KSE"],
     up:{eff:"Buying at the PSX — the index is rising. The Market page shows which shares lifted it most.", pos:[], neg:[]},
@@ -2731,7 +2738,24 @@ const DIR_RULES = [
   {k:"fert", rx:/\b(urea|dap|fertili[sz]er)\b/i, mkt:["NG=F"],
     up:{eff:"Higher fertilizer prices or sales help fertilizer makers' earnings.", pos:["FFC","EFERT","FATIMA"], neg:[]},
     dn:{eff:"Lower fertilizer prices or sales weigh on fertilizer makers.", pos:[], neg:["FFC","EFERT","FATIMA"]}},
-  {k:"power", rx:/\b(power tariff|electricity|circular debt|nepra|ipps?|capacity payments?)\b/i, mkt:[],
+  {k:"fuel", rx:/\b(petrol|diesel|hsd|fuel prices?|petroleum prices?|petroleum levy)\b/i, mkt:["BZ=F"],
+    up:{eff:"Higher fuel prices add to inflation and costs for transport and industry, but lift oil marketers' inventory values.", pos:["PSO","APL","SHEL"], neg:["INDU","LUCK"]},
+    dn:{eff:"Cheaper fuel eases inflation and business costs, which supports the case for rate cuts.", pos:["INDU","LUCK","NESTLE"], neg:["PSO","APL"]},
+    upRx:/\b(hike\w*|raise\w*|rais\w*|increase\w*|up|higher)\b/i, dnRx:/\b(cut\w*|reduc\w*|lower\w*|slash\w*|down|decrease\w*)\b/i},
+  {k:"gasx", rx:/\b(lng|rlng|gas prices?|gas tariff|gas supply|sngpl|ssgc)\b/i, mkt:["NG=F"],
+    up:{eff:"Higher gas prices or tariffs raise costs for fertilizer, textile and power plants; gas producers and distributors gain.", pos:["OGDC","PPL","MARI","SNGP"], neg:["FFC","EFERT","ILP"]},
+    dn:{eff:"Cheaper or more available gas lowers costs for fertilizer, textile and industry.", pos:["FFC","EFERT","ILP","NML"], neg:[]}},
+  {k:"tax", rx:/\b(budget|tax\w*|fbr|super tax|sales tax|duty|duties|privati[sz]\w*)\b/i, mkt:["KSE"],
+    up:{eff:"Higher taxes or duties weigh on the profits of the companies and sectors they target.", pos:[], neg:["HBL","UBL","PAKT","LUCK"]},
+    dn:{eff:"Tax relief or lower duties lift profits in the sectors they cover and help market sentiment.", pos:["HBL","UBL","PAKT","LUCK"], neg:[]},
+    upRx:/\b(new|impos\w*|rais\w*|hike\w*|increase\w*|higher|levy|levies)\b/i, dnRx:/\b(cut\w*|reduc\w*|relief|exempt\w*|withdraw\w*|lower\w*|abolish\w*)\b/i},
+  {k:"fta", rx:/\b(free trade (deal|agreement|pact)|fta|trade (deal|agreement|pact))\b/i, mkt:[],
+    up:{eff:"A new trade deal can open export markets — positive for textile and other exporters.", pos:["ILP","NML","GATM","SYS"], neg:[]},
+    dn:{eff:"A stalled trade deal delays new export opportunities.", pos:[], neg:["ILP","NML"]},
+    upRx:/\b(plan\w*|announc\w*|sign\w*|agree\w*|deal|launch\w*|talks?)\b/i, dnRx:/\b(stall\w*|delay\w*|suspend\w*|cancel\w*|collapse\w*)\b/i},
+  {k:"reko", rx:/\b(reko diq)\b/i, mkt:[], note:"Reko Diq is part-owned by OGDC and PPL; news on its stake sale, financing or output changes the value of their holding.", watch:["OGDC","PPL"]},
+  {k:"sugar", rx:/\b(sugar|sugarcane|cane price)\b/i, mkt:[], note:"Sugar prices, cane rates and government purchases set sugar mills' margins.", watch:["JDWS","AABS","HABSM","SML"]},
+  {k:"power", rx:/\b(power tariff|electricity|circular debt|nepra|ipps?|capacity payments?|load ?shedding|hydropower)\b/i, mkt:[], note:"Power supply, tariffs and circular debt drive power producers' cash flows and costs for industry.", watch:["HUBC","KEL","NCPL"],
     up:{eff:"Higher power tariffs or debt payments improve power producers' cash flows but raise costs for industry and households.", pos:["HUBC","KEL","NCPL"], neg:[]},
     dn:{eff:"Tariff cuts or unpaid circular debt squeeze power producers' cash flows.", pos:[], neg:["HUBC","KEL"]}},
 ];
@@ -2754,14 +2778,14 @@ function mktMini(sym){ const r=sym==="KSE"?(()=>{ const lv=(S.data.index||{}).li
 function relevance(x, hits){ const named=(x.syms||[]).length; if(named||(x.pk&&hits.length)||/\b(psx|kse-?100)\b/i.test(x.t)) return ["High","Directly about Pakistan's market or listed companies"]; if(x.pk||hits.some(h=>["oil","rupee","rate","imf","fed"].includes(h.rule.k))) return ["Medium","Can move Pakistani shares through prices, rates or the rupee"]; return ["Low","Global context — little direct effect on the PSX"]; }
 newsHover = function(x){
   const text=x.t+" "+(x.d||"");
-  const hits=DIR_RULES.filter(r=>r.rx.test(text)&&(!r.pk||x.pk||/pakistan/i.test(text))).map(rule=>({rule, dir:newsDir(rule, x.t)}));
+  const hits=DIR_RULES.filter(r=>r.rx.test(text)&&newsRuleOk(r,x,text)).map(rule=>({rule, dir:newsDir(rule, x.t)}));
   const nums=keyNums(text), [rel,relWhy]=relevance(x,hits);
   const blocks=hits.slice(0,2).map(h=>{ const side=h.dir?h.rule[h.dir]:null;
     const eff=side?side.eff:`${h.rule.up.eff.split(" — ")[0]}; the opposite applies when it falls.`;
     const pos=side?side.pos:[], neg=side?side.neg:[];
     return `<div class="hvimp"><div>${h.dir?`<span class="hvdir ${h.dir}">${h.dir==="up"?"▲":"▼"} ${esc(TOPIC[h.rule.k]||h.rule.k)} ${h.dir==="up"?(h.rule.k==="psx"?"up":"rising"):(h.rule.k==="psx"?"down":"falling")}</span> `:`<span class="hvdir nt">${esc(TOPIC[h.rule.k]||h.rule.k)}</span> `}${esc(eff)}</div>
       ${pos.length?`<div class="hvrow"><span class="hvlab2 pos">Likely helped</span>${pos.map(s=>coChip(s,"pos")).join("")}</div>`:""}${neg.length?`<div class="hvrow"><span class="hvlab2 neg">Likely hurt</span>${neg.map(s=>coChip(s,"neg")).join("")}</div>`:""}</div>`; }).join("");
-  const generic=!hits.length?IMPACT.filter(i=>i.rx.test(text)).slice(0,1).map(h=>`<div class="hvimp">${esc(h.eff)}</div>`).join(""):"";
+  const generic=!hits.length?IMPACT.filter(i=>i.rx.test(text)&&impactOk(i,x,text)).slice(0,1).map(h=>`<div class="hvimp">${esc(h.eff)}</div>`).join(""):"";
   const mk=[...new Set(hits.flatMap(h=>h.rule.mkt))].filter(Boolean).map(mktMini).filter(Boolean);
   const named=(x.syms||[]).map(s=>coChip(s)).filter(Boolean);
   const rel2=hits.length?relatedNews(hits[0].rule.rx, x.u, 2, x.t):(x.syms&&x.syms.length?relatedNews(new RegExp("\\b("+x.syms.join("|")+")\\b"), x.u, 2, x.t):[]);
@@ -2883,11 +2907,11 @@ function snapPhase(){
 }
 function snapNews(){
   const items=(NEWS.data?.items||[]).filter(x=>Date.now()-new Date(x.at)<36*3600e3);
-  const score=x=>{ const text=x.t+" "+(x.d||""), hits=DIR_RULES.filter(r=>r.rx.test(text)&&(!r.pk||x.pk||/pakistan/i.test(text))).map(rule=>({rule,dir:newsDir(rule,x.t)}));
+  const score=x=>{ const text=x.t+" "+(x.d||""), hits=DIR_RULES.filter(r=>r.rx.test(text)&&newsRuleOk(r,x,text)).map(rule=>({rule,dir:newsDir(rule,x.t)}));
     const [rel]=relevance(x,hits); return {x, hits, rel, sc:(rel==="High"?3:rel==="Medium"?2:0)+(x.pk?1:0)+((x.syms||[]).length?1:0)-(Date.now()-new Date(x.at))/(12*3600e3)}; };
   const seen=new Set(), out=[];
   for(const o of items.map(score).sort((a,b)=>b.sc-a.sc)){ const key=o.x.t.toLowerCase().replace(/[^a-z ]/g,"").split(" ").slice(0,6).join(" "); if(seen.has(key)) continue; seen.add(key); out.push(o); }
-  return {local:out.filter(o=>o.x.pk||o.rel==="High").slice(0,6), world:out.filter(o=>!o.x.pk&&o.rel!=="High").slice(0,5)};
+  return {all:out, local:out.filter(o=>o.x.pk||o.rel==="High").slice(0,6), world:out.filter(o=>!o.x.pk&&o.rel!=="High").slice(0,5)};
 }
 function snapSpeech(){
   const cols=[...document.querySelectorAll(".rep .narr .nc")];
@@ -3130,13 +3154,22 @@ function newsCase(o, ms){
     if(helps.length||hurts.length||named.length||MACRO_K.has(h.rule.k))
       return {arrow:h.dir==="up"?"▲":"▼", cls:"", topic:(t=>t.charAt(0).toUpperCase()+t.slice(1))(String(TOPIC[h.rule.k]||h.rule.k).replace(/^the /i,""))+(h.dir==="up"?" up":" down"), eff:(side.eff||"").split(" — ")[0].replace(/\.$/,"")+".", helps, hurts, named, whole:!helps.length&&!hurts.length&&!named.length}; }
   if(named.length) return {arrow:"", cls:"", topic:"Company news", eff:`Directly about ${named.slice(0,3).join(", ")}.`, helps:[], hurts:[], named};
+  const n0=o.hits.find(h=>h.rule.note&&h.rule.k!=="psx");
+  if(n0){ const known=new Set(((S.data&&S.data.all)||[]).map(r=>r.sym)), w=inSet(n0.rule.watch||[]).filter(z=>!known.size||known.has(z));
+    return {arrow:"", cls:"", topic:(t=>t.charAt(0).toUpperCase()+t.slice(1))(String(TOPIC[n0.rule.k]||n0.rule.k).replace(/^the /i,"")), eff:n0.rule.note, helps:[], hurts:[], named:w}; }
   return null;
 }
 function newsRowsHTML(list, ms, emptyTxt){
-  const L=list.map(o=>({o,c:newsCase(o,ms)})).filter(z=>z.c).slice(0,7);
+  const seen={}, L=[];
+  list.map(o=>({o,c:newsCase(o,ms)})).filter(z=>z.c).forEach(z=>{
+    const words=new Set(z.o.x.t.toLowerCase().match(/[a-z]{4,}/g)||[]);
+    const key=z.c.arrow?"t:"+z.c.topic:"c:"+[...z.c.named].sort().join(",");
+    const dup=L.find(y=>y.key===key)||L.find(y=>{ const w=y.words; let n=0; words.forEach(t=>{ if(w.has(t)) n++; }); return n>=Math.max(3,Math.min(words.size,w.size)*0.6); });
+    if(dup){ if(!dup.also.includes(z.o.x.s)&&z.o.x.s!==dup.o.x.s) dup.also.push(z.o.x.s); return; }
+    if(L.length<7) L.push({...z,key,words,also:[]}); });
   const lk=(a,cl)=>a.slice(0,5).map(z=>`<a href="#/c/${esc(z)}" data-snapgo class="${cl}">${esc(z)}</a>`).join(" ");
   return `<table class="fx"><colgroup><col style="width:46%"><col style="width:34%"><col style="width:20%"></colgroup><thead><tr><th class="l">Headline</th><th class="l">What it means</th><th class="l">Shares affected</th></tr></thead><tbody>${
-    L.map(({o,c})=>`<tr><td class="l"><a href="${esc(o.x.u)}" target="_blank" rel="noopener" title="${esc(o.x.t)}">${esc(o.x.t.length>90?o.x.t.slice(0,88).replace(/\s\S*$/,"")+"…":o.x.t)}</a> <span class="br">· ${esc(o.x.s)}, ${ago(o.x.at)}</span></td>
+    L.map(({o,c,also})=>`<tr><td class="l"><a href="${esc(o.x.u)}" target="_blank" rel="noopener" title="${esc(o.x.t)}">${esc(o.x.t.length>90?o.x.t.slice(0,88).replace(/\s\S*$/,"")+"…":o.x.t)}</a> <span class="br">· ${esc(o.x.s)}, ${ago(o.x.at)}${also.length?` · also ${esc(also.slice(0,2).join(", "))}`:""}</span></td>
       <td class="l" style="white-space:normal">${c.arrow?`<b class="${c.cls}">${c.arrow} ${esc(c.topic)}:</b> `:`<b>${esc(c.topic)}:</b> `}${esc(c.eff)}</td>
       <td class="l" style="white-space:normal">${c.helps.length?`<span class="pu">▲</span> ${lk(c.helps,"pu")} `:""}${c.hurts.length?`<span class="pd">▼</span> ${lk(c.hurts,"pd")} `:""}${!c.helps.length&&!c.hurts.length&&c.named.length?lk(c.named,"sym"):""}${c.whole?'<span class="mut">Whole market</span>':""}</td></tr>`).join("")
     ||`<tr><td class="l mut" colspan="3">${esc(emptyTxt)}</td></tr>`}</tbody></table>`;
@@ -3203,7 +3236,7 @@ function snapshotHTML(){
   const sv=secs.length>10?[...secs.slice(0,5),...secs.slice(-5)]:secs, mx=Math.max(0.005,...sv.map(x=>Math.abs(x.v)));
   const s4=P&&secs.length?`<div class="rs"><h2>5 · Sectors <small>${secs.length>10?"best 5 and worst 5, ":""}weighted move</small></h2><div class="bars">${sv.map(x=>`<div class="r"><span>${esc(x.k.replace(/ Companies$| \/ .*$/,""))} <span class="sub">${x.up}/${x.n}</span></span><span class="t"><i style="${x.v>=0?`left:50%;width:${Math.abs(x.v)/mx*50}%;background:#0f7b3f`:`right:50%;width:${Math.abs(x.v)/mx*50}%;background:#c0392b`}"></i></span><span style="text-align:right">${rpc(x.v)}</span></div>`).join("")}</div></div>`:"";
   const nrow=o=>{ const im=snapImpact(o); return `<tr><td class="l"><a href="${esc(o.x.u)}" target="_blank" rel="noopener" title="${esc(o.x.t)}">${esc(o.x.t.length>92?o.x.t.slice(0,90).replace(/\s\S*$/,"")+"…":o.x.t)}</a> <span class="br">· ${esc(o.x.s)}, ${ago(o.x.at)}</span></td><td class="l">${im.tag}</td><td class="l">${im.stocks||'<span class="mut">–</span>'}</td></tr>`; };
-  const s5=`<div class="rs nl"><h2>7 · News with a clear market effect <small>last 36 hours · only headlines with a direct, stated effect</small></h2>${newsRowsHTML([...N.local,...N.world], null, "No headline in the last 36 hours has a clear, direct effect on Pakistani shares.")}</div>`;
+  const s5=`<div class="rs nl"><h2>7 · News with a clear market effect <small>last 36 hours · only headlines with a direct, stated effect</small></h2>${newsRowsHTML(N.all||[...N.local,...N.world], null, "No headline in the last 36 hours has a clear, direct effect on Pakistani shares.")}</div>`;
   const fv=r=>r.u==="%"?fmt(r.price,2)+"%":fmt(r.price, r.price>=1000?0:(r.d??2));
   const SHORT={"PKR=X":"USD/PKR","AEDPKR=X":"AED/PKR","GOLD-PKR":"Gold (Rs/tola)","BZ=F":"Brent","GC=F":"Gold ($/oz)","COAL-RB":"Coal, Richards Bay API4","CT=F":"Cotton","^N225":"Nikkei","^HSI":"Hang Seng","000001.SS":"Shanghai","^BSESN":"Sensex","^KS11":"KOSPI","^TASI.SR":"Tadawul","^GSPC":"S&P 500","^IXIC":"Nasdaq","^FTSE":"FTSE 100","^GDAXI":"DAX","DX-Y.NYB":"Dollar index","^TNX":"US 10Y yield","^VIX":"VIX"};
   const gtab=(title,syms)=>{ const rs=syms.map(pick).filter(Boolean); return rs.length?`<table><thead><tr><th class="l">${title}</th><th>Last</th><th>Chg</th></tr></thead><tbody>${rs.map(r=>`<tr><td class="l">${esc(SHORT[r.s]||r.n)}${r.open?' <span class="pu" title="open now">●</span>':""}</td><td>${fv(r)}</td><td>${rpc(r.chg)}</td></tr>`).join("")}</tbody></table>`:""; };
