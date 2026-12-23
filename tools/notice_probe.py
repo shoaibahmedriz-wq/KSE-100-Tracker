@@ -4,7 +4,7 @@ import requests
 from kse100_tracker import pdf_text, ocr_text
 it = json.load(open("tools/ann_sample.json"))["items"]
 pick = []
-for k, n in (("Board meeting", 22), ("General meeting", 8), ("Payouts", 12)):
+for k, n in (("Payouts", 16), ("Results", 12), ("General meeting", 4)):
     pick += [x for x in it if x["kind"] == k][:n]
 s = requests.Session(); s.headers["User-Agent"] = "Mozilla/5.0"
 for x in pick:
@@ -15,4 +15,4 @@ for x in pick:
         t = re.sub(r"\s+", " ", t)
     except Exception as e:
         t = "ERR " + str(e)[:80]
-    print("=====", x["kind"], x["sym"], x["title"][:70]); print(t[:700])
+    print("=====", x["kind"], x["sym"], x["title"][:70]); print(t[:3000])
