@@ -700,6 +700,8 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .ft-kv small{font-size:10px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.03em} .ft-kv b{font-size:13.5px} .ft-kv i{font-style:normal;font-size:12px} .ft-kv .up{color:var(--up)} .ft-kv .dn{color:var(--down)}
 .ft-st2{margin-top:9px;font-size:13.5px} .ft-tk.ok .ft-st2 b{color:var(--up)} .ft-tk.bad .ft-st2 b{color:var(--down)} .ft-tk.mid .ft-st2 b{color:#b45309}
 .ft-ex{font-size:12.5px;color:var(--ink-2);margin-top:3px;line-height:1.45} .ft-wy{margin-top:6px;font-size:12.5px} .ft-wy summary{cursor:pointer;color:var(--accent,#2563eb)} .ft-wy div{color:var(--ink-2);margin-top:4px;line-height:1.45}
+#verBar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:400;background:#0f172a;color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:14px}
+#verBar button{font:inherit;border:0;border-radius:8px;padding:5px 12px;cursor:pointer} #verGo{background:#b02868;color:#fff;font-weight:600} #verX{background:transparent;color:#cbd5e1} #verBar .muted{color:#94a3b8}
 .ft-head{font-size:16px;font-weight:600;line-height:1.45} .ft-head .up{color:var(--up)} .ft-head .dn{color:var(--down)}
 .ft-empty{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:9px;font-size:13px;color:var(--ink-2)}
 .ft-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:6px}
@@ -6520,6 +6522,26 @@ function openHealth(){
 }
 $("#hlBtn").onclick=()=>{ hlLoad().then(openHealth); };
 hlLoad(); setInterval(hlLoad, 2*60*1000);
+</script>
+<script>
+/* ================= Stay on the newest version while the tab is open ================= */
+(()=>{ const cur=(document.querySelector('meta[name="fe-build"]')||{}).content; if(!cur||cur.startsWith("__")) return;
+  let shown=false;
+  const busy=()=>{ const a=document.activeElement; return !!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)) || !!document.querySelector("#postBg,#snapBg,#hlBg,.modal-open"); };
+  const reload=b=>{ const u=new URL(location.href); u.searchParams.set("b",b); location.replace(u.toString()); };
+  async function chk(){ try{
+    const v=(await (await fetch(location.pathname.replace(/[^/]*$/,"")+"version.json?chk="+Date.now(),{cache:"no-store"})).json()).build;
+    if(!v||v===cur) return;
+    if(document.hidden&&!busy()) return reload(v);
+    if(shown) return; shown=true;
+    const bar=document.createElement("div"); bar.id="verBar";
+    bar.innerHTML=`<span>✨ The portal has been updated.</span><button id="verGo">Reload now</button><span class="muted small" id="verCd"></span><button id="verX" title="Later">✕</button>`;
+    document.body.appendChild(bar); let n=45, stop=false;
+    $("#verGo").onclick=()=>reload(v); $("#verX").onclick=()=>{ stop=true; bar.remove(); };
+    const t=setInterval(()=>{ if(stop) return clearInterval(t); if(busy()){ $("#verCd").textContent="(will reload when you're done)"; return; } n--; $("#verCd").textContent=`reloading in ${n}s`; if(n<=0){ clearInterval(t); reload(v); } },1000);
+  }catch(e){} }
+  setInterval(chk, 3*60*1000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) chk(); });
+})();
 </script>
 </body>
 </html>
