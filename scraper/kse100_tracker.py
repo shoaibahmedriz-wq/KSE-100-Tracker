@@ -706,7 +706,7 @@ def refine_statement_pages(data: bytes, pages, limit=12):
     return pages
 
 
-EVENT_BUDGET = {"left": 150}                 # notices read per run (OCR is slow): the backlog clears over a few runs
+EVENT_BUDGET = {"left": 300}                 # notices read per run (OCR is slow): the backlog clears over a few runs
 
 
 def read_event_notices(sym, st, http, limit=6):
@@ -2636,8 +2636,7 @@ def process_company(http, c, st, full=False, index_eod=None):
                            for d in docs_sorted[:40]]
     st["profile"] = info.get("profile") or st.get("profile")
     hist = st.setdefault("history", {})
-    if pdf_ok:
-        read_event_notices(sym, st, http)
+    read_event_notices(sym, st, http)                  # its own budget per run (EVENT_BUDGET)
 
     def record(doc, parsed, kind):
         parsed.update(url=doc["url"], title=doc["title"][:250], type=kind,
