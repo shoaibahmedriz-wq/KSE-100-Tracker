@@ -1816,6 +1816,50 @@ def save_intraday(data):
         INTRADAY_FILE.write_text(json.dumps(data), encoding="utf-8")
 
 
+def merge_intraday(a, b):
+    """Join two copies of the intraday series minute by minute (a run that was stopped or restarted keeps only part
+    of the day; the other copy fills the gaps). Values from `a` win where both have a minute."""
+    out = {}
+    for day in sorted(set(a or {}) | set(b or {})):
+        A, B = (a or {}).get(day) or {}, (b or {}).get(day) or {}
+        if not A.get("t") or not B.get("t"):
+            out[day] = A if A.get("t") else B
+            continue
+        times = sorted(set(A["t"]) | set(B["t"]))
+        ia, ib = {t: i for i, t in enumerate(A["t"])}, {t: i for i, t in enumerate(B["t"])}
+
+        def col(sa, sb):
+            return [(sa[ia[t]] if sa is not None and t in ia and ia[t] < len(sa) and sa[ia[t]] is not None
+                     else sb[ib[t]] if sb is not None and t in ib and ib[t] < len(sb) else None) for t in times]
+        d = {"t": times, "idx": col(A.get("idx"), B.get("idx")), "px": {}, "vol": {}}
+        for k in ("px", "vol"):
+            for sym in set(A.get(k) or {}) | set(B.get(k) or {}):
+                d[k][sym] = col((A.get(k) or {}).get(sym), (B.get(k) or {}).get(sym))
+        ix = set(A.get("ix") or {}) | set(B.get("ix") or {})
+        if ix:
+            d["ix"] = {n: col((A.get("ix") or {}).get(n), (B.get("ix") or {}).get(n)) for n in ix}
+        out[day] = d
+    for k in sorted(out)[:-3]:
+        out.pop(k, None)
+    return out
+
+
+def remote_intraday():
+    """The copy the live loop keeps on the 'intra' branch (sealed), or {}."""
+    try:
+        import subprocess
+        import vault
+        root = Path(__file__).resolve().parent.parent
+        r = subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", "intra"], cwd=root, capture_output=True, text=True, timeout=120)
+        if r.returncode:
+            return {}
+        txt = subprocess.run(["git", "show", "FETCH_HEAD:intraday.enc"], cwd=root, capture_output=True, text=True, timeout=60).stdout
+        return vault.open_sealed(txt, os.environ["PORTAL_PASSWORD"]) if txt else {}
+    except Exception as e:
+        log.info("Intraday copy not read (%s)", e)
+        return {}
+
+
 def record_snapshot(cons, indices=None):
     """Add the current price and volume of every constituent (and the index level) to today's intraday series.
     Only during trading hours (9:15-16:45 Pakistan time, Monday-Friday)."""
@@ -1893,6 +1937,34 @@ def live_loop(max_minutes=340, every=15):
 
     work, git = branch_repo(".livebranch")
     nwork, ngit = branch_repo(".newsbranch")
+    iwork, igit = branch_repo(".intrabranch")
+    # a restarted run picks up the minutes the earlier run recorded (the cache is only saved when a run ends cleanly)
+    try:
+        joined = merge_intraday(load_intraday(), remote_intraday())
+        if joined:
+            save_intraday(joined)
+    except Exception as e:
+        log.info("Intraday join failed (%s)", e)
+    intra_at = [0.0]
+
+    def publish_intraday(force=False):
+        if not force and time.time() - intra_at[0] < 180:
+            return
+        intra_at[0] = time.time()
+        try:
+            if not INTRADAY_FILE.exists():
+                return
+            (iwork / "intraday.enc").write_text(INTRADAY_FILE.read_text(encoding="utf-8"), encoding="utf-8")
+            igit("checkout", "-q", "--orphan", "tmp")
+            igit("add", "intraday.enc")
+            igit("commit", "-q", "-m", "intraday")
+            r = igit("push", "-q", "-f", "origin", "HEAD:refs/heads/intra")
+            igit("branch", "-q", "-D", "intra-old")
+            igit("branch", "-q", "-m", "intra-old")
+            if r.returncode:
+                log.info("Intraday publish failed: %s", r.stderr[:200])
+        except Exception as e:
+            log.info("Intraday publish failed: %s", e)
 
     def news_and_markets():
         """Headlines and world prices for the sidebars, every ~2 minutes while the market is open."""
@@ -1995,9 +2067,11 @@ def live_loop(max_minutes=340, every=15):
             log.info("Publish failed: %s", r.stderr[:200])
         elif n_ok % 30 == 1:
             log.info("Live %s: KSE-100 %s, %d stocks", now.strftime("%H:%M"), lv.get("level"), len(live["stocks"]))
+        publish_intraday()
         # next read at the start of the next 15-second slot (2 s past it)
         wait = every - time.time() % every + 2
         time.sleep(wait if wait >= 5 else wait + every)
+    publish_intraday(force=True)
     if lv_refs:
         git("push", "-q", "origin", *[f":refs/heads/lv/{o}" for o in lv_refs])
     log.info("Live loop done: %d updates", n_ok)
@@ -3209,7 +3283,7 @@ def build_site(state):
     files = {}
     for f in sorted(VAULT_SITE.rglob("*.json")):
         files[f.relative_to(VAULT_SITE).as_posix()] = json.loads(f.read_text(encoding="utf-8"))
-    intr = load_intraday()
+    intr = merge_intraday(remote_intraday(), load_intraday())      # the live loop's minute-by-minute copy first
     if intr:
         files["charts/_intraday.json"] = intr          # sealed on its own below: loaded after the page opens
     if "summary.json" in files:
