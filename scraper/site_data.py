@@ -1376,9 +1376,26 @@ def events_feed(comps, rows, back=60, ahead=120):
                 ev = {"sym": sym, "name": name.get(sym) or st.get("name"), "kse": sym in kse, **e,
                       "url": url, "title": x.get("title"), "filed": x.get("date")}
                 if k not in best or (ev.get("filed") or "") >= (best[k].get("filed") or ""):
-                    if k in best and best[k].get("status") == "held":
+                    old = best.get(k)
+                    if old and old.get("status") == "held":
                         ev["status"] = "held"
+                    if old:                                   # newer notice wins, but keep details only the other one had
+                        rich = lambda b: sum(len(i.get("d") or "") + 5 for i in (b or []))
+                        if rich(old.get("business")) > rich(ev.get("business")):
+                            ev["business"] = old["business"]
+                        if (ev.get("to") or ev["date"]) == ev["date"] and (old.get("to") or old["date"]) > old["date"]:
+                            ev["to"] = old["to"]
+                        for f in ("time", "venue"):
+                            if not ev.get(f) and old.get(f):
+                                ev[f] = old[f]
                     best[k] = ev
+                else:                                         # older notice: lend its details to the kept one
+                    keep = best[k]
+                    rich = lambda b: sum(len(i.get("d") or "") + 5 for i in (b or []))
+                    if rich(ev.get("business")) > rich(keep.get("business")):
+                        keep["business"] = ev["business"]
+                    if (keep.get("to") or keep["date"]) == keep["date"] and (ev.get("to") or ev["date"]) > ev["date"]:
+                        keep["to"] = ev["to"]
     out = sorted(best.values(), key=lambda e: (e["date"], e.get("time") or "", e["sym"]))
     return {"generated": dt.datetime.now(dt.timezone(dt.timedelta(hours=5))).isoformat(timespec="minutes"), "events": out}
 

@@ -13,7 +13,7 @@ from __future__ import annotations
 import datetime as dt
 import re
 
-VERSION = 2
+VERSION = 3
 
 MONTHS = {m: i for i, m in enumerate("january february march april may june july august september october november december".split(), 1)}
 MONTHS.update({m[:3]: i for m, i in list(MONTHS.items())})
@@ -151,7 +151,7 @@ def _general(text, title):
                     venue = None
             out.append({"type": gtype, "date": d.isoformat(), "time": _time_near(text, e, 60), "status": status,
                         "venue": venue[:100] if venue else None, "agenda": None,
-                        "election": bool(re.search(r"election of directors", low)), "business": business(text)})
+                        "business": (bz := business(text)), "election": any(b["k"] == "elect" for b in bz)})
             return out
     return out
 
@@ -199,14 +199,19 @@ BUSINESS = [   # (key, pattern, plain text); order = importance
 def business(text):
     """Plain list of what a general meeting (or a closure tied to one) will decide, with key numbers where given."""
     t = _clean(text)
+    # the business is listed before the notes / statement of material facts / signature; the notes carry boilerplate
+    # ("unclaimed dividend and bonus shares", "election of directors" rules...) that must not count as business
+    cut = re.search(r"by order of the board|statement of material facts|statement under section 134|\bnotes?\s*:|\bnotes?\s+\d\.", t[200:], re.I)
+    head = t[:200 + cut.start()] if cut else t
+    head = re.sub(r"[^.]*\bunclaimed\b[^.]*\.", " ", head, flags=re.I)
     out, seen = [], set()
     for k, rx, label in BUSINESS:
-        m = re.search(rx, t, re.I)
+        m = re.search(rx, head, re.I)
         if not m or k in seen:
             continue
         seen.add(k)
         detail = None
-        ctx = t[max(0, m.start() - 200): m.end() + 900]
+        ctx = t[max(0, m.start() - 200): m.end() + 1800]
         if k == "buyback":
             n = re.search(r"up to (?:an aggregate (?:number )?of |a maximum of )?([\d,]{5,})\s*(?:\([^)]*\)\s*)?(?:issued|ordinary|shares)", ctx, re.I)
             pc = re.search(r"(?:approximately|about|representing)\D{0,30}?(\d{1,2}(?:\.\d{1,2})?)\s*%", ctx, re.I)
@@ -240,9 +245,10 @@ CLOSE2_RX = re.compile(r"book\s+closure.{0,80}?from\s+", re.I)
 
 def _closure(text, title):
     out = []
-    for rx in (CLOSE_RX, CLOSE2_RX):
-        for m in rx.finditer(text):
-            ds = _dates_after(text, m.end() - 5, 120)
+    # the earliest closure sentence in the letter, whichever wording it uses
+    for m in sorted([m for rx in (CLOSE_RX, CLOSE2_RX) for m in rx.finditer(text)], key=lambda m: m.start()):
+        if True:
+            ds = _dates_after(text, m.end() - 5, 200)
             if len(ds) >= 1:
                 a = ds[0][2]
                 b = ds[1][2] if len(ds) > 1 and ds[1][0] - ds[0][1] < 60 and ds[1][2] >= a else a
