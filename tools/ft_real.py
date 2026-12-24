@@ -8,7 +8,7 @@ RUN=r"""(async()=>{ try{ const F=AN.flData||await anGet("flows.json"); if(!F) re
   let o=null; try{ o=await __old(sec,F,per); }catch(e){}
   let M=null; try{ M=await ftMatch(sec,F,per); }catch(e){ out.push({err:String(e.stack).slice(0,600)}); continue; } if(!M) continue;
   out.push({per,sec:sec.key,flowSign:Math.sign(M.flow),fp:M.fpUse,conf:M.conf,footPct:M.foot&&+(M.foot*100).toFixed(2),
-    v2:M.list.slice(0,4).map(x=>[x.r.sym,x.score,+(x.sh*100).toFixed(0)+"%flow",+(x.ofTV*100).toFixed(0)+"%TV","act"+(x.act&&x.act.toFixed(2)),"xr"+(x.xr!=null?(x.xr*100).toFixed(1):"-"),"h"+(x.h!=null?x.h.toFixed(2):"-")]),
+    v2:M.list.slice(0,4).map(x=>[x.r.sym,x.score,+(x.sh*100).toFixed(0)+"%flow",+(x.ofTV*100).toFixed(0)+"%TV","act"+(x.act&&x.act.toFixed(2)),"xr"+(x.xr!=null?(x.xr*100).toFixed(1):"-"),"t"+(x.ht!=null?x.ht.toFixed(1):"-")]),
     old:o?o.list.slice(0,4).map(x=>[x.r.sym,x.score]):null}); } return out; }catch(e){ return [{top:String(e.stack).slice(0,800)}]; } })()"""
 async def main():
     async with async_playwright() as p:
