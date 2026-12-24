@@ -5798,17 +5798,25 @@ async function postBuild(kind, arg, rng){
     const cat=k=>E.filter(e=>evCat(e)===k||(k==="closure"&&evCat(e)==="bonus")), res=cat("results"), gm=cat("gm"), cl=cat("closure"), divs=cl.filter(e=>e.div);
     // the most useful first: dividends you can still catch, then results, then meetings
     const rank=e=>e.div?0:evCat(e)==="results"?1:e.bonus_pct||e.right_pct?2:evCat(e)==="gm"?3:4;
-    const top=[...E].sort((a,b)=>rank(a)-rank(b)||a.date.localeCompare(b.date)).slice(0,8).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||""));
+    const srt=[...E].sort((a,b)=>rank(a)-rank(b)||a.date.localeCompare(b.date)), resT=srt.filter(e=>evCat(e)==="results"), othT=srt.filter(e=>evCat(e)!=="results");
+    const nRes=Math.max(Math.min(resT.length,4),8-othT.length), top=[...othT.slice(0,8-Math.min(nRes,resT.length)),...resT.slice(0,nRes)].slice(0,8).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||""));
+    // a proper sentence for each line
+    const perW={year:"Full-year results","half year":"Half-year results",quarter:"Quarterly results","nine months":"Nine-month results"};
+    const line=e=>{ if(e.type==="board"){ const w=perW[e.period]; return w?`${w}${e.period_end?` for the ${e.period==="year"?"year":e.period==="quarter"?"quarter":"period"} ended ${evDay(e.period_end,{day:"numeric",month:"short",year:"numeric"}).replace("Sept","Sep")}`:""}`:"Board meeting to approve financial results"; }
+      if(e.type==="payout") return `Payout declared${e.div?`: Rs ${fmt(e.div,2)} a share`:""}`;
+      const c=evCard(e), b0=(e.business||[])[0], d=b0&&b0.d&&!e.div&&!e.bonus_pct&&!e.right_pct&&e.purpose!=="tfc"?b0.d.replace(/^new line of business:\s*/i,"").replace(/\s*\([^)]*\)/g,"").split(/,|;/)[0]:"";
+      return c.head+(d?` — ${d}`:""); };
+    const nmOf=e=>((evRow(e.sym)||{}).name||e.name||"").replace(/\s+(Limited|Ltd\.?)\b.*$/i,"");
     const short=e=>{ const x=evDesc(e), r=evRow(e.sym)||{}; return e.type==="board"?`results${e.period?` (${e.period==="year"?"full year":e.period})`:""}`:e.div?`Rs ${fmt(e.div,2)} dividend${r.price?` · ${fmt(e.div/r.price*100,1)}% yield`:""} · buy by ${evDay(evWork(e.date,2),{day:"numeric",month:"short"})}`:e.bonus_pct?`${fmt(e.bonus_pct,1)}% bonus · books close`:e.type==="agm"||e.type==="eogm"?evGmWhat(e):x.main; };
     P.tag="CORPORATE CALENDAR"; P.title="The week ahead on PSX";
     P.sub=[[res.length,"results meeting"],[divs.length,"cash dividend"],[gm.length,"general meeting"]].filter(x=>x[0]).map(x=>`${x[0]} ${x[1]}${x[0]>1?"s":""}`).join(" · ")+` · ${evDay(t,{day:"numeric",month:"short"})} – ${evDay(end,{day:"numeric",month:"short"})}`;
     P.hero=null;
-    P.chart={type:"agenda", title:`Key dates for ${who}`, rows:top.map(e=>({d:evDay(e.date,{weekday:"short",day:"numeric",month:"short"}), ic:evDesc(e).ic, c:EV_T[evCat(e)].c, sym:e.sym, txt:short(e)}))};
-    P.stats=[{l:"📊 Results",v:String(res.length),dir:0},{l:"💰 Cash dividends",v:String(divs.length),dir:1},{l:"📕 Book closures",v:String(cl.length),dir:0},{l:"👥 AGMs / EOGMs",v:String(gm.length),dir:0}];
+    P.chart={type:"agenda", title:`Key dates for ${who}`, rows:top.map(e=>({d:evDay(e.date,{weekday:"short",day:"numeric",month:"short"}), ic:evDesc(e).ic, c:EV_T[evCat(e)].c, sym:e.sym, nm:nmOf(e)+(e.time?` · ${e.time}`:""), txt:line(e)}))};
+    P.stats=[];   // the counts are in the subtitle; tiles at the bottom added nothing
     { const hd=`Week of ${evDay(t,{day:"numeric",month:"long",year:"numeric"})}`; P.when={...P.when, day:hd, lbl:hd}; }
     P.src="PSX notices"; P.tags=["#PSX","#KSE100","#CorporateCalendar","#Dividends","#Results","#PakistanStockExchange","#StockMarket","#Pakistan"];
     P.bullets=[]; P.lead=`The PSX week ahead for ${who}: ${res.length} results meetings, ${divs.length} cash dividends with books closing and ${gm.length} general meetings.`;
-    P.points=top.slice(0,6).map(e=>`${evDay(e.date)} — ${e.sym}: ${short(e)}`);
+    P.points=top.slice(0,6).map(e=>`${evDay(e.date)} — ${e.sym}: ${line(e)}`);
     P.analysis=[res.length?`Results due: ${res.slice(0,6).map(e=>`${e.sym} (${evDay(e.date,{weekday:"short"})})`).join(", ")}${res.length>6?" and more":""}.`:"",
       divs.length?`Dividends: ${divs.slice(0,4).map(e=>{ const r=evRow(e.sym)||{}; return `${e.sym} Rs ${fmt(e.div,2)}${r.price?` (${fmt(e.div/r.price*100,1)}% yield)`:""}, buy by ${evDay(evWork(e.date,2),{weekday:"short",day:"numeric",month:"short"})}`; }).join("; ")}.`:"",
       gm.length?`General meetings: ${gm.slice(0,4).map(e=>`${e.sym} ${evGmWhat(e)}`).join("; ")}.`:""].filter(Boolean);
@@ -5962,14 +5970,15 @@ function postChart(g,Ch,x,y,w,h,s,font,C){
   const ip=18*s; x+=ip; y+=ip; w-=2*ip; h-=2*ip;
   if(Ch.title){ g.fillStyle=MU; g.font=font(17*s,700); g.fillText(Ch.title.toUpperCase(),x,y+14*s); y+=30*s; h-=30*s; }
   if(Ch.type==="agenda"){
-    const R=Ch.rows||[]; if(!R.length) return; const rh=Math.min(64*s,h/R.length), fs=Math.max(15,Math.min(21,rh/s*.36))*s; let prev="";
-    R.forEach((r,i)=>{ const yy=y+i*rh, cy=yy+rh/2;
-      if(i){ g.strokeStyle=C.grid||"rgba(255,255,255,.08)"; g.lineWidth=1; g.beginPath(); g.moveTo(x,yy); g.lineTo(x+w,yy); g.stroke(); }
+    const R=Ch.rows||[]; if(!R.length) return; const rh=Math.min(92*s,h/R.length), fs=Math.max(15,Math.min(22,rh/s*.27))*s; let prev="";
+    R.forEach((r,i)=>{ const yy=y+i*rh, l1=yy+rh*.36, l2=yy+rh*.72;
       g.textBaseline="middle"; g.textAlign="left";
-      if(r.d!==prev){ g.fillStyle=C.MU; g.font=font(fs*.86,700); g.fillText(r.d.toUpperCase(),x,cy); prev=r.d; }
-      const px=x+150*s; g.fillStyle=r.c; postRR(g,px,cy-rh*.32,5*s,rh*.64,2.5*s); g.fill();
-      g.font=font(fs*1.05,800); g.fillStyle=C.TX||"#fff"; g.fillText(`${r.ic} ${r.sym}`,px+16*s,cy); const sw=g.measureText(`${r.ic} ${r.sym}`).width;
-      g.font=font(fs,600); g.fillStyle=C.SUB||C.MU; g.fillText(postFit(g,r.txt,w-(px+16*s+sw+14*s-x)),px+16*s+sw+14*s,cy); });
+      if(r.d!==prev){ g.fillStyle=C.MU; g.font=font(fs*.8,800); g.fillText(r.d.toUpperCase(),x,l1); prev=r.d; }
+      const px=x+150*s; g.fillStyle=r.c; postRR(g,px,yy+rh*.14,5*s,rh*.72,2.5*s); g.fill();
+      const tx=px+18*s, room=x+w-tx;
+      g.font=font(fs*1.02,800); g.fillStyle=C.TX||"#fff"; const head=`${r.ic} ${r.sym}`; g.fillText(head,tx,l1); const hw=g.measureText(head).width;
+      if(r.nm){ g.font=font(fs*.82,500); g.fillStyle=C.MU; g.fillText(postFit(g,r.nm,room-hw-12*s),tx+hw+12*s,l1); }
+      g.font=font(fs*.98,600); g.fillStyle=C.SUB||C.MU; g.fillText(postFit(g,r.txt,room),tx,l2); });
     g.textBaseline="alphabetic"; return; }
   if(Ch.type==="rrg"){
     const pts=Ch.pts||[]; if(!pts.length) return; const all=[...pts.filter(p=>!p.faint).flatMap(p=>p.t),...pts.filter(p=>p.faint).map(p=>p.t[p.t.length-1])], dx=Math.max(1.5,...all.map(v=>Math.abs(v[0]-100)))*1.15, dy=Math.max(1,...all.map(v=>Math.abs(v[1]-100)))*1.15;
