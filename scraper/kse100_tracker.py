@@ -2041,6 +2041,8 @@ def live_loop(max_minutes=340, every=15):
                 "intraday": {"date": now.date().isoformat(), **today} if today and (cycle % 4 == 1 or not lv_refs) else None}
         sealed = vault.seal(live, pw)
         (work / "live.enc").write_text(sealed, encoding="utf-8")
+        if live.get("intraday"):                       # the day so far on its own, for a page that opens between full series
+            (work / "day.enc").write_text(vault.seal(live["intraday"], pw), encoding="utf-8")
         # a copy named after its minute: a new file name is never served stale by GitHub's 5-minute file cache,
         # so the page can read it when its API allowance is used up. Keep the last 6 minutes.
         mdir = work / "m"
@@ -2050,7 +2052,7 @@ def live_loop(max_minutes=340, every=15):
         for f in sorted(mdir.glob("*.enc"))[:-10]:
             f.unlink()
         git("checkout", "-q", "--orphan", "tmp")
-        git("add", "-A", "live.enc", "m")
+        git("add", "-A", "live.enc", "m", *(["day.enc"] if (work / "day.enc").exists() else []))
         git("commit", "-q", "-m", "live prices")
         # the same commit under a branch named after its 15-second slot (lv/HHMMSS): a name never asked for before is
         # served fresh by GitHub's file host straight away, so the page sees new prices within seconds without using

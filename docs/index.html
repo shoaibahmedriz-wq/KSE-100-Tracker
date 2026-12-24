@@ -3976,12 +3976,20 @@ function applyLive(){ if(S.data) normData(S.data);
   if(L.indices) for(const o of L.indices){ const x=(S.data.index.indices||[]).find(i=>i.name===o.name); if(x) Object.assign(x,{level:o.level,change:o.change,pct:o.pct,high:o.high,low:o.low}); }
   setTimeout(()=>{ try{ screensCheck(); }catch(e){} },0);
   if(L.intraday) S.liveIntra=L.intraday;
+  else if(!(S.liveIntra&&S.liveIntra.date===(L.at||"").slice(0,10))) liveDayFetch();   // opened between two full series: fetch the day so far now
   else if(S.liveIntra&&L.at&&S.liveIntra.date===L.at.slice(0,10)){ const I=S.liveIntra, hm=L.at.slice(11,16);   // between full series: add this minute from the prices
     if(I.t&&I.t[I.t.length-1]!==hm&&hm>(I.t[I.t.length-1]||"")){ I.t.push(hm); I.idx&&I.idx.push(L.index&&L.index.level!=null?L.index.level:null);
       for(const k in (I.px||{})){ const x=(L.stocks||{})[k]; I.px[k].push(x?x[0]:null); if(I.vol&&I.vol[k]) I.vol[k].push(x?x[2]:null); }
       if(I.ix) for(const k in I.ix){ const o=(L.indices||[]).find(i=>i.name===k); I.ix[k].push(o&&o.level!=null?o.level:null); } } }
   checkAlerts();
 }
+// the whole day's minute series on its own (the 15-second feed carries it only once a minute)
+async function liveDayFetch(){ if(!LIVE_URL||!S.pw||S.dayFetching||(S.dayFetchAt&&Date.now()-S.dayFetchAt<45000)) return; S.dayFetching=true; S.dayFetchAt=Date.now();
+  try{ const raw=LIVE_URL.replace("https://api.github.com/repos/","https://raw.githubusercontent.com/").replace("/contents/live.enc?ref=live","/");
+    let r=S.liveSlot?await fetch(raw+"lv/"+S.liveSlot+"/day.enc").catch(()=>null):null;
+    if(!(r&&r.ok)) r=await fetch(raw+"live/day.enc?t="+Math.floor(Date.now()/60000),{cache:"no-cache"}).catch(()=>null);
+    if(r&&r.ok){ const I=await openVaultBox(await r.json(), S.pw); if(I&&I.t&&(!S.liveIntra||S.liveIntra.date!==I.date||(S.liveIntra.t||[]).length<I.t.length)){ S.liveIntra=I; redrawIntra(); } } }
+  catch(e){} finally{ S.dayFetching=false; } }
 setInterval(()=>pollLive(false), 4000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ if(S.liveDirty){ S.liveDirty=0; try{ liveRefresh(); }catch(e){} } pollLive(false); } });
 
