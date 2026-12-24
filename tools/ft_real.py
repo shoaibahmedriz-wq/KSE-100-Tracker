@@ -6,7 +6,7 @@ src=open("tools/new_index.html",encoding="utf-8").read()
 blk=src[src.index("/* Matching v2"):src.index("async function ftFill(F){")]
 RUN=r"""(async()=>{ const F=AN.flData||await anGet("flows.json"); if(!F) return ["noflows"]; const out=[]; for(const per of ["latest","week","month"]) for(const sec of ftSectors(F)){
   let o=null; try{ o=await __old(sec,F,per); }catch(e){}
-  const M=await ftMatch(sec,F,per); if(!M) continue;
+  let M=null; try{ M=await ftMatch(sec,F,per); }catch(e){ out.push({err:String(e.stack).slice(0,600)}); continue; } if(!M) continue;
   out.push({per,sec:sec.key,flowSign:Math.sign(M.flow),fp:M.fpUse,conf:M.conf,footPct:M.foot&&+(M.foot*100).toFixed(2),
     v2:M.list.slice(0,4).map(x=>[x.r.sym,x.score,+(x.sh*100).toFixed(0)+"%flow",+(x.ofTV*100).toFixed(0)+"%TV","act"+(x.act&&x.act.toFixed(2)),"xr"+(x.xr!=null?(x.xr*100).toFixed(1):"-"),"h"+(x.h!=null?x.h.toFixed(2):"-")]),
     old:o?o.list.slice(0,4).map(x=>[x.r.sym,x.score]):null}); } return out; })()"""
