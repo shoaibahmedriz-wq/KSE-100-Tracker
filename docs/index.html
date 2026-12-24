@@ -1027,6 +1027,11 @@ const S = {chip:"all", watch:new Set((()=>{try{return JSON.parse(localStorage.ge
 const $ = (s, el=document) => el.querySelector(s);
 const PRIVATE = () => S.data && S.data.mode === "private";
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// British English writes September as "Sept" in short dates; the portal uses "Sep" everywhere
+{ const fix=f=>function(...a){ return f.apply(this,a).replace(/\bSept\b/g,"Sep"); };
+  Date.prototype.toLocaleDateString=fix(Date.prototype.toLocaleDateString); Date.prototype.toLocaleString=fix(Date.prototype.toLocaleString);
+  const F0=Intl.DateTimeFormat.prototype.format, d0=Object.getOwnPropertyDescriptor(Intl.DateTimeFormat.prototype,"format");
+  Object.defineProperty(Intl.DateTimeFormat.prototype,"format",{configurable:true,get(){ const f=d0.get.call(this); return d=>f(d).replace(/\bSept\b/g,"Sep"); }}); }
 const NF = [], nf = d => NF[d] || (NF[d] = new Intl.NumberFormat("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}));
 const fmt = (v, d=1) => v==null||isNaN(v) ? "–" : nf(d).format(Number(v));
 const fmtBig = v => v==null ? "–" : Math.abs(v)>=1e5 ? fmt(v,0) : fmt(v,1);
