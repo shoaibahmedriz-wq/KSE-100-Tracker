@@ -1810,7 +1810,10 @@ function applyTheme(){
   if(m==="mood"){ t=moodTheme(moodScore().t); try{ localStorage.setItem("kse100.moodTheme",t); }catch(e){} }
   if(m==="system") t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
   const H=document.documentElement; if(H.dataset.theme!==t){ H.dataset.theme=t; H.dataset.dark=DARK_THEMES.includes(t)?"1":"0"; }
-  const tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.content=getComputedStyle(H).getPropertyValue("--surface").trim()||"#ffffff";
+  // browser bar colour: read once per theme, after the frame is drawn (reading styles mid-render forces a full style pass)
+  const tc=document.querySelector('meta[name="theme-color"]'); if(!tc) return; applyTheme.c=applyTheme.c||{};
+  if(applyTheme.c[t]){ tc.content=applyTheme.c[t]; return; }
+  requestAnimationFrame(()=>setTimeout(()=>{ if(H.dataset.theme!==t) return; applyTheme.c[t]=getComputedStyle(H).getPropertyValue("--surface").trim()||"#ffffff"; tc.content=applyTheme.c[t]; },0));
 }
 function themePicker(){
   const old=$(".thpop"); if(old){ old.remove(); return; }
