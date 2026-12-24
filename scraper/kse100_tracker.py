@@ -706,6 +706,51 @@ def refine_statement_pages(data: bytes, pages, limit=12):
     return pages
 
 
+EVENT_BUDGET = {"left": 300}                 # notices read per run (OCR is slow): the backlog clears over a few runs
+
+
+def read_event_notices(sym, st, http, limit=6):
+    """Board meetings, general meetings, book closures and payouts: read the dates from each new notice (OCR for
+    scanned letters when Tesseract is installed). Each notice is read once; one waiting for OCR is read again later."""
+    import shutil
+    import events
+    import site_data
+    ocr_ok = bool(shutil.which("tesseract"))
+    seen = st.setdefault("events_read", {})
+    cut = (dt.date.today() - dt.timedelta(days=45)).isoformat()
+    n = 0
+    for a in st.get("announcements") or []:
+        if n >= limit or EVENT_BUDGET["left"] <= 0 or not a.get("url") or (a.get("date") or "") < cut:
+            continue
+        t = a.get("title") or ""
+        kind = next((k for k, rx in site_data.ANN_KINDS if re.search(rx, t, re.I)), "Other")
+        if kind not in ("Board meeting", "General meeting", "Payouts", "Results") and not re.search(r"closure|entitlement|book", t, re.I):
+            continue
+        if kind == "Results" and re.search(r"transmission|quarterly report|annual report|half[- ]?yearly report", t, re.I):
+            continue                                       # full reports: the results letter carries the payout
+        old = seen.get(a["url"])
+        if old and old.get("v") == events.VERSION and not (old.get("need_ocr") and ocr_ok):
+            continue
+        n += 1
+        EVENT_BUDGET["left"] -= 1
+        try:
+            data = http.get(a["url"], binary=True, timeout=90)
+            text = pdf_text(data, 2)
+            need = len(re.sub(r"\W", "", text.replace("CamScanner", ""))) < 80
+            if need and ocr_ok:
+                text = ocr_text(data, 2)
+            evs = events.read_notice(text, t, kind, a.get("date"))
+            seen[a["url"]] = {"v": events.VERSION, "ev": evs, "kind": kind, "title": t[:160], "date": a.get("date"),
+                              **({"need_ocr": True} if need and not ocr_ok else {})}
+        except Exception as e:
+            log.info("%s: notice not read (%s)", sym, str(e)[:120])
+            seen[a["url"]] = {"v": events.VERSION, "ev": [], "kind": kind, "title": t[:160], "date": a.get("date"), "err": 1}
+    # keep the last ~120 days
+    old_cut = (dt.date.today() - dt.timedelta(days=120)).isoformat()
+    for u in [u for u, x in seen.items() if (x.get("date") or "") < old_cut]:
+        del seen[u]
+
+
 def pdf_text(data: bytes, max_pages=None):
     return "\n".join(pdf_pages(data, max_pages))
 
@@ -2591,6 +2636,7 @@ def process_company(http, c, st, full=False, index_eod=None):
                            for d in docs_sorted[:40]]
     st["profile"] = info.get("profile") or st.get("profile")
     hist = st.setdefault("history", {})
+    read_event_notices(sym, st, http)                  # its own budget per run (EVENT_BUDGET)
 
     def record(doc, parsed, kind):
         parsed.update(url=doc["url"], title=doc["title"][:250], type=kind,
@@ -2809,6 +2855,10 @@ def main(argv=None):
                 try:
                     if (dt.datetime.now() - dt.datetime.fromisoformat(st["updated"])).total_seconds() < 6 * 3600:
                         st["kse"], st["idx"], st["flag"] = False, c.get("idx") or [], c.get("flag")
+                        try:
+                            read_event_notices(sym, st, http)   # calendar notices already listed are still read
+                        except Exception as e:
+                            log.info("%s: notices not read (%s)", sym, e)
                         continue                     # shares outside KSE-100: their dps page is re-read every 6 hours
                 except ValueError:
                     pass
