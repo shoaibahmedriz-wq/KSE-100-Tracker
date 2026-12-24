@@ -702,11 +702,11 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .ft-ex{font-size:12.5px;color:var(--ink-2);margin-top:3px;line-height:1.45} .ft-wy{margin-top:6px;font-size:12.5px} .ft-wy summary{cursor:pointer;color:var(--accent,#2563eb)} .ft-wy div{color:var(--ink-2);margin-top:4px;line-height:1.45}
 #verBar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:400;background:#0f172a;color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:14px}
 #verBar button{font:inherit;border:0;border-radius:8px;padding:5px 12px;cursor:pointer} #verGo{background:#b02868;color:#fff;font-weight:600} #verX{background:transparent;color:#cbd5e1} #verBar .muted{color:#94a3b8}
-.ft-asof{font-size:12.5px;color:var(--ink-2);margin-top:4px} .ft-asof b{color:var(--ink)} details.ft-why summary{cursor:pointer;list-style:none} details.ft-why summary::-webkit-details-marker{display:none} details.ft-why u{color:var(--accent,#2563eb);text-decoration:none;margin-left:4px} details.ft-why[open] u{display:none}
+.ft-asof{font-size:12.5px;color:var(--ink-2);margin-top:4px} .ft-asof b{color:var(--ink)} details.ft-why summary{cursor:pointer;list-style:none;white-space:normal;line-height:1.6} details.ft-why summary::-webkit-details-marker{display:none} details.ft-why u{color:var(--accent,#2563eb);text-decoration:none;margin-left:4px} details.ft-why[open] u{display:none}
 details.ft-why>div{margin-top:4px;padding:7px 9px;background:var(--surface-2);border-radius:7px;color:var(--ink);font-size:12.5px;line-height:1.45}
 .ft-pt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px} .ft-fp{font-size:12px;padding:6px 8px;background:var(--surface-2);border-radius:7px;margin-bottom:4px;line-height:1.45}
-.ft-row{grid-template-columns:auto auto 1fr auto!important} .ft-mt{font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;white-space:nowrap} .ft-mt.s{background:rgba(22,128,60,.13);color:var(--up)} .ft-mt.p{background:rgba(245,158,11,.15);color:#b45309} .ft-mt.w{background:var(--surface-2);color:var(--ink-2)}
-.ft-ck{font-size:11px;margin-right:7px;white-space:nowrap} .ft-ck.y{color:var(--up)} .ft-ck.n{color:var(--ink-2);opacity:.75} details.ft-why>div p{margin:3px 0}
+.ft-row{grid-template-columns:auto auto 1fr auto!important} .ft-cf2{font-size:12px;font-weight:600} .ft-cf2.ch{color:var(--up)} .ft-cf2.cm{color:#d97706} .ft-cf2.cl{color:var(--down,#dc2626)} .ft-mt{font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;white-space:nowrap} .ft-mt.s{background:rgba(22,128,60,.13);color:var(--up)} .ft-mt.p{background:rgba(245,158,11,.15);color:#b45309} .ft-mt.w{background:var(--surface-2);color:var(--ink-2)}
+.ft-ck{font-size:11px;margin-right:7px;white-space:nowrap;display:inline-block} .ft-ck.y{color:var(--up)} .ft-ck.n{color:var(--ink-2);opacity:.75} details.ft-why>div p{margin:3px 0}
 .tv-pb{height:5px;background:var(--surface-2);border-radius:3px;margin-top:6px;overflow:hidden} .tv-pb b{display:block;height:100%;background:var(--accent,#2563eb)}
 .tv-k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0} @media(max-width:800px){.tv-k{grid-template-columns:1fr 1fr}} .tv-k>div{border:1px solid var(--line);border-radius:9px;padding:8px 10px;display:flex;flex-direction:column}
 .tv-k small{font-size:11px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.03em} .tv-k b{font-size:17px} .tv-k b.up{color:var(--up)} .tv-k b.dn{color:var(--down)} .tv-k i{font-style:normal;font-size:12px;color:var(--ink-2)}
@@ -6465,35 +6465,81 @@ function ftWindow(F,per){ const last=(F.days||[]).slice(-1)[0]?.d; if(!last) ret
 async function ftTV(){ if(FTM.tvp) return FTM.tvp; FTM.tvp=(async()=>{ try{ const T=await getJSON("charts/TV__all.json"); if(T&&T.d&&T.s){ for(const [sym,[,row]] of Object.entries(T.s)){ const d=[],c=[],v=[]; row.forEach((x,i)=>{ if(x){ d.push(T.d[i]); c.push(x[0]); v.push(x[1]); } }); FTM.charts[sym]={d,c,v}; } FTM.tvAll=T; } }catch(e){} return FTM.tvAll||null; })(); return FTM.tvp; }
 async function ftChart(sym){ await ftTV(); if(FTM.charts[sym]!==undefined) return FTM.charts[sym]; try{ FTM.charts[sym]=await getJSON(`charts/${sym}.json`); }catch(e){ FTM.charts[sym]=null; } return FTM.charts[sym]; }
 const rsF=v=>{ const a=Math.abs(v); return `Rs ${a>=1e9?fmt(a/1e9,2)+"bn":a>=1e6?fmt(a/1e6,1)+"M":fmt(a/1e3,0)+"k"}`; };
+/* Matching v2. For one sector's foreign flow over a window it estimates how much of that money went into each share:
+   1. a starting split by how much each share traded, raised for shares with unusual trading, with a price move the
+      same way as the flow (against the KSE-100) and with a history of moving with foreign money;
+   2. that split is then adjusted to fit NCCPL's own fingerprint: the flow's rupees AND its share count
+      (rupees ÷ shares = the average price foreigners dealt at), so the mix of share prices must add up;
+   3. no share is given more than it actually traded.
+   The score then rates how sure the match is. */
+const FT_KSE={p:null};
+async function ftKse(){ if(!FT_KSE.p) FT_KSE.p=cmpSeries("@KSE100").then(k=>({k,m:new Map(k.d.map((d,i)=>[d,k.c[i]]))})).catch(()=>null); return FT_KSE.p; }
+function ftCorr(a,b){ const n=a.length; if(n<12) return null; const ma=a.reduce((t,v)=>t+v,0)/n, mb=b.reduce((t,v)=>t+v,0)/n; let sab=0,sa=0,sb=0; for(let i=0;i<n;i++){ const x=a[i]-ma,y=b[i]-mb; sab+=x*y; sa+=x*x; sb+=y*y; } return sa&&sb?sab/Math.sqrt(sa*sb):null; }
+// fit the allocation a_i (Rs) close to the starting split m_i, with Σa = A (rupees) and Σa/p = N (shares), 0 ≤ a_i ≤ cap_i
+function ftFit(m,p,cap,A,N){
+  const n=m.length; let act=m.map((v,i)=>v>0&&p[i]>0), a=m.slice();
+  for(let it=0; it<8; it++){
+    const I=[...Array(n).keys()].filter(i=>act[i]); if(I.length<2) break;
+    const fixed=[...Array(n).keys()].filter(i=>!act[i]), Af=fixed.reduce((t,i)=>t+a[i],0), Nf=fixed.reduce((t,i)=>t+a[i]/p[i],0);
+    let s0=0,s1=0,s2=0,M=0,Mn=0; I.forEach(i=>{ s0+=m[i]; s1+=m[i]/p[i]; s2+=m[i]/p[i]/p[i]; });
+    // a_i = m_i(k + l/p_i):  k·s0 + l·s1 = A−Af ;  k·s1 + l·s2 = N−Nf
+    const det=s0*s2-s1*s1; if(Math.abs(det)<1e-12) break;
+    const R1=A-Af, R2=N-Nf, k=(R1*s2-R2*s1)/det, l=(s0*R2-s1*R1)/det;
+    let changed=false; I.forEach(i=>{ let v=m[i]*(k+l/p[i]); if(v<0){ v=0; act[i]=false; changed=true; } else if(v>cap[i]){ v=cap[i]; act[i]=false; changed=true; } a[i]=v; });
+    if(!changed) return {a,ok:true};
+  }
+  const sum=a.reduce((t,v)=>t+v,0)||1; return {a:a.map(v=>v*A/sum),ok:false};
+}
 async function ftMatch(sec,F,per){
   const W=ftWindow(F,per), P=(F.periods||{})[per==="latest"?"latest":per]; if(!W||!P) return null;
   const fs=(P.sectors||[]).find(x=>x.key===sec.key); if(!fs||!fs.foreign) return null;
-  const flow=fs.foreign.pkr||0, fvol=fs.foreign.vol||0, buy=flow>0, Pstar=fvol?Math.abs(flow/fvol):null;
+  const flow=fs.foreign.pkr||0, fvol=fs.foreign.vol||0, buy=flow>0, A=Math.abs(flow), Nsh=Math.abs(fvol), Pstar=Nsh?A/Nsh:null, dir=buy?1:-1;
   const mem=(S.data.all||S.data.companies||[]).filter(r=>FT_MAP[sec.key](r.sector)&&r.price>0).sort((a,b)=>(b.avgVol20||0)*b.price-(a.avgVol20||0)*a.price);
-  const top=mem.slice(0,14), out=[];
-  await Promise.all(top.map(r=>ftChart(r.sym)));
+  const top=mem.slice(0,18), out=[]; await Promise.all(top.map(r=>ftChart(r.sym))); const K=await ftKse();
+  // daily foreign money to compare history with: this sector's own days when enough are stored, else all foreign flows
+  const SD2=F.sectorDays2||{}, sdN=Object.keys(SD2).filter(d=>SD2[d][sec.key]).length, useSec=sdN>=20;
+  const fDay=new Map(useSec?Object.entries(SD2).filter(([d,x])=>x[sec.key]).map(([d,x])=>[d,x[sec.key].pkr]):(F.days||[]).map(x=>[x.d,x.pkr]));
+  const kr=(d0,d1)=>{ if(!K) return null; const a=K.m.get(d0), b=K.m.get(d1); return a&&b?b/a-1:null; };
   let secTV=0;
   for(const r of top){ const H=FTM.charts[r.sym]; if(!H||!H.d||!H.v) continue; const D=H.d, i0=D.findIndex(d=>d>=W.from); if(i0<0) continue; let i1=D.length-1; while(i1>=0&&D[i1]>W.to) i1--; if(i1<i0) continue;
-    let tv=0, v=0; for(let i=i0;i<=i1;i++){ tv+=(H.c[i]||0)*(H.v[i]||0); v+=(H.v[i]||0); }
-    let ntv=0, nn=0; for(let i=Math.max(0,i0-20);i<i0;i++){ ntv+=(H.c[i]||0)*(H.v[i]||0); nn++; } const normal=nn?ntv/nn*(i1-i0+1):null;
-    const base=H.c[i0-1]||H.c[i0], chg=base?(H.c[i1]/base-1)*100:null;
-    secTV+=tv; out.push({r,tv,v,vwap:v?tv/v:null,normal,chg,days:i1-i0+1}); }
-  // the four criteria, each scored 0-1
-  out.forEach(x=>{ const af=Math.abs(flow)||1;
-    const R=x.tv/af, c1=Math.min(1,R);
-    const e=Pstar&&x.vwap?Math.abs(Math.log(x.vwap/Pstar)):null, c2=e==null?0.3:Math.max(0,1-e/0.5);
-    const ex=x.normal!=null?x.tv-x.normal:null, X=ex!=null?ex/af:0, c3=Math.max(0,Math.min(1,X));
-    const c4=x.chg==null?0.5:Math.abs(x.chg)<0.5?0.5:(x.chg>0)===buy?1:0;
-    x.c=[c1,c2,c3,c4]; x.score=Math.round(100*(0.25*c1+0.30*c2+0.25*c3+0.20*c4)); x.R=R; x.e=e; x.ex=ex; x.X=X;
+    let tv=0, v=0; for(let i=i0;i<=i1;i++){ tv+=(H.c[i]||0)*(H.v[i]||0); v+=(H.v[i]||0); } if(!tv) continue;
+    const pre=[]; for(let i=Math.max(0,i0-30);i<i0;i++) pre.push((H.c[i]||0)*(H.v[i]||0)); pre.sort((x,y)=>x-y);
+    const medDay=pre.length>=5?pre[Math.floor(pre.length/2)]:null, days=i1-i0+1, normal=medDay?medDay*days:null, act=normal?tv/normal:null;
+    const base=H.c[i0-1]||H.c[i0], chg=base?H.c[i1]/base-1:null, kch=kr(D[i0-1]||D[i0],D[i1]), xr=chg!=null&&kch!=null?chg-kch:chg;
+    // history: does the share beat the KSE-100 on days foreigners buy (and lag when they sell)?
+    const hx=[],hy=[]; for(let i=Math.max(1,i1-89);i<=i1;i++){ const f=fDay.get(D[i]); if(f==null||!H.c[i-1]) continue; const k0=K&&K.m.get(D[i-1]), k1=K&&K.m.get(D[i]); if(!k0||!k1) continue; hx.push(f); hy.push(H.c[i]/H.c[i-1]-k1/k0); }
+    const h=ftCorr(hx,hy), ht=h==null?null:h*Math.sqrt(Math.max(1,hx.length-2))/Math.sqrt(Math.max(1e-6,1-h*h));   // t-value: |t|<1 is noise
+    secTV+=tv; out.push({r,tv,v,vwap:v?tv/v:null,normal,act,chg,kch,xr,h,ht,hn:hx.length,days}); }
+  if(!out.length) return {W,flow,fvol,Pstar,secTV,buy,list:[],foot:null};
+  // 1 · starting split
+  out.forEach(x=>{ const fAct=x.act==null?1:Math.max(0.6,Math.min(2.5,x.act)), fDir=x.xr==null||Math.abs(x.xr)<0.003?1:Math.sign(x.xr)===dir?1+Math.min(0.6,Math.abs(x.xr)/0.03*0.6):Math.max(0.45,1-Math.abs(x.xr)/0.03*0.5), fHist=x.ht==null||Math.abs(x.ht)<1?1:1+Math.max(-0.3,Math.min(0.5,(x.ht-Math.sign(x.ht))*0.25));
+    x.m=x.tv*fAct*fDir*fHist; });
+  const ms=out.reduce((t,x)=>t+x.m,0)||1; out.forEach(x=>x.m=x.m/ms*A);
+  // 2 · fit the NCCPL fingerprint (rupees and shares); 3 · never more than the share traded
+  const pmin=Math.min(...out.map(x=>x.vwap)), pmax=Math.max(...out.map(x=>x.vwap)), fpUse=!!(Pstar&&Pstar>=pmin*0.97&&Pstar<=pmax*1.03&&out.length>=2);
+  // net foreign buying rarely tops ~half of what a share trades; loosen only if the flow could not fit otherwise
+  const tvs=out.reduce((t,x)=>t+x.tv,0), capF=Math.min(0.95,Math.max(0.5,1.15*A/(tvs||1))), cap=out.map(x=>x.tv*capF);
+  const capFit=m=>{ let a=m.slice(); for(let it=0;it<6;it++){ let over=0, room=0; a=a.map((v,i)=>{ if(v>cap[i]){ over+=v-cap[i]; return cap[i]; } room+=cap[i]-v; return v; }); if(over<1||room<1) break; a=a.map((v,i)=>v+(cap[i]-v)/room*over); } return a; };
+  const prior=capFit(out.map(x=>x.m)); let fpFit=false;
+  if(fpUse){ const f=ftFit(prior,out.map(x=>x.vwap),cap,A,Nsh); if(f.ok){ fpFit=true; out.forEach((x,i)=>x.a=0.6*f.a[i]+0.4*prior[i]); } else out.forEach((x,i)=>x.a=prior[i]); }
+  else out.forEach((x,i)=>x.a=prior[i]);
+  const asum=out.reduce((t,x)=>t+x.a,0)||1; out.forEach(x=>{ x.sh=x.a/A; x.ofTV=x.a/x.tv; });
+  const foot=secTV?A/secTV:null, conf=foot==null?0:foot>=0.08?1:foot>=0.03?0.8:foot>=0.01?0.6:0.4;
+  out.forEach(x=>{
+    const c1=Math.min(1,x.sh/0.35), c2=x.act==null?0.4:Math.max(0,Math.min(1,(x.act-1)/1.2)), c3=x.xr==null?0.5:Math.abs(x.xr)<0.003?0.5:Math.sign(x.xr)===dir?Math.min(1,0.6+Math.abs(x.xr)/0.03*0.4):Math.max(0,0.4-Math.abs(x.xr)/0.03*0.4), c4=x.ht==null?0.4:Math.max(0,Math.min(1,0.4+(x.ht-1)*0.3));
+    // the supporting signs only count for a share that carries a real part of the flow
+    const gate=Math.min(1,x.sh/0.10);
+    x.c=[c1,c2,c3,c4]; x.score=Math.round(100*(0.45*c1+0.55*gate*(0.36*c2+0.36*c3+0.28*c4))*(0.75+0.25*conf));
     x.share=secTV?x.tv/secTV:0;
+    const pc=v=>`${v>=0?"+":"−"}${fmt(Math.abs(v)*100,1)}%`;
     x.lines=[
-      [c1>=0.99,"Size",`Traded ${rsF(x.tv)} in the ${W.label}: ${R>=1?`enough to take the whole foreign ${buy?"buying":"selling"} of ${rsF(flow)}`:`could take ${fmt(R*100,0)}% of the foreign ${buy?"buying":"selling"} of ${rsF(flow)}`} (${fmt(x.share*100,0)}% of the sector's trading).`],
-      [c2>=0.6,"Price fingerprint",Pstar&&x.vwap?`Its average traded price, Rs ${fmt(x.vwap,2)}, is ${e<0.05?"almost exactly":"within "+fmt(Math.abs(x.vwap/Pstar-1)*100,0)+"% of"} the average price of the shares foreigners ${buy?"bought":"sold"} in the sector (Rs ${fmt(Pstar,2)} = ${rsF(flow)} ÷ ${fmt(Math.abs(fvol)/1e6,2)}M shares).`:"No share count for the foreign flow, so the price can't be compared."],
-      [c3>=0.5,"Extra trading",ex==null?"No earlier trading to compare with.":ex>0?`Traded ${rsF(ex)} more than usual for ${x.days} session${x.days>1?"s":""} — ${fmt(X*100,0)}% of the foreign flow.`:`Traded ${rsF(-ex)} less than usual, so no sign of extra money.`],
-      [c4>=1,"Direction",x.chg==null?"No price change to compare.":`Price ${x.chg>=0?"up":"down"} ${fmt(Math.abs(x.chg),1)}% over the same days: ${Math.abs(x.chg)<0.5?"flat":(x.chg>0)===buy?`fits foreign ${buy?"buying":"selling"}`:`against foreign ${buy?"buying":"selling"}`}.`]];
+      [c1>=0.5,"Share of the flow",`About ${rsF(x.a)} of the ${rsF(flow)} foreign ${buy?"buying":"selling"} (${fmt(x.sh*100,0)}%) most likely went through ${x.r.sym}. That is ${fmt(x.ofTV*100,0)}% of the ${rsF(x.tv)} it traded in the ${W.label}${fpFit?`, and the split fits NCCPL's figures: ${rsF(flow)} for ${fmt(Nsh/1e6,2)}M shares, an average of Rs ${fmt(Pstar,2)} a share (${x.r.sym} traded at Rs ${fmt(x.vwap,2)} on average)`:Pstar?`. NCCPL's average price (Rs ${fmt(Pstar,2)}) can't be matched by this sector's share prices, a sign foreigners bought some shares and sold others, so the split rests on trading, price moves and history`:""}.`],
+      [c2>=0.5,"Unusual trading",x.act==null?"Not enough earlier trading to compare with.":`Traded ${fmt(x.act,1)}× its usual amount (${rsF(x.tv)} against a usual ${rsF(x.normal)} for ${x.days} session${x.days>1?"s":""})${x.act>=1.5?": extra money came in.":x.act<1?": quieter than usual.":"."}`],
+      [c3>=0.6,"Price against the KSE-100",x.xr==null?"No price change to compare.":`${pc(x.chg)} against ${x.kch!=null?pc(x.kch):"–"} for the KSE-100 over the same days (${pc(x.xr)} relative): ${Math.abs(x.xr)<0.003?"no clear push either way":(Math.sign(x.xr)===dir)?`fits foreign ${buy?"buying":"selling"}`:`goes against foreign ${buy?"buying":"selling"}`}.`],
+      [c4>=0.6,"Moves with foreign money",x.h==null?"Not enough history yet.":`Over the last ${x.hn} sessions it ${x.ht>=2?"clearly tended to beat the KSE-100 on days foreigners bought and lag when they sold":x.ht>=1?"leaned towards beating the KSE-100 on foreign buying days and lagging on selling days":x.ht<=-1?"tended to move against foreign flows":"showed no reliable link with foreign flows"} (correlation ${x.h>=0?"+":"−"}${fmt(Math.abs(x.h),2)}, ${Math.abs(x.ht)>=2?"strong":Math.abs(x.ht)>=1?"weak":"not"} significant${useSec?"; this sector's own daily flows":"; all foreign flows, as the sector's own daily history is still building"}).`]];
     x.why=x.lines.filter(l=>l[0]).map(l=>l[1]); x.expl=x.lines.map(l=>`${l[1]}: ${l[2]}`).join(" "); });
   out.sort((a,b)=>b.score-a.score);
-  return {W,flow,fvol,Pstar,secTV,buy,list:out,foot:secTV?Math.abs(flow)/secTV:null};
+  return {W,flow,fvol,Pstar,secTV,buy,list:out,foot,fpUse:fpFit,conf,useSec};
 }
 async function ftFill(F){
   const box=$("#fl-track"); if(!box) return; const tracked=new Set(ftStore().map(t=>t.sym)), per=FTM.per;
@@ -6501,13 +6547,13 @@ async function ftFill(F){
     let M=null; try{ M=await ftMatch(sec,F,per); }catch(e){}
     if(!M||!M.list.length){ el.innerHTML='<div class="muted small">No trading history to match with yet.</div>'; continue; }
     if(!$("#fl-track")) return;
-    const fl=`<div class="ft-fp"><b>${M.buy?"Bought":"Sold"} ${rsF(M.flow)}</b>${M.fvol?` · ${fmt(Math.abs(M.fvol)/1e6,2)}M shares · avg <b>Rs ${fmt(M.Pstar,2)}</b>/share`:""}<br><span class="muted">${esc(M.W.label)} · sector traded ${rsF(M.secTV)}, foreigners net ${M.foot!=null?fmt(M.foot*100,1)+"%":"–"} of it</span></div>`;
+    const fl=`<div class="ft-fp"><b>${M.buy?"Bought":"Sold"} ${rsF(M.flow)}</b>${M.fvol?` · ${fmt(Math.abs(M.fvol)/1e6,2)}M shares · avg <b>Rs ${fmt(M.Pstar,2)}</b>/share`:""}<br><span class="muted">${esc(M.W.label)} · sector traded ${rsF(M.secTV)}, foreigners net ${M.foot!=null?fmt(M.foot*100,1)+"%":"–"} of it</span><br><span class="ft-cf2 c${M.conf>=1?"h":M.conf>=0.6?"m":"l"}" title="How much the flow stands out from ordinary trading. A small net flow inside heavy trading is hard to pin to one share.">${M.conf>=1?"● High":M.conf>=0.6?"● Medium":"● Low"} confidence</span>${M.fpUse?' <span class="small muted">· split checked against NCCPL’s rupees and share count</span>':""}</div>`;
     el.innerHTML=fl+M.list.slice(0,3).map(x=>{ FTM.res[x.r.sym]={why:x.why,expl:x.expl,score:x.score,per};
       const rate=x.score>=65?["s","Strong match"]:x.score>=45?["p","Possible"]:["w","Weak"];
       return `<div class="ft-row"><a href="#/c/${esc(x.r.sym)}" class="ft-sym">${logoImg(x.r.sym,"anl")}<b>${esc(x.r.sym)}</b></a><span class="ft-mt ${rate[0]}" title="Match score ${x.score}/100">${rate[1]} ${x.score}</span>
-        <span class="ft-px">${fmt(x.r.price,2)}</span>
+        <span class="ft-px" title="Estimated part of the foreign flow that went through this share">≈ ${rsF(x.a)} <small class="muted">${fmt(x.sh*100,0)}%</small></span>
         <button class="ft-tb ${tracked.has(x.r.sym)?"on":""}" data-ftt="${esc(x.r.sym)}" data-fts="${sec.score>0?"buy":"sell"}" data-ftk="${esc(sec.key)}">${tracked.has(x.r.sym)?"✓ Tracking":"🔔 Track"}</button>
-        <details class="ft-why"><summary>${x.lines.map(l=>`<span class="ft-ck ${l[0]?"y":"n"}">${l[0]?"✓":"✗"} ${l[1]}</span>`).join("")} <u>why?</u></summary><div>${x.lines.map(l=>`<p><b>${l[0]?"✓":"✗"} ${l[1]}.</b> ${esc(l[2])}</p>`).join("")}</div></details></div>`; }).join("");
+        <details class="ft-why"><summary>${x.lines.map(l=>`<span class="ft-ck ${l[0]?"y":"n"}">${l[0]?"✓":"✗"} ${({"Share of the flow":"Flow share","Unusual trading":"Extra trading","Price against the KSE-100":"Beat/lag index","Moves with foreign money":"History"})[l[1]]||l[1]}</span>`).join("")} <u>why?</u></summary><div>${x.lines.map(l=>`<p><b>${l[0]?"✓":"✗"} ${l[1]}.</b> ${esc(l[2])}</p>`).join("")}</div></details></div>`; }).join("");
   }
 }
 function ftTracker(F){
@@ -6552,12 +6598,12 @@ function ftTracker(F){
     ${quiet.length?`<div class="ft-quiet"><span class="muted">No clear trend:</span> ${quiet.map(x=>`<span title="${esc(tip(x))}">${esc(x.label)} <small class="${anCls(x.score)}">${x.score>0?"+":""}${x.score}</small></span>`).join("")}</div>`:""}
     <details class="fl-help" style="margin-top:12px"><summary>How to read this</summary><div class="small">
       <p><b>The score</b> (−100 to +100) shows how steadily foreigners have been buying (+) or selling (−) a sector: it weighs the latest day, the past week, this month and the last four months (▲ bought, ▼ sold), each against that sector's normal monthly flow. Sectors above +25 or below −25 are shown; the rest are under "No clear trend".</p>
-      <p><b>How shares are matched.</b> NCCPL gives each sector's foreign net buying or selling in rupees <i>and</i> in number of shares. For the period you choose (latest day, this week or this month), every major share in the sector is tested on four criteria, using its own daily trading over exactly the same days:</p>
-      <p>✓ <b>Size (25%)</b>: did it trade enough rupees to carry the foreign flow? Full marks if its traded value is at least the size of the flow.<br>
-      ✓ <b>Price fingerprint (30%)</b>: the flow in rupees ÷ the flow in shares gives the average price of the shares foreigners traded. A share whose average traded price is close to that figure is a likely candidate (within 5% scores highest; 50% or more off scores nothing).<br>
-      ✓ <b>Extra trading (25%)</b>: did it trade more than its usual (the 20 sessions before) — and is the extra amount similar to the flow?<br>
-      ✓ <b>Direction (20%)</b>: did its price move the way the flow points (up when foreigners bought, down when they sold)?</p>
-      <p>The three best scores are shown: <b>Strong match</b> 65+, <b>Possible</b> 45–64, <b>Weak</b> below 45. Click <b>why?</b> on any share to see each criterion with its numbers.</p>
+      <p><b>How shares are matched.</b> NCCPL gives each sector's foreign net buying or selling in rupees <i>and</i> in number of shares. For the period you choose (latest day, this week or this month), the tracker estimates how much of that money went through each major share in the sector, using each share's own daily trading over exactly the same days:</p>
+      <p><b>1 · A first split by trading.</b> Each share starts with a part in line with what it traded, raised for shares with <b>extra trading</b> (more than their usual 30-session level), a <b>price move against the KSE-100</b> in the same direction as the flow, and a <b>history</b> of beating the index on foreign buying days and lagging on selling days (last ~85 sessions, counted only when the link is statistically meaningful).<br>
+      <b>2 · Checked against NCCPL's fingerprint.</b> The split is adjusted until it adds up to NCCPL's rupees <i>and</i> its share count at the same time. Rupees ÷ shares is the average price foreigners dealt at, so the mix of high- and low-priced shares has to fit. If no mix can fit (foreigners bought some shares and sold others in the same sector), the split rests on step 1 alone and the card says so.<br>
+      <b>3 · Kept realistic.</b> No share is given more than about half of what it actually traded.</p>
+      <p>Each share shows <b>≈ Rs</b> (its estimated part of the flow, and the %). The match score weighs that part (45%) with the three supporting signs: extra trading, price against the KSE-100, and history (55%). The supporting signs only count for a share that carries at least about 10% of the flow. <b>Strong match</b> 65+, <b>Possible</b> 45–64, <b>Weak</b> below 45. Click <b>why?</b> for each step with its numbers.</p>
+      <p><b>Confidence</b> per sector: <b>High</b> when the foreign flow is 8% or more of the sector's trading, <b>Medium</b> 1–8%, <b>Low</b> below 1%. A tiny net flow inside heavy trading is hard to pin to any share.</p>
       <p>NCCPL reports flows by sector only, so these are leads to check, not proof of what foreigners traded and not advice to buy or sell. "All other sectors" is left out because it can't be tied to particular shares.</p></div></details></div></div>`;
 }
 function ftWire(el,F){
