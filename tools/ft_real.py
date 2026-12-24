@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 SITE="https://shoaibahmedriz-wq.github.io/KSE-100-Tracker/"
 src=open("tools/new_index.html",encoding="utf-8").read()
 blk=src[src.index("/* Matching v2"):src.index("async function ftFill(F){")]
-RUN=r"""(async()=>{ const F=await anGet("flows.json"); const out=[]; for(const per of ["latest","week","month"]) for(const sec of ftSectors(F)){
+RUN=r"""(async()=>{ const F=AN.flData||await anGet("flows.json"); if(!F) return ["noflows"]; const out=[]; for(const per of ["latest","week","month"]) for(const sec of ftSectors(F)){
   let o=null; try{ o=await __old(sec,F,per); }catch(e){}
   const M=await ftMatch(sec,F,per); if(!M) continue;
   out.push({per,sec:sec.key,flowSign:Math.sign(M.flow),fp:M.fpUse,conf:M.conf,footPct:M.foot&&+(M.foot*100).toFixed(2),
@@ -15,6 +15,8 @@ async def main():
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1366,'height':860}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
         await pg.goto(SITE); await pg.evaluate("pw=>localStorage.setItem('kse100.pw',pw)", os.environ["PORTAL_PASSWORD"])
         await pg.reload(); await pg.wait_for_function("typeof S!=='undefined'&&S.data&&S.vault&&document.querySelector('#app .card')",timeout=120000)
+        await pg.evaluate("location.hash='#/analysis/flows'"); await pg.wait_for_function("document.querySelector('#fl-track')",timeout=90000); await pg.wait_for_timeout(8000)
+        print("has flData", await pg.evaluate("!!(AN.flData&&AN.flData.periods)"))
         await pg.evaluate("window.__old=ftMatch")
         await pg.add_script_tag(content=blk.replace("const FT_KSE=","var FT_KSE=").replace("async function ftMatch(","window.ftMatch=async function(") )
         await pg.evaluate("typeof ftMatch")
