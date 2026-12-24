@@ -3631,14 +3631,12 @@ async function openSnapshot(keep){
 const DLV = {repo:"shoaibahmedriz-wq/KSE-100-Tracker", path:"data/delivery.enc", cfg:null, sha:null, state:null};
 const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const dlvId = () => Math.random().toString(36).slice(2,8);
-function ghTok(){ try{ return localStorage.getItem("fe.ghToken")||DLV.syncTok||""; }catch(e){ return DLV.syncTok||""; } }
+function ghTok(){ try{ return localStorage.getItem("fe.ghToken")||""; }catch(e){ return ""; } }   // owner's key, kept on the owner's own devices only
 // the connection is stored once, encrypted with the portal password, so every device is connected after unlocking
-async function dlvSyncLoad(){ if(DLV.syncTok!==undefined) return; DLV.syncTok="";
-  try{ const r=await fetch(`https://raw.githubusercontent.com/${DLV.repo}/main/data/ops.enc?t=${Date.now()}`,{cache:"no-store"}); if(r.ok) DLV.syncTok=(await openVaultBox(await r.json(), S.pw)).gh||""; }catch(e){} }
-async function dlvSyncSave(tok){
-  const g=await ghApi("contents/data/ops.enc?ref=main"), sha=g.ok?(await g.json()).sha:null;
-  await ghApi("contents/data/ops.enc", {method:"PUT", body:JSON.stringify({message:"Portal connection (encrypted)", content:btoa(await sealBox({gh:tok}, S.pw)), branch:"main", ...(sha?{sha}:{})})});
-  DLV.syncTok=tok; }
+// (the key used to be shared to every device through the portal password; it no longer is, so people you
+//  give the password to can view everything but cannot change anything on GitHub)
+async function dlvSyncLoad(){}
+async function dlvSyncSave(tok){}
 // send right now from this device: the share sheet (WhatsApp, Gmail, Outlook…) with the PDF attached
 async function snapShareNow(){
   const had=!!$("#snapBg"); if(!had){ await openSnapshot(); await new Promise(r=>setTimeout(r,1200)); }
@@ -3736,7 +3734,7 @@ async function openDelivery(){
   const wire=()=>{
     bg.onclick=e=>{ if(e.target===bg) bg.remove(); };
     $("#dlvX").onclick=()=>bg.remove();
-    $("#dlvTokSave").onclick=async()=>{ const v=$("#dlvTok").value.trim(); if(!v) return; try{ localStorage.setItem("fe.ghToken",v); }catch(e){} try{ await dlvLoad(); await dlvSyncSave(v); draw(); msg("Connected — on every device from now on.",true); }catch(e){ draw(); msg(e.message,false); } };
+    $("#dlvTokSave").onclick=async()=>{ const v=$("#dlvTok").value.trim(); if(!v) return; try{ localStorage.setItem("fe.ghToken",v); }catch(e){} try{ await dlvLoad(); draw(); msg("Connected on this device.",true); }catch(e){ draw(); msg(e.message,false); } };
     const addT=t=>{ dlvRead(); if(!t||DLV.cfg.schedules.some(x=>x.time===t)) return; DLV.cfg.schedules.push({id:dlvId(), on:true, time:t, days:[1,2,3,4,5]}); dlvRead(); draw(); };
     bg.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addT(b.dataset.add));
     $("#dlvTAdd").onclick=()=>addT($("#dlvT").value);
@@ -3751,6 +3749,16 @@ async function openDelivery(){
       if(!ghTok()){ msg("Open “Connection to GitHub” below to save from here — or ask the assistant.",false); $("#dlvBox details").open=true; return; }
       try{ msg("Saving…"); await dlvSave(); msg("Saved. Deliveries run on GitHub — your computer can be off.",true); }catch(e){ msg(e.message,false); } };
   };
+  if(!ghTok()){   // view-only users (or the owner on a new device): nothing to change, recipients stay private
+    bg.innerHTML=`<div id="dlvBox"><div class="dh"><b>📤 Share the snapshot</b><button class="x" id="dlvX">✕</button></div>
+      <p class="small">Send today's snapshot PDF from this device by WhatsApp, Gmail or Outlook.</p>
+      <div class="dft"><span id="dlvMsg" class="small"></span><button class="btn primary" id="dlvShare">📲 Share from this device</button></div>
+      <details class="dadv"><summary>Owner: manage the auto-send list</summary><div class="dadd"><input type="password" id="dlvTok" placeholder="Owner's GitHub key (github_pat_…)" autocomplete="off" style="flex:1"><button class="chip2" id="dlvTokSave">Connect</button></div>
+      <div class="small mut">Only the portal owner has this key. It is saved on this device only.</div></details></div>`;
+    bg.onclick=e=>{ if(e.target===bg) bg.remove(); }; $("#dlvX").onclick=()=>bg.remove();
+    $("#dlvShare").onclick=async()=>{ msg("Preparing PDF…"); try{ const r=await snapShareNow(); msg(r==="shared"?"Sent from this device.":r==="cancelled"?"Cancelled.":"PDF downloaded — attach it in WhatsApp or email.",r!=="cancelled"); }catch(e){ msg("Could not make the PDF.",false); } };
+    $("#dlvTokSave").onclick=()=>{ const v=$("#dlvTok").value.trim(); if(!v) return; try{ localStorage.setItem("fe.ghToken",v); }catch(e){} bg.remove(); openDelivery(); };
+    return; }
   bg.innerHTML=`<div id="dlvBox"><div class="mut">Loading…</div></div>`;
   await dlvLoadState();
   await dlvSyncLoad();
