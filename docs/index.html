@@ -1757,7 +1757,7 @@ function drawMkt(){
   P.innerHTML=head+`<div class="ml">${groups.map(g=>{ const rs=rows.filter(r=>r.g===g), up=rs.filter(r=>r.chg>0).length, dn=rs.filter(r=>r.chg<0).length;
     return `<details ${MKT.closed.has(g)?"":"open"} data-mg="${esc(g)}"><summary>${esc(g)} <span class="gm"><b style="color:var(--up)">${up}▲</b> <b style="color:var(--down)">${dn}▼</b></span></summary>
       ${rs.map(r=>`<div class="mr" data-ms="${esc(r.s||"KSE")}" tabindex="0">
-        <div class="n">${esc(r.n)}${r.open?'<span class="od" title="Market open now"></span>':""}${r.u?`<i>${esc(r.u)}</i>`:""}</div>
+        <div class="n">${esc(r.n)}${r.open?'<span class="od" title="Market open now"></span>':""}${r.u?`<i>${esc(r.u)}${r.ct?` · ${esc(r.ct)}`:""}</i>`:""}</div>
         <div class="v">${fmtV(r)}<small style="color:var(--${r.chg==null?"ink-2":r.chg>=0?"up":"down"})">${r.chg==null?"–":`${r.chg>=0?"▲":"▼"} ${fmt(Math.abs(r.chg)*100,2)}%`}</small></div>
         <div>${spark(r.spark, (r.spark&&r.spark.length>1)?r.spark[r.spark.length-1]>=r.spark[0]:r.chg>=0)}</div></div>`).join("")}</details>`; }).join("")}</div>`;
   if(sl) $("#mktPane .ml").scrollTop=y;
@@ -2081,7 +2081,7 @@ async function asLocal(q){
     if(!MKT.data) return say("World market prices aren't loaded yet — try again in a moment.");
     const rows=MKT.data.rows.filter(r=>mk.includes(r.s));
     if(rows.length){ const fv=r=>r.u==="%"?fmt(r.price,2)+"%":fmt(r.price, r.price>=1000?(r.d>1?1:r.d):(r.d??2));
-      const t=asTable(["","Price","Today"], rows.map(r=>[`<b>${esc(r.n)}</b>${r.u?`<div class="small muted">${esc(r.u)}</div>`:""}${r.open?' <span class="small" style="color:var(--up)">● open</span>':""}`, fv(r), chgSpan(r.chg)]));
+      const t=asTable(["","Price","Today"], rows.map(r=>[`<b>${esc(r.n)}</b>${r.u?`<div class="small muted">${esc(r.u)}${r.ct?` · ${esc(r.ct)} contract`:""}</div>`:""}${r.open?' <span class="small" style="color:var(--up)">● open</span>':""}`, fv(r), chgSpan(r.chg)]));
       return say(`${t}<div class="small muted">World prices ~15 min delayed · updated ${ago(MKT.data.generated)}</div>`, rows.slice(0,4).map(r=>`${r.n} is ${fv(r)}${r.u&&r.u!=="%"?" "+r.u.replace("$","dollars").replace("Rs","rupees"):""}, ${r.chg==null?"":(r.chg>=0?"up ":"down ")+fmt(Math.abs(r.chg)*100,2)+" percent"}`).join(". ")+"."); }
   }
   // news
@@ -2713,7 +2713,7 @@ function mktHover(r){
   const pos=hi!=null&&hi>lo?(r.price-lo)/(hi-lo):null, fv=v=>v==null?"–":r.u==="%"?fmt(v,2)+"%":fmt(v, v>=1000?(r.d>1?1:r.d):(r.d??2));
   return `<div class="hvsrc">${esc(r.g)}${r.open?' · <span style="color:var(--up)">● open now</span>':" · closed"}${r.at?` · last price ${new Date(r.at*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}`:""}</div>
     <div class="hvt">${esc(r.n)}</div>${w[0]?`<div class="small muted" style="margin-top:2px">${esc(w[0])}</div>`:""}
-    <div class="hvnums"><div><span>Now</span><b>${fv(r.price)}</b>${r.u?`<i>${esc(r.u)}</i>`:""}</div><div><span>Today</span><b class="${chgCls(r.chg)}">${pctS(r.chg)}</b></div><div><span>1 month</span><b class="${chgCls(m1)}">${pctS(m1)}</b></div></div>
+    <div class="hvnums"><div><span>Now</span><b>${fv(r.price)}</b>${r.u?`<i>${esc(r.u)}${r.ct?` · ${esc(r.ct)}`:""}</i>`:""}</div><div><span>Today</span><b class="${chgCls(r.chg)}">${pctS(r.chg)}</b></div><div><span>1 month</span><b class="${chgCls(m1)}">${pctS(m1)}</b></div></div>
     ${sp.length>1?`<div class="hvspark">${spark(sp, m1>=0).replace('viewBox="0 0 64 24"','viewBox="0 0 64 24" preserveAspectRatio="none"')}</div><div class="hvrange"><span>1-month low ${fv(lo)}</span>${pos!=null?`<span>${pos>0.85?"near the month's high":pos<0.15?"near the month's low":"mid-range"}</span>`:""}<span>high ${fv(hi)}</span></div>`:""}
     ${w[1]?`<div class="hvd"><span class="hvlab">Why it matters for Pakistan</span>${esc(w[1])}</div>`:""}
     ${w[2]&&w[2].length?`<div class="hvd"><span class="hvlab">Linked KSE-100 shares</span>${stockChips(w[2])}</div>`:""}`;
@@ -2904,7 +2904,7 @@ mktHover = function(r){
   const trendTxt=avg!=null?(r.price>avg*1.005?"above its 1-month average — trending up":r.price<avg*0.995?"below its 1-month average — trending down":"close to its 1-month average — no clear trend"):"";
   return `<div class="hvsrc">${esc(r.g)}${r.open?' · <span style="color:var(--up)">● open now</span>':" · closed"}${r.at?` · last ${new Date(r.at*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}`:""}</div>
     <div class="hvt">${esc(r.n)}</div>${w[0]?`<div class="small muted" style="margin-top:2px">${esc(w[0])}</div>`:""}
-    <div class="hvnums"><div><span>Now</span><b>${fv(r.price)}</b>${r.u?`<i>${esc(r.u)}</i>`:""}</div><div><span>Today</span><b class="${chgCls(r.chg)}">${pctS(r.chg)}</b>${big?`<i>⚡ unusually big</i>`:""}</div><div><span>1 week</span><b class="${chgCls(w1)}">${pctS(w1)}</b></div><div><span>1 month</span><b class="${chgCls(m1)}">${pctS(m1)}</b></div></div>
+    <div class="hvnums"><div><span>Now</span><b>${fv(r.price)}</b>${r.u?`<i>${esc(r.u)}${r.ct?` · ${esc(r.ct)}`:""}</i>`:""}</div><div><span>Today</span><b class="${chgCls(r.chg)}">${pctS(r.chg)}</b>${big?`<i>⚡ unusually big</i>`:""}</div><div><span>1 week</span><b class="${chgCls(w1)}">${pctS(w1)}</b></div><div><span>1 month</span><b class="${chgCls(m1)}">${pctS(m1)}</b></div></div>
     ${n>1?`<div class="hvspark">${spark(sp, m1>=0).replace('viewBox="0 0 64 24"','viewBox="0 0 64 24" preserveAspectRatio="none"')}</div><div class="hvrange"><span>low ${fv(lo)}</span>${pos!=null?`<span>${pos>0.85?"near the month's high":pos<0.15?"near the month's low":"mid-range"}</span>`:""}<span>high ${fv(hi)}</span></div>`:""}
     <div class="hvd"><span class="hvlab">Reading today's move</span>${[
       trendTxt&&`It is ${trendTxt}.`,
