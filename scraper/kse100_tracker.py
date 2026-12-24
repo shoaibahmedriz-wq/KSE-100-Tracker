@@ -735,10 +735,11 @@ def read_event_notices(sym, st, http, limit=6):
         EVENT_BUDGET["left"] -= 1
         try:
             data = http.get(a["url"], binary=True, timeout=90)
-            text = pdf_text(data, 2)
+            pages = 4 if kind == "General meeting" else 2            # a meeting's business is often on pages 2-3
+            text = pdf_text(data, pages)
             need = len(re.sub(r"\W", "", text.replace("CamScanner", ""))) < 80
             if need and ocr_ok:
-                text = ocr_text(data, 2)
+                text = ocr_text(data, pages)
             evs = events.read_notice(text, t, kind, a.get("date"))
             seen[a["url"]] = {"v": events.VERSION, "ev": evs, "kind": kind, "title": t[:160], "date": a.get("date"),
                               **({"need_ocr": True} if need and not ocr_ok else {})}

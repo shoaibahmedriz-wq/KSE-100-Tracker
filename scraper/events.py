@@ -13,7 +13,7 @@ from __future__ import annotations
 import datetime as dt
 import re
 
-VERSION = 1
+VERSION = 2
 
 MONTHS = {m: i for i, m in enumerate("january february march april may june july august september october november december".split(), 1)}
 MONTHS.update({m[:3]: i for m, i in list(MONTHS.items())})
@@ -151,9 +151,87 @@ def _general(text, title):
                     venue = None
             out.append({"type": gtype, "date": d.isoformat(), "time": _time_near(text, e, 60), "status": status,
                         "venue": venue[:100] if venue else None, "agenda": None,
-                        "election": bool(re.search(r"election of directors", low))})
+                        "election": bool(re.search(r"election of directors", low)), "business": business(text)})
             return out
     return out
+
+
+# ---- what a meeting or book closure is actually for, in plain words ----
+def _num(t):
+    t = t.replace(",", "")
+    try:
+        v = float(t)
+    except ValueError:
+        return None
+    return v
+
+
+def _shares_txt(v):
+    return f"{v/1e6:,.1f}".rstrip("0").rstrip(".") + "M" if v >= 1e6 else f"{v:,.0f}"
+
+
+BUSINESS = [   # (key, pattern, plain text); order = importance
+    ("buyback", r"buy[\s-]?back|purchase of (?:its )?own shares|purchase/buy[\s-]?back", "Buy-back of the company's own shares"),
+    ("scheme", r"scheme of (?:arrangement|amalgamation|compromise)|amalgamation|\bmerger\b|reorgani[sz]ation of (?:the )?shareholding", "Scheme of arrangement / merger"),
+    ("delist", r"de-?listing|voluntary delist", "Delisting from the stock exchange"),
+    ("right", r"right (?:shares|issue)|issue of right", "Right share issue"),
+    ("other_issue", r"(?:other than|otherwise than) (?:by way of )?rights?|section 83\s*\(1\)\s*\(b\)", "Issue of new shares to selected investors (not as rights)"),
+    ("bonus", r"bonus shares|capitali[sz]ation of .{0,40}reserves|issue of bonus", "Bonus shares"),
+    ("capital", r"increase (?:in |of )?(?:the )?authori[sz]ed (?:share )?capital", "Increase in authorised share capital"),
+    ("reduce", r"reduction (?:of|in) (?:the )?(?:share )?capital", "Reduction of share capital"),
+    ("sale", r"(?:sale|disposal|divest\w*) of (?:the )?(?:whole|substantially|undertaking|assets?|land|propert\w+|shares|stake|investment|subsidiar\w+)|section 183", "Sale or disposal of assets/undertaking"),
+    ("invest", r"section 199|investment in (?:an? )?(?:associated|related|subsidiar)", "Investment in or loans to associated companies"),
+    ("rpt", r"related part(?:y|ies) transactions?", "Related-party transactions"),
+    ("esos", r"employee stock option|\besos\b|share option scheme", "Employee share option scheme"),
+    ("fund", r"(?:term finance certificates?|\btfcs?\b|sukuk)\b.{0,80}?(?:issu\w+|rais\w+)|issu\w+.{0,40}(?:term finance certificates?|\btfcs?\b|sukuk)", "Raising money through TFCs/sukuk"),
+    ("objects", r"memorandum of association|object clause", "Change to the Memorandum of Association"),
+    ("articles", r"articles of association", "Change to the Articles of Association"),
+    ("name", r"change (?:of|in) (?:the )?name", "Change of company name"),
+    ("elect", r"election of (?:\w+\s){0,2}directors|elect (?:\w+\s){0,2}directors", "Election of directors"),
+    ("accounts", r"annual audited (?:financial statements|accounts)|audited (?:financial statements|accounts) .{0,60}year ended|receive, consider and adopt", "Approve the annual accounts"),
+    ("dividend", r"(?:approve|declare)\w* .{0,40}final (?:cash )?dividend|final (?:cash )?dividend .{0,60}recommended", "Approve the final dividend"),
+    ("auditors", r"appoint\w* (?:the )?(?:statutory |external )?auditors|auditors .{0,40}(?:appoint|remuneration)", "Appoint auditors"),
+    ("pay", r"remuneration of (?:the )?(?:chief executive|directors|chairman)", "Directors' / CEO's pay"),
+    ("wind", r"winding[\s-]up|voluntary liquidation", "Winding up the company"),
+]
+
+
+def business(text):
+    """Plain list of what a general meeting (or a closure tied to one) will decide, with key numbers where given."""
+    t = _clean(text)
+    out, seen = [], set()
+    for k, rx, label in BUSINESS:
+        m = re.search(rx, t, re.I)
+        if not m or k in seen:
+            continue
+        seen.add(k)
+        detail = None
+        ctx = t[max(0, m.start() - 200): m.end() + 900]
+        if k == "buyback":
+            n = re.search(r"up to (?:an aggregate (?:number )?of |a maximum of )?([\d,]{5,})\s*(?:\([^)]*\)\s*)?(?:issued|ordinary|shares)", ctx, re.I)
+            pc = re.search(r"(?:approximately|about|representing)\D{0,30}?(\d{1,2}(?:\.\d{1,2})?)\s*%", ctx, re.I)
+            px = re.search(r"(spot/current price|current price|spot price|tender offer|at a price of (?:rs\.?|pkr)\s*[\d.]+)", ctx, re.I)
+            v = _num(n.group(1)) if n else None
+            parts = [f"up to {_shares_txt(v)} shares" if v else None, f"{pc.group(1)}% of the company" if pc else None,
+                     "bought on the stock exchange at market price" if px and re.search(r"spot|current", px.group(1), re.I) else (px.group(1) if px else None)]
+            detail = ", ".join(x for x in parts if x) or None
+        elif k == "objects":
+            o = re.search(r"(?:object clause|objects?) (?:relating to|in respect of|for|to)\s+([^.;:]{5,120}?)(?:\.|;|:| to consider| and if thought)", ctx, re.I)
+            if o:
+                detail = "new line of business: " + _clean(o.group(1)).strip(" ,")
+        elif k == "scheme":
+            if re.search(r"cancell?ation of [\d,]+ .{0,140}?(?:sponsor|held by)", ctx, re.I) and re.search(r"free of cost|pro rata", ctx, re.I):
+                n = re.search(r"issuance of ([\d,]{5,})", ctx, re.I)
+                detail = (f"{_shares_txt(_num(n.group(1)))} " if n and _num(n.group(1)) else "") + "free shares to shareholders other than the sponsor, pro rata (sponsor's shares cancelled)"
+        elif k in ("right", "bonus", "other_issue"):
+            pc = re.search(r"(\d{1,3}(?:\.\d{1,2})?)\s*%", ctx)
+            px = re.search(r"(?:at (?:a price of )?|price of )(?:rs\.?|pkr)\s*([\d.]+)", ctx, re.I)
+            detail = ", ".join(x for x in [f"{pc.group(1)}%" if pc else None, f"at Rs {px.group(1)} a share" if px else None] if x) or None
+        elif k == "invest":
+            a = re.search(r"(?:rs\.?|pkr)\s*([\d,.]+)\s*(million|billion|bn|m)\b", ctx, re.I)
+            detail = f"up to Rs {a.group(1)} {a.group(2).lower()}" if a else None
+        out.append({"k": k, "t": label, **({"d": detail[:160]} if detail else {})})
+    return out[:5]
 
 
 CLOSE_RX = re.compile(r"(?:share\s+transfer\s+books?|transfer\s+books?|books?)\b.{0,120}?\b(?:will|shall)?\s*(?:remain\s+)?closed?\s+(?:from\s+)?", re.I)
@@ -167,14 +245,25 @@ def _closure(text, title):
             ds = _dates_after(text, m.end() - 5, 120)
             if len(ds) >= 1:
                 a = ds[0][2]
-                b = ds[1][2] if len(ds) > 1 and ds[1][0] - ds[0][1] < 25 and ds[1][2] >= a else a
+                b = ds[1][2] if len(ds) > 1 and ds[1][0] - ds[0][1] < 60 and ds[1][2] >= a else a
                 if (b - a).days > 40:
                     b = a
                 ctx = text[max(0, m.start() - 400): m.start() + 400]
                 purpose = ("dividend" if re.search(r"dividend", ctx, re.I) else "bonus" if re.search(r"bonus", ctx, re.I)
                            else "right" if re.search(r"right", ctx, re.I) else "meeting" if re.search(r"general meeting|agm|eogm", ctx, re.I)
                            else "other")
+                if re.search(r"term finance certificates?|\btfc|sukuk|certificate holders", (title or "") + " " + ctx, re.I) and re.search(r"profit|redemption|markup|coupon", (title or "") + " " + ctx, re.I):
+                    purpose = "tfc"
+                elif re.search(r"scheme of arrangement|reorgani[sz]ation|amalgamation|merger", (title or "") + " " + text[:3000], re.I):
+                    purpose = "scheme"
                 ev = {"type": "closure", "date": a.isoformat(), "to": b.isoformat(), "purpose": purpose, "status": "upcoming"}
+                if purpose in ("scheme", "meeting", "other"):
+                    bz = business(text)
+                    if bz:
+                        ev["business"] = bz
+                if purpose == "tfc":
+                    out.append(ev)
+                    return out
                 ev.update(_payout(text))
                 if ev.get("div"):
                     ev["purpose"] = "dividend"

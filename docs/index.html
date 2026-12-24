@@ -5795,7 +5795,7 @@ async function postBuild(kind, arg, rng){
     // the most useful first: dividends you can still catch, then results, then meetings
     const rank=e=>e.div?0:evCat(e)==="results"?1:e.bonus_pct||e.right_pct?2:evCat(e)==="gm"?3:4;
     const top=[...E].sort((a,b)=>rank(a)-rank(b)||a.date.localeCompare(b.date)).slice(0,8).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||""));
-    const short=e=>{ const x=evDesc(e), r=evRow(e.sym)||{}; return e.type==="board"?`results${e.period?` (${e.period==="year"?"full year":e.period})`:""}`:e.div?`Rs ${fmt(e.div,2)} dividend${r.price?` · ${fmt(e.div/r.price*100,1)}% yield`:""} · buy by ${evDay(evWork(e.date,2),{day:"numeric",month:"short"})}`:e.bonus_pct?`${fmt(e.bonus_pct,1)}% bonus · books close`:e.type==="agm"?"AGM":e.type==="eogm"?"EOGM"+(e.election?" · director election":""):x.main; };
+    const short=e=>{ const x=evDesc(e), r=evRow(e.sym)||{}; return e.type==="board"?`results${e.period?` (${e.period==="year"?"full year":e.period})`:""}`:e.div?`Rs ${fmt(e.div,2)} dividend${r.price?` · ${fmt(e.div/r.price*100,1)}% yield`:""} · buy by ${evDay(evWork(e.date,2),{day:"numeric",month:"short"})}`:e.bonus_pct?`${fmt(e.bonus_pct,1)}% bonus · books close`:e.type==="agm"||e.type==="eogm"?evGmWhat(e):x.main; };
     P.tag="CORPORATE CALENDAR"; P.title="The week ahead on PSX";
     P.sub=[[res.length,"results meeting"],[divs.length,"cash dividend"],[gm.length,"general meeting"]].filter(x=>x[0]).map(x=>`${x[0]} ${x[1]}${x[0]>1?"s":""}`).join(" · ")+` · ${evDay(t,{day:"numeric",month:"short"})} – ${evDay(end,{day:"numeric",month:"short"})}`;
     P.hero=null;
@@ -5807,7 +5807,7 @@ async function postBuild(kind, arg, rng){
     P.points=top.slice(0,6).map(e=>`${evDay(e.date)} — ${e.sym}: ${short(e)}`);
     P.analysis=[res.length?`Results due: ${res.slice(0,6).map(e=>`${e.sym} (${evDay(e.date,{weekday:"short"})})`).join(", ")}${res.length>6?" and more":""}.`:"",
       divs.length?`Dividends: ${divs.slice(0,4).map(e=>{ const r=evRow(e.sym)||{}; return `${e.sym} Rs ${fmt(e.div,2)}${r.price?` (${fmt(e.div/r.price*100,1)}% yield)`:""}, buy by ${evDay(evWork(e.date,2),{weekday:"short",day:"numeric",month:"short"})}`; }).join("; ")}.`:"",
-      gm.length?`General meetings: ${gm.slice(0,4).map(e=>`${e.sym} ${e.type.toUpperCase()}${e.election?" (director election)":""}`).join(", ")}.`:""].filter(Boolean);
+      gm.length?`General meetings: ${gm.slice(0,4).map(e=>`${e.sym} ${evGmWhat(e)}`).join("; ")}.`:""].filter(Boolean);
     P.bottom=divs.length?"To receive a dividend, you must own the share before its books close — check the buy-by dates.":"A results-heavy week: prices can move sharply on the day results come out.";
     P.ask="Which of these are you watching this week?";
     return P;
@@ -7118,8 +7118,8 @@ function evTab(){ const m=(location.hash||"").match(/^#\/announcements\/(\w+)/),
 function evLine(e, o={}){
   const c=evCat(e), T=EV_T[c], r=evRow(e.sym)||{};
   const what=e.type==="board"?(e.purpose==="results"?`Results${e.period?` — ${e.period==="year"?"full year":e.period} ended ${evDay(e.period_end,{day:"numeric",month:"short",year:"numeric"})}`:""}`:(e.agenda?e.agenda.replace(/^(to consider( and approve)?|primarily to consider|to approve)\s*/i,"").replace(/^\w/,x=>x.toUpperCase()):"Other matters"))
-    :e.type==="agm"?"Annual general meeting"+(e.election?" · election of directors":""):e.type==="eogm"?"Extraordinary general meeting"+(e.election?" · election of directors":"")
-    :e.type==="closure"?`Books closed${e.to&&e.to!==e.date?` to ${evDay(e.to)}`:""} — ${e.div?`cash dividend Rs ${fmt(e.div,2)}`:e.bonus_pct?`${fmt(e.bonus_pct,1)}% bonus shares`:e.right_pct?`${fmt(e.right_pct,1)}% right shares`:e.purpose==="meeting"?"for the general meeting":e.purpose==="right"?"right issue":e.purpose==="bonus"?"bonus shares":"entitlement"}`
+    :e.type==="agm"||e.type==="eogm"?evGmWhat(e)
+    :e.type==="closure"?`Books closed${e.to&&e.to!==e.date?` to ${evDay(e.to)}`:""} — ${evClosureWhat(e)}`
     :e.type==="payout"?`Payout declared: ${e.div?`Rs ${fmt(e.div,2)} cash dividend`:""}${e.bonus_pct?` ${fmt(e.bonus_pct,1)}% bonus`:""}`:"";
   const past=e.date<evToday(), held=e.status==="held"||past;
   return `<div class="ev-l ${held?"past":""}" style="--c:${T.c}"><span class="ev-tl">${T.ic} ${c==="bonus"?"Bonus / right":T.l}</span>
@@ -7167,16 +7167,28 @@ async function evPage(tab, keep){
   if(keep) scrollTo(0,y);
 }
 // one event in plain words: what it is and the numbers that matter (last result, payout, last day to buy, yield)
+// what a meeting or book closure is actually for, from the notice
+function evBiz(e,max=2){ const B=e.business||[]; if(!B.length) return ""; const one=b=>b.t+(b.d?` (${b.d})`:""); return B.slice(0,max).map(one).join("; ")+(B.length>max?`; +${B.length-max} more`:""); }
+function evGmFor(e){ const L=(EV.data&&EV.data.events)||[]; return L.find(x=>x.sym===e.sym&&(x.type==="agm"||x.type==="eogm")&&x.date>=e.date&&x.date<=evAdd(e.date,21)); }
+function evClosureWhat(e){
+  if(e.div) return `Rs ${fmt(e.div,2)} cash dividend${e.div_kind?` (${e.div_kind})`:""}`;
+  if(e.bonus_pct) return `${fmt(e.bonus_pct,1)}% bonus shares`; if(e.right_pct) return `${fmt(e.right_pct,1)}% right shares`;
+  if(e.purpose==="tfc") return "profit payment to TFC holders (the company's bonds, not its shares)";
+  if(e.purpose==="scheme") return e.business&&e.business[0]&&e.business[0].d?`scheme of arrangement: ${e.business[0].d}`:"entitlement under a scheme of arrangement";
+  if(e.purpose==="meeting"){ const g=evGmFor(e); return g?`decides who can vote at the ${g.type==="agm"?"AGM":"EOGM"} on ${evDay(g.date)}${evBiz(g,1)?` (${evBiz(g,1)})`:""}`:"decides who can vote at the general meeting"; }
+  if(e.purpose==="right") return "right issue"; if(e.purpose==="bonus") return "bonus shares";
+  return evBiz(e,1)||"entitlement (purpose not stated in the notice)"; }
+function evGmWhat(e){ const b=evBiz(e,2); return (e.type==="agm"?"AGM":"EOGM")+": "+(b||(e.election?"Election of directors":e.type==="agm"?"annual accounts and routine business":"business not stated in the notice")); }
 function evDesc(e){
   const r=evRow(e.sym)||{}, u=r.unc||r.con||{}, t=evToday();
   if(e.type==="board"){ const per=e.period?(e.period==="year"?"full-year":e.period.replace("period","")+"")+" results":"results";
     return {k:"Results", ic:"📊", main:`Board meets to approve ${per}${e.period_end?` to ${evDay(e.period_end,{day:"numeric",month:"short",year:"numeric"})}`:""}`,
       extra:[u.eps!=null?`last EPS Rs ${fmt(u.eps,2)}${r.period?` (${r.period.replace(/^Quarter ended /,"Q to ").replace(/^Half year ended /,"H1 to ").replace(/^Year ended /,"FY to ")})`:""}`:"", u.patYoY!=null?`profit ${u.patYoY>=0?"+":"−"}${fmt(Math.abs(u.patYoY)*100,0)}% then`:""].filter(Boolean).join(" · ")}; }
-  if(e.type==="agm"||e.type==="eogm") return {k:e.type==="agm"?"AGM":"EOGM", ic:"👥", main:(e.type==="agm"?"Annual general meeting":"Extraordinary general meeting")+(e.election?" — election of directors":""), extra:e.venue?e.venue.replace(/^the\s+/i,"").replace(/[,\s]+(situated|located)(\s+at)?\b.*$/i,"").slice(0,60):""};
+  if(e.type==="agm"||e.type==="eogm") return {k:e.type==="agm"?"AGM":"EOGM", ic:"👥", main:(e.type==="agm"?"Annual general meeting":"Extraordinary general meeting")+" — "+((e.business||[]).length?evBiz(e,2):e.election?"election of directors":e.type==="agm"?"annual accounts and routine business":"business not stated in the notice"), extra:e.venue?e.venue.replace(/^the\s+/i,"").replace(/[,\s]+(situated|located)(\s+at)?\b.*$/i,"").slice(0,60):""};
   if(e.type==="closure"){ const buy=evWork(e.date,2), y=e.div&&r.price?e.div/r.price*100:null;
-    const what=e.div?`Rs ${fmt(e.div,2)} cash dividend${e.div_kind?` (${e.div_kind})`:""}`:e.bonus_pct?`${fmt(e.bonus_pct,1)}% bonus shares`:e.right_pct?`${fmt(e.right_pct,1)}% right shares`:e.purpose==="meeting"?"for the general meeting":e.purpose==="right"?"right issue":"entitlement";
+    const what=evClosureWhat(e);
     return {k:e.div?"Dividend":e.bonus_pct||e.right_pct||e.purpose==="bonus"||e.purpose==="right"?"Bonus / right":"Book closure", ic:e.div?"💰":e.bonus_pct||e.purpose==="bonus"?"🎁":"📕",
-      main:`Books close${e.to&&e.to!==e.date?` to ${evDay(e.to)}`:""} — ${what}`, extra:[e.div||e.bonus_pct||e.right_pct?`buy by ${evDay(buy)}${buy<t?" (passed)":""}`:"", y!=null?`yield ${fmt(y,1)}%`:""].filter(Boolean).join(" · ")}; }
+      main:`Books close${e.to&&e.to!==e.date?` to ${evDay(e.to)}`:""} — ${what}`, extra:[e.purpose==="tfc"?"shareholders not affected":"", e.div||e.bonus_pct||e.right_pct||e.purpose==="scheme"?`buy by ${evDay(buy)}${buy<t?" (passed)":""}`:"", y!=null?`yield ${fmt(y,1)}%`:""].filter(Boolean).join(" · ")}; }
   if(e.type==="payout") return {k:"Payout", ic:"💰", main:`Payout declared: ${e.div?`Rs ${fmt(e.div,2)} cash`:""}${e.bonus_pct?` ${fmt(e.bonus_pct,1)}% bonus`:""}`, extra:"book closure to be announced"};
   return {k:"Event", ic:"📌", main:e.title||"", extra:""};
 }
