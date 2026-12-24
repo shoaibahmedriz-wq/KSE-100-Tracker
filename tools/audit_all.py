@@ -16,6 +16,8 @@ async def main():
         await pg.goto(SITE); await pg.evaluate("pw=>localStorage.setItem('kse100.pw',pw)", os.environ["PORTAL_PASSWORD"])
         t=time.time(); await pg.reload(); await pg.wait_for_function("typeof S!=='undefined'&&S.data&&S.vault&&document.querySelector('#app .card')",timeout=120000)
         print("unlock s", round(time.time()-t,2)); await pg.wait_for_timeout(5000)
+        await pg.evaluate("loadIntraAll()"); await pg.wait_for_timeout(4000)
+        print("INTRA", await pg.evaluate("(()=>{ const V=S.vault['intraday.json']||{}; return {stored:Object.fromEntries(Object.entries(V).map(([d,x])=>[d,(x.t||[]).length])), live:S.liveIntra?[S.liveIntra.date,(S.liveIntra.t||[]).length]:null, build:(document.querySelector('meta[name=fe-build]')||{}).content}; })()"))
         for h in ROUTES:
             t=time.time(); await pg.evaluate(f"location.hash='{h}'")
             try: await pg.wait_for_function("document.querySelector('#app') && document.querySelector('#app').innerText.length>200",timeout=20000)
