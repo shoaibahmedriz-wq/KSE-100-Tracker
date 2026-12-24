@@ -875,6 +875,10 @@ svg.rrg g.rs{transition:opacity .15s} svg.rrg g.rs.rs-faint{opacity:.28} svg.rrg
 .rep .kpi{padding:5px 9px;border-right:1px solid var(--ln)} .rep .kpi:last-child{border-right:0}
 .rep .kpi>span{display:block;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--n2)} .rep .kpi>b{display:block;font-size:14.5px;margin-top:2px;white-space:nowrap;color:#14213d} .rep .kpi>b span{font-size:inherit} .rep .kpi>i{display:block;font-style:normal;font-size:10px;color:var(--n2)}
 .rep .rs{margin:0 0 10px} .rep .rs h2{break-after:avoid;page-break-after:avoid} .rep .rs h2{border-bottom:2px solid var(--hd,#14213d);padding-bottom:3px;color:var(--hd,#14213d)}
+.rep .evx{display:flex;flex-direction:column} .rep .evx-r{display:grid;grid-template-columns:74px 112px 1fr;gap:12px;align-items:start;padding:7px 2px;border-bottom:1px solid var(--ln,#e5e7eb);break-inside:avoid;page-break-inside:avoid}
+.rep .evx-d{display:flex;flex-direction:column;line-height:1.25} .rep .evx-d b{font-size:12.5px} .rep .evx-d span{font-size:10px;color:var(--n2,#64748b)}
+.rep .evx-c{display:flex;flex-direction:column;gap:2px;line-height:1.25} .rep .evx-c a{font-weight:800;font-size:12px;color:inherit;text-decoration:none} .rep .evx-t{font-size:10px;color:var(--n2,#64748b);white-space:nowrap}
+.rep .evx-w{display:flex;flex-direction:column;gap:2px;line-height:1.35;min-width:0} .rep .evx-w b{font-size:12px} .rep .evx-w span{font-size:10.5px;color:var(--n2,#64748b)}
 .rep .rs h2 small{font-weight:500;letter-spacing:0;text-transform:none;color:var(--n2);font-size:10px;margin-left:5px}
 .rep .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px} .rep .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px} .rep .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .rep table{width:100%;border-collapse:collapse;font-size:11px} .rep th{font-size:9px;letter-spacing:.04em;text-transform:uppercase;color:var(--n2);text-align:right;font-weight:700;border-bottom:1px solid #94a3b8;padding:2px 4px}
@@ -7195,11 +7199,37 @@ function evDesc(e){
 function evUpcoming(days, keep){ if(typeof EV==="undefined"||!EV.data) return []; const t=evToday();
   return (EV.data.events||[]).filter(e=>e.date>=t&&e.date<=evAdd(t,days)&&evCat(e)!=="board"&&(!keep||keep(e))).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||"")); }
 // section used inside the snapshot, index and company reports
+// one short headline + one detail line per event (for reports, snapshots and posts)
+const EV_HEAD={buyback:"Vote on share buy-back", scheme:"Scheme of arrangement", objects:"Vote on new line of business", articles:"Change to company rules (Articles)",
+  elect:"Election of directors", accounts:"Annual accounts", dividend:"Final dividend", right:"Right share issue", bonus:"Bonus shares", invest:"Investment in associated companies",
+  sale:"Sale of assets", capital:"Increase in authorised capital", other_issue:"New shares to selected investors", rpt:"Related-party deals", delist:"Delisting",
+  wind:"Winding up", fund:"Raising money (TFC / sukuk)", esos:"Employee share options", name:"Change of name", pay:"Directors' pay", auditors:"Appoint auditors", reduce:"Capital reduction"};
+function evCard(e){
+  const r=evRow(e.sym)||{}, t=evToday(), B=e.business||[], b0=B[0], span=e.to&&e.to!==e.date?`${evDay(e.date,{day:"numeric",month:"short"})}–${evDay(e.to,{day:"numeric",month:"short"})}`:evDay(e.date,{day:"numeric",month:"short"});
+  const det=b=>b&&b.d?b.d.replace(/^new line of business:\s*/i,"").replace(/^\w/,x=>x.toUpperCase()):"";
+  const venue=e.venue?e.venue.replace(/^the\s+/i,"").replace(/[,\s]+(situated|located)(\s+at)?\b.*$/i,"").slice(0,60):"";
+  const buy=evWork(e.date,2), buyTxt=`buy by ${evDay(buy)}${buy<t?" (passed)":""}`;
+  if(e.type==="agm"||e.type==="eogm"){ const tag=e.type==="agm"?"AGM":"EOGM";
+    const head=b0?(b0.k==="scheme"&&/free shares/i.test(b0.d||"")?"Free shares under a court scheme":EV_HEAD[b0.k]||b0.t):e.election?"Election of directors":e.type==="agm"?"Annual accounts and routine business":"Business not stated";
+    const sub=[det(b0), B.length>1?"Also: "+B.slice(1,4).map(b=>(EV_HEAD[b.k]||b.t).toLowerCase()).join(", "):"", venue?`at ${venue}`:""].filter(Boolean).join(" · ");
+    return {ic:"👥", tag, head, sub}; }
+  if(e.type==="closure"){ const tag="Books close";
+    if(e.div){ const y=r.price?e.div/r.price*100:null; return {ic:"💰", tag, head:`Rs ${fmt(e.div,2)} cash dividend${e.div_kind?` (${e.div_kind})`:""}`, sub:[`books closed ${span}`, buyTxt, y!=null?`yield ${fmt(y,1)}%`:""].filter(Boolean).join(" · ")}; }
+    if(e.bonus_pct||e.right_pct) return {ic:"🎁", tag, head:e.bonus_pct?`${fmt(e.bonus_pct,1)}% bonus shares`:`${fmt(e.right_pct,1)}% right shares`, sub:[`books closed ${span}`, buyTxt].join(" · ")};
+    if(e.purpose==="tfc") return {ic:"📕", tag, head:"TFC profit payment", sub:`For holders of the company's bonds (TFCs) only; shareholders not affected · books closed ${span}`};
+    if(e.purpose==="scheme"){ const free=/free shares/i.test((b0&&b0.d)||""); return {ic:"🎁", tag, head:free?"Free shares under a court scheme":"Scheme of arrangement", sub:[det(b0), `books closed ${span}`, buyTxt].filter(Boolean).join(" · ")}; }
+    if(e.purpose==="meeting"){ const g=evGmFor(e), gc=g?evCard(g):null; return {ic:"📕", tag, head:g?`Voter list for the ${g.type==="agm"?"AGM":"EOGM"} on ${evDay(g.date,{day:"numeric",month:"short"})}`:"Voter list for a general meeting", sub:[gc?`Meeting is about: ${gc.head.toLowerCase()}`:"", `books closed ${span}`].filter(Boolean).join(" · ")}; }
+    return {ic:"📕", tag, head:b0?(EV_HEAD[b0.k]||b0.t):"Entitlement", sub:[det(b0)||(!b0?"purpose not stated in the notice":""), `books closed ${span}`].filter(Boolean).join(" · ")}; }
+  const x=evDesc(e); return {ic:x.ic, tag:e.type==="board"?"Board":x.k, head:x.main, sub:x.extra||""};
+}
+// section used inside the snapshot, index and company reports
 function evReportHTML(keep, who, days=7, num="8"){
   let L=evUpcoming(days, keep); if(!L.length) return "";
   const more=L.length>12; L=L.slice(0,12);
-  return `<div class="rs ev-rs"><h2>${num} · Corporate events, next ${days} days <small>${who}</small></h2><table class="fx"><thead><tr><th class="l">Date</th><th class="l">Company</th><th class="l">Event</th><th class="l">Worth knowing</th></tr></thead><tbody>${L.map(e=>{ const x=evDesc(e);
-    return `<tr><td class="l" style="white-space:nowrap">${esc(evDay(e.date))}${e.time?`<br><span class="mut">${esc(e.time)}</span>`:""}</td><td class="l"><a href="#/c/${esc(e.sym)}" data-snapgo>${esc(e.sym)}</a></td><td class="l" style="white-space:normal">${x.ic} ${esc(x.main)}</td><td class="l mut" style="white-space:normal">${esc(x.extra||"")}</td></tr>`; }).join("")}</tbody></table>${more?`<div class="mut" style="font-size:10.5px;margin-top:3px">More on the portal: Announcements → Calendar.</div>`:""}</div>`;
+  return `<div class="rs ev-rs"><h2>${num} · Corporate events, next ${days} days <small>${who}</small></h2><div class="evx">${L.map(e=>{ const c=evCard(e);
+    return `<div class="evx-r"><div class="evx-d"><b>${esc(evDay(e.date,{day:"numeric",month:"short"}))}</b><span>${esc(evDay(e.date,{weekday:"long"}))}</span>${e.time?`<span>${esc(e.time)}</span>`:""}</div>
+      <div class="evx-c"><a href="#/c/${esc(e.sym)}" data-snapgo>${esc(e.sym)}</a><span class="evx-t">${c.ic} ${esc(c.tag)}</span></div>
+      <div class="evx-w"><b>${esc(c.head)}</b>${c.sub?`<span>${esc(c.sub)}</span>`:""}</div></div>`; }).join("")}</div>${more?`<div class="mut" style="font-size:10.5px;margin-top:3px">More on the portal: Announcements → Calendar.</div>`:""}</div>`;
 }
 // the dedicated report: the next two weeks for investors
 async function openEventsReport(){ await loadEvents(); SNAPK="ev"; openSnapshot(true); }
