@@ -32,7 +32,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import vault  # noqa: E402
 
-REPO = os.environ.get("GITHUB_REPOSITORY", "shoaibahmedriz-wq/KSE-100-Tracker")
+REPO = os.environ.get("GITHUB_REPOSITORY", "shoaibahmedriz-wq/PSX-Tracker")
 TOKEN = os.environ.get("GH_TOKEN", "")
 PW = os.environ.get("PORTAL_PASSWORD", "")
 SITE = f"https://{REPO.split('/')[0]}.github.io/{REPO.split('/')[1]}/"

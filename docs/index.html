@@ -3628,7 +3628,7 @@ async function openSnapshot(keep){
   Promise.all([pollLive(true),loadMkt(),NEWS.data?null:loadNews(),typeof loadEvents==="function"?loadEvents():null].map(p=>Promise.resolve(p).catch(()=>{}))).then(()=>{ if($("#snapBg")) draw(); });
 }
 // ---------- scheduled delivery: email / WhatsApp the snapshot, sent by GitHub Actions even when this computer is off
-const DLV = {repo:"shoaibahmedriz-wq/KSE-100-Tracker", path:"data/delivery.enc", cfg:null, sha:null, state:null};
+const DLV = {repo:(()=>{ const o=location.hostname.split(".")[0], r=location.pathname.split("/").filter(Boolean)[0]; return /github\.io$/.test(location.hostname)&&r?`${o}/${r}`:"shoaibahmedriz-wq/PSX-Tracker"; })(), path:"data/delivery.enc", cfg:null, sha:null, state:null};
 const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const dlvId = () => Math.random().toString(36).slice(2,8);
 function ghTok(){ try{ return localStorage.getItem("fe.ghToken")||""; }catch(e){ return ""; } }   // owner's key, kept on the owner's own devices only
@@ -3712,7 +3712,7 @@ function dlvHTML(){
     <div class="dft"><span id="dlvMsg" class="small"></span><button class="btn" id="dlvShare" title="Open WhatsApp, Gmail or Outlook on this device with the PDF attached">📲 Share from this device</button><button class="btn" id="dlvTest" title="Email / WhatsApp everyone on the list right now">▶ Send now to list</button><button class="btn primary" id="dlvSave">Save</button></div>
     <details class="dadv"><summary>Connection to GitHub ${tok?"✓ connected":"— one-time, then it works on every device"}</summary>
       <div class="dadd"><input type="password" id="dlvTok" placeholder="${tok?"Token saved on this device — paste a new one to replace":"GitHub token (github_pat_…)"}" autocomplete="off" style="flex:1"><button class="chip2" id="dlvTokSave">Save token</button></div>
-      <div class="small mut">Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a> for KSE-100-Tracker only, with Contents and Actions set to Read and write. Without it, ask the assistant to change the schedule for you.</div></details></div>`;
+      <div class="small mut">Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a> for PSX-Tracker only, with Contents and Actions set to Read and write. Without it, ask the assistant to change the schedule for you.</div></details></div>`;
 }
 function dlvRead(){                                  // form -> DLV.cfg
   const box=$("#dlvBox"); if(!box) return;
