@@ -1023,7 +1023,8 @@ const S = {chip:"all", watch:new Set((()=>{try{return JSON.parse(localStorage.ge
 const $ = (s, el=document) => el.querySelector(s);
 const PRIVATE = () => S.data && S.data.mode === "private";
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt = (v, d=1) => v==null||isNaN(v) ? "–" : Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const NF = [], nf = d => NF[d] || (NF[d] = new Intl.NumberFormat("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}));
+const fmt = (v, d=1) => v==null||isNaN(v) ? "–" : nf(d).format(Number(v));
 const fmtBig = v => v==null ? "–" : Math.abs(v)>=1e5 ? fmt(v,0) : fmt(v,1);
 const money = v => v==null ? "–" : v<0 ? "−"+money(-v) : v>=1000 ? "Rs "+fmt(v/1000,1)+"bn" : "Rs "+fmt(v,0)+"m";
 const chg = (v, title) => {
@@ -1073,8 +1074,9 @@ function rankCard(d){
   </div></div>`;
 }
 const pctWord = v => v==null ? "" : `${v>=0?"up":"down"} ${fmt(Math.abs(v)*100, Math.abs(v)<0.1?1:0)}%`;
-const dateTxt = s => { if(!s) return "–"; const d=new Date(s); return isNaN(d)? esc(s) : d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}); };
-const dtTime = s => { const d=new Date(s); return isNaN(d)? s : d.toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Karachi"}); };
+const DT_F=new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",year:"numeric"}), DTT_F=new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Karachi"});
+const dateTxt = s => { if(!s) return "–"; const d=new Date(s); return isNaN(d)? esc(s) : DT_F.format(d); };
+const dtTime = s => { const d=new Date(s); return isNaN(d)? s : DTT_F.format(d); };
 const cmpTitle = (a,b) => a&&b ? `${a} compared with ${b}` : "";
 const pct1 = v => v==null?"–":(v>=0?"+":"")+fmt(v*100,1)+"%";
 const DISCLAIMER = "";
@@ -1092,7 +1094,7 @@ const NOTICE_PUBLIC = "Share prices are not shown on this site because PSX licen
 
 /* ---------------- private prices: encrypted bundle, opened with the owner's password ---------------- */
 const VAULT_KEY = "kse100.pw";
-const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64 = s => { if(Uint8Array.fromBase64) return Uint8Array.fromBase64(s); const t=atob(s), n=t.length, u=new Uint8Array(n); for(let i=0;i<n;i++) u[i]=t.charCodeAt(i); return u; };
 async function openVault(pw){
   const box = await vaultBox((S.pub||S.data||{}).generated);
   S.vaultSig = box.iv+box.data.length;
@@ -1399,15 +1401,15 @@ function countUp(root){
     const step=now=>{ const f=Math.min(1,(now-t0)/D), e=1-Math.pow(1-f,3);
       for(const j of jobs) j.n.nodeValue = f>=1 ? j.orig : j.orig.replace(/\d[\d,]*(\.\d+)?/g, m=>{
         const dec=(m.split(".")[1]||"").length, v=parseFloat(m.replace(/,/g,""))*e;
-        return m.includes(",") ? v.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec}) : v.toFixed(dec); });
+        return m.includes(",") ? nf(dec).format(v) : v.toFixed(dec); });
       if(f<1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   });
 }
 function enterAnim(){
-  const a=$("#app"); a.classList.remove("enter"); void a.offsetWidth; a.classList.add("enter");
+  const a=$("#app"); a.classList.remove("enter"); cancelAnimationFrame(S._enterR);
+  S._enterR=requestAnimationFrame(()=>{ a.classList.add("enter"); countUp(a); });   // next frame: no forced layout mid-render
   clearTimeout(S._enterT); S._enterT=setTimeout(()=>a.classList.remove("enter"), 1100);
-  countUp(a);
 }
 
 /* ---------------- financial tables (quarterly, yearly) ---------------- */
@@ -6091,7 +6093,8 @@ document.addEventListener("click", e=>{ const b=e.target.closest("[data-post]");
 const AN_TABS=[["screener","Screener"],["rotation","Sector rotation"],["breadth","Market breadth"],["flows","Foreign & local flows"],["economy","Economy"]];
 const anPc=(v,d=1)=>v==null||isNaN(v)?"–":`${v>0?"+":v<0?"−":""}${fmt(Math.abs(v),d)}%`;
 const anCls=v=>v==null?"":v>0?"up":v<0?"dn":"";
-const anDate=d=>new Date(String(d).slice(0,10)+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).replace("Sept","Sep");
+const AND_C=new Map(), AND_F=new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+const anDate=d=>{ const k=String(d).slice(0,10); let v=AND_C.get(k); if(v===undefined){ v=AND_F.format(new Date(k+"T00:00:00Z")).replace("Sept","Sep"); AND_C.set(k,v); } return v; };
 async function anGet(path){ try{ return await getJSON(path); }catch(e){ return null; } }
 
 function analysisPage(tab){
@@ -6491,6 +6494,11 @@ function ftFit(m,p,cap,A,N){
   const sum=a.reduce((t,v)=>t+v,0)||1; return {a:a.map(v=>v*A/sum),ok:false};
 }
 async function ftMatch(sec,F,per){
+  // same flows file + same prices → same answer: keep it instead of re-running the maths on every redraw
+  const mk=`${sec.key}|${per}|${F.updated||""}|${(S.data&&S.data.generated)||""}`; FTM.mc=FTM.mc||new Map();
+  if(FTM.mc.has(mk)) return FTM.mc.get(mk); const res=await ftMatch0(sec,F,per); FTM.mc.set(mk,res); return res;
+}
+async function ftMatch0(sec,F,per){
   const W=ftWindow(F,per), P=(F.periods||{})[per==="latest"?"latest":per]; if(!W||!P) return null;
   const fs=(P.sectors||[]).find(x=>x.key===sec.key); if(!fs||!fs.foreign) return null;
   const flow=fs.foreign.pkr||0, fvol=fs.foreign.vol||0, buy=flow>0, A=Math.abs(flow), Nsh=Math.abs(fvol), Pstar=Nsh?A/Nsh:null, dir=buy?1:-1;
