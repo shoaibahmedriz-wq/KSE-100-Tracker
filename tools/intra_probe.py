@@ -12,10 +12,18 @@ def ranges(ts):
     if start is not None: out.append(f"{start//60:02d}:{start%60:02d}-{prev//60:02d}:{prev%60:02d}")
     return out
 pw=os.environ["PORTAL_PASSWORD"]
-txt=S.get("https://raw.githubusercontent.com/shoaibahmedriz-wq/PSX-Tracker/live/live.enc", timeout=30).text
-L=vault.open_sealed(txt,pw); I=L.get("intraday") or {}
+import time
+for k in range(8):
+    L=vault.open_sealed(S.get("https://raw.githubusercontent.com/shoaibahmedriz-wq/PSX-Tracker/live/live.enc?x=%d"%time.time(), timeout=30).text,pw)
+    if L.get("intraday"): break
+    time.sleep(20)
+I=L.get("intraday") or {}
 print("live at", L.get("at"), "intraday date", I.get("date"), "points", len(I.get("t") or []), "idx non-null", sum(v is not None for v in I.get("idx") or []))
-print("covered:", ranges(I.get("t") or []))
+print("covered live:", ranges(I.get("t") or []))
+try:
+    D=vault.open_sealed(S.get("https://raw.githubusercontent.com/shoaibahmedriz-wq/PSX-Tracker/store/docs/data/charts/_intraday.enc",timeout=30).text,pw)
+    for d,x in sorted(D.items()): print("store", d, len(x.get("t") or []), "covered:", ranges(x.get("t") or []))
+except Exception as e: print("store ERR", e)
 for u in ["https://dps.psx.com.pk/timeseries/int/KSE100","https://dps.psx.com.pk/timeseries/int/LUCK"]:
     try:
         j=S.get(u,timeout=30).json(); d=j.get("data") or []
