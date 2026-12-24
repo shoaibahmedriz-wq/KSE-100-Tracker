@@ -3551,6 +3551,15 @@ function companyReportHTML(sym){
 }
 let LOGOS=null;   // which companies have a logo saved: {SYM:"png"|"svg"}
 async function loadLogos(){ if(LOGOS) return LOGOS; try{ const r=await fetch("logos/index.json",{cache:"no-cache"}); LOGOS=r.ok?await r.json():{}; }catch(e){ LOGOS={}; } return LOGOS; }
+// cut away the empty white/transparent margin many logo files have, so the mark fills its tile
+function logoTrim(im){ try{ const w=im.naturalWidth, h=im.naturalHeight; if(!w||!h) return im; const c=document.createElement("canvas"); c.width=w; c.height=h; const x=c.getContext("2d"); x.drawImage(im,0,0);
+    const d=x.getImageData(0,0,w,h).data; let x0=w,y0=h,x1=-1,y1=-1;
+    for(let y=0;y<h;y++) for(let i=0;i<w;i++){ const k=(y*w+i)*4, a=d[k+3]; if(a>24&&!(d[k]>238&&d[k+1]>238&&d[k+2]>238)){ if(i<x0)x0=i; if(i>x1)x1=i; if(y<y0)y0=y; if(y>y1)y1=y; } }
+    if(x1<0) return im; const pw=Math.round((x1-x0+1)*.04), cw=x1-x0+1+2*pw, ch=y1-y0+1+2*pw, o=document.createElement("canvas"); o.width=cw; o.height=ch;
+    o.getContext("2d").drawImage(c,x0-pw,y0-pw,cw,ch,0,0,cw,ch); o.naturalWidth=cw; o.naturalHeight=ch; return o; }catch(e){ return im; } }
+// a company logo as a loaded <img> for drawing on a post canvas (null if none / not loadable in time)
+async function logoBitmap(sym){ await loadLogos(); let k=sym; if(!LOGOS[k]){ const iss=((S.data&&(S.data.all||S.data.companies)||[]).find(x=>x.sym===sym)||{}).issuer; if(iss&&LOGOS[iss]) k=iss; }
+  if(!LOGOS[k]) return null; return new Promise(res=>{ const im=new Image(); const t=setTimeout(()=>res(null),4000); im.onload=()=>{ clearTimeout(t); res(logoTrim(im)); }; im.onerror=()=>{ clearTimeout(t); res(null); }; im.src=`logos/${k}.${LOGOS[k]}`; }); }
 const logoImg=(sym,cls="clogo")=>{ if(LOGOS&&!LOGOS[sym]){ const iss=((S.data&&(S.data.all||S.data.companies)||[]).find(x=>x.sym===sym)||{}).issuer||(S.cache[sym]||{}).issuer; if(iss&&LOGOS[iss]) sym=iss; } return LOGOS&&LOGOS[sym]?`<span class="${cls}"><img src="logos/${esc(sym)}.${LOGOS[sym]}?v=${encodeURIComponent((document.querySelector('meta[name=fe-build]')||{}).content||"")}" alt="${esc(sym)} logo" onerror="this.parentNode.remove()"></span>`:"" };
 async function openCompanyReport(sym){ try{ await Promise.all([getCo(sym), loadLogos()]); }catch(e){} SNAPK="c:"+sym; openSnapshot(true); }
 function snapFileName(){ const n=pktNow(), p2=x=>String(x).padStart(2,"0"); return `Forward-Edge-${SNAPK==="cmp"?"Performance-Comparison":SNAPK==="flows"?"Investor-Flows-FIPI-LIPI":SNAPK==="rot"?"Sector-Rotation":SNAPK==="ev"?"Corporate-Calendar":SNAPK.startsWith("c:")?`${SNAPK.slice(2)}-Company-Report`:SNAPK?`${SNAPK}-Index-Report`:"Market-Snapshot"}-${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())}-${p2(n.getHours())}${p2(n.getMinutes())}.pdf`; }
@@ -5812,6 +5821,7 @@ async function postBuild(kind, arg, rng){
     P.sub=[[res.length,"results meeting"],[divs.length,"cash dividend"],[gm.length,"general meeting"]].filter(x=>x[0]).map(x=>`${x[0]} ${x[1]}${x[0]>1?"s":""}`).join(" · ")+` · ${evDay(t,{day:"numeric",month:"short"})} – ${evDay(end,{day:"numeric",month:"short"})}`;
     P.hero=null;
     P.chart={type:"agenda", title:`Key dates for ${who}`, rows:top.map(e=>({d:evDay(e.date,{weekday:"short",day:"numeric",month:"short"}), ic:evDesc(e).ic, c:EV_T[evCat(e)].c, sym:e.sym, nm:nmOf(e)+(e.time?` · ${e.time}`:""), txt:line(e)}))};
+    { const ims=await Promise.all(top.map(e=>logoBitmap(e.sym))); P.chart.rows.forEach((r,i)=>r.img=ims[i]); }
     P.stats=[];   // the counts are in the subtitle; tiles at the bottom added nothing
     { const hd=`Week of ${evDay(t,{day:"numeric",month:"long",year:"numeric"})}`; P.when={...P.when, day:hd, lbl:hd}; }
     P.src="PSX notices"; P.tags=["#PSX","#KSE100","#CorporateCalendar","#Dividends","#Results","#PakistanStockExchange","#StockMarket","#Pakistan"];
@@ -5975,8 +5985,13 @@ function postChart(g,Ch,x,y,w,h,s,font,C){
       g.textBaseline="middle"; g.textAlign="left";
       if(r.d!==prev){ g.fillStyle=C.MU; g.font=font(fs*.8,800); g.fillText(r.d.toUpperCase(),x,l1); prev=r.d; }
       const px=x+150*s; g.fillStyle=r.c; postRR(g,px,yy+rh*.14,5*s,rh*.72,2.5*s); g.fill();
-      const tx=px+18*s, room=x+w-tx;
-      g.font=font(fs*1.02,800); g.fillStyle=C.TX||"#fff"; const head=`${r.ic} ${r.sym}`; g.fillText(head,tx,l1); const hw=g.measureText(head).width;
+      // logo tile: wide enough for wordmark logos, same size on every row so the text lines up
+      const ls=Math.min(rh*.66,54*s), lw=ls*1.9, lx=px+18*s, ly=yy+(rh-ls)/2, pd=6*s;
+      postRR(g,lx,ly,lw,ls,10*s); g.fillStyle="#ffffff"; g.fill();
+      if(r.img){ const iw=r.img.naturalWidth||1, ih=r.img.naturalHeight||1, k=Math.min((lw-2*pd)/iw,(ls-2*pd)/ih); g.save(); postRR(g,lx,ly,lw,ls,10*s); g.clip(); g.drawImage(r.img,lx+(lw-iw*k)/2,ly+(ls-ih*k)/2,iw*k,ih*k); g.restore(); }
+      else { g.fillStyle=r.c; g.globalAlpha=.14; postRR(g,lx,ly,lw,ls,10*s); g.fill(); g.globalAlpha=1; g.fillStyle=r.c; g.font=font(ls*.36,800); g.textAlign="center"; g.fillText(r.sym,lx+lw/2,ly+ls/2+1*s); g.textAlign="left"; }
+      const tx=lx+lw+16*s, room=x+w-tx;
+      g.font=font(fs*1.02,800); g.fillStyle=C.TX||"#fff"; const head=r.sym; g.fillText(head,tx,l1); const hw=g.measureText(head).width;
       if(r.nm){ g.font=font(fs*.82,500); g.fillStyle=C.MU; g.fillText(postFit(g,r.nm,room-hw-12*s),tx+hw+12*s,l1); }
       g.font=font(fs*.98,600); g.fillStyle=C.SUB||C.MU; g.fillText(postFit(g,r.txt,room),tx,l2); });
     g.textBaseline="alphabetic"; return; }
