@@ -38,7 +38,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           h=$((10#$(TZ=Asia/Karachi date +%H%M))); d=$(TZ=Asia/Karachi date +%u)
-          if [ "$d" -le 5 ] && [ "$h" -ge 905 ] && [ "$h" -le 1630 ]; then
+          td=$(python3 -c "import sys,datetime as dt; sys.path.insert(0,'scraper'); import psx_calendar as c; print('yes' if c.is_trading_day(dt.datetime.utcnow()+dt.timedelta(hours=5)) else 'no')" 2>/dev/null || echo yes)
+          if [ "$d" -le 5 ] && [ "$h" -ge 905 ] && [ "$h" -le 1630 ] && [ "$td" = "yes" ]; then
             n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/live.yml/runs?per_page=5" -q '[.workflow_runs[]|select(.status!="completed")]|length')
             if [ "$n" = "0" ]; then gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/live.yml/dispatches" -f ref=main && echo "Live feed was not running - restarted"; else echo "Live feed is running"; fi
           else echo "Market closed"; fi

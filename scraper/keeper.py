@@ -53,7 +53,12 @@ def when(x):
 
 def market_hours(now):
     t = now.hour * 60 + now.minute
-    return now.weekday() < 5 and 9 * 60 + 5 <= t <= 16 * 60 + 30
+    try:
+        import psx_calendar
+        trading = psx_calendar.is_trading_day(now.date())
+    except Exception:
+        trading = now.weekday() < 5
+    return trading and 9 * 60 + 5 <= t <= 16 * 60 + 30
 
 
 def check_live(now):

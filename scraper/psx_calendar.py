@@ -16,12 +16,18 @@ HOLIDAYS = {
 }
 
 
+def _day(d):
+    if isinstance(d, dt.datetime):
+        return d.date()
+    return d if isinstance(d, dt.date) else dt.date.fromisoformat(str(d)[:10])
+
+
 def holiday_name(d):
-    return HOLIDAYS.get(d.isoformat() if hasattr(d, "isoformat") else str(d)[:10])
+    return HOLIDAYS.get(_day(d).isoformat())
 
 
 def is_trading_day(d):
-    d = d if isinstance(d, dt.date) else dt.date.fromisoformat(str(d)[:10])
+    d = _day(d)
     return d.weekday() < 5 and d.isoformat() not in HOLIDAYS
 
 
