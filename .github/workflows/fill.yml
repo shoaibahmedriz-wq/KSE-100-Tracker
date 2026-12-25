@@ -1,0 +1,57 @@
+name: Fill missing financials (from companies' own reports)
+
+# Reads the financial reports sections of companies' own websites (and their latest PSX report again) to fill
+# sales, profit and EPS the portal is missing. Writes data/fin_fill.json and rebuilds the site data.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Only these symbols, comma separated (blank = every company with a gap)"
+        required: false
+  schedule:
+    - cron: "40 21 * * 0"        # every Monday 02:40 Karachi
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: kse100-fill
+  cancel-in-progress: false
+
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: actions/checkout@v5
+        with:
+          ref: store
+          path: store
+          fetch-depth: 1
+          sparse-checkout: |
+            data/state.json
+            docs/data/summary.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr >/dev/null
+      - name: Read companies' reports
+        env:
+          FILL_MINUTES: "150"
+        run: python scraper/fill_fin.py store/data/state.json store/docs/data/summary.json "${{ github.event.inputs.only }}"
+      - name: Save and rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf store
+          git add data/fin_fill.json
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git -c user.name="kse100-bot" -c user.email="kse100-bot@users.noreply.github.com" commit -qm "Financials filled from companies' own reports"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
+          gh workflow run update.yml --ref main || true

@@ -788,7 +788,11 @@ UNCONS_WORD = re.compile(r"un-?\s?consolidated|stand-?\s?alone", re.I)
 LINE_ITEMS = [
     ("Revenue", re.compile(r"^\s*((net|gross)\s+)?(sales|revenue|turnover)\b(?!\s+reserve)|revenue\s+from\s+contracts?|"
                            r"^\s*mark-?up\s*/\s*return\s*/\s*interest\s+earned|^\s*net\s+premium|"
-                           r"^\s*net\s+interest\s+income|^\s*total\s+(income|revenue)\b", re.I)),
+                           r"^\s*net\s+interest\s+income|^\s*total\s+(income|revenue)\b|"
+                           # insurers (IFRS 17 and older formats), modarabas, leasing and brokerage houses
+                           r"^\s*(net\s+)?insurance\s+(contract\s+)?revenue|^\s*(gross|net)\s+(written\s+)?premiums?(\s+revenue)?\b|"
+                           r"^\s*(net\s+)?(contribution|takaful)\s+revenue|^\s*operating\s+revenue|"
+                           r"^\s*(income|revenue)\s+from\s+(ijarah|ijara|leases?|operations)|^\s*brokerage(\s+and\s+commission)?\s+income", re.I)),
     ("Gross profit", re.compile(r"^\s*gross\s+(profit|\(loss\)|loss)", re.I)),
     ("Operating profit", re.compile(r"^\s*(operating\s+(profit|\(loss\)|loss)|profit\s+from\s+operations)", re.I)),
     ("PBT", re.compile(r"^\s*(\(loss\)\s*[/I]\s*)?(profit|loss)(\s*[/I]\s*\(loss\))?\s*before\s+(income\s+)?tax", re.I)),
