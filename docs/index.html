@@ -1005,6 +1005,18 @@ header .lockbtn{padding:3px 9px;font-size:12px}
 table,.kpi,.kpis,.dkp,.cbp,.cbc,.pr2,.lv,.tape,.an-t{font-variant-numeric:tabular-nums}
 body:not(.news-open) #newsPane,body:not(.mkt-open) #mktPane{box-shadow:none;visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
 body.news-open #newsPane,body.mkt-open #mktPane{visibility:visible}
+/* news (right) and world markets (left) stay open beside the page on computers: the page makes room for them */
+@media (min-width:1100px) and (max-width:1559px){
+  #newsPane{width:320px} #mktPane{width:280px}
+  body.news-open #newsPane,body.mkt-open #mktPane{box-shadow:none}
+  body.news-open main.wrap{margin-right:336px;margin-left:20px;max-width:none}
+  body.mkt-open main.wrap{margin-left:296px;margin-right:20px;max-width:none}
+  body.mkt-open.news-open main.wrap{margin-left:296px;margin-right:336px}
+  body.news-open #asFab,body.news-open.as-open #asPane{right:342px} }
+@media (min-width:1560px) and (max-width:1899px){
+  body.mkt-open #mktPane{box-shadow:none}
+  body.mkt-open main.wrap{margin-left:360px;margin-right:20px;max-width:none}
+  body.mkt-open.news-open main.wrap{margin-left:360px;margin-right:400px} }
 @media (max-width:1500px){ #tbl th,#tbl td{padding:9px 8px} #tbl th{font-size:12px} }
 .card>h3,.card .hd{letter-spacing:-.005em}
 h1{letter-spacing:-.015em}
@@ -1750,15 +1762,15 @@ function newsBadge(){
 }
 function setNews(open){
   document.body.classList.toggle("news-open",open);
-  try{ localStorage.setItem("kse100.newsOpen", open?"1":"0"); }catch(e){}
+  if(!setNews.init) setNews.init=1; else try{ localStorage.setItem("kse100.newsOpen2", open?"1":"0"); }catch(e){}
   if(open){ drawNews(); setTimeout(()=>{ NEWS.seen=Date.now(); try{localStorage.setItem("kse100.newsSeen",NEWS.seen);}catch(e){} },4000); }
   newsBadge();
 }
 function newsInit(){
   const hh=()=>document.documentElement.style.setProperty("--hh", document.querySelector("header").getBoundingClientRect().height+"px");
   requestAnimationFrame(hh); addEventListener("resize",hh); new ResizeObserver(hh).observe(document.querySelector("header"));
-  let pref=null; try{ pref=localStorage.getItem("kse100.newsOpen"); }catch(e){}
-  setNews(pref===null ? innerWidth>=1560 : pref==="1");
+  let pref=null; try{ pref=localStorage.getItem("kse100.newsOpen2"); }catch(e){}
+  setNews(pref===null ? innerWidth>=1100 : pref==="1");      // open by default on computers; your own choice is remembered
   if(!NEWS.data) loadNews(); setInterval(loadNews, 60*1000);
   addEventListener("hashchange", ()=>{ if(NEWS.data){ const s=newsSym(); if(s&&NEWS.data.items.some(x=>x.syms.includes(s))) NEWS.f="sym"; else if(NEWS.f==="sym") NEWS.f="top"; drawNews(); } });
 }
@@ -1812,13 +1824,13 @@ function drawMkt(){
 }
 function setMkt(open){
   document.body.classList.toggle("mkt-open",open);
-  try{ localStorage.setItem("kse100.mktOpen", open?"1":"0"); }catch(e){}
+  if(!setMkt.init) setMkt.init=1; else try{ localStorage.setItem("kse100.mktOpen2", open?"1":"0"); }catch(e){}
   $("#mktBtn")?.classList.toggle("on",open);
   if(open){ if(!MKT.data) loadMkt(); else drawMkt(); }
 }
 function mktInit(){
-  let pref=null; try{ pref=localStorage.getItem("kse100.mktOpen"); }catch(e){}
-  setMkt(pref===null ? innerWidth>=1900 : pref==="1");
+  let pref=null; try{ pref=localStorage.getItem("kse100.mktOpen2"); }catch(e){}
+  setMkt(pref===null ? innerWidth>=1100 : pref==="1");
   setInterval(()=>{ if(S.pw) loadMkt(); }, 60*1000);
   setInterval(()=>{ if(document.body.classList.contains("mkt-open")) drawMkt(); }, 60000);
 }
