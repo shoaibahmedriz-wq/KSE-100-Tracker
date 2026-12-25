@@ -171,13 +171,21 @@ def branch_age(branch):
 
 
 def fetch(url, timeout=30):
-    t = time.time()
-    try:
-        r = P.get(url, timeout=timeout)
-        return r, time.time() - t
-    except Exception as e:
-        print(f"fetch failed {url[:80]}: {type(e).__name__} {str(e)[:120]}", flush=True)
-        return None, time.time() - t
+    """GitHub's file hosts now and then drop a request or answer 503 for a moment: try up to three times."""
+    r = None
+    for i in range(3):
+        t = time.time()
+        try:
+            r = P.get(url, timeout=timeout)
+            if r.status_code < 500 and r.status_code != 429:
+                return r, time.time() - t
+        except Exception as e:
+            r = None
+            print(f"fetch failed {url[:80]}: {type(e).__name__} {str(e)[:120]}", flush=True)
+        time.sleep(3 * (i + 1))
+    if r is not None:
+        print(f"fetch gave {r.status_code} {url[:80]}", flush=True)
+    return r, time.time() - t
 
 
 # ---------------- checks ----------------
