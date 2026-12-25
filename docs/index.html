@@ -217,6 +217,14 @@ table.parts td{padding:6px 8px;border-bottom:1px solid var(--line)} table.parts{
 .livebadge.stale{background:#fff4e0;color:#8a5300;border-color:#f0c27a}
 .lockbtn{margin-left:8px;border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
 .unlock-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50}
+.gate{position:fixed;inset:0;z-index:150;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:gateIn .35s ease both}
+@keyframes gateIn{from{opacity:0}to{opacity:1}}
+.gate form{width:min(420px,calc(100vw - 32px));padding:30px 28px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.gate .g-name{margin-top:12px;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.gate .g-name span{background:linear-gradient(90deg,#da2862,#862878);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gate input[type=password]{width:100%;margin-top:18px;font-size:16px;padding:11px 14px}
+.gate .btn.primary{width:100%;margin-top:6px;padding:11px}
+html.gated #app,html.gated header,html.gated .topbar{pointer-events:none}
 .unlock{width:min(380px,92vw);padding:20px}
 .showall{background:none;border:0;color:var(--accent,#1a5fd0);cursor:pointer;padding:8px 0 0;font:inherit;font-size:13px}
 .list li{cursor:pointer}
@@ -1133,7 +1141,26 @@ function lockUI(){
   $("#meta").innerHTML = `${liveBadge()||`Updated ${esc(dtTime(S.data.generated))}`} ${btn}`;
   if($("#unlockBtn")) $("#unlockBtn").onclick = showUnlock;
   buildTape();
-  if($("#lockBtn")) $("#lockBtn").onclick = () => { try{localStorage.removeItem(VAULT_KEY);}catch(e){} S.vault=null; S.pw=null; S.data=S.pub; S.cache={}; MKT.data=null; lockUI(); route(); drawMkt(); };
+  if($("#lockBtn")) $("#lockBtn").onclick = () => { try{localStorage.removeItem(VAULT_KEY);}catch(e){} S.vault=null; S.pw=null; S.data=S.pub; S.cache={}; MKT.data=null; lockUI(); route(); drawMkt(); showGate(); };
+}
+function showGate(){
+  if(S.vault || document.querySelector(".gate")) return;
+  document.documentElement.classList.add("gated");
+  const d=document.createElement("div"); d.className="gate";
+  d.innerHTML=`<form class="card" autocomplete="on"><svg viewBox="0 0 32 32" width="56" height="56" aria-hidden="true"><defs><linearGradient id="gtg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#862878"/><stop offset=".55" stop-color="#b02868"/><stop offset="1" stop-color="#da2862"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#gtg)"/><path d="M6 22 L13 15 L17 19 L25 10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 10 L25 10 L25 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="g-name"><b>Forward</b> <span>Edge</span></div>
+    <p class="small muted" style="margin:6px 0 0">PSX Tracker is private. Enter the password to continue.</p>
+    <input type="password" id="gPw" placeholder="Password" autocomplete="current-password" aria-label="Password">
+    <label class="small" style="display:flex;gap:6px;align-items:center;justify-content:center;margin:12px 0 4px"><input type="checkbox" id="gRem" checked> Remember on this device</label>
+    <div class="small" id="gMsg" style="color:var(--down);min-height:18px"></div>
+    <button class="btn primary" id="gGo">Open</button></form>`;
+  document.body.appendChild(d); setTimeout(()=>{ const i=$("#gPw"); if(i) i.focus(); },50);
+  d.querySelector("form").onsubmit=async e=>{
+    e.preventDefault(); const go=$("#gGo"), m=$("#gMsg"); go.disabled=true; m.style.color="var(--ink-2)"; m.textContent="Opening…";
+    const ok=await unlock($("#gPw").value, $("#gRem").checked);
+    if(ok || /not available yet/.test(S.vaultErr||"")){ d.remove(); document.documentElement.classList.remove("gated"); }
+    else { go.disabled=false; m.style.color="var(--down)"; m.textContent=S.vaultErr||"Wrong password."; $("#gPw").select(); }
+  };
 }
 function showUnlock(msg){
   const d = document.createElement("div"); d.className="unlock-bg";
@@ -1206,6 +1233,7 @@ async function load(){
   if(all==="timeout") pricesP.then(()=>{ if(opened){ lockUI(); route(); applyTheme(); toast("Prices loaded"); } });
   S.readyMs=Math.round(performance.now()-T0);
   splash("Ready"); splashDone();
+  if(!S.vault) (all==="timeout" ? pricesP : Promise.resolve()).then(()=>{ if(!S.vault) showGate(); });
   // the AI model loads when you head for the chat (hover / open), so browsing the portal stays smooth
 }
 // new results published while the page is open: load them and redraw in place, no reload needed
