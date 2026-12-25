@@ -1,4 +1,116 @@
 {
+ "AGSML": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Cumulative",
+  "fills": [
+   "pat",
+   "rev"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "year",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": -3.42,
+   "epsLY": -3.92,
+   "epsYoY": 0.1276,
+   "figures": "Cumulative",
+   "pat": -270.964163,
+   "patLY": -310.716185,
+   "patYoY": 0.1279,
+   "rev": 2.3e-05,
+   "revLY": 273.71357,
+   "revYoY": -1.0
+  },
+  "url": "https://dps.psx.com.pk/download/document/291427.pdf"
+ },
+ "AICL": {
+  "basis": "unc",
+  "con": {
+   "eps": 4.62,
+   "epsLY": 4.79,
+   "epsYoY": -0.0355,
+   "figures": "Quarter",
+   "pat": 1640.045,
+   "patLY": 1737.558,
+   "patYoY": -0.0561,
+   "rev": 18935.278000000002,
+   "revLY": 19530.037,
+   "revYoY": -0.0305
+  },
+  "figures": "Quarter",
+  "fills": [
+   "rev"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "nine months",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 4.96,
+   "epsLY": 4.42,
+   "epsYoY": 0.1222,
+   "figures": "Quarter",
+   "pat": 1733.242,
+   "patLY": 1546.927,
+   "patYoY": 0.1204,
+   "rev": 12511.052,
+   "revLY": 10652.277,
+   "revYoY": 0.1745
+  },
+  "url": "https://dps.psx.com.pk/download/document/288118.pdf"
+ },
+ "ARUJ": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": -1.31,
+   "epsLY": -0.7,
+   "epsYoY": -0.8714,
+   "figures": "Quarter",
+   "pat": -13.671762,
+   "patLY": -7.286792999999999,
+   "patYoY": -0.8762,
+   "rev": null,
+   "revLY": null,
+   "revYoY": null
+  },
+  "url": "https://dps.psx.com.pk/download/document/288434.pdf"
+ },
+ "ATIL": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "rev"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "nine months",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 2.66,
+   "epsLY": 3.34,
+   "epsYoY": -0.2036,
+   "figures": "Quarter",
+   "pat": 397.087,
+   "patLY": 499.262,
+   "patYoY": -0.2047,
+   "rev": 1057.7450000000001,
+   "revLY": 883.9440000000001,
+   "revYoY": 0.1966
+  },
+  "url": "https://dps.psx.com.pk/download/document/287938.pdf"
+ },
  "BBFL": {
   "basis": "unc",
   "con": null,
@@ -23,5 +135,1282 @@
    "revYoY": 0.0477
   },
   "url": "https://dps.psx.com.pk/download/document/288148.pdf"
+ },
+ "CENI": {
+  "basis": "unc",
+  "con": {
+   "eps": null,
+   "epsLY": null,
+   "epsYoY": null,
+   "figures": null,
+   "pat": null,
+   "patLY": null,
+   "patYoY": null,
+   "rev": null,
+   "revLY": null,
+   "revYoY": null
+  },
+  "figures": "Quarter",
+  "fills": [
+   "rev"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "nine months",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 2.12,
+   "epsLY": 3.04,
+   "epsYoY": -0.3026,
+   "figures": "Quarter",
+   "pat": 117.293,
+   "patLY": 167.97,
+   "patYoY": -0.3017,
+   "rev": 489.01257599999997,
+   "revLY": 405.34596999999997,
+   "revYoY": 0.2064
+  },
+  "url": "https://dps.psx.com.pk/download/document/287963.pdf"
+ },
+ "DAAG": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 43.0,
+   "epsLY": 7.76,
+   "epsYoY": 4.5412,
+   "figures": "Quarter",
+   "pat": 13.739877,
+   "patLY": -31.054081,
+   "patYoY": 1.4424,
+   "rev": 157.07232,
+   "revLY": 110.926172,
+   "revYoY": 0.416
+  },
+  "url": "https://dps.psx.com.pk/download/document/288023.pdf"
+ },
+ "DSFL": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "rev"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": -0.03,
+   "epsLY": -0.14,
+   "epsYoY": 0.7857,
+   "figures": "Quarter",
+   "pat": -10.399000000000001,
+   "patLY": -51.209,
+   "patYoY": 0.7969,
+   "rev": 57.498000000000005,
+   "revLY": 64.142,
+   "revYoY": -0.1036
+  },
+  "url": "https://dps.psx.com.pk/download/document/287368.pdf"
+ },
+ "EFUG": {
+  "basis": "unc",
+  "con": {
+   "eps": 4.32,
+   "epsLY": 9.35,
+   "epsYoY": -0.538,
+   "figures": "Quarter",
+   "pat": 1041.0810000000001,
+   "patLY": 2163.2200000000003,
+   "patYoY": -0.5187,
+   "rev": 18727.633,
+   "revLY": 16009.677,
+   "revYoY": 0.1698
+  },
+  "figures": "Quarter",
+  "fills": [
+   "rev"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "nine months",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 3.95,
+   "epsLY": 8.42,
+   "epsYoY": -0.5309,
+   "figures": "Quarter",
+   "pat": 790.748,
+   "patLY": 1683.797,
+   "patYoY": -0.5304,
+   "rev": 3695.418,
+   "revLY": 3471.8740000000003,
+   "revYoY": 0.0644
+  },
+  "url": "https://dps.psx.com.pk/download/document/288108.pdf"
+ },
+ "EFUL": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "rev"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "nine months",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": null,
+   "epsLY": null,
+   "epsYoY": null,
+   "figures": "Quarter",
+   "pat": null,
+   "patLY": null,
+   "patYoY": null,
+   "rev": 15041.68,
+   "revLY": 12541.61,
+   "revYoY": 0.1993
+  },
+  "url": "https://dps.psx.com.pk/download/document/288291.pdf"
+ },
+ "EWIC": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "rev"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "nine months",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 0.84,
+   "epsLY": 1.72,
+   "epsYoY": -0.5116,
+   "figures": "Quarter",
+   "pat": 260.928,
+   "patLY": 531.705,
+   "patYoY": -0.5093,
+   "rev": 2280.798948,
+   "revLY": 1690.0136009999999,
+   "revYoY": 0.3496
+  },
+  "url": "https://dps.psx.com.pk/download/document/288361.pdf"
+ },
+ "FAEL": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Cumulative",
+  "fills": [
+   "pat",
+   "rev"
+  ],
+  "period_end": "2017-06-30",
+  "period_kind": "year",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": null,
+   "epsLY": null,
+   "epsYoY": null,
+   "figures": "Cumulative",
+   "pat": -865.2,
+   "patLY": -577.934,
+   "patYoY": -0.4971,
+   "rev": 1978.089,
+   "revLY": 1560.007,
+   "revYoY": 0.268
+  },
+  "url": "https://dps.psx.com.pk/download/document/106460.pdf"
+ },
+ "FEM": {
+  "basis": "unc",
+  "con": {
+   "eps": 9.89,
+   "epsLY": -3.12,
+   "epsYoY": 4.1699,
+   "figures": "Cumulative",
+   "pat": 518.553304,
+   "patLY": -163.64118399999998,
+   "patYoY": 4.1688,
+   "rev": null,
+   "revLY": null,
+   "revYoY": null
+  },
+  "figures": "Cumulative",
+  "fills": [
+   "eps"
+  ],
+  "period_end": "2026-06-30",
+  "period_kind": "year",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 0.0,
+   "epsLY": 88.0,
+   "epsYoY": -1.0,
+   "figures": "Cumulative",
+   "pat": 11.833974999999999,
+   "patLY": 46.089943,
+   "patYoY": -0.7432,
+   "rev": null,
+   "revLY": null,
+   "revYoY": null
+  },
+  "url": "https://dps.psx.com.pk/download/document/290372.pdf"
+ },
+ "FIL": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "pat",
+   "rev"
+  ],
+  "period_end": null,
+  "period_kind": null,
+  "read": "2026-12-25",
+  "src": "Company website",
+  "unc": {
+   "eps": null,
+   "epsLY": null,
+   "epsYoY": null,
+   "figures": "Quarter",
+   "pat": 112.88,
+   "patLY": -21.104,
+   "patYoY": 6.3487,
+   "rev": 16.495,
+   "revLY": 13.659,
+   "revYoY": 0.2076
+  },
+  "url": "https://fatehindustries.com/wp-content/uploads/2026/11/FIL-FINANCIAL-HIGHLIGHTS-2026.pdf"
+ },
+ "FIMM": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "eps"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 10.38,
+   "epsLY": -0.73,
+   "epsYoY": 15.2192,
+   "figures": "Quarter",
+   "pat": 31.131270999999998,
+   "patLY": -2.185402,
+   "patYoY": 15.2451,
+   "rev": 237.83005699999998,
+   "revLY": 252.40215999999998,
+   "revYoY": -0.0577
+  },
+  "url": "https://dps.psx.com.pk/download/document/287898.pdf"
+ },
+ "GLOT": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Cumulative",
+  "fills": [
+   "eps",
+   "pat"
+  ],
+  "period_end": "2026-06-30",
+  "period_kind": "year",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": -0.24,
+   "epsLY": -0.25,
+   "epsYoY": 0.04,
+   "figures": "Cumulative",
+   "pat": -3.864,
+   "patLY": -4.024,
+   "patYoY": 0.0398,
+   "rev": null,
+   "revLY": null,
+   "revYoY": null
+  },
+  "url": "https://dps.psx.com.pk/download/document/290422.pdf"
+ },
+ "GRYL": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Cumulative",
+  "fills": [
+   "eps"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": null,
+  "read": "2026-12-25",
+  "src": "Company website",
+  "unc": {
+   "eps": -0.027,
+   "epsLY": 0.062,
+   "epsYoY": -1.4355,
+   "figures": "Cumulative",
+   "pat": -0.5771339999999999,
+   "patLY": 1.341184,
+   "patYoY": -1.4303,
+   "rev": 0.7332099999999999,
+   "revLY": 0.668549,
+   "revYoY": 0.0967
+  },
+  "url": "https://graysleasing.com/wp-content/uploads/2026/10/30-September-2026-Quarterly-Statement.pdf"
+ },
+ "HICL": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "rev"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "nine months",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 0.54,
+   "epsLY": 0.05,
+   "epsYoY": 9.8,
+   "figures": "Quarter",
+   "pat": 108.756,
+   "patLY": 9.359,
+   "patYoY": 10.6205,
+   "rev": 607.801,
+   "revLY": 439.139,
+   "revYoY": 0.3841
+  },
+  "url": "https://dps.psx.com.pk/download/document/288207.pdf"
+ },
+ "IML": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "rev"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 0.1,
+   "epsLY": 0.58,
+   "epsYoY": -0.8276,
+   "figures": "Quarter",
+   "pat": 19.553,
+   "patLY": 63.849000000000004,
+   "patYoY": -0.6938,
+   "rev": 67.363,
+   "revLY": 54.286,
+   "revYoY": 0.2409
+  },
+  "url": "https://dps.psx.com.pk/download/document/288042.pdf"
+ },
+ "IMS": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "pat",
+   "rev"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 0.11,
+   "epsLY": 0.16,
+   "epsYoY": -0.3125,
+   "figures": "Quarter",
+   "pat": 137.611462,
+   "patLY": 209.835684,
+   "patYoY": -0.3442,
+   "rev": 441.14185599999996,
+   "revLY": 394.080609,
+   "revYoY": 0.1194
+  },
+  "url": "https://dps.psx.com.pk/download/document/287855.pdf"
+ },
+ "ITANZ": {
+  "basis": "unc",
+  "con": {
+   "eps": null,
+   "epsLY": null,
+   "epsYoY": null,
+   "figures": "Quarter",
+   "pat": 471556763.0,
+   "patLY": 58799279.0,
+   "patYoY": 7.0198,
+   "rev": 667472280.0,
+   "revLY": 89734679.0,
+   "revYoY": 6.4383
+  },
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": "2076-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 2.73,
+   "epsLY": 0.5,
+   "epsYoY": 4.46,
+   "figures": "Quarter",
+   "pat": 323426081.0,
+   "patLY": 58799279.0,
+   "patYoY": 4.5005,
+   "rev": 382351656.0,
+   "revLY": 89734679.0,
+   "revYoY": 3.2609
+  },
+  "url": "https://dps.psx.com.pk/download/document/288249.pdf"
+ },
+ "KHYT": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Cumulative",
+  "fills": [
+   "rev"
+  ],
+  "period_end": null,
+  "period_kind": null,
+  "read": "2026-12-25",
+  "src": "Company website",
+  "unc": {
+   "eps": null,
+   "epsLY": null,
+   "epsYoY": null,
+   "figures": "Cumulative",
+   "pat": -7.851000000000001,
+   "patLY": -5.825188,
+   "patYoY": -0.3478,
+   "rev": 22.787,
+   "revLY": 20.684,
+   "revYoY": 0.1017
+  },
+  "url": "https://khybertextile.com/wp-content/uploads/2026/10/Annual-Report-FY2026.pdf"
+ },
+ "LPGL": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 0.04,
+   "epsLY": 0.33,
+   "epsYoY": -0.8788,
+   "figures": "Quarter",
+   "pat": 0.298,
+   "patLY": 2.46,
+   "patYoY": -0.8789,
+   "rev": 112.646,
+   "revLY": 200.43200000000002,
+   "revYoY": -0.438
+  },
+  "url": "https://dps.psx.com.pk/download/document/287974.pdf"
+ },
+ "NEXT": {
+  "basis": "unc",
+  "con": {
+   "eps": -0.36,
+   "epsLY": -0.33,
+   "epsYoY": -0.0909,
+   "figures": "Quarter",
+   "pat": 1e-06,
+   "patLY": 9.999999999999999e-06,
+   "patYoY": -0.9,
+   "rev": 0.07232799599999999,
+   "revLY": 80.950032,
+   "revYoY": -0.9991
+  },
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 0.31,
+   "epsLY": -0.23,
+   "epsYoY": 2.3478,
+   "figures": "Quarter",
+   "pat": -17.827922,
+   "patLY": -13.069148,
+   "patYoY": -0.3641,
+   "rev": 7.2327e-05,
+   "revLY": 0.000996,
+   "revYoY": -0.9274
+  },
+  "url": "https://dps.psx.com.pk/download/document/287444.pdf"
+ },
+ "OCTOPUS": {
+  "basis": "unc",
+  "con": {
+   "eps": -0.18,
+   "epsLY": -0.16,
+   "epsYoY": -0.125,
+   "figures": "Quarter",
+   "pat": -28.796,
+   "patLY": -25.326,
+   "patYoY": -0.137,
+   "rev": null,
+   "revLY": null,
+   "revYoY": null
+  },
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "nine months",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 0.03,
+   "epsLY": -0.21,
+   "epsYoY": 1.1429,
+   "figures": "Quarter",
+   "pat": 9.342,
+   "patLY": -31.966,
+   "patYoY": 1.2922,
+   "rev": null,
+   "revLY": null,
+   "revYoY": null
+  },
+  "url": "https://dps.psx.com.pk/download/document/288447.pdf"
+ },
+ "PAKRI": {
+  "basis": "unc",
+  "con": {
+   "eps": null,
+   "epsLY": null,
+   "epsYoY": null,
+   "figures": "Quarter",
+   "pat": -6.53541,
+   "patLY": -6.761989,
+   "patYoY": 0.0335,
+   "rev": null,
+   "revLY": null,
+   "revYoY": null
+  },
+  "figures": "Quarter",
+  "fills": [
+   "rev"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "nine months",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 1.02,
+   "epsLY": 0.78,
+   "epsYoY": 0.3077,
+   "figures": "Quarter",
+   "pat": 916.739,
+   "patLY": 699.892,
+   "patYoY": 0.3098,
+   "rev": 2261.071582,
+   "revLY": 2170.330314,
+   "revYoY": 0.0418
+  },
+  "url": "https://dps.psx.com.pk/download/document/288164.pdf"
+ },
+ "PHDL": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "eps"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "Company website",
+  "unc": {
+   "eps": -0.05,
+   "epsLY": 0.85,
+   "epsYoY": -1.0588,
+   "figures": "Quarter",
+   "pat": -0.868,
+   "patLY": 15.255,
+   "patYoY": -1.0569,
+   "rev": null,
+   "revLY": null,
+   "revYoY": null
+  },
+  "url": "https://www.phdl.com.pk/pdf/quarterly/RP_QR_SEP2026.pdf"
+ },
+ "PIAHCLA": {
+  "basis": "unc",
+  "con": {
+   "eps": -19.03,
+   "epsLY": -4.68,
+   "epsYoY": -3.0662,
+   "figures": "Cumulative",
+   "pat": -99495.782,
+   "patLY": -24400.576,
+   "patYoY": -3.0776,
+   "rev": 11828.731,
+   "revLY": 181211.907,
+   "revYoY": -0.9347
+  },
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "nine months",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": -6.88,
+   "epsLY": -6.46,
+   "epsYoY": -0.065,
+   "figures": "Quarter",
+   "pat": 0.001,
+   "patLY": 0.052000000000000005,
+   "patYoY": -0.9808,
+   "rev": null,
+   "revLY": null,
+   "revYoY": null
+  },
+  "url": "https://dps.psx.com.pk/download/document/290682.pdf"
+ },
+ "PIAHCLB": {
+  "basis": "unc",
+  "con": {
+   "eps": -19.03,
+   "epsLY": -4.68,
+   "epsYoY": -3.0662,
+   "figures": "Cumulative",
+   "pat": -99495.782,
+   "patLY": -24400.576,
+   "patYoY": -3.0776,
+   "rev": 11828.731,
+   "revLY": 181211.907,
+   "revYoY": -0.9347
+  },
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "nine months",
+  "read": "2026-12-25",
+  "src": "Company website",
+  "unc": {
+   "eps": -6.88,
+   "epsLY": -6.46,
+   "epsYoY": -0.065,
+   "figures": "Quarter",
+   "pat": 0.001,
+   "patLY": 0.052000000000000005,
+   "patYoY": -0.9808,
+   "rev": null,
+   "revLY": null,
+   "revYoY": null
+  },
+  "url": "https://www.piahcl.com.pk/assets/corporate_reports/PIAHCL_Quarterly_Report_2026.pdf"
+ },
+ "PIL": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": null,
+  "period_kind": null,
+  "read": "2026-12-25",
+  "src": "Company website",
+  "unc": {
+   "eps": -0.09,
+   "epsLY": -0.02,
+   "epsYoY": -3.5,
+   "figures": "Quarter",
+   "pat": -3.069,
+   "patLY": -0.432,
+   "patYoY": -6.1042,
+   "rev": null,
+   "revLY": null,
+   "revYoY": null
+  },
+  "url": "http://www.picicinsurance.com/images/Corporate_Briefing_Report_2026.pdf"
+ },
+ "PQGTL": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "rev"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "nine months",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 0.2,
+   "epsLY": 0.26,
+   "epsYoY": -0.2308,
+   "figures": "Quarter",
+   "pat": 19.286,
+   "patLY": 17.026,
+   "patYoY": 0.1327,
+   "rev": 117.05064999999999,
+   "revLY": 142.184652,
+   "revYoY": -0.1768
+  },
+  "url": "https://dps.psx.com.pk/download/document/288350.pdf"
+ },
+ "RICL": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "nine months",
+  "read": "2026-12-25",
+  "src": "Company website",
+  "unc": {
+   "eps": null,
+   "epsLY": null,
+   "epsYoY": null,
+   "figures": "Quarter",
+   "pat": 2.548075,
+   "patLY": 1.9283919999999999,
+   "patYoY": 0.3213,
+   "rev": null,
+   "revLY": null,
+   "revYoY": null
+  },
+  "url": "https://www.relianceins.com/public/assets/downloads/financial-reports/2026/RIC-BS-2026-03.pdf"
+ },
+ "SARC": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 4.45,
+   "epsLY": 0.384,
+   "epsYoY": 10.5885,
+   "figures": "Quarter",
+   "pat": 26.723312,
+   "patLY": 23.036482,
+   "patYoY": 0.16,
+   "rev": 149.11279,
+   "revLY": 143.879786,
+   "revYoY": 0.0364
+  },
+  "url": "https://dps.psx.com.pk/download/document/289189.pdf"
+ },
+ "SERT": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": -0.12,
+   "epsLY": -0.71,
+   "epsYoY": 0.831,
+   "figures": "Quarter",
+   "pat": -1.596052,
+   "patLY": -9.828702999999999,
+   "patYoY": 0.8376,
+   "rev": 448.380814,
+   "revLY": 335.153163,
+   "revYoY": 0.3378
+  },
+  "url": "https://dps.psx.com.pk/download/document/288068.pdf"
+ },
+ "SHNI": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "rev"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "nine months",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 0.25,
+   "epsLY": 0.3,
+   "epsYoY": -0.1667,
+   "figures": "Quarter",
+   "pat": 26.61,
+   "patLY": 31.22,
+   "patYoY": -0.1477,
+   "rev": 175.678048,
+   "revLY": 233.0895,
+   "revYoY": -0.2463
+  },
+  "url": "https://dps.psx.com.pk/download/document/288012.pdf"
+ },
+ "SIBL": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 0.086,
+   "epsLY": 0.091,
+   "epsYoY": -0.0549,
+   "figures": "Quarter",
+   "pat": 5.110558,
+   "patLY": 5.355354999999999,
+   "patYoY": -0.0457,
+   "rev": null,
+   "revLY": null,
+   "revYoY": null
+  },
+  "url": "https://dps.psx.com.pk/download/document/288333.pdf"
+ },
+ "SINDM": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "eps"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 1.17,
+   "epsLY": 0.81,
+   "epsYoY": 0.4444,
+   "figures": "Quarter",
+   "pat": 52.47259,
+   "patLY": 36.386398,
+   "patYoY": 0.4421,
+   "rev": null,
+   "revLY": null,
+   "revYoY": null
+  },
+  "url": "https://dps.psx.com.pk/download/document/286009.pdf"
+ },
+ "SLCL": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "eps",
+   "pat"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 0.005,
+   "epsLY": -0.03,
+   "epsYoY": 1.1667,
+   "figures": "Quarter",
+   "pat": 0.181134,
+   "patLY": -1.260355,
+   "patYoY": 1.1437,
+   "rev": null,
+   "revLY": null,
+   "revYoY": null
+  },
+  "url": "https://dps.psx.com.pk/download/document/287605.pdf"
+ },
+ "SMCPL": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 1.0,
+   "epsLY": 87.0,
+   "epsYoY": -0.9885,
+   "figures": "Quarter",
+   "pat": 48.948499,
+   "patLY": 46.63578,
+   "patYoY": 0.0496,
+   "rev": 645.56574,
+   "revLY": 596.292451,
+   "revYoY": 0.0826
+  },
+  "url": "https://dps.psx.com.pk/download/document/287973.pdf"
+ },
+ "SPAC2": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": -1.08,
+   "epsLY": -16.77,
+   "epsYoY": 0.9356,
+   "figures": "Quarter",
+   "pat": 22.588126,
+   "patLY": -5.514371,
+   "patYoY": 5.0962,
+   "rev": 22.404125999999998,
+   "revLY": 5.514371,
+   "revYoY": 3.0629
+  },
+  "url": "https://dps.psx.com.pk/download/document/288218.pdf"
+ },
+ "SSML": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "rev"
+  ],
+  "period_end": null,
+  "period_kind": null,
+  "read": "2026-12-25",
+  "src": "Company website",
+  "unc": {
+   "eps": -2.22,
+   "epsLY": -0.59,
+   "epsYoY": -2.7627,
+   "figures": "Quarter",
+   "pat": -66.156,
+   "patLY": -17.499,
+   "patYoY": -2.7806,
+   "rev": 2470.387,
+   "revLY": 2496.767,
+   "revYoY": -0.0106
+  },
+  "url": "https://saritowspinningmillsltd.com/Upload/SSML-FinancialHighlights2020.pdf"
+ },
+ "STJT": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 4.53,
+   "epsLY": 5.93,
+   "epsYoY": -0.2361,
+   "figures": "Quarter",
+   "pat": 43.713,
+   "patLY": 57.313,
+   "patYoY": -0.2373,
+   "rev": 1499.26,
+   "revLY": 1658.9850000000001,
+   "revYoY": -0.0963
+  },
+  "url": "https://dps.psx.com.pk/download/document/287751.pdf"
+ },
+ "TATM": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 12.55,
+   "epsLY": 27.68,
+   "epsYoY": -0.5466,
+   "figures": "Quarter",
+   "pat": 702.4490000000001,
+   "patLY": 1549.988,
+   "patYoY": -0.5468,
+   "rev": 12369.629,
+   "revLY": 11878.519,
+   "revYoY": 0.0413
+  },
+  "url": "https://dps.psx.com.pk/download/document/287945.pdf"
+ },
+ "TOWL": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": null,
+   "epsLY": null,
+   "epsYoY": null,
+   "figures": "Quarter",
+   "pat": 104666.179,
+   "patLY": 90498.34,
+   "patYoY": 0.1566,
+   "rev": 4096723.262,
+   "revLY": 2768536.234,
+   "revYoY": 0.4797
+  },
+  "url": "https://dps.psx.com.pk/download/document/288140.pdf"
+ },
+ "TRIBL": {
+  "basis": "con",
+  "con": {
+   "eps": 0.0,
+   "epsLY": 0.0,
+   "epsYoY": null,
+   "figures": "Quarter",
+   "pat": 532390.0,
+   "patLY": 124839.0,
+   "patYoY": 3.2646,
+   "rev": 94491.0,
+   "revLY": 76114.0,
+   "revYoY": 0.2414
+  },
+  "figures": "Quarter",
+  "fills": [
+   "rev"
+  ],
+  "period_end": "2018-03-31",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": null,
+  "url": "https://dps.psx.com.pk/download/document/113657.pdf"
+ },
+ "TRSM": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "rev"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": null,
+   "epsLY": null,
+   "epsYoY": null,
+   "figures": "Quarter",
+   "pat": 0.612,
+   "patLY": 3.781,
+   "patYoY": -0.8381,
+   "rev": 0.692778,
+   "revLY": 1.124726,
+   "revYoY": -0.384
+  },
+  "url": "https://dps.psx.com.pk/download/document/287829.pdf"
+ },
+ "TSBL": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "rev"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 0.01,
+   "epsLY": 0.66,
+   "epsYoY": -0.9848,
+   "figures": "Quarter",
+   "pat": 9.523,
+   "patLY": 19.823,
+   "patYoY": -0.5196,
+   "rev": 97.43515,
+   "revLY": 105.87138999999999,
+   "revYoY": -0.0797
+  },
+  "url": "https://dps.psx.com.pk/download/document/287843.pdf"
+ },
+ "UCAPM": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Cumulative",
+  "fills": [
+   "eps",
+   "rev"
+  ],
+  "period_end": "2025-06-30",
+  "period_kind": "year",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": -0.02,
+   "epsLY": -0.02,
+   "epsYoY": 0.0,
+   "figures": "Cumulative",
+   "pat": -0.366291,
+   "patLY": 0.368658,
+   "patYoY": -1.9936,
+   "rev": 30.5,
+   "revLY": 41.0,
+   "revYoY": -0.2561
+  },
+  "url": "https://dps.psx.com.pk/download/attachment/268099-1.pdf"
+ },
+ "UDLI": {
+  "basis": "unc",
+  "con": {
+   "eps": -0.33,
+   "epsLY": 0.74,
+   "epsYoY": -1.4459,
+   "figures": "Quarter",
+   "pat": -11.71516,
+   "patLY": 26.089785,
+   "patYoY": -1.449,
+   "rev": 1.4e-05,
+   "revLY": 1.9496129999999998,
+   "revYoY": -1.0
+  },
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": -0.27,
+   "epsLY": 0.78,
+   "epsYoY": -1.3462,
+   "figures": "Quarter",
+   "pat": -9.480692,
+   "patLY": 27.253117,
+   "patYoY": -1.3479,
+   "rev": 1.3e-05,
+   "revLY": 1.9496129999999998,
+   "revYoY": -1.0
+  },
+  "url": "https://dps.psx.com.pk/download/document/288046.pdf"
+ },
+ "UNITY": {
+  "basis": "unc",
+  "con": {
+   "eps": 0.1,
+   "epsLY": -0.1,
+   "epsYoY": 2.0,
+   "figures": "Quarter",
+   "pat": 120.027,
+   "patLY": -114.302,
+   "patYoY": 2.0501,
+   "rev": 13183.128,
+   "revLY": 18091.164,
+   "revYoY": -0.2713
+  },
+  "figures": "Quarter",
+  "fills": [
+   "eps"
+  ],
+  "period_end": "2025-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 0.08,
+   "epsLY": -0.12,
+   "epsYoY": 1.6667,
+   "figures": "Quarter",
+   "pat": null,
+   "patLY": null,
+   "patYoY": null,
+   "rev": 10612.429,
+   "revLY": 14850.324,
+   "revYoY": -0.2854
+  },
+  "url": "https://dps.psx.com.pk/download/document/264408.pdf"
+ },
+ "UVIC": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "rev"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "nine months",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 0.05,
+   "epsLY": 0.11,
+   "epsYoY": -0.5455,
+   "figures": "Quarter",
+   "pat": 2.517,
+   "patLY": 5.274,
+   "patYoY": -0.5228,
+   "rev": 18.330000000000002,
+   "revLY": 11.353,
+   "revYoY": 0.6146
+  },
+  "url": "https://dps.psx.com.pk/download/document/287249.pdf"
  }
 }
