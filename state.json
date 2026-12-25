@@ -1,0 +1,150 @@
+{
+ "channels": {
+  "email": true,
+  "whatsapp": false
+ },
+ "log": [
+  {
+   "at": "18 Dec 16:09",
+   "name": "After the close",
+   "msg": "TEST \u00b7 1 email, 0 WhatsApp"
+  },
+  {
+   "at": "18 Dec 16:11",
+   "name": "After the close",
+   "msg": "TEST \u00b7 1 email, 0 WhatsApp"
+  },
+  {
+   "at": "18 Dec 16:54",
+   "name": "Before the open",
+   "msg": "TEST \u00b7 2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "18 Dec 16:56",
+   "name": "After the close",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "18 Dec 17:05",
+   "name": "After the close",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "21 Dec 09:15",
+   "name": "Before the open",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "21 Dec 12:30",
+   "name": "During trading",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "21 Dec 16:15",
+   "name": "After the close",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "21 Dec 16:33",
+   "name": "After the close",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "21 Dec 17:05",
+   "name": "After the close",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "22 Dec 09:15",
+   "name": "Before the open",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "22 Dec 12:30",
+   "name": "During trading",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "22 Dec 16:15",
+   "name": "After the close",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "22 Dec 16:33",
+   "name": "After the close",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "22 Dec 17:05",
+   "name": "After the close",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "23 Dec 09:15",
+   "name": "Before the open",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "23 Dec 12:30",
+   "name": "During trading",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "23 Dec 16:15",
+   "name": "After the close",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "23 Dec 16:33",
+   "name": "After the close",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "23 Dec 17:05",
+   "name": "After the close",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "24 Dec 09:15",
+   "name": "Before the open",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "24 Dec 12:30",
+   "name": "During trading",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "25 Dec 09:15",
+   "name": "Before the open",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "25 Dec 12:30",
+   "name": "During trading",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "25 Dec 16:33",
+   "name": "After the close",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "25 Dec 16:45",
+   "name": "After the close",
+   "msg": "2 emails, 0 WhatsApp"
+  },
+  {
+   "at": "25 Dec 17:05",
+   "name": "After the close",
+   "msg": "2 emails, 0 WhatsApp"
+  }
+ ],
+ "sent": {
+  "close": "2026-12-25 16:45",
+  "flw56c": "2026-12-25 17:05",
+  "preopen": "2026-12-25 09:15",
+  "midday": "2026-12-25 12:30",
+  "uddd97": "2026-12-25 16:33"
+ }
+}
