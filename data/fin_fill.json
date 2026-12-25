@@ -1,1 +1,27 @@
-{}
+{
+ "BBFL": {
+  "basis": "unc",
+  "con": null,
+  "figures": "Quarter",
+  "fills": [
+   "pat"
+  ],
+  "period_end": "2026-09-30",
+  "period_kind": "quarter",
+  "read": "2026-12-25",
+  "src": "PSX report (read again)",
+  "unc": {
+   "eps": 1.05,
+   "epsLY": 1.11,
+   "epsYoY": -0.0541,
+   "figures": "Quarter",
+   "pat": 344.99094299999996,
+   "patLY": 331.945698,
+   "patYoY": 0.0393,
+   "rev": 4071.616489,
+   "revLY": 3886.1325439999996,
+   "revYoY": 0.0477
+  },
+  "url": "https://dps.psx.com.pk/download/document/288148.pdf"
+ }
+}
