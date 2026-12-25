@@ -705,7 +705,7 @@ body.news-open.as-big.as-open #asPane{right:402px;width:min(940px,calc(100vw - 4
 .ft-asof{font-size:12.5px;color:var(--ink-2);margin-top:4px} .ft-asof b{color:var(--ink)} details.ft-why summary{cursor:pointer;list-style:none;white-space:normal;line-height:1.6} details.ft-why summary::-webkit-details-marker{display:none} details.ft-why u{color:var(--accent,#2563eb);text-decoration:none;margin-left:4px} details.ft-why[open] u{display:none}
 details.ft-why>div{margin-top:4px;padding:7px 9px;background:var(--surface-2);border-radius:7px;color:var(--ink);font-size:12.5px;line-height:1.45}
 .ft-pt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px} .ft-fp{font-size:12px;padding:6px 8px;background:var(--surface-2);border-radius:7px;margin-bottom:4px;line-height:1.45}
-.ft-row{grid-template-columns:auto auto 1fr auto!important} .ft-cf2{font-size:12px;font-weight:600} .ft-cf2.ch{color:var(--up)} .ft-cf2.cm{color:#d97706} .ft-cf2.cl{color:var(--down,#dc2626)} .ft-mt{font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;white-space:nowrap} .ft-mt.s{background:rgba(22,128,60,.13);color:var(--up)} .ft-mt.p{background:rgba(245,158,11,.15);color:#b45309} .ft-mt.w{background:var(--surface-2);color:var(--ink-2)}
+.ft-row{grid-template-columns:auto auto 1fr auto!important} .ft-cf2{font-size:12px;font-weight:600} .ft-fa{font-size:12px;line-height:1.5;margin-top:6px;padding:6px 8px;border-radius:8px;background:var(--bg-2,rgba(148,163,184,.08))} .ft-fa.y{border-left:3px solid var(--up)} .ft-fa.n{border-left:3px solid #d97706} .ft-fa.m{border-left:3px solid var(--line)} .ft-ck.m{color:var(--ink-2,#64748b)} .ft-sub{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2,#64748b);margin:8px 0 2px!important;font-weight:700} .ft-vd{grid-column:1/-1;font-size:12px;font-weight:600;margin-top:2px} .ft-vd.y{color:var(--up)} .ft-vd.n{color:#d97706} .ft-vd.m{color:var(--ink-2,#64748b)} .ft-cf2.ch{color:var(--up)} .ft-cf2.cm{color:#d97706} .ft-cf2.cl{color:var(--down,#dc2626)} .ft-mt{font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;white-space:nowrap} .ft-mt.s{background:rgba(22,128,60,.13);color:var(--up)} .ft-mt.p{background:rgba(245,158,11,.15);color:#b45309} .ft-mt.w{background:var(--surface-2);color:var(--ink-2)}
 .ft-ck{font-size:11px;margin-right:7px;white-space:nowrap;display:inline-block} .ft-ck.y{color:var(--up)} .ft-ck.n{color:var(--ink-2);opacity:.75} details.ft-why>div p{margin:3px 0}
 .tv-pb{height:5px;background:var(--surface-2);border-radius:3px;margin-top:6px;overflow:hidden} .tv-pb b{display:block;height:100%;background:var(--accent,#2563eb)}
 .tv-k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0} @media(max-width:800px){.tv-k{grid-template-columns:1fr 1fr}} .tv-k>div{border:1px solid var(--line);border-radius:9px;padding:8px 10px;display:flex;flex-direction:column}
@@ -6553,6 +6553,40 @@ function ftFit(m,p,cap,A,N){
   }
   const sum=a.reduce((t,v)=>t+v,0)||1; return {a:a.map(v=>v*A/sum),ok:false};
 }
+/* Fundamentals and technicals of a matched share, read against the flow: do they explain why foreigners would buy
+   (cheap, growing, paying, in an uptrend) or sell (expensive, shrinking, broken trend)? Returns a score from −1
+   (points the other way) to +1 (backs the flow), a one-word verdict and the evidence. */
+function ftAssess(r,buy,H){
+  const sx=((S.data.index||{}).sectors||[]).find(x=>x.sector===r.sector)||{}, pct=v=>`${v>=0?"+":"−"}${fmt(Math.abs(v),0)}%`;
+  const pe=r.pe>0?r.pe:null, peRel=pe&&sx.peMedian?(pe/sx.peMedian-1):null, y=r.div&&r.div.yield!=null?r.div.yield:null;
+  const pat=(r.psx||{}).patYoY??(r.unc||{}).patYoY, sal=(r.psx||{}).salesYoY??(r.unc||{}).revYoY;
+  const F=[]; let fs=0, fn=0; const fadd=(v,txt)=>{ fs+=v; fn++; F.push([v,txt]); };
+  if(peRel!=null) fadd(peRel<-0.2?1:peRel>0.25?-1:0, `P/E ${fmt(pe,1)} against a sector median of ${fmt(sx.peMedian,1)} (${peRel<-0.2?"cheaper than peers":peRel>0.25?"dearer than peers":"in line with peers"})`);
+  else if(pe) fadd(pe<7?1:pe>15?-1:0, `P/E ${fmt(pe,1)}`);
+  else if(r.pe!=null&&r.pe<=0) fadd(-1,"loss-making on the last 12 months");
+  if(pat!=null) fadd(pat>0.15?1:pat<-0.1?-1:0, `profit ${pct(pat*100)} in the latest quarter against a year before`);
+  if(sal!=null) fadd(sal>0.1?0.5:sal<-0.05?-0.5:0, `sales ${pct(sal*100)}`);
+  if(y!=null&&y>0) fadd(y>=0.08?0.7:y>=0.04?0.3:0, `dividend yield ${fmt(y*100,1)}%`);
+  const T=[]; let ts=0, tn=0; const tadd=(v,txt)=>{ ts+=v; tn++; T.push([v,txt]); };
+  if(r.trend) tadd(r.trend==="Uptrend"?1:r.trend==="Downtrend"?-1:0, r.trend==="Uptrend"?"uptrend (price above rising averages)":r.trend==="Downtrend"?"downtrend (price below falling averages)":"no clear trend");
+  if(H&&H.c&&H.c.length>=50){ const c=H.c.filter(v=>v), last=c[c.length-1], a50=c.slice(-50).reduce((t,v)=>t+v,0)/50; tadd(last>=a50*1.01?0.6:last<=a50*0.99?-0.6:0, `${last>=a50?"above":"below"} its 50-day average by ${fmt(Math.abs(last/a50-1)*100,1)}%`); }
+  if(r.rsi!=null) tadd(r.rsi>=75?-0.5:r.rsi<=30?0.4:r.rsi>=50?0.3:-0.3, `RSI ${fmt(r.rsi,0)} (${r.rsi>=70?"overbought":r.rsi<=30?"oversold":r.rsi>=50?"positive momentum":"weak momentum"})`);
+  if(r.fromHigh!=null) tadd(r.fromHigh>-0.05?0.5:r.fromHigh<-0.3?-0.5:0, `${fmt(Math.abs(r.fromHigh)*100,0)}% below its 52-week high`);
+  const fv=fn?fs/fn:null, tv=tn?ts/tn:null, dir=buy?1:-1;
+  const word=(v,a,b,c)=>v==null?"no data":v>=0.2?a:v<=-0.2?c:b;   // same cut-off as the ✓ / ✗ marks
+  return {f:fv, t:tv, fWord:word(fv,"strong","mixed","weak"), tWord:word(tv,"positive","neutral","negative"),
+    fBack:fv==null?null:fv*dir, tBack:tv==null?null:tv*dir, F, T}; }
+// one plain sentence: do the share's fundamentals and chart support the flow?
+function ftBackTxt(a,buy){ const st=v=>v==null||Math.abs(v)<0.2?0:v>0?1:-1, f=st(a.fBack), t=st(a.tBack), fl=buy?"the buying":"the selling";
+  if(f===1&&t===1) return `Fundamentals and chart both back ${fl}`;
+  if(f===-1&&t===-1) return `Fundamentals and chart both point the other way: treat the signal with care`;
+  if(f===1&&t===-1) return `Fundamentals back ${fl}, but the chart points the other way`;
+  if(f===-1&&t===1) return `The chart backs ${fl}, but the fundamentals point the other way`;
+  if(f===1) return `Fundamentals back ${fl}; the chart is neutral`;
+  if(t===1) return `The chart backs ${fl}; fundamentals are ${a.fWord}`;
+  if(f===-1) return `Fundamentals point the other way; the chart is neutral`;
+  if(t===-1) return `The chart points the other way; fundamentals are ${a.fWord}`;
+  return `No clear support either way from the share's own numbers`; }
 async function ftMatch(sec,F,per){
   // same flows file + same prices → same answer: keep it instead of re-running the maths on every redraw
   const mk=`${sec.key}|${per}|${F.updated||""}|${(S.data&&S.data.generated)||""}`; FTM.mc=FTM.mc||new Map();
@@ -6605,6 +6639,13 @@ async function ftMatch0(sec,F,per){
       [c2>=0.5,"Unusual trading",x.act==null?"Not enough earlier trading to compare with.":`Traded ${fmt(x.act,1)}× its usual amount (${rsF(x.tv)} against a usual ${rsF(x.normal)} for ${x.days} session${x.days>1?"s":""})${x.act>=1.5?": extra money came in.":x.act<1?": quieter than usual.":"."}`],
       [c3>=0.6,"Price against the KSE-100",x.xr==null?"No price change to compare.":`${pc(x.chg)} against ${x.kch!=null?pc(x.kch):"–"} for the KSE-100 over the same days (${pc(x.xr)} relative): ${Math.abs(x.xr)<0.003?"no clear push either way":(Math.sign(x.xr)===dir)?`fits foreign ${buy?"buying":"selling"}`:`goes against foreign ${buy?"buying":"selling"}`}.`],
       [c4>=0.6,"Moves with foreign money",x.h==null?"Not enough history yet.":`Over the last ${x.hn} sessions it ${x.ht>=2?"clearly tended to beat the KSE-100 on days foreigners bought and lag when they sold":x.ht>=1?"leaned towards beating the KSE-100 on foreign buying days and lagging on selling days":x.ht<=-1?"tended to move against foreign flows":"showed no reliable link with foreign flows"} (correlation ${x.h>=0?"+":"−"}${fmt(Math.abs(x.h),2)}, ${Math.abs(x.ht)>=2?"strong":Math.abs(x.ht)>=1?"weak":"not"} significant${useSec?"; this sector's own daily flows":"; all foreign flows, as the sector's own daily history is still building"}).`]];
+    const as=ftAssess(x.r,buy,FTM.charts[x.r.sym]); x.as=as;
+    const ev=L=>L.length?L.map(e=>e[1]).join("; "):"not enough data";
+    x.lines.push(
+      [as.fBack!=null&&as.fBack>=0.2,"Fundamentals",as.f==null?"No financial figures to judge.":`${as.fWord[0].toUpperCase()+as.fWord.slice(1)}: ${ev(as.F)}. ${as.fBack>=0.2?`That gives foreigners a reason to ${buy?"buy":"sell"}.`:as.fBack<=-0.2?`That argues against ${buy?"buying":"selling"}, so the flow may be about something else (index weight, a block deal, a one-off).`:"Nothing decisive either way."}`],
+      [as.tBack!=null&&as.tBack>=0.2,"Technicals",as.t==null?"No price history to judge.":`${as.tWord[0].toUpperCase()+as.tWord.slice(1)}: ${ev(as.T)}. ${as.tBack>=0.2?`The chart fits foreign ${buy?"buying":"selling"}.`:as.tBack<=-0.2?`The chart points the other way${buy?": foreigners may be buying a dip or building a position early":": foreigners may be taking profits into strength"}.`:"No clear signal from the chart."}`]);
+    x.lines[4][3]=as.fBack==null||Math.abs(as.fBack)<0.2?0:as.fBack>0?1:-1; x.lines[5][3]=as.tBack==null||Math.abs(as.tBack)<0.2?0:as.tBack>0?1:-1;
+    x.verdict=as.fBack==null&&as.tBack==null?"":ftBackTxt(as,buy);
     x.why=x.lines.filter(l=>l[0]).map(l=>l[1]); x.expl=x.lines.map(l=>`${l[1]}: ${l[2]}`).join(" "); });
   out.sort((a,b)=>b.score-a.score);
   return {W,flow,fvol,Pstar,secTV,buy,list:out,foot,fpUse:fpFit,conf,useSec};
@@ -6621,7 +6662,7 @@ async function ftFill(F){
       return `<div class="ft-row"><a href="#/c/${esc(x.r.sym)}" class="ft-sym">${logoImg(x.r.sym,"anl")}<b>${esc(x.r.sym)}</b></a><span class="ft-mt ${rate[0]}" title="Match score ${x.score}/100">${rate[1]} ${x.score}</span>
         <span class="ft-px" title="Estimated part of the foreign flow that went through this share">≈ ${rsF(x.a)} <small class="muted">${fmt(x.sh*100,0)}%</small></span>
         <button class="ft-tb ${tracked.has(x.r.sym)?"on":""}" data-ftt="${esc(x.r.sym)}" data-fts="${sec.score>0?"buy":"sell"}" data-ftk="${esc(sec.key)}">${tracked.has(x.r.sym)?"✓ Tracking":"🔔 Track"}</button>
-        <details class="ft-why"><summary>${x.lines.map(l=>`<span class="ft-ck ${l[0]?"y":"n"}">${l[0]?"✓":"✗"} ${({"Share of the flow":"Flow share","Unusual trading":"Extra trading","Price against the KSE-100":"Beat/lag index","Moves with foreign money":"History"})[l[1]]||l[1]}</span>`).join("")} <u>why?</u></summary><div>${x.lines.map(l=>`<p><b>${l[0]?"✓":"✗"} ${l[1]}.</b> ${esc(l[2])}</p>`).join("")}</div></details></div>`; }).join("");
+        <details class="ft-why"><summary>${x.lines.map(l=>`<span class="ft-ck ${l[3]===0?"m":l[0]?"y":"n"}">${l[3]===0?"–":l[0]?"✓":"✗"} ${({"Share of the flow":"Flow share","Unusual trading":"Extra trading","Price against the KSE-100":"Beat/lag index","Moves with foreign money":"History","Fundamentals":"Fundamentals","Technicals":"Chart"})[l[1]]||l[1]}</span>`).join("")} <u>why?</u></summary><div>${x.lines.map((l,i)=>`${i===4?'<p class="ft-sub">Is the share itself worth it? (fundamentals and chart)</p>':""}<p><b>${l[3]===0?"–":l[0]?"✓":"✗"} ${l[1]}.</b> ${esc(l[2])}</p>`).join("")}</div></details>${x.verdict?(()=>{ const c=/both back|back(s)? the (buying|selling); /.test(x.verdict)?"y":/other way/.test(x.verdict)?"n":"m"; return `<div class="ft-vd ${c}">${c==="y"?"👍":c==="n"?"⚠️":"⚖️"} ${esc(x.verdict)}</div>`; })():""}</div>`; }).join("");
   }
 }
 function ftTracker(F){
@@ -6655,6 +6696,9 @@ function ftTracker(F){
         <div><small>Foreign flow this month</small><b class="${anCls(x.m)}">${x.m!=null?flFmt(x.m,"usd"):"–"}</b><i class="muted">week ${x.w!=null?flFmt(x.w,"usd"):"–"}</i></div></div>
       <div class="ft-st2">${st[1]} <b>${st[2]}</b></div>
       <div class="ft-ex">${expl}${pxs}</div>
+      ${(()=>{ const a=ftAssess(r,buy,FTM.charts[t.sym]); if(a.f==null&&a.t==null) return ""; const ev=L=>L.slice(0,3).map(e=>e[1]).join("; ");
+        const vt=ftBackTxt(a,buy), cls=/both back|back(s)? the (buying|selling); /.test(vt)?"y":/other way/.test(vt)?"n":"m", back=cls==="y"?1:cls==="n"?-1:0;
+        return `<div class="ft-fa ${cls}"><b>${back>0?"👍":back<0?"⚠️":"⚖️"} The share itself:</b> fundamentals <b>${a.fWord}</b>${a.F.length?` (${esc(ev(a.F))})`:""}; chart <b>${a.tWord}</b>${a.T.length?` (${esc(ev(a.T))})`:""}. ${ftBackTxt(a,buy)}.</div>`; })()}
       <details class="ft-wy"><summary>Why it was tracked${lastCh?` · last change ${esc(anDate(lastCh.d))}`:""}</summary><div>${why}${(t.changes||[]).length?`<div style="margin-top:4px">Changes since: ${(t.changes||[]).map(c=>`${esc(anDate(c.d))} ${c.st==="buy"?"foreigners buying":c.st==="sell"?"foreigners selling":"no clear trend"}`).join(" → ")}</div>`:""}</div></details></div>`; }).join("");
   return `<div class="card" id="fl-track" style="margin-top:12px"><div class="hd">6 · Flow tracker <small>which shares the foreign money is likely going into, or coming out of</small></div><div class="bd">
     <div class="ft-head">${head}</div>
@@ -6671,6 +6715,7 @@ function ftTracker(F){
       <b>2 · Checked against NCCPL's fingerprint.</b> The split is adjusted until it adds up to NCCPL's rupees <i>and</i> its share count at the same time. Rupees ÷ shares is the average price foreigners dealt at, so the mix of high- and low-priced shares has to fit. If no mix can fit (foreigners bought some shares and sold others in the same sector), the split rests on step 1 alone and the card says so.<br>
       <b>3 · Kept realistic.</b> No share is given more than about half of what it actually traded.</p>
       <p>Each share shows <b>≈ Rs</b> (its estimated part of the flow, and the %). The match score weighs that part (45%) with the three supporting signs: extra trading, price against the KSE-100, and history (55%). The supporting signs only count for a share that carries at least about 10% of the flow. <b>Strong match</b> 65+, <b>Possible</b> 45–64, <b>Weak</b> below 45. Click <b>why?</b> for each step with its numbers.</p>
+      <p><b>Is the share itself worth it?</b> Each matched share is also checked on its own numbers, to explain <i>why</i> foreigners might be buying or selling it. <b>Fundamentals</b>: P/E against its sector, profit and sales growth in the latest quarter, and dividend yield. <b>Chart</b>: trend, position against its 50-day average, RSI and distance from its 52-week high. A ✓ means that side supports the flow, ✗ points the other way, – is neutral. These checks explain the flow; they do not change the match score, which only measures how likely the share carried the money.</p>
       <p><b>Confidence</b> per sector: <b>High</b> when the foreign flow is 8% or more of the sector's trading, <b>Medium</b> 1–8%, <b>Low</b> below 1%. A tiny net flow inside heavy trading is hard to pin to any share.</p>
       <p>NCCPL reports flows by sector only, so these are leads to check, not proof of what foreigners traded and not advice to buy or sell. "All other sectors" is left out because it can't be tied to particular shares.</p></div></details></div></div>`;
 }
