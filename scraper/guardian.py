@@ -175,7 +175,8 @@ def fetch(url, timeout=30):
     try:
         r = P.get(url, timeout=timeout)
         return r, time.time() - t
-    except Exception:
+    except Exception as e:
+        print(f"fetch failed {url[:80]}: {type(e).__name__} {str(e)[:120]}", flush=True)
         return None, time.time() - t
 
 
@@ -327,13 +328,23 @@ def check_sources():
 
 
 def check_site():
+    ok = lambda r: r is not None and r.status_code == 200 and "Forward Edge" in r.text
     r, sec = fetch(SITE + f"?g={int(time.time())}")
-    if not r or r.status_code != 200 or "Forward Edge" not in r.text:
+    for wait in (5, 15):                     # one slow or dropped reply is common: ask again before calling it a problem
+        if ok(r):
+            break
+        time.sleep(wait)
+        r, sec = fetch(SITE + f"?g={int(time.time())}")
+    if not ok(r):
         STATE["site_bad"] += 1
+        why = f"{r.status_code}" if r is not None else "no reply"
+        print(f"site check failed ({why}) {SITE}", flush=True)
         if STATE["site_bad"] >= 2 and may("site", 45, 2) and not active("update.yml"):
             dispatch("update.yml")
-            incident(f"Website not answering properly ({r.status_code if r else 'no reply'})", "rebuilt and redeployed the site", "alert")
-        return chk("site", "Website", "alert", f"Not answering properly ({r.status_code if r else 'no reply'})")
+            incident(f"Website not answering properly ({why})", "rebuilt and redeployed the site", "alert")
+        if STATE["site_bad"] < 2:
+            return chk("site", "Website", "warn", f"Slow to answer once ({why}); checking again")
+        return chk("site", "Website", "alert", f"Not answering properly ({why})")
     STATE["site_bad"] = 0
     head = gh("GET", "/commits/main")
     dep = gh("GET", "/deployments?per_page=1")
