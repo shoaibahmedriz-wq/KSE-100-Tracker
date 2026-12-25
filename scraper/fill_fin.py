@@ -196,15 +196,20 @@ def main():
                 cands += [("Company website", u) for u, _ in website_pdfs(sess, site)]
             except Exception as e:
                 log(f"   {sym}: website not readable ({type(e).__name__})")
+        log(f"   {sym}: {len(cands)} reports to try" + (f" (site {site})" if site else ""))
         for src, url in cands:
             data = pdf_bytes(sess, url)
             if not data:
+                log(f"     - {url[-70:]}: not a PDF / not reachable")
                 continue
             p = read_pdf(data)
             if not p:
+                log(f"     - {url[-70:]}: no statements read")
                 continue
             unc, con, check = figures(p, st)
             pe = p.get("period_end")
+            bb = unc or con or {}
+            log(f"     - {url[-70:]}: period {pe}, read " + ", ".join(f"{f}={bb.get(f)}" for f in FIELDS) + f" [{bb.get('figures')}]")
             if want_end and pe and pe < want_end:
                 continue                 # an older report: not the period the portal shows
             b = unc or con
