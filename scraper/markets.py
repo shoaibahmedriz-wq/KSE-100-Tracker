@@ -221,7 +221,44 @@ def coal_richards_bay(session):
     return dict(row)
 
 
+_MON = "FGHJKMNQUVXZ"
+
+
+def _coal_tv(session):
+    """ICE API4 Richards Bay futures, nearest live contract, from TradingView's public (10-min delayed) quote list."""
+    today = dt.date.today()
+    tick = []
+    for i in range(0, 4):
+        y, m = today.year + (today.month - 1 + i) // 12, (today.month - 1 + i) % 12
+        tick.append(f"ICEEUR:AFR{_MON[m]}{y}")
+    r = session.post("https://scanner.tradingview.com/futures/scan", timeout=20,
+                     json={"symbols": {"tickers": tick}, "columns": ["close", "change", "expiration", "time"]},
+                     headers={"User-Agent": "Mozilla/5.0", "Content-Type": "application/json"})
+    r.raise_for_status()
+    rows = []
+    for x in r.json().get("data", []):
+        close, chg, exp, t = (x.get("d") or [None] * 4)[:4]
+        if close is None or not exp:
+            continue
+        e = dt.date(int(str(exp)[:4]), int(str(exp)[4:6]), int(str(exp)[6:8]))
+        if e < today:
+            continue
+        rows.append((e, float(close), chg, t, x["s"]))
+    if not rows:
+        raise RuntimeError("no live Richards Bay contract")
+    e, close, chg, t, sym = min(rows)
+    code = sym.split(":")[1][3:]
+    mon = dt.date(int(code[1:]), _MON.index(code[0]) + 1, 1)
+    return {"price": close, "chg": (chg / 100) if chg is not None else None, "at": int(t) if t else None,
+            "ct": f"{mon:%b} '{mon:%y}", "exp": e.isoformat()}
+
+
 def _coal_richards_bay(session):
+    live = None
+    try:
+        live = _coal_tv(session)
+    except Exception:
+        live = None
     doc = None
     repo = os.environ.get("GITHUB_REPOSITORY")
     if repo:
@@ -238,6 +275,18 @@ def _coal_richards_bay(session):
         with open(here, encoding="utf-8") as f:
             doc = json.load(f)
     pts = sorted(doc.get("history", []), key=lambda x: x["date"])
+    if live:   # the nearest live futures contract, with its month shown beside the price
+        at = live["at"] or int(time.time())
+        d = dt.datetime.fromtimestamp(at, dt.timezone.utc).date()
+        hist = [x["price"] for x in pts if x["date"] < d.isoformat()]
+        prev = live["price"] / (1 + live["chg"]) if live["chg"] is not None else (hist[-1] if hist else None)
+        yago = next((x["price"] for x in reversed(pts) if dt.date.fromisoformat(x["date"]) <= d - dt.timedelta(days=360)), None)
+        m1 = next((x["price"] for x in reversed(pts) if dt.date.fromisoformat(x["date"]) <= d - dt.timedelta(days=28)), None)
+        return {"g": "Commodities", "n": "Coal, Richards Bay API4", "s": "COAL-RB", "u": "$ per tonne", "d": 2,
+                "price": live["price"], "prev": prev, "chg": live["chg"], "open": False, "at": at, "ct": live["ct"],
+                "m1": (live["price"] / m1 - 1) if m1 else None, "yoy": (live["price"] / yago - 1) if yago else None,
+                "spark": (hist[-29:] + [live["price"]]) if hist else [x for x in (prev, live["price"]) if x],
+                "src": f"ICE API4 Richards Bay futures, {live['ct']} contract (delayed)"}
     if not pts:
         raise RuntimeError("no Richards Bay coal price set")
     last = pts[-1]
