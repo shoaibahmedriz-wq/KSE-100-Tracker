@@ -1036,8 +1036,15 @@ const $ = (s, el=document) => el.querySelector(s);
 const PRIVATE = () => S.data && S.data.mode === "private";
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // British English writes September as "Sept" in short dates; the portal uses "Sep" everywhere
-{ const fix=f=>function(...a){ return f.apply(this,a).replace(/\bSept\b/g,"Sep"); };
-  Date.prototype.toLocaleDateString=fix(Date.prototype.toLocaleDateString); Date.prototype.toLocaleString=fix(Date.prototype.toLocaleString); }
+// formatters are cached: toLocale*String with options builds a new formatter on every call, which is slow
+{ const C=new Map(), DF=["weekday","year","month","day","dateStyle"], AF=DF.concat(["hour","minute","second","timeStyle","dayPeriod","fractionalSecondDigits"]);
+  const fix=(f,date)=>function(loc,opt){
+    if(opt&&typeof opt==="object"&&!isNaN(this)&&(typeof loc==="string"||loc===undefined)&&(date?DF:AF).some(k=>opt[k]!==undefined)){
+      const k=(date?"d":"s")+(loc||"")+JSON.stringify(opt); let fm=C.get(k);
+      if(fm===undefined){ try{ fm=new Intl.DateTimeFormat(loc,opt); }catch(e){ fm=null; } C.set(k,fm); }
+      if(fm) return fm.format(this).replace(/\bSept\b/g,"Sep"); }
+    return f.call(this,loc,opt).replace(/\bSept\b/g,"Sep"); };
+  Date.prototype.toLocaleDateString=fix(Date.prototype.toLocaleDateString,true); Date.prototype.toLocaleString=fix(Date.prototype.toLocaleString,false); }
 const NF = [], nf = d => NF[d] || (NF[d] = new Intl.NumberFormat("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}));
 const fmt = (v, d=1) => v==null||isNaN(v) ? "–" : nf(d).format(Number(v));
 const fmtBig = v => v==null ? "–" : Math.abs(v)>=1e5 ? fmt(v,0) : fmt(v,1);
@@ -1215,7 +1222,7 @@ async function load(){
   splash("Getting everything ready…");
   if(pw) IDB.get("vaultBox").then(c=>{ if(!c) S.vaultPre=fetch("data/vault.enc",{cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error("none"); return r.json(); }); });   // nothing stored yet: start the price download now
   // results first (small) — everything else starts the moment they arrive
-  try{ const r=await fetch("data/summary.json",{cache:"no-cache"}); if(!r.ok) throw 0; S.data=normData(await r.json()); S.pub=S.data; coverTick("res","done"); }
+  try{ const r=await fetch("data/summary.json",{cache:"no-cache"}); if(!r.ok) throw 0; S.sumTag=r.headers.get("etag")||r.headers.get("last-modified")||null; S.data=normData(await r.json()); S.pub=S.data; coverTick("res","done"); }
   catch(e){ splashDone(); $("#app").innerHTML = '<div class="empty">No data yet. The first update is running; check back soon.</div>'; return; }
   splashFact();
   const newsP=loadNews().then(()=>coverTick("news",NEWS.data?"done":"skip")).catch(()=>coverTick("news","skip"));
@@ -1229,7 +1236,9 @@ async function load(){
   lockUI(); route(); applyTheme();
   const all=await withTimeout(Promise.all([newsP, pricesP]), 8000);     // never keep you waiting more than ~8 s
   lockUI(); const y=scrollY; route(); scrollTo(0,y); applyTheme();
-  asInit(); newsInit(); mktInit(); loadAnns();
+  // side panels, chat and announcements start once the page is showing, one at a time, so the first screen comes up sooner
+  const idle=f=>(window.requestIdleCallback?requestIdleCallback(()=>{ try{f();}catch(e){} },{timeout:600}):setTimeout(()=>{ try{f();}catch(e){} },60));
+  newsInit(); idle(mktInit); idle(asInit); idle(loadAnns);
   if(all==="timeout") pricesP.then(()=>{ if(opened){ lockUI(); route(); applyTheme(); toast("Prices loaded"); } });
   S.readyMs=Math.round(performance.now()-T0);
   splash("Ready"); splashDone();
@@ -1241,7 +1250,8 @@ async function refreshData(){
   if(!S.pub) return;
   try{
     const r=await fetch("data/summary.json",{cache:"no-cache"}); if(!r.ok) return;
-    const fresh=await r.json(); if(!fresh || fresh.generated===S.pub.generated) return;
+    const tag=r.headers.get("etag")||r.headers.get("last-modified"); if(tag&&tag===S.sumTag) return;   // unchanged: skip reading the big file again
+    const fresh=await r.json(); if(tag) S.sumTag=tag; if(!fresh || fresh.generated===S.pub.generated) return;
     S.pub=normData(fresh);
     if(S.pw){ const files=await openVault(S.pw); S.vault=files; S.chartP={}; S.data=normData(files["summary.json"])||S.pub; if(S.live) applyLive(); }
     else S.data=S.pub;
@@ -1716,11 +1726,11 @@ function newsHead(){
     <div class="nf">${fs.map(([k,t])=>`<button data-nf="${k}" class="${NEWS.f===k?"on":""}">${esc(t)}</button>`).join("")}</div></div>`;
 }
 function drawNews(){
-  const P=$("#newsPane"); if(!P) return; if(!document.body.classList.contains("news-open")&&P.childElementCount){ newsBadge(); return; }  /* closed panel: only the count changes */ const D=NEWS.data; if(!D){ P.innerHTML=newsHead(); return; }
+  const P=$("#newsPane"); if(!P) return; if(!document.body.classList.contains("news-open")){ if(!P.childElementCount) P.innerHTML=newsHead(); newsBadge(); return; }  /* closed panel: only the count changes */ const D=NEWS.data; if(!D){ P.innerHTML=newsHead(); return; }
   const sym=newsSym(); if(NEWS.f==="sym"&&!sym) NEWS.f="top";
   const f=NEWS.f, keep=x=> f==="all"||(f==="top"&&(x.pk||x.tags.length))||(f==="pk"&&x.pk)||(f==="intl"&&!x.pk)||(f==="co"&&x.syms.length)||(f==="sym"&&x.syms.includes(sym))||x.tags.includes(f);
   const rows=D.items.filter(keep).slice(0,150);
-  const day=iso=>{ const d=new Date(iso), t=new Date(); const k=Math.floor((new Date(t.toDateString())-new Date(d.toDateString()))/864e5); return k<=0?"Today":k===1?"Yesterday":d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"}); };
+  const t0=new Date(new Date().toDateString()), day=iso=>{ const d=new Date(iso); const k=Math.floor((t0-new Date(d.toDateString()))/864e5); return k<=0?"Today":k===1?"Yesterday":d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"}); };
   let last="", html="";
   for(const x of rows){ const g=day(x.at); if(g!==last){ html+=`<div class="ng">${g}</div>`; last=g; }
     html+=`<a class="ni ${x.pk?"pk":"intl"} ${new Date(x.at)>NEWS.seen?"new":""}" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">
@@ -1746,7 +1756,7 @@ function setNews(open){
 }
 function newsInit(){
   const hh=()=>document.documentElement.style.setProperty("--hh", document.querySelector("header").getBoundingClientRect().height+"px");
-  hh(); addEventListener("resize",hh); new ResizeObserver(hh).observe(document.querySelector("header"));
+  requestAnimationFrame(hh); addEventListener("resize",hh); new ResizeObserver(hh).observe(document.querySelector("header"));
   let pref=null; try{ pref=localStorage.getItem("kse100.newsOpen"); }catch(e){}
   setNews(pref===null ? innerWidth>=1560 : pref==="1");
   if(!NEWS.data) loadNews(); setInterval(loadNews, 60*1000);
@@ -4157,8 +4167,14 @@ function drawIdxIntra(){
   if(intraSessions("@"+SX.name).length) intradayChart(el, null, null, null, L.level!=null&&L.change!=null?L.level-L.change:null, SX.label+" index", "@"+SX.name);
   else el.innerHTML=`<div class="muted small" style="padding:10px 0">No minute-by-minute prices for ${esc(SX.label)}'s shares are kept for this session. The chart fills in from the next trading session. Level, change and breadth above are for ${esc(SX.label)}.</div>`;
 }
+const _ISC=new Map();     // intraSessions results, reused until the stored days, the live day or the data change
 function intraSessions(sym){
   if(S.vault&&!S.vault["intraday.json"]) loadIntraAll(); const V=(S.vault&&S.vault["intraday.json"])||{};
+  const LI=S.liveIntra, ck=String(sym), cv=_ISC.get(ck), sig=(LI&&LI.t?LI.t.length:0)+"|"+((LI&&LI.idx)?LI.idx.length:0);
+  if(cv&&cv.V===V&&cv.L===LI&&cv.sig===sig&&cv.D===S.data) return cv.r;
+  const r=intraSessions0(sym,V); _ISC.set(ck,{V,L:LI,sig,D:S.data,r}); return r;
+}
+function intraSessions0(sym,V){
   const flat=x=>{ const v=(x.idx||[]).filter(y=>y!=null); return v.length>=30&&Math.max(...v)===Math.min(...v); };
   const days=Object.keys(V).sort().filter(k=>!psxClosedOn(k)&&!flat(V[k])).map(k=>({date:k,...V[k]}));
   const L=S.liveIntra; if(L&&L.date&&!psxClosedOn(L.date)&&!flat(L)){ const i=days.findIndex(x=>x.date===L.date); if(i>=0) days[i]={...L}; else days.push({...L}); }
@@ -4207,7 +4223,7 @@ function intradayChart(el, _t, _px, _vol, ref, label, sym){
   const raw=B; if(CP.ltype==="ha") B=heikin(B);
   const W=Math.max(320,Math.min(1400,el.clientWidth||640)), H=hasVol?268:220, L=60, R=12, T=12, PH=180, VH=hasVol?44:0, gap=hasVol?12:0;
   const n=B.length, multi=new Set(B.map(b=>b.date)).size>1, showRef=ref!=null&&!multi;
-  const lastKey=(intraSessions(sym).slice(-1)[0]||{}).date;
+  const lastKey=(all.slice(-1)[0]||{}).date;
   const HL = (!multi && (sym==null||sym[0]==="@") && B.length && B[0].date===lastKey) ? (()=>{ const o=sym==null?((S.data.index||{}).live||{}):((((S.data.index||{}).indices)||[]).find(i=>i.name===sym.slice(1))||{});
       return o.high!=null&&o.low!=null&&o.high>o.low?{h:o.high,l:o.low}:null; })() : null;
   const vals=B.flatMap(b=>[b.h,b.l]).concat(showRef?[ref]:[]).concat(HL?[HL.h,HL.l]:[]); let mn=Math.min(...vals), mx=Math.max(...vals);
@@ -4688,7 +4704,8 @@ const annInScope=(a,sc=annScope())=>sc==="all"||(sc==="kse"&&a.kse)||(sc==="mine
 async function loadAnns(){
   try{
     const r=await fetch("data/announcements.json?t="+Math.floor(Date.now()/60000),{cache:"no-cache"}); if(!r.ok) return;
-    const d=await r.json(); if(!d||!d.items) return;
+    const tag=r.headers.get("etag")||r.headers.get("last-modified"); if(tag&&tag===ANN.tag&&ANN.data) return;   // nothing new
+    const d=await r.json(); if(!d||!d.items) return; if(tag) ANN.tag=tag;
     const first=!localStorage.getItem("fe.annKnown"), known=annKnown(), fresh=d.items.filter(a=>!known.has(a.url));
     ANN.data=d; d.items.forEach(a=>known.add(a.url)); annSaveKnown(known);
     if(first){ annSaveRead(new Set(d.items.map(a=>a.url))); }          // first visit: nothing counts as new
@@ -5045,6 +5062,7 @@ function companies(){
   $("#more").onclick=()=>{S.more=!S.more; companies();};
   drawTable();
 }
+const TBL_FIRST=60;
 function drawTable(){
   let cols = PRIVATE() ? [BASE_COLS[0], BASE_COLS[1], BASE_COLS[2], PRIV_COLS[0], ...BASE_COLS.slice(3), ...PRIV_COLS.slice(1), ...(S.more?MORE_COLS:[])]
                         : [...BASE_COLS, ...(S.more?MORE_COLS:[])];
@@ -5061,8 +5079,11 @@ function drawTable(){
   const {key,dir}=S.sort;
   rows.sort((a,c)=>{const x=getv(a,key),y=getv(c,key); if(x==null&&y==null)return 0; if(x==null)return 1; if(y==null)return -1; return (typeof x==="string"?x.localeCompare(y):x-y)*dir;});
   const arrow=k=>S.sort.key===k?(S.sort.dir>0?" ▲":" ▼"):"";
+  const rowHTML=r=>{const b=r[S.basis]||{}, t=sentOf(b.pat??r.psx?.pat, b.patLY??r.psx?.patLY); return `<tr data-s="${esc(r.sym)}" style="--sc:${sentColor(t)};--sb:${sentColor(t,.09)}">${cols.map(c=>`<td class="${c.l?"l":""}">${c.f?c.f(r):esc(r[c.k]??"–")}</td>`).join("")}</tr>`;};
   $("#tbl").innerHTML=`<thead><tr>${cols.map(c=>`<th data-k="${c.k}" class="${c.l?"l":""}">${esc(c.t)}${arrow(c.k)}</th>`).join("")}</tr></thead>
-    <tbody>${rows.map(r=>{const b=r[S.basis]||{}, t=sentOf(b.pat??r.psx?.pat, b.patLY??r.psx?.patLY); return `<tr data-s="${esc(r.sym)}" style="--sc:${sentColor(t)};--sb:${sentColor(t,.09)}">${cols.map(c=>`<td class="${c.l?"l":""}">${c.f?c.f(r):esc(r[c.k]??"–")}</td>`).join("")}</tr>`;}).join("")}</tbody>`;
+    <tbody>${rows.slice(0,TBL_FIRST).map(rowHTML).join("")}</tbody>`;
+  const tok=S.tblTok=(S.tblTok||0)+1;     // a long list: the first rows show at once, the rest follow a moment later
+  if(rows.length>TBL_FIRST) setTimeout(()=>{ if(S.tblTok!==tok) return; const tb=$("#tbl tbody"); if(tb) tb.insertAdjacentHTML("beforeend", rows.slice(TBL_FIRST).map(rowHTML).join("")); },30);
   $("#count").textContent=`${rows.length} of ${S.data.companies.length}`;
   $("#tbl thead").onclick=e=>{const th=e.target.closest("th[data-k]"); if(!th||th.dataset.k==="flags")return; const k=th.dataset.k; S.sort={key:k,dir:S.sort.key===k?-S.sort.dir:(["sym","sector","b.period","why","check","fyEnd","rank","sectorRank"].includes(k)?1:-1)}; drawTable();};
   S.lastRows=rows;
@@ -6200,7 +6221,7 @@ function anChart(el, series, o={}){
   if(!el) return; const W=Math.max(320,el.clientWidth||700), H=o.h||220, L=o.left||54, R=o.right||14, T=12, B=24;
   const all=series.flatMap(s=>s.v.filter(v=>v!=null)); if(!all.length){ el.innerHTML='<div class="muted small">No data yet.</div>'; return; }
   const dates=[...new Set(series.flatMap(s=>s.d))].sort(), t0=o.start||dates[0], t1=o.end||dates[dates.length-1];
-  const tt=d=>Date.parse(String(d).slice(0,10)), x0=tt(t0), x1=tt(t1)||x0+1;
+  const TTC=new Map(), tt=d=>{ let v=TTC.get(d); if(v===undefined){ v=Date.parse(String(d).slice(0,10)); TTC.set(d,v); } return v; }, x0=tt(t0), x1=tt(t1)||x0+1;
   let mn=o.min??Math.min(...all, ...(o.zero?[0]:[])), mx=o.max??Math.max(...all, ...(o.zero?[0]:[])); const pad=(mx-mn)*0.08||Math.abs(mx)*0.05||1; if(o.min==null) mn-=pad; if(o.max==null) mx+=pad;
   const X=d=>L+(W-L-R)*(tt(d)-x0)/(x1-x0||1), Y=v=>T+(H-T-B)*(mx-v)/(mx-mn), f=o.fmt||(v=>fmt(v,Math.abs(mx-mn)<10?1:0));
   let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" role="img" aria-label="${esc(o.label||"chart")}">`;
