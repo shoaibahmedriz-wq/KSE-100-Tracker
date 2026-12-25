@@ -69,4 +69,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           h=$(date +%H%M); d=$(date +%u)
+          if [ -f .market_closed_today ]; then echo "PSX closed today - no new run"; exit 0; fi
           if [ "$d" -le 5 ] && [ "$h" -le 1640 ]; then gh workflow run live.yml --ref main -R ${{ github.repository }}; fi

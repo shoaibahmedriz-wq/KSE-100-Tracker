@@ -1796,13 +1796,24 @@ def _pkt_now():
     return dt.datetime.now(dt.timezone(dt.timedelta(hours=5)))
 
 
+def _drop_closed_days(data):
+    """Remove days the market did not trade (PSX holidays, or a day on which the index never moved)."""
+    import psx_calendar
+    for d in list(data or {}):
+        x = data[d] or {}
+        idx = [v for v in (x.get("idx") or []) if v is not None]
+        if not psx_calendar.is_trading_day(d) or (len(idx) >= 30 and max(idx) == min(idx)):
+            data.pop(d, None)
+    return data
+
+
 def load_intraday():
     try:
         text = INTRADAY_FILE.read_text(encoding="utf-8")
         if os.environ.get("PORTAL_PASSWORD"):
             import vault
-            return vault.open_sealed(text, os.environ["PORTAL_PASSWORD"])
-        return json.loads(text)
+            return _drop_closed_days(vault.open_sealed(text, os.environ["PORTAL_PASSWORD"]))
+        return _drop_closed_days(json.loads(text))
     except Exception:
         return {}
 
@@ -1839,6 +1850,7 @@ def merge_intraday(a, b):
         if ix:
             d["ix"] = {n: col((A.get("ix") or {}).get(n), (B.get("ix") or {}).get(n)) for n in ix}
         out[day] = d
+    _drop_closed_days(out)
     for k in sorted(out)[:-3]:
         out.pop(k, None)
     return out
@@ -1864,7 +1876,8 @@ def record_snapshot(cons, indices=None):
     """Add the current price and volume of every constituent (and the index level) to today's intraday series.
     Only during trading hours (9:15-16:45 Pakistan time, Monday-Friday)."""
     now = _pkt_now()
-    if now.weekday() >= 5 or not (dt.time(9, 15) <= now.time() <= dt.time(16, 45)):
+    import psx_calendar
+    if not psx_calendar.is_trading_day(now.date()) or not (dt.time(9, 15) <= now.time() <= dt.time(16, 45)):
         return None
     data = load_intraday()
     day = data.setdefault(now.date().isoformat(), {"t": [], "idx": [], "px": {}, "vol": {}})
@@ -1997,6 +2010,25 @@ def live_loop(max_minutes=340, every=15):
     last_all, last_idx, cycle = [], None, 0
     http = Http()
     start, n_ok = time.time(), 0
+    import psx_calendar
+
+    def publish_closed(reason):
+        """Tell open pages the market is shut today, so they show the last session instead of 'open'."""
+        (root / ".market_closed_today").write_text(reason)          # the workflow then starts no follow-up run
+        try:
+            (work / "live.enc").write_text(vault.seal({"at": _pkt_now().isoformat(timespec="seconds"), "closed": reason,
+                                                      "date": _pkt_now().date().isoformat()}, pw), encoding="utf-8")
+            git("checkout", "-q", "--orphan", "tmp")
+            git("add", "-A", "live.enc")
+            git("commit", "-q", "-m", "market closed")
+            git("push", "-q", "-f", "origin", "HEAD:refs/heads/live", f"HEAD:refs/heads/lv/{_pkt_now():%H%M}00")
+        except Exception as e:
+            log.info("Closed notice not published: %s", e)
+    if not psx_calendar.is_trading_day(_pkt_now().date()):
+        log.info("PSX closed today (%s) - live loop stops", psx_calendar.holiday_name(_pkt_now().date()) or "weekend")
+        publish_closed("holiday")
+        return 0
+    first_sig, first_at = None, None
     while time.time() - start < max_minutes * 60:
         now = _pkt_now()
         if now.weekday() >= 5 or not (dt.time(9, 10) <= now.time() <= dt.time(16, 50)):
@@ -2039,6 +2071,18 @@ def live_loop(max_minutes=340, every=15):
                 # the full minute series once a minute (the page adds the in-between minutes from the prices):
                 # keeps the 15-second download small on phones
                 "intraday": {"date": now.date().isoformat(), **today} if today and (cycle % 4 == 1 or not lv_refs) else None}
+        # an unannounced holiday (moon-sighted Eid etc.): nothing at all trades after the open
+        sig = round(sum((x[2] or 0) for x in (live.get("stocks") or {}).values() if x and len(x) > 2), 0)
+        if first_sig is None:
+            first_sig, first_at = sig, now
+        elif sig != first_sig:
+            first_sig = -1                                        # trading seen: never a holiday
+        open_at = dt.time(9, 17) if now.weekday() == 4 else dt.time(9, 32)
+        if first_sig == sig and now.time() >= (dt.datetime.combine(now.date(), open_at) + dt.timedelta(minutes=20)).time() \
+                and (now - first_at).total_seconds() >= 900:
+            log.info("Nothing has traded since the open - treating today as a PSX holiday")
+            publish_closed("holiday")
+            break
         sealed = vault.seal(live, pw)
         (work / "live.enc").write_text(sealed, encoding="utf-8")
         if live.get("intraday"):                       # the day so far on its own, for a page that opens between full series
@@ -2157,12 +2201,11 @@ def record_index_level(cons):
         return
     P = _load_prices()
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=5)))
-    if now.weekday() >= 5:                              # weekend: the page's change refers to an unknown day
+    import psx_calendar
+    if not psx_calendar.is_trading_day(now.date()):      # weekend / PSX holiday: the page shows the last session
         return
     level, chg = lv["level"], lv.get("change") or 0
-    prev_day = now.date() - dt.timedelta(days=1)
-    while prev_day.weekday() >= 5:
-        prev_day -= dt.timedelta(days=1)
+    prev_day = psx_calendar.prev_trading_day(now.date())
     hm = (now.hour, now.minute)
     if hm < (9, 30):                                    # before the open the page shows the last final close
         day, val = prev_day.isoformat(), round(level, 2)

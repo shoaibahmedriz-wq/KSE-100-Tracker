@@ -59,14 +59,22 @@ def log(msg):
     print(f"{now():%H:%M:%S} {msg}", flush=True)
 
 
+def _trading(t):
+    try:
+        import psx_calendar
+        return psx_calendar.is_trading_day(t.date())
+    except Exception:
+        return t.weekday() < 5
+
+
 def market_open(t=None):
     t = t or now()
-    return t.weekday() < 5 and (9 * 60 + 32) <= t.hour * 60 + t.minute <= (15 * 60 + 30)
+    return _trading(t) and (9 * 60 + 32) <= t.hour * 60 + t.minute <= (15 * 60 + 30)
 
 
 def feed_hours(t=None):            # the live job is meant to be running
     t = t or now()
-    return t.weekday() < 5 and (9 * 60 + 12) <= t.hour * 60 + t.minute <= (16 * 60 + 30)
+    return _trading(t) and (9 * 60 + 12) <= t.hour * 60 + t.minute <= (16 * 60 + 30)
 
 
 # ---------------- GitHub helpers ----------------
@@ -293,7 +301,7 @@ def check_sources():
     try:
         F = r.json()
         last = dt.date.fromisoformat(F["days"][-1]["d"])
-        lag = sum(1 for i in range(1, (now().date() - last).days + 1) if (last + dt.timedelta(days=i)).weekday() < 5)
+        lag = sum(1 for i in range(1, (now().date() - last).days + 1) if _trading(dt.datetime.combine(last + dt.timedelta(days=i), dt.time())))
         if now().hour < 19:
             lag = max(0, lag - 1)            # NCCPL posts the day's figures in the evening
         if lag > 1:

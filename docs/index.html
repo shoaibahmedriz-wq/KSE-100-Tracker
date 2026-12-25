@@ -2932,9 +2932,16 @@ mktHover = function(r){
 /* ---------- market snapshot: one click, any time of day ---------- */
 // official PSX regular-market timings (Pakistan time). Mon–Thu: pre-open 9:15, open 9:32–3:30 PM.
 // Friday: pre-open 9:00, open 9:17–12:00, prayer break, pre-open 2:15 PM, open 2:32–4:30 PM.
+// PSX holidays (keep in step with scraper/psx_calendar.py). Moon-sighted ones are also caught automatically:
+// the live feed says "closed" when nothing trades after the open.
+const PSX_HOL={"2026-02-05":"Kashmir Day","2026-03-20":"Eid-ul-Fitr","2026-03-23":"Pakistan Day","2026-05-01":"Labour Day","2026-05-26":"Eid-ul-Adha","2026-05-27":"Eid-ul-Adha","2026-05-28":"Eid-ul-Adha / Youm-e-Takbeer","2026-06-25":"Ashura","2026-06-26":"Ashura","2026-08-14":"Independence Day","2026-08-26":"Eid Milad-un-Nabi","2026-11-09":"Iqbal Day","2026-12-25":"Quaid-e-Azam Day","2027-02-05":"Kashmir Day","2027-03-23":"Pakistan Day","2027-05-28":"Youm-e-Takbeer","2027-11-09":"Iqbal Day"};
+const psxClosedOn=d=>{ const k=typeof d==="string"?d.slice(0,10):d.toISOString().slice(0,10), w=new Date(k+"T00:00:00Z").getUTCDay(); return w===0||w===6||!!PSX_HOL[k]||S.liveClosed===k; };
+function psxNextOpen(n){ let d=new Date(n.toISOString().slice(0,10)+"T00:00:00Z"); do{ d=new Date(+d+864e5); }while(psxClosedOn(d)); const w=d.getUTCDay();
+  return `${d.toLocaleDateString("en-GB",{weekday:"long",timeZone:"UTC"})} ${w===5?"9:17":"9:32"} AM`; }
 function psxState(){
-  const n=pktNow(), wd=n.getDay(), m=n.getHours()*60+n.getMinutes(), hm=x=>`${(Math.floor(x/60)%12)||12}:${String(x%60).padStart(2,"0")} ${x<720?"AM":"PM"}`;
-  if(wd===0||wd===6) return {k:"weekend", pill:"Market closed", note:"Weekend · opens Monday 9:32 AM"};
+  const n=pktNow(), wd=n.getDay(), m=n.getHours()*60+n.getMinutes(), hm=x=>`${(Math.floor(x/60)%12)||12}:${String(x%60).padStart(2,"0")} ${x<720?"AM":"PM"}`, tk=n.toISOString().slice(0,10);
+  if(wd===0||wd===6) return {k:"weekend", pill:"Market closed", note:`Weekend · opens ${psxNextOpen(n)}`};
+  if(PSX_HOL[tk]||S.liveClosed===tk) return {k:"holiday", pill:"Market closed", note:`${PSX_HOL[tk]||"PSX holiday"} · opens ${psxNextOpen(n)}`};
   const fri=wd===5, S2=fri?[[9*60,9*60+17,12*60],[14*60+15,14*60+32,16*60+30]]:[[9*60+15,9*60+32,15*60+30]];
   const at=(S.data&&S.data.priceAsOf)||"", today=n.toISOString().slice(0,10);
   if(m>=10*60+15 && at && at.slice(0,10)!==today) return {k:"holiday", pill:"Market closed", note:"No trading today (PSX holiday)"};
@@ -2944,13 +2951,13 @@ function psxState(){
   }
   if(fri&&m>=12*60&&m<14*60+15) return {k:"break", pill:"Friday break", note:"Trading resumes at 2:32 PM"};
   if(m<S2[0][0]) return {k:"before", pill:"Market closed", note:`Pre-open at ${hm(S2[0][0])}`};
-  return {k:"closed", pill:"Market closed", note:`Closed at ${hm(S2[S2.length-1][2])} · opens ${wd===5?"Monday 9:32 AM":wd===4?"tomorrow 9:17 AM":"tomorrow 9:32 AM"}`};
+  return {k:"closed", pill:"Market closed", note:`Closed at ${hm(S2[S2.length-1][2])} · opens ${psxNextOpen(n)}`};
 }
 // the session the figures belong to: today while trading, otherwise the last trading day
 function lastSession(){
   const k=psxState().k, live=k==="open"||k==="break"||k==="pre";
   let d=new Date(((S.data.index||{}).live||{}).at?.slice(0,10)||S.data.priceAsOf?.slice(0,10)||pktNow().toISOString().slice(0,10));
-  while(d.getUTCDay()===0||d.getUTCDay()===6) d=new Date(d-864e5);
+  while(psxClosedOn(d)) d=new Date(d-864e5);
   const lbl=d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short",timeZone:"UTC"});
   return {live, lbl, word: live?"today":"last session"};
 }
@@ -2961,7 +2968,7 @@ function snapPhase(){
   if(st.k==="open") return {k:"live", t:"Live market snapshot", s:"KSE-100 trading now"};
   if(st.k==="break") return {k:"live", t:"Midday snapshot", s:"Friday prayer break — trading resumes at 2:32 PM"};
   if(st.k==="pre"||st.k==="before") return {k:"pre", t:"Pre-open brief", s:"What to know before the PSX opens"};
-  if(st.k==="holiday") return {k:"wrap", t:"Market closed today", s:"PSX holiday — figures are from the last session"};
+  if(st.k==="holiday") return {k:"wrap", t:"Market closed today", s:`${st.note.split(" · ")[0]} — figures are from the last session`};
   return {k:"wrap", t:"Closing wrap", s:"How today's session ended, and what's moving overnight"};
 }
 function snapNews(){
@@ -3847,7 +3854,7 @@ function divCard(d){
 /* ---------------- live prices, volume and price action (private view) ---------------- */
 const fmtVol = v => v==null ? "–" : v>=1e7 ? fmt(v/1e6,0)+"M" : v>=1e6 ? fmt(v/1e6,1)+"M" : v>=1e3 ? fmt(v/1e3,0)+"K" : fmt(v,0);
 const pktNow = () => new Date(Date.now() + (new Date().getTimezoneOffset()+300)*60000);
-const marketOpen = () => { const d=pktNow(), h=d.getHours()*60+d.getMinutes(); return d.getDay()>=1&&d.getDay()<=5&&h>=9*60&&h<=17*60+30; };
+const marketOpen = () => { const d=pktNow(), h=d.getHours()*60+d.getMinutes(); return d.getDay()>=1&&d.getDay()<=5&&!PSX_HOL[d.toISOString().slice(0,10)]&&S.liveClosed!==d.toISOString().slice(0,10)&&h>=9*60&&h<=17*60+30; };
 // share of a normal day's volume that has usually traded by now (straight-line through the session)
 function sessionFrac(){
   const at=S.data.priceAsOf; if(!at) return 1;
@@ -3972,6 +3979,7 @@ const todayText = live => `${esc(dateTxt(live.d))} · open ${fmt(live.o,2)} · h
 function applyLive(){ if(S.data) normData(S.data);
   const L=S.live; if(!L||!S.data) return;
   const today=pktNow().toISOString().slice(0,10);
+  if(L.closed){ if((L.date||L.at||"").slice(0,10)===today&&S.liveClosed!==today){ S.liveClosed=today; try{ if(typeof updateStatus==="function") updateStatus(); }catch(e){} } return; }   // PSX shut today: keep the last session's figures
   if((L.at||"").slice(0,10)!==today && S.data.priceAsOf && S.data.priceAsOf>L.at) return;   // older than what we have
   for(const r of S.data.all||S.data.companies||[]){ const x=(L.stocks||{})[r.sym]; if(!x) continue;
     [r.price, r.dayChg, r.volume, r.idxPts, r.ldcp]=x; r.volX = r.volume!=null&&r.avgVol20 ? r.volume/r.avgVol20 : null; }
@@ -4122,8 +4130,10 @@ function drawIdxIntra(){
   else el.innerHTML=`<div class="muted small" style="padding:10px 0">No minute-by-minute prices for ${esc(SX.label)}'s shares are kept for this session. The chart fills in from the next trading session. Level, change and breadth above are for ${esc(SX.label)}.</div>`;
 }
 function intraSessions(sym){
-  if(S.vault&&!S.vault["intraday.json"]) loadIntraAll(); const V=(S.vault&&S.vault["intraday.json"])||{}, days=Object.keys(V).sort().map(k=>({date:k,...V[k]}));
-  const L=S.liveIntra; if(L&&L.date){ const i=days.findIndex(x=>x.date===L.date); if(i>=0) days[i]={...L}; else days.push({...L}); }
+  if(S.vault&&!S.vault["intraday.json"]) loadIntraAll(); const V=(S.vault&&S.vault["intraday.json"])||{};
+  const flat=x=>{ const v=(x.idx||[]).filter(y=>y!=null); return v.length>=30&&Math.max(...v)===Math.min(...v); };
+  const days=Object.keys(V).sort().filter(k=>!psxClosedOn(k)&&!flat(V[k])).map(k=>({date:k,...V[k]}));
+  const L=S.liveIntra; if(L&&L.date&&!psxClosedOn(L.date)&&!flat(L)){ const i=days.findIndex(x=>x.date===L.date); if(i>=0) days[i]={...L}; else days.push({...L}); }
   const ixn = sym&&sym[0]==="@" ? sym.slice(1) : null, mem = memberSet(ixn||"KSE100");
   const idxVol = x => { const V=x.vol||{}, ks=Object.keys(V).filter(k=>!mem||mem.has(k)); if(!ks.length) return null;
     const last={}; return (x.t||[]).map((_,j)=>{ let tot=0; for(const k of ks){ const v=V[k][j]; if(v!=null) last[k]=v; tot+=last[k]||0; } return tot; }); };
