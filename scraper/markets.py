@@ -151,7 +151,9 @@ def _num(v):
 
 
 def cnbc_quotes(session):
-    out, syms = {}, list(CNBC.values())
+    # futures: also the next contract month, so a series that has rolled forward is matched to the right month
+    syms = list(CNBC.values()) + [v[:-2] + ".2" for v in CNBC.values() if v.startswith("@") and v.endswith(".1")]
+    out = {}
     for i in range(0, len(syms), 12):
         try:
             r = session.get("https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol",
@@ -167,15 +169,22 @@ def cnbc_quotes(session):
                     continue
                 last, prev = _num(x.get("last")), _num(x.get("previous_day_closing"))
                 if last and prev and last > 0 and prev > 0:
+                    ct = re.search(r"\(([A-Z][a-z]{2})'(\d\d)\)", str(x.get("name") or ""))
                     out[x.get("symbol")] = {"price": last, "prev": prev, "at": int(at),
-                                            "open": x.get("curmktstatus") == "REG_MKT" and time.time() - at < 1800}
+                                            "open": x.get("curmktstatus") == "REG_MKT" and time.time() - at < 1800,
+                                            **({"ct": f"{ct.group(1)} '{ct.group(2)}"} if ct else {})}
         except Exception:
             continue
     return out
 
 
-def reconcile(sym, y, c):
-    """Pick the right figures from Yahoo (y) and CNBC (c) for one market."""
+def reconcile(sym, y, c, c2=None):
+    """Pick the right figures from Yahoo (y) and CNBC (c; c2 = next futures month) for one market."""
+    # Futures roll: near expiry the market (and Yahoo's continuous series) moves to the next month while CNBC's
+    # ".1" still shows the expiring one (Brent Feb vs Mar can be ~$2 apart). Follow the month that is traded:
+    # when Yahoo matches CNBC's next month, use that month's official figures.
+    if c and c2 and y and abs(y["price"] / c["price"] - 1) > 0.006 and abs(y["price"] / c2["price"] - 1) <= 0.006:
+        c = c2
     if not c:
         return y
     if not y:
@@ -185,11 +194,13 @@ def reconcile(sym, y, c):
     apart = abs(y["price"] / c["price"] - 1) > tol              # a different contract month, or a bad Yahoo price
     if stale or apart:
         return {**y, "price": c["price"], "prev": c["prev"], "at": c["at"], "open": c["open"],
-                "spark": (y.get("spark") or [])[:-1] + [c["price"]] if not apart else [], "src": "CNBC"}
+                "spark": (y.get("spark") or [])[:-1] + [c["price"]] if not apart else [], "src": "CNBC",
+                **({"ct": c["ct"]} if c.get("ct") else {})}
     # same price: take the official previous close when Yahoo's day counting disagrees with it
+    ct = {"ct": c["ct"]} if c.get("ct") else {}
     if y.get("prev") and abs(y["prev"] / c["prev"] - 1) > 0.002 and abs(c["at"] - (y.get("at") or 0)) < 12 * 3600:
-        return {**y, "prev": c["prev"], "src": "Yahoo, previous close CNBC"}
-    return y
+        return {**y, "prev": c["prev"], "src": "Yahoo, previous close CNBC", **ct}
+    return {**y, **ct}
 
 
 STALE_DAYS = 8          # a price not updated for this long (e.g. a delisted contract) is left out, never shown as live
@@ -210,7 +221,44 @@ def coal_richards_bay(session):
     return dict(row)
 
 
+_MON = "FGHJKMNQUVXZ"
+
+
+def _coal_tv(session):
+    """ICE API4 Richards Bay futures, nearest live contract, from TradingView's public (10-min delayed) quote list."""
+    today = dt.date.today()
+    tick = []
+    for i in range(0, 4):
+        y, m = today.year + (today.month - 1 + i) // 12, (today.month - 1 + i) % 12
+        tick.append(f"ICEEUR:AFR{_MON[m]}{y}")
+    r = session.post("https://scanner.tradingview.com/futures/scan", timeout=20,
+                     json={"symbols": {"tickers": tick}, "columns": ["close", "change", "expiration", "time"]},
+                     headers={"User-Agent": "Mozilla/5.0", "Content-Type": "application/json"})
+    r.raise_for_status()
+    rows = []
+    for x in r.json().get("data", []):
+        close, chg, exp, t = (x.get("d") or [None] * 4)[:4]
+        if close is None or not exp:
+            continue
+        e = dt.date(int(str(exp)[:4]), int(str(exp)[4:6]), int(str(exp)[6:8]))
+        if e < today:
+            continue
+        rows.append((e, float(close), chg, t, x["s"]))
+    if not rows:
+        raise RuntimeError("no live Richards Bay contract")
+    e, close, chg, t, sym = min(rows)
+    code = sym.split(":")[1][3:]
+    mon = dt.date(int(code[1:]), _MON.index(code[0]) + 1, 1)
+    return {"price": close, "chg": (chg / 100) if chg is not None else None, "at": int(t) if t else None,
+            "ct": f"{mon:%b} '{mon:%y}", "exp": e.isoformat()}
+
+
 def _coal_richards_bay(session):
+    live = None
+    try:
+        live = _coal_tv(session)
+    except Exception:
+        live = None
     doc = None
     repo = os.environ.get("GITHUB_REPOSITORY")
     if repo:
@@ -227,6 +275,18 @@ def _coal_richards_bay(session):
         with open(here, encoding="utf-8") as f:
             doc = json.load(f)
     pts = sorted(doc.get("history", []), key=lambda x: x["date"])
+    if live:   # the nearest live futures contract, with its month shown beside the price
+        at = live["at"] or int(time.time())
+        d = dt.datetime.fromtimestamp(at, dt.timezone.utc).date()
+        hist = [x["price"] for x in pts if x["date"] < d.isoformat()]
+        prev = live["price"] / (1 + live["chg"]) if live["chg"] is not None else (hist[-1] if hist else None)
+        yago = next((x["price"] for x in reversed(pts) if dt.date.fromisoformat(x["date"]) <= d - dt.timedelta(days=360)), None)
+        m1 = next((x["price"] for x in reversed(pts) if dt.date.fromisoformat(x["date"]) <= d - dt.timedelta(days=28)), None)
+        return {"g": "Commodities", "n": "Coal, Richards Bay API4", "s": "COAL-RB", "u": "$ per tonne", "d": 2,
+                "price": live["price"], "prev": prev, "chg": live["chg"], "open": False, "at": at, "ct": live["ct"],
+                "m1": (live["price"] / m1 - 1) if m1 else None, "yoy": (live["price"] / yago - 1) if yago else None,
+                "spark": (hist[-29:] + [live["price"]]) if hist else [x for x in (prev, live["price"]) if x],
+                "src": f"ICE API4 Richards Bay futures, {live['ct']} contract (delayed)"}
     if not pts:
         raise RuntimeError("no Richards Bay coal price set")
     last = pts[-1]
@@ -346,7 +406,8 @@ def collect():
         cq = cn.result()
     except Exception:
         cq = {}
-    got = [(w, reconcile(w[2], q, cq.get(CNBC.get(w[2], ""))), err if not cq.get(CNBC.get(w[2], "")) else None) for w, q, err in got]
+    c2of = lambda sym: cq.get(CNBC[sym][:-2] + ".2") if CNBC.get(sym, "").startswith("@") else None
+    got = [(w, reconcile(w[2], q, cq.get(CNBC.get(w[2], "")), c2of(w[2])), err if not cq.get(CNBC.get(w[2], "")) else None) for w, q, err in got]
     rows, errors = [], []
     for (grp, label, sym, unit, dec), q, err in got:
         if q is None or q.get("price") is None:
