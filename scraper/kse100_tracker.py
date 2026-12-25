@@ -790,7 +790,7 @@ LINE_ITEMS = [
                            r"^\s*mark-?up\s*/\s*return\s*/\s*interest\s+earned|^\s*net\s+premium|"
                            r"^\s*net\s+interest\s+income|^\s*total\s+(income|revenue)\b|"
                            # insurers (IFRS 17 and older formats), modarabas, leasing and brokerage houses
-                           r"^\s*(net\s+)?insurance\s+(contract\s+)?revenue|^\s*(gross|net)\s+(written\s+)?premiums?(\s+revenue)?\b|"
+                           r"^\s*(net\s+)?insurance\s+(contract\s+)?revenue|^\s*net\s+insurance\s+premiums?\b|^\s*(gross|net)\s+(written\s+)?premiums?(\s+revenue)?\b|"
                            r"^\s*(net\s+)?(contribution|takaful)\s+revenue|^\s*operating\s+revenue|"
                            r"^\s*(income|revenue)\s+from\s+(ijarah|ijara|leases?|operations)|^\s*brokerage(\s+and\s+commission)?\s+income", re.I)),
     ("Gross profit", re.compile(r"^\s*gross\s+(profit|\(loss\)|loss)", re.I)),
@@ -798,7 +798,7 @@ LINE_ITEMS = [
     ("PBT", re.compile(r"^\s*(\(loss\)\s*[/I]\s*)?(profit|loss)(\s*[/I]\s*\(loss\))?\s*before\s+(income\s+)?tax", re.I)),
     ("PAT", re.compile(r"^\s*(\(loss\)\s*[/I]\s*)?(net\s+)?(profit|loss)(\s*[/I]\s*\(loss\))?\s*(after\s+(income\s+)?tax(ation)?|"
                        r"for\s+the\s+(period|year|quarter|half|nine))", re.I)),
-    ("EPS", re.compile(r"(earnings?|\(loss\)|loss)\s*[/I]?\s*(\(loss\)\s*[/I]?\s*)?(earnings?\s*)?per\s+share", re.I)),
+    ("EPS", re.compile(r"(earnings?|\(loss\)|loss)\s*[/I]?\s*(\(loss\)\s*[/I]?\s*)?(earnings?\s*)?(\(?\s*after\s+tax(ation)?\s*\)?\s*)?per\s+(ordinary\s+)?(share|certificate|unit)", re.I)),
     # lines used to explain the profit change
     ("Other income", re.compile(r"^\s*other\s+(operating\s+)?income\b|^\s*total\s+non[-\s]?(mark-?up|interest)\s*/?\s*(interest\s+)?income", re.I)),
     ("Other expenses", re.compile(r"^\s*other\s+(operating\s+)?(expenses|charges)\b", re.I)),
