@@ -735,10 +735,11 @@ def read_event_notices(sym, st, http, limit=6):
         EVENT_BUDGET["left"] -= 1
         try:
             data = http.get(a["url"], binary=True, timeout=90)
-            text = pdf_text(data, 2)
+            pages = 4 if kind == "General meeting" else 2            # a meeting's business is often on pages 2-3
+            text = pdf_text(data, pages)
             need = len(re.sub(r"\W", "", text.replace("CamScanner", ""))) < 80
             if need and ocr_ok:
-                text = ocr_text(data, 2)
+                text = ocr_text(data, pages)
             evs = events.read_notice(text, t, kind, a.get("date"))
             seen[a["url"]] = {"v": events.VERSION, "ev": evs, "kind": kind, "title": t[:160], "date": a.get("date"),
                               **({"need_ocr": True} if need and not ocr_ok else {})}
@@ -787,7 +788,11 @@ UNCONS_WORD = re.compile(r"un-?\s?consolidated|stand-?\s?alone", re.I)
 LINE_ITEMS = [
     ("Revenue", re.compile(r"^\s*((net|gross)\s+)?(sales|revenue|turnover)\b(?!\s+reserve)|revenue\s+from\s+contracts?|"
                            r"^\s*mark-?up\s*/\s*return\s*/\s*interest\s+earned|^\s*net\s+premium|"
-                           r"^\s*net\s+interest\s+income|^\s*total\s+(income|revenue)\b", re.I)),
+                           r"^\s*net\s+interest\s+income|^\s*total\s+(income|revenue)\b|"
+                           # insurers (IFRS 17 and older formats), modarabas, leasing and brokerage houses
+                           r"^\s*(net\s+)?insurance\s+(contract\s+)?revenue|^\s*(gross|net)\s+(written\s+)?premiums?(\s+revenue)?\b|"
+                           r"^\s*(net\s+)?(contribution|takaful)\s+revenue|^\s*operating\s+revenue|"
+                           r"^\s*(income|revenue)\s+from\s+(ijarah|ijara|leases?|operations)|^\s*brokerage(\s+and\s+commission)?\s+income", re.I)),
     ("Gross profit", re.compile(r"^\s*gross\s+(profit|\(loss\)|loss)", re.I)),
     ("Operating profit", re.compile(r"^\s*(operating\s+(profit|\(loss\)|loss)|profit\s+from\s+operations)", re.I)),
     ("PBT", re.compile(r"^\s*(\(loss\)\s*[/I]\s*)?(profit|loss)(\s*[/I]\s*\(loss\))?\s*before\s+(income\s+)?tax", re.I)),
@@ -1795,13 +1800,24 @@ def _pkt_now():
     return dt.datetime.now(dt.timezone(dt.timedelta(hours=5)))
 
 
+def _drop_closed_days(data):
+    """Remove days the market did not trade (PSX holidays, or a day on which the index never moved)."""
+    import psx_calendar
+    for d in list(data or {}):
+        x = data[d] or {}
+        idx = [v for v in (x.get("idx") or []) if v is not None]
+        if not psx_calendar.is_trading_day(d) or (len(idx) >= 30 and max(idx) == min(idx)):
+            data.pop(d, None)
+    return data
+
+
 def load_intraday():
     try:
         text = INTRADAY_FILE.read_text(encoding="utf-8")
         if os.environ.get("PORTAL_PASSWORD"):
             import vault
-            return vault.open_sealed(text, os.environ["PORTAL_PASSWORD"])
-        return json.loads(text)
+            return _drop_closed_days(vault.open_sealed(text, os.environ["PORTAL_PASSWORD"]))
+        return _drop_closed_days(json.loads(text))
     except Exception:
         return {}
 
@@ -1815,11 +1831,57 @@ def save_intraday(data):
         INTRADAY_FILE.write_text(json.dumps(data), encoding="utf-8")
 
 
+def merge_intraday(a, b):
+    """Join two copies of the intraday series minute by minute (a run that was stopped or restarted keeps only part
+    of the day; the other copy fills the gaps). Values from `a` win where both have a minute."""
+    out = {}
+    for day in sorted(set(a or {}) | set(b or {})):
+        A, B = (a or {}).get(day) or {}, (b or {}).get(day) or {}
+        if not A.get("t") or not B.get("t"):
+            out[day] = A if A.get("t") else B
+            continue
+        times = sorted(set(A["t"]) | set(B["t"]))
+        ia, ib = {t: i for i, t in enumerate(A["t"])}, {t: i for i, t in enumerate(B["t"])}
+
+        def col(sa, sb):
+            return [(sa[ia[t]] if sa is not None and t in ia and ia[t] < len(sa) and sa[ia[t]] is not None
+                     else sb[ib[t]] if sb is not None and t in ib and ib[t] < len(sb) else None) for t in times]
+        d = {"t": times, "idx": col(A.get("idx"), B.get("idx")), "px": {}, "vol": {}}
+        for k in ("px", "vol"):
+            for sym in set(A.get(k) or {}) | set(B.get(k) or {}):
+                d[k][sym] = col((A.get(k) or {}).get(sym), (B.get(k) or {}).get(sym))
+        ix = set(A.get("ix") or {}) | set(B.get("ix") or {})
+        if ix:
+            d["ix"] = {n: col((A.get("ix") or {}).get(n), (B.get("ix") or {}).get(n)) for n in ix}
+        out[day] = d
+    _drop_closed_days(out)
+    for k in sorted(out)[:-3]:
+        out.pop(k, None)
+    return out
+
+
+def remote_intraday():
+    """The copy the live loop keeps on the 'intra' branch (sealed), or {}."""
+    try:
+        import subprocess
+        import vault
+        root = Path(__file__).resolve().parent.parent
+        r = subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", "intra"], cwd=root, capture_output=True, text=True, timeout=120)
+        if r.returncode:
+            return {}
+        txt = subprocess.run(["git", "show", "FETCH_HEAD:intraday.enc"], cwd=root, capture_output=True, text=True, timeout=60).stdout
+        return vault.open_sealed(txt, os.environ["PORTAL_PASSWORD"]) if txt else {}
+    except Exception as e:
+        log.info("Intraday copy not read (%s)", e)
+        return {}
+
+
 def record_snapshot(cons, indices=None):
     """Add the current price and volume of every constituent (and the index level) to today's intraday series.
     Only during trading hours (9:15-16:45 Pakistan time, Monday-Friday)."""
     now = _pkt_now()
-    if now.weekday() >= 5 or not (dt.time(9, 15) <= now.time() <= dt.time(16, 45)):
+    import psx_calendar
+    if not psx_calendar.is_trading_day(now.date()) or not (dt.time(9, 15) <= now.time() <= dt.time(16, 45)):
         return None
     data = load_intraday()
     day = data.setdefault(now.date().isoformat(), {"t": [], "idx": [], "px": {}, "vol": {}})
@@ -1892,6 +1954,34 @@ def live_loop(max_minutes=340, every=15):
 
     work, git = branch_repo(".livebranch")
     nwork, ngit = branch_repo(".newsbranch")
+    iwork, igit = branch_repo(".intrabranch")
+    # a restarted run picks up the minutes the earlier run recorded (the cache is only saved when a run ends cleanly)
+    try:
+        joined = merge_intraday(load_intraday(), remote_intraday())
+        if joined:
+            save_intraday(joined)
+    except Exception as e:
+        log.info("Intraday join failed (%s)", e)
+    intra_at = [0.0]
+
+    def publish_intraday(force=False):
+        if not force and time.time() - intra_at[0] < 180:
+            return
+        intra_at[0] = time.time()
+        try:
+            if not INTRADAY_FILE.exists():
+                return
+            (iwork / "intraday.enc").write_text(INTRADAY_FILE.read_text(encoding="utf-8"), encoding="utf-8")
+            igit("checkout", "-q", "--orphan", "tmp")
+            igit("add", "intraday.enc")
+            igit("commit", "-q", "-m", "intraday")
+            r = igit("push", "-q", "-f", "origin", "HEAD:refs/heads/intra")
+            igit("branch", "-q", "-D", "intra-old")
+            igit("branch", "-q", "-m", "intra-old")
+            if r.returncode:
+                log.info("Intraday publish failed: %s", r.stderr[:200])
+        except Exception as e:
+            log.info("Intraday publish failed: %s", e)
 
     def news_and_markets():
         """Headlines and world prices for the sidebars, every ~2 minutes while the market is open."""
@@ -1924,6 +2014,25 @@ def live_loop(max_minutes=340, every=15):
     last_all, last_idx, cycle = [], None, 0
     http = Http()
     start, n_ok = time.time(), 0
+    import psx_calendar
+
+    def publish_closed(reason):
+        """Tell open pages the market is shut today, so they show the last session instead of 'open'."""
+        (root / ".market_closed_today").write_text(reason)          # the workflow then starts no follow-up run
+        try:
+            (work / "live.enc").write_text(vault.seal({"at": _pkt_now().isoformat(timespec="seconds"), "closed": reason,
+                                                      "date": _pkt_now().date().isoformat()}, pw), encoding="utf-8")
+            git("checkout", "-q", "--orphan", "tmp")
+            git("add", "-A", "live.enc")
+            git("commit", "-q", "-m", "market closed")
+            git("push", "-q", "-f", "origin", "HEAD:refs/heads/live", f"HEAD:refs/heads/lv/{_pkt_now():%H%M}00")
+        except Exception as e:
+            log.info("Closed notice not published: %s", e)
+    if not psx_calendar.is_trading_day(_pkt_now().date()):
+        log.info("PSX closed today (%s) - live loop stops", psx_calendar.holiday_name(_pkt_now().date()) or "weekend")
+        publish_closed("holiday")
+        return 0
+    first_sig, first_at = None, None
     while time.time() - start < max_minutes * 60:
         now = _pkt_now()
         if now.weekday() >= 5 or not (dt.time(9, 10) <= now.time() <= dt.time(16, 50)):
@@ -1966,8 +2075,22 @@ def live_loop(max_minutes=340, every=15):
                 # the full minute series once a minute (the page adds the in-between minutes from the prices):
                 # keeps the 15-second download small on phones
                 "intraday": {"date": now.date().isoformat(), **today} if today and (cycle % 4 == 1 or not lv_refs) else None}
+        # an unannounced holiday (moon-sighted Eid etc.): nothing at all trades after the open
+        sig = round(sum((x[2] or 0) for x in (live.get("stocks") or {}).values() if x and len(x) > 2), 0)
+        if first_sig is None:
+            first_sig, first_at = sig, now
+        elif sig != first_sig:
+            first_sig = -1                                        # trading seen: never a holiday
+        open_at = dt.time(9, 17) if now.weekday() == 4 else dt.time(9, 32)
+        if first_sig == sig and now.time() >= (dt.datetime.combine(now.date(), open_at) + dt.timedelta(minutes=20)).time() \
+                and (now - first_at).total_seconds() >= 900:
+            log.info("Nothing has traded since the open - treating today as a PSX holiday")
+            publish_closed("holiday")
+            break
         sealed = vault.seal(live, pw)
         (work / "live.enc").write_text(sealed, encoding="utf-8")
+        if live.get("intraday"):                       # the day so far on its own, for a page that opens between full series
+            (work / "day.enc").write_text(vault.seal(live["intraday"], pw), encoding="utf-8")
         # a copy named after its minute: a new file name is never served stale by GitHub's 5-minute file cache,
         # so the page can read it when its API allowance is used up. Keep the last 6 minutes.
         mdir = work / "m"
@@ -1977,7 +2100,7 @@ def live_loop(max_minutes=340, every=15):
         for f in sorted(mdir.glob("*.enc"))[:-10]:
             f.unlink()
         git("checkout", "-q", "--orphan", "tmp")
-        git("add", "-A", "live.enc", "m")
+        git("add", "-A", "live.enc", "m", *(["day.enc"] if (work / "day.enc").exists() else []))
         git("commit", "-q", "-m", "live prices")
         # the same commit under a branch named after its 15-second slot (lv/HHMMSS): a name never asked for before is
         # served fresh by GitHub's file host straight away, so the page sees new prices within seconds without using
@@ -1994,9 +2117,11 @@ def live_loop(max_minutes=340, every=15):
             log.info("Publish failed: %s", r.stderr[:200])
         elif n_ok % 30 == 1:
             log.info("Live %s: KSE-100 %s, %d stocks", now.strftime("%H:%M"), lv.get("level"), len(live["stocks"]))
+        publish_intraday()
         # next read at the start of the next 15-second slot (2 s past it)
         wait = every - time.time() % every + 2
         time.sleep(wait if wait >= 5 else wait + every)
+    publish_intraday(force=True)
     if lv_refs:
         git("push", "-q", "origin", *[f":refs/heads/lv/{o}" for o in lv_refs])
     log.info("Live loop done: %d updates", n_ok)
@@ -2080,12 +2205,11 @@ def record_index_level(cons):
         return
     P = _load_prices()
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=5)))
-    if now.weekday() >= 5:                              # weekend: the page's change refers to an unknown day
+    import psx_calendar
+    if not psx_calendar.is_trading_day(now.date()):      # weekend / PSX holiday: the page shows the last session
         return
     level, chg = lv["level"], lv.get("change") or 0
-    prev_day = now.date() - dt.timedelta(days=1)
-    while prev_day.weekday() >= 5:
-        prev_day -= dt.timedelta(days=1)
+    prev_day = psx_calendar.prev_trading_day(now.date())
     hm = (now.hour, now.minute)
     if hm < (9, 30):                                    # before the open the page shows the last final close
         day, val = prev_day.isoformat(), round(level, 2)
@@ -3208,7 +3332,7 @@ def build_site(state):
     files = {}
     for f in sorted(VAULT_SITE.rglob("*.json")):
         files[f.relative_to(VAULT_SITE).as_posix()] = json.loads(f.read_text(encoding="utf-8"))
-    intr = load_intraday()
+    intr = merge_intraday(remote_intraday(), load_intraday())      # the live loop's minute-by-minute copy first
     if intr:
         files["charts/_intraday.json"] = intr          # sealed on its own below: loaded after the page opens
     if "summary.json" in files:

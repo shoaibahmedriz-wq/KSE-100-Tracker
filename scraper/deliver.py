@@ -29,7 +29,8 @@ import vault  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 CFG_FILE = ROOT / "data" / "delivery.enc"
 STATE_FILE = Path(os.environ.get("DELIVERY_STATE", "state/state.json"))
-SITE = os.environ.get("SITE_URL", "https://shoaibahmedriz-wq.github.io/KSE-100-Tracker/")
+_R = os.environ.get("GITHUB_REPOSITORY", "shoaibahmedriz-wq/PSX-Tracker")
+SITE = os.environ.get("SITE_URL", f"https://{_R.split('/')[0]}.github.io/{_R.split('/')[1]}/")
 PKT = dt.timezone(dt.timedelta(hours=5))
 WINDOW_MIN = 20           # the sender checks every minute; a time missed by more than 20 minutes is not sent late
 

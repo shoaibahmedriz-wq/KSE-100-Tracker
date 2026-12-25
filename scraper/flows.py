@@ -187,6 +187,10 @@ def update(path: Path, min_hours=3, backfill=True):
             data.setdefault("typeDays", {})[last] = {r["key"]: r["usd"] for r in lt["types"]}
             if lt["sectors"]:
                 data.setdefault("sectorDays", {})[last] = {s_["key"]: s_["foreign"]["usd"] for s_ in lt["sectors"]}
+                # fuller copy (rupees and shares too) for the flow tracker's history checks
+                data.setdefault("sectorDays2", {})[last] = {s_["key"]: {"usd": s_["foreign"].get("usd"), "pkr": s_["foreign"].get("pkr"), "vol": s_["foreign"].get("vol")} for s_ in lt["sectors"]}
+                for k_ in sorted(data["sectorDays2"])[:-260]:
+                    data["sectorDays2"].pop(k_, None)
     # every month the source lists: the current month on each run, earlier months once
     months = data.setdefault("months", {})
     cur_m = last[:7]

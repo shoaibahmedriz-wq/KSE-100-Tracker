@@ -32,7 +32,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import vault  # noqa: E402
 
-REPO = os.environ.get("GITHUB_REPOSITORY", "shoaibahmedriz-wq/KSE-100-Tracker")
+REPO = os.environ.get("GITHUB_REPOSITORY", "shoaibahmedriz-wq/PSX-Tracker")
 TOKEN = os.environ.get("GH_TOKEN", "")
 PW = os.environ.get("PORTAL_PASSWORD", "")
 SITE = f"https://{REPO.split('/')[0]}.github.io/{REPO.split('/')[1]}/"
@@ -59,14 +59,22 @@ def log(msg):
     print(f"{now():%H:%M:%S} {msg}", flush=True)
 
 
+def _trading(t):
+    try:
+        import psx_calendar
+        return psx_calendar.is_trading_day(t.date())
+    except Exception:
+        return t.weekday() < 5
+
+
 def market_open(t=None):
     t = t or now()
-    return t.weekday() < 5 and (9 * 60 + 32) <= t.hour * 60 + t.minute <= (15 * 60 + 30)
+    return _trading(t) and (9 * 60 + 32) <= t.hour * 60 + t.minute <= (15 * 60 + 30)
 
 
 def feed_hours(t=None):            # the live job is meant to be running
     t = t or now()
-    return t.weekday() < 5 and (9 * 60 + 12) <= t.hour * 60 + t.minute <= (16 * 60 + 30)
+    return _trading(t) and (9 * 60 + 12) <= t.hour * 60 + t.minute <= (16 * 60 + 30)
 
 
 # ---------------- GitHub helpers ----------------
@@ -163,12 +171,21 @@ def branch_age(branch):
 
 
 def fetch(url, timeout=30):
-    t = time.time()
-    try:
-        r = P.get(url, timeout=timeout)
-        return r, time.time() - t
-    except Exception:
-        return None, time.time() - t
+    """GitHub's file hosts now and then drop a request or answer 503 for a moment: try up to three times."""
+    r = None
+    for i in range(3):
+        t = time.time()
+        try:
+            r = P.get(url, timeout=timeout)
+            if r.status_code < 500 and r.status_code != 429:
+                return r, time.time() - t
+        except Exception as e:
+            r = None
+            print(f"fetch failed {url[:80]}: {type(e).__name__} {str(e)[:120]}", flush=True)
+        time.sleep(3 * (i + 1))
+    if r is not None:
+        print(f"fetch gave {r.status_code} {url[:80]}", flush=True)
+    return r, time.time() - t
 
 
 # ---------------- checks ----------------
@@ -293,7 +310,7 @@ def check_sources():
     try:
         F = r.json()
         last = dt.date.fromisoformat(F["days"][-1]["d"])
-        lag = sum(1 for i in range(1, (now().date() - last).days + 1) if (last + dt.timedelta(days=i)).weekday() < 5)
+        lag = sum(1 for i in range(1, (now().date() - last).days + 1) if _trading(dt.datetime.combine(last + dt.timedelta(days=i), dt.time())))
         if now().hour < 19:
             lag = max(0, lag - 1)            # NCCPL posts the day's figures in the evening
         if lag > 1:
@@ -319,13 +336,23 @@ def check_sources():
 
 
 def check_site():
+    ok = lambda r: r is not None and r.status_code == 200 and "Forward Edge" in r.text
     r, sec = fetch(SITE + f"?g={int(time.time())}")
-    if not r or r.status_code != 200 or "Forward Edge" not in r.text:
+    for wait in (5, 15):                     # one slow or dropped reply is common: ask again before calling it a problem
+        if ok(r):
+            break
+        time.sleep(wait)
+        r, sec = fetch(SITE + f"?g={int(time.time())}")
+    if not ok(r):
         STATE["site_bad"] += 1
+        why = f"{r.status_code}" if r is not None else "no reply"
+        print(f"site check failed ({why}) {SITE}", flush=True)
         if STATE["site_bad"] >= 2 and may("site", 45, 2) and not active("update.yml"):
             dispatch("update.yml")
-            incident(f"Website not answering properly ({r.status_code if r else 'no reply'})", "rebuilt and redeployed the site", "alert")
-        return chk("site", "Website", "alert", f"Not answering properly ({r.status_code if r else 'no reply'})")
+            incident(f"Website not answering properly ({why})", "rebuilt and redeployed the site", "alert")
+        if STATE["site_bad"] < 2:
+            return chk("site", "Website", "warn", f"Slow to answer once ({why}); checking again")
+        return chk("site", "Website", "alert", f"Not answering properly ({why})")
     STATE["site_bad"] = 0
     head = gh("GET", "/commits/main")
     dep = gh("GET", "/deployments?per_page=1")

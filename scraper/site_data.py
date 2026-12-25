@@ -1028,6 +1028,10 @@ def write_site_data(state, out_dir: Path):
     order += [c["symbol"] for c in uni if c["symbol"] not in kse_set]     # then every other listed share
 
     rows, details = [], {}
+    try:                                   # figures read from companies' own reports for gaps (scraper/fill_fin.py)
+        FILL = json.loads((Path(__file__).resolve().parent.parent / "data" / "fin_fill.json").read_text(encoding="utf-8"))
+    except Exception:
+        FILL = {}
     for sym in order:
         st = comps.get(sym, {})
         hist = st.get("history", {})
@@ -1124,9 +1128,34 @@ def write_site_data(state, out_dir: Path):
             if fig.startswith("PSX") and psx_lbl["latest"]:
                 return psx_lbl["latest"]["months"], (psx_lbl["ly"] or {}).get("months")
             return None, None
+        ff = FILL.get(sym)
+        if ff and (ff.get("unc") or ff.get("con")) and (not res.get("period_end") or ff.get("period_end") == res.get("period_end")):
+            key = "unc" if ff.get("unc") else "con"
+            src_b, tgt = ff[key], (unc if key == "unc" else con)
+            if tgt is None:
+                tgt = {"figures": src_b.get("figures")}
+            if tgt.get("figures") in (None, src_b.get("figures")):
+                done = []
+                for f in ff.get("fills") or []:
+                    for kk in (f, f + "LY", f + "YoY"):
+                        if tgt.get(kk) is None and src_b.get(kk) is not None:
+                            tgt[kk] = src_b[kk]
+                            done.append(kk)
+                if done:
+                    tgt["figures"] = tgt.get("figures") or src_b.get("figures")
+                    tgt["filledFrom"] = ff.get("src")
+                    tgt["filledUrl"] = ff.get("url")
+                    if key == "unc":
+                        unc = tgt
+                    else:
+                        con = tgt
         for b in (unc, con):
             if b:
                 b["period"], b["cmpPeriod"] = fig_period(b.get("figures"))
+                if b.get("filledFrom") and not b.get("period") and ff and ff.get("period_end"):
+                    dpf = doc_periods(ff)
+                    if dpf:
+                        b["period"], b["cmpPeriod"] = (dpf["curQ"], dpf["prevQ"]) if b.get("figures") == "Quarter" else (dpf.get("curCum") or dpf["curQ"], dpf.get("prevCum") or dpf["prevQ"])
                 b["source"] = "PSX" if (b.get("figures") or "").startswith("PSX") else "Company report"
         unc, con, check = proofread(unc, con, check, g, psx_lbl, (st.get("equity") or {}).get("shares"))
         if res and dp:
@@ -1339,6 +1368,7 @@ def write_site_data(state, out_dir: Path):
                 ix.pop(k, None)
         idx["summary"] = [x for x in idx.get("summary") or [] if x.startswith("Results for")]
     _write(out_dir / "announcements.json", announcement_feed(comps, rows))
+    _write(out_dir / "events.json", events_feed(comps, rows))
     _write(out_dir / "summary.json", {
         "generated": dt.datetime.now(dt.timezone(dt.timedelta(hours=5))).isoformat(timespec="minutes"),
         "mode": mode, "lastRun": last, "runs": runs[-10:], "index": idx, "companies": rows})
@@ -1356,6 +1386,47 @@ ANN_KINDS = [("Board meeting", r"other than financial results|board (of director
              ("General meeting", r"\bagm\b|\beogm\b|general meeting|election of directors"),
              ("Management", r"change of (director|ceo|chief|company secretary|auditor|cfo)|appointment of|resignation"),
              ("Briefing", r"corporate briefing|analyst briefing")]
+
+
+def events_feed(comps, rows, back=60, ahead=120):
+    """Corporate calendar: board meetings, AGMs/EOGMs, book closures and payouts read from PSX notices."""
+    name = {r["sym"]: r.get("name") for r in rows}
+    kse = {r["sym"] for r in rows if r.get("kse")}
+    lo = (dt.date.today() - dt.timedelta(days=back)).isoformat()
+    hi = (dt.date.today() + dt.timedelta(days=ahead)).isoformat()
+    best = {}
+    for sym, st in comps.items():
+        for url, x in (st.get("events_read") or {}).items():
+            for e in x.get("ev") or []:
+                d = e.get("date")
+                if not d or d < lo or d > hi:
+                    continue
+                k = (sym, e["type"], d)
+                ev = {"sym": sym, "name": name.get(sym) or st.get("name"), "kse": sym in kse, **e,
+                      "url": url, "title": x.get("title"), "filed": x.get("date")}
+                if k not in best or (ev.get("filed") or "") >= (best[k].get("filed") or ""):
+                    old = best.get(k)
+                    if old and old.get("status") == "held":
+                        ev["status"] = "held"
+                    if old:                                   # newer notice wins, but keep details only the other one had
+                        rich = lambda b: sum(len(i.get("d") or "") + 5 for i in (b or []))
+                        if rich(old.get("business")) > rich(ev.get("business")):
+                            ev["business"] = old["business"]
+                        if (ev.get("to") or ev["date"]) == ev["date"] and (old.get("to") or old["date"]) > old["date"]:
+                            ev["to"] = old["to"]
+                        for f in ("time", "venue"):
+                            if not ev.get(f) and old.get(f):
+                                ev[f] = old[f]
+                    best[k] = ev
+                else:                                         # older notice: lend its details to the kept one
+                    keep = best[k]
+                    rich = lambda b: sum(len(i.get("d") or "") + 5 for i in (b or []))
+                    if rich(ev.get("business")) > rich(keep.get("business")):
+                        keep["business"] = ev["business"]
+                    if (keep.get("to") or keep["date"]) == keep["date"] and (ev.get("to") or ev["date"]) > ev["date"]:
+                        keep["to"] = ev["to"]
+    out = sorted(best.values(), key=lambda e: (e["date"], e.get("time") or "", e["sym"]))
+    return {"generated": dt.datetime.now(dt.timezone(dt.timedelta(hours=5))).isoformat(timespec="minutes"), "events": out}
 
 
 def announcement_feed(comps, rows, days=30, cap=1000):

@@ -284,6 +284,7 @@ def _coal_richards_bay(session):
         m1 = next((x["price"] for x in reversed(pts) if dt.date.fromisoformat(x["date"]) <= d - dt.timedelta(days=28)), None)
         return {"g": "Commodities", "n": "Coal, Richards Bay API4", "s": "COAL-RB", "u": "$ per tonne", "d": 2,
                 "price": live["price"], "prev": prev, "chg": live["chg"], "open": False, "at": at, "ct": live["ct"],
+                "period": f"{live['ct']} contract", "asof": d.isoformat(),
                 "m1": (live["price"] / m1 - 1) if m1 else None, "yoy": (live["price"] / yago - 1) if yago else None,
                 "spark": (hist[-29:] + [live["price"]]) if hist else [x for x in (prev, live["price"]) if x],
                 "src": f"ICE API4 Richards Bay futures, {live['ct']} contract (delayed)"}
