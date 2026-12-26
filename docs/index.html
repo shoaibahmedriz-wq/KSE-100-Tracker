@@ -4818,7 +4818,7 @@ const pfSaveAll=L=>{ try{ localStorage.setItem(PF_KEY, JSON.stringify(L)); retur
 const PF_RISK={low:{l:"Low",vol:0.14,maxBeta:1.0,maxVol:0.35,k:1},medium:{l:"Medium",vol:0.20,maxBeta:1.4,maxVol:0.6,k:0.6},high:{l:"High",vol:0.30,maxBeta:9,maxVol:9,k:0.2}};
 const PF_MKT_VOL=0.20;                      // KSE-100's usual yearly volatility, used for the market part of portfolio risk
 function pfDefaults(){ return {name:"My portfolio", amount:1000000, style:feMode()==="trader"?"trader":"investor", risk:"medium", target:20, n:10, maxW:15, maxSec:30,
-  shariah:false, divFocus:false, uni:"KSE100", minVal:5, rf:postRate()??11, erp:7, horizon:12, excl:[]}; }
+  shariah:false, divFocus:false, uni:"KSE100", minVal:5, rf:(pfPolicy()||{}).r??postRate()??11, erp:7, horizon:12, excl:[]}; }
 const PFS=S.pf=S.pf||{set:null, built:null, view:"build"};
 const pfClamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function pfUniverse(set){
@@ -4936,7 +4936,7 @@ function pfFormHTML(set){
     ${f("pfMaxS","Most in one sector (%)",num("pfMaxS",set.maxSec,10,100,5))}
     ${f("pfMinV","Least traded a day (Rs m)",num("pfMinV",set.minVal,0,500,1),"so you can buy and sell easily")}
     ${f("","Choose from",seg("uni",[["KSE100","KSE-100"],["KSE30","KSE-30"],["ALLSHR","All shares"]],set.uni))}
-    ${f("pfRf","Safe rate (% a year)",num("pfRf",set.rf,0,40,0.5),"T-bill / policy rate for cash")}
+    ${f("pfRf","Safe rate (% a year)",num("pfRf",set.rf,0,40,0.25),PFS.rfUser?`your own rate · <a href="#" id="pfRfReset">use the ${pfRateTxt()}</a>`:pfRateTxt())}
     ${f("pfErp","Extra return for share risk (%)",num("pfErp",set.erp,0,20,0.5),"equity risk premium")}
     <label class="pf-f pf-chk"><input type="checkbox" id="pfSh" ${set.shariah?"checked":""}> Shariah-compliant only (KMI)</label>
     <label class="pf-f pf-chk"><input type="checkbox" id="pfDiv" ${set.divFocus?"checked":""}> Focus on dividends</label>
@@ -4947,7 +4947,7 @@ function pfReadForm(){
   const v=id=>$("#"+id), n=(id,d)=>{ const x=parseFloat(v(id).value); return isFinite(x)?x:d; }, s=PFS.set;
   document.querySelectorAll("[data-pfseg]").forEach(g=>{ const on=g.querySelector(".on"); if(on) s[g.dataset.pfseg]=on.dataset.v; });
   Object.assign(s,{name:(v("pfName").value||"My portfolio").trim().slice(0,40), amount:pfClamp(n("pfAmt",1e6),10000,1e10), target:pfClamp(n("pfTarget",20),0,100), horizon:pfClamp(n("pfHz",12),1,120),
-    n:pfClamp(Math.round(n("pfN",10)),3,30), maxW:pfClamp(n("pfMaxW",15),5,50), maxSec:pfClamp(n("pfMaxS",30),10,100), minVal:pfClamp(n("pfMinV",5),0,500), rf:pfClamp(n("pfRf",11),0,40), erp:pfClamp(n("pfErp",7),0,20),
+    n:pfClamp(Math.round(n("pfN",10)),3,30), maxW:pfClamp(n("pfMaxW",15),5,50), maxSec:pfClamp(n("pfMaxS",30),10,100), minVal:pfClamp(n("pfMinV",5),0,500), rf:(()=>{ const x=pfClamp(n("pfRf",11),0,40), P=pfPolicy(); PFS.rfUser=!P||Math.abs(x-P.r)>1e-9; return x; })(), erp:pfClamp(n("pfErp",7),0,20),
     shariah:v("pfSh").checked, divFocus:v("pfDiv").checked, excl:[...v("pfEx").selectedOptions].map(o=>o.value)});
   return s;
 }
@@ -4962,11 +4962,26 @@ function pfSavedHTML(){
 }
 
 
+
+function pfPolicy(){                         // SBP policy rate in force, and the date it was set
+  const ev=((CMP.ev||{}).events||[]).filter(e=>e.k==="policy"&&e.r!=null).sort((a,b)=>a.d<b.d?-1:1); if(!ev.length) return null;
+  let i=ev.length-1; while(i>0&&ev[i-1].r===ev[i].r) i--; return {r:ev[ev.length-1].r, d:ev[i].d};
+}
+async function pfEnsureRate(redraw){        // safe rate = SBP policy rate; fetched once, then every portfolio uses it
+  if(pfPolicy()) return;
+  try{ CMP.ev=CMP.ev||{}; CMP.ev.events=(await (await fetch("events.json",{cache:"no-cache"})).json()).events||[]; }catch(e){ return; }
+  const P=pfPolicy(); if(!P) return;
+  if(PFS.set&&!PFS.rfUser) PFS.set.rf=P.r;
+  if(PFS.quickRes) PFS.quickRes=pfQuickBuild(PFS.quick.amount,PFS.quick.mo);
+  if(PFS.built&&!PFS.rfUser){ PFS.built.set.rf=P.r; PFS.built=pfFinish({...PFS.built}, PFS.autoCash!==false); }
+  redraw&&redraw();
+}
+const pfRateTxt=()=>{ const P=pfPolicy(); return P?`SBP policy rate ${fmt(P.r,1)}%, set ${dateTxt(P.d)}`:"SBP policy rate"; };
 function pfTips(P,o={}){                    // plain-words meaning of each box, with this portfolio's own numbers
   const M=P.M, set=P.set, mo=set.horizon||12, T=pfOver(M,mo), A=set.amount, by=pfRows();
   const dd=P.holdings.length?P.holdings.reduce((a,h)=>a+h.w*((by[h.sym]||{}).maxDD??0),0):null;
   return {
-    ret:`<b>What it could earn in a normal year</b>, before costs and tax. Worked out as the safe rate ${fmt(set.rf,1)}% + beta ${fmt(M.beta/Math.max(M.eq,0.01),2)} × the extra return shares pay for their risk (${fmt(set.erp,1)}%), with any cash earning the safe rate. It is an average: real years come in higher or lower.${!o.picks&&!o.noTarget&&set.target!=null?` Red means it is below your ${fmt(set.target,0)}% target; green means it meets it.`:""}`,
+    ret:`<b>What it could earn in a normal year</b>, before costs and tax. Worked out as the safe rate (${PFS.rfUser&&!o.quick?"your own":"the SBP policy rate"}, ${fmt(set.rf,1)}%) + beta ${fmt(M.beta/Math.max(M.eq,0.01),2)} × the extra return shares pay for their risk (${fmt(set.erp,1)}%), with any cash earning the safe rate. It is an average: real years come in higher or lower.${!o.picks&&!o.noTarget&&set.target!=null?` Red means it is below your ${fmt(set.target,0)}% target; green means it meets it.`:""}`,
     over:`<b>The expected return over your ${mo}-month tenure</b>, compounded: about ${pfRs(T.r*A)} on ${pfRs(A)}. The <b>likely</b> range (${pfPct(T.lo,0)} to ${pfPct(T.hi,0)}) is where the result should land about two times in three.`,
     vol:`<b>How much the value usually swings in a year</b> (volatility). ${pfPct(M.vol)} means in a typical year the value can end about ${pfPct(M.vol,0)} above or below the expected return. Based on each share's last 30 days of price moves and how it moves with the KSE-100; holding more, different shares lowers it.${!o.picks?` Green means it is within your ${PF_RISK[set.risk].l.toLowerCase()}-risk limit of ${fmt(PF_RISK[set.risk].vol*100,0)}%.`:""}`,
     bad:o.quick?`<b>A poor result that should come about once in 20 times</b> over your ${mo}-month tenure: expected return minus 1.65 × the risk for that period. On ${pfRs(A)} that is about ${pfRs(Math.abs(T.bad)*A)} ${T.bad<0?"lost":"gained"}. It is not the worst case: in a crash it can be worse${dd!=null&&dd<0?` (these shares' biggest falls in the past averaged ${pfPct(dd,0)})`:""}.`
@@ -4974,7 +4989,7 @@ function pfTips(P,o={}){                    // plain-words meaning of each box, 
     beta:`<b>How closely it follows the KSE-100.</b> ${fmt(M.beta,2)} means when the index moves 10%, this portfolio tends to move about ${fmt(Math.abs(M.beta)*10,1)}%. Below 1 is calmer than the market; above 1 swings more, up and down.`,
     div:`<b>Cash dividends the shares pay</b>, from their last 12 months of payouts: about ${pfRs(M.yield*A)} a year on ${pfRs(A)}, before tax. This is part of the expected return, not extra on top of it.`,
     cash:o.picks?`<b>Money left over</b> after buying whole shares at today's prices: ${pfRs(M.cash)}.`
-      :`<b>Money not put into shares</b>: ${pfRs(M.cash)}. Part is held back on purpose, earning the safe rate (${fmt(set.rf,1)}%), to keep the swings within your risk limit; the rest is left over from buying whole shares.`};
+      :`<b>Money not put into shares</b>: ${pfRs(M.cash)}. Part is held back on purpose, earning about the SBP policy rate (${fmt(set.rf,1)}%, e.g. in T-bills or a money market fund), to keep the swings within your risk limit; the rest is left over from buying whole shares.`};
 }
 function pfTipWire(){                        // keep each explanation on screen; tap opens it on phones
   if(window._pfTipW) return; window._pfTipW=1;
@@ -5025,7 +5040,7 @@ function pfModeWire(){
     PFS.mode=m==="saved"?PFS.mode:m; PFS.view=m==="saved"?"saved":"build"; if(location.hash!=="#/portfolio") location.hash="#/portfolio"; else portfolioPage(); });
 }
 function picksPage(){
-  const app=$("#app"); pfTipWire();
+  const app=$("#app"); pfTipWire(); if(!pfPolicy()) pfEnsureRate(()=>{ if((location.hash||"").startsWith("#/portfolio/picks")) picksPage(); });
   if(!(PRIVATE()&&S.pw)){ app.innerHTML=`<div class="pagehead"><div><h1>Your own picks</h1></div></div><div class="empty">Unlock prices to check a portfolio: it needs today's prices.</div>`; return; }
   const K=PFS.mine=PFS.mine||{amount:1000000, horizon:12, holdings:[], name:"My picks", how:"equal"};
   const by=pfRows(), set={...pfDefaults(), amount:K.amount, horizon:K.horizon, risk:"high", name:K.name};
@@ -5041,7 +5056,7 @@ function picksPage(){
         ${K.holdings.length?`<button class="linkbtn" id="pkClear">Clear all</button>`:""}</div></div></div>
     ${P?`<div class="card pf-res"><div class="hd"><span>${esc(K.name)} <small>${P.holdings.length} shares · ${pfRs(K.amount)}</small></span><span style="margin-left:auto"><button class="btn primary" id="pkSave">Save</button></span></div>
       <div class="bd">${pfMetricsHTML(P,{picks:true})}${pfTableHTML(P,true)}
-      <p class="note">Estimates, not advice. Expected return = safe rate + beta × extra return for share risk (${fmt(set.rf,1)}% + β × ${fmt(set.erp,1)}%). Risk uses each share's last 30 days of price moves and its beta to the KSE-100. Type a weight to change it; the rest stay in proportion.</p></div></div>`
+      <p class="note">Estimates, not advice. Safe rate = ${pfRateTxt()}. Expected return = safe rate + beta × extra return for share risk (${fmt(set.rf,1)}% + β × ${fmt(set.erp,1)}%). Risk uses each share's last 30 days of price moves and its beta to the KSE-100. Type a weight to change it; the rest stay in proportion.</p></div></div>`
     :`<div class="card"><div class="bd muted">Add two or more companies above to see the portfolio's return and risk.</div></div>`}`;
   pfModeWire();
   const save=()=>{ K.name=($("#pkName").value||"My picks").trim().slice(0,40); K.amount=pfClamp(parseFloat($("#pkAmt").value)||1e6,10000,1e10); K.horizon=pfClamp(Math.round(parseFloat($("#pkMo").value)||12),1,120); };
@@ -5062,7 +5077,8 @@ function picksPage(){
     const i=L.findIndex(x=>x.id===id); if(i>=0) L[i]=rec; else L.unshift(rec); if(pfSaveAll(L)){ K.id=id; toast(`Saved “${rec.name}” on this device`); } else toast("Could not save on this device"); };
 }
 function portfolioPage(){
-  const app=$("#app"); if(!PFS.set) PFS.set=pfDefaults(); pfTipWire();
+  const app=$("#app"); pfTipWire(); if(!pfPolicy()) pfEnsureRate(()=>{ if((location.hash||"").startsWith("#/portfolio")) (location.hash.startsWith("#/portfolio/picks")?picksPage:portfolioPage)(); });
+  if(!PFS.set) PFS.set=pfDefaults();
   if(!(PRIVATE()&&S.pw)){ app.innerHTML=`<div class="pagehead"><div><h1>Portfolio builder</h1></div></div><div class="empty">Unlock prices to build portfolios: the builder needs today's prices.</div>`; return; }
   const P=PFS.built; PFS.mode=PFS.mode||"quick";
   const lead=PFS.view==="saved"?"Your saved portfolios, valued at live prices.":PFS.mode==="quick"?"Enter just the amount and how long you will stay invested: see the most return each risk level can aim for.":"Set your amount, risk, target return and limits; the portal picks the shares, weights them and shows the risk you take.";
@@ -5074,7 +5090,7 @@ function portfolioPage(){
       <div class="bd">${P.holdings.length?pfMetricsHTML(P)+pfTableHTML(P,PFS.edit):`<div class="pf-note warn">No shares fit all these rules. Loosen them: allow more sectors, lower the daily trading minimum, choose from all shares or pick a higher risk level.</div>`}
         ${PFS.edit?`<div class="pf-add"><input id="pfAddSym" list="pfSyms" placeholder="Add a share: type its symbol"><datalist id="pfSyms">${((S.data.all||[]).filter(r=>r.price>0)).map(r=>`<option value="${esc(r.sym)}">${esc(r.name||"")}</option>`).join("")}</datalist><button class="btn" id="pfAdd">Add</button>
           <label class="pf-chk small"><input type="checkbox" id="pfAutoCash" ${PFS.autoCash!==false?"checked":""}> keep cash to stay within the risk limit</label></div>`:""}
-        <p class="note">Estimates, not advice. Expected return = safe rate + beta × extra return for share risk (${fmt(P.set.rf,1)}% + β × ${fmt(P.set.erp,1)}%). Risk uses each share's last 30 days of price moves and its beta to the KSE-100. Share counts are rounded down at today's prices; the remainder stays as cash.</p></div></div>`:""}`}`;
+        <p class="note">Estimates, not advice. Safe rate = ${pfRateTxt()}. Expected return = safe rate + beta × extra return for share risk (${fmt(P.set.rf,1)}% + β × ${fmt(P.set.erp,1)}%). Risk uses each share's last 30 days of price moves and its beta to the KSE-100. Share counts are rounded down at today's prices; the remainder stays as cash.</p></div></div>`:""}`}`;
   pfModeWire();
   if($("#pfBackQ")) $("#pfBackQ").onclick=()=>{ PFS.fromQuick=false; PFS.built=null; portfolioPage(); };
   if($("#pfQForm")) $("#pfQForm").onsubmit=e=>{ e.preventDefault(); const amount=pfClamp(parseFloat($("#pfQAmt").value)||1e6,10000,1e10), mo=pfClamp(Math.round(parseFloat($("#pfQMo").value)||12),1,120);
@@ -5083,7 +5099,8 @@ function portfolioPage(){
   document.querySelectorAll("[data-pfseg] button").forEach(b=>b.onclick=()=>{ b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); });
   const form=$("#pfForm"); if(form) form.onsubmit=e=>{ e.preventDefault(); const set=pfReadForm(); PFS.built=pfBuild(set); PFS.fromQuick=false; PFS.edit=false; PFS.openId=null; PFS.autoCash=true; portfolioPage();
     if(!PFS.built.holdings.length) toast("No shares fit these rules: loosen the limits (more sectors, lower trading minimum or higher risk)."); setTimeout(()=>{ const r=$(".pf-res"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); },60); };
-  if($("#pfReset")) $("#pfReset").onclick=()=>{ PFS.set=pfDefaults(); PFS.built=null; portfolioPage(); };
+  if($("#pfRfReset")) $("#pfRfReset").onclick=e=>{ e.preventDefault(); const P=pfPolicy(); if(P){ PFS.set.rf=P.r; PFS.rfUser=false; } portfolioPage(); };
+  if($("#pfReset")) $("#pfReset").onclick=()=>{ PFS.set=pfDefaults(); PFS.rfUser=false; PFS.built=null; portfolioPage(); };
   if($("#pfEdit")) $("#pfEdit").onclick=()=>{ PFS.edit=!PFS.edit; portfolioPage(); };
   const redo=()=>{ PFS.built=pfFinish({...PFS.built, holdings:PFS.built.holdings.map(h=>({...h}))}, PFS.autoCash!==false); portfolioPage(); };
   document.querySelectorAll("[data-pfw]").forEach(i=>i.onchange=()=>{ const h=PFS.built.holdings.find(x=>x.sym===i.dataset.pfw); if(h){ h.w=Math.max(0,parseFloat(i.value)||0)/100; } redo(); });
