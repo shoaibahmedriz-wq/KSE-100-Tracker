@@ -1362,6 +1362,12 @@ def write_site_data(state, out_dir: Path):
             r["upDown20"] = t.get("upDownVol20")
             r["break20"] = t.get("break20")
             r["streak"] = t.get("streak")
+            # for the portfolio builder: risk and liquidity of each share
+            r["vol30"] = t.get("vol30")
+            r["beta"] = t.get("beta")
+            r["ret1y"] = ((t.get("returns") or {}).get("1Y") or {}).get("value")
+            r["maxDD"] = (((t.get("history") or {}).get("maxDD")) or {}).get("v")
+            r["val20"] = t.get("valueTraded20")
         live_vol = cinfo.get(r["sym"], {}).get("volume")
         r["volume"] = live_vol
         r["idxPts"] = cinfo.get(r["sym"], {}).get("idx_points")
@@ -1384,7 +1390,7 @@ def write_site_data(state, out_dir: Path):
         # public website: no PSX market data (prices, index levels, volumes, market values, P/E)
         for r in rows:
             for k in ("price", "dayChg", "mcap", "weight", "pe", "sectorPe", "trend", "rsi", "ret1m", "retYtd", "fromHigh", "priceAsOf",
-                      "volume", "volX", "avgVol20", "upDown20", "break20", "streak", "idxPts"):
+                      "volume", "volX", "avgVol20", "upDown20", "break20", "streak", "idxPts", "vol30", "beta", "ret1y", "maxDD", "val20"):
                 r.pop(k, None)
         for k in ("tech", "liveChangePts", "liveLevel", "prevClose", "prevCloseDate", "breadth", "aboveSma50", "aboveSma200",
                   "withSma200", "withTech", "trendCounts", "rsiHigh", "rsiLow", "topUp", "topDown", "pe", "peMedian",
