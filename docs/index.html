@@ -980,6 +980,14 @@ svg.rrg g.rs{transition:opacity .15s} svg.rrg g.rs.rs-faint{opacity:.28} svg.rrg
 
 /* ---- top bar, simplified: row 1 = brand, pages, tools · row 2 = which shares, price time, ticker ---- */
 header .top{height:58px;gap:14px!important}
+/* the header uses the whole screen width: brand left, menu spread across the middle, tools right; the price tape runs edge to edge */
+header .wrap{max-width:none!important;width:100%;box-sizing:border-box;padding-left:clamp(12px,1.6vw,28px)!important;padding-right:clamp(12px,1.6vw,28px)!important;margin:0!important}
+header .top{display:flex;align-items:center}
+header nav{flex:1 1 auto;display:flex;justify-content:center;gap:clamp(2px,0.6vw,14px);min-width:0}
+header nav a,header nav .navgb{padding-left:clamp(8px,0.9vw,18px)!important;padding-right:clamp(8px,0.9vw,18px)!important}
+header .tools{margin-left:0!important;gap:clamp(4px,0.4vw,10px)}
+@media (max-width:1100px){ header .tools{margin-left:auto!important} header nav{justify-content:flex-start} }
+@media (max-width:640px){ header .tools{flex:1 1 0!important;flex-wrap:wrap;justify-content:flex-end;row-gap:6px} }
 header nav{margin-left:8px} header nav a{padding:7px 11px!important;font-size:14.5px!important}
 header .tools{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
 header #thBtn{display:none!important}
