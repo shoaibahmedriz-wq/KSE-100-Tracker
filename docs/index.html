@@ -747,7 +747,8 @@ details.ft-why>div{margin-top:4px;padding:7px 9px;background:var(--surface-2);bo
 .ev-c.out{opacity:.45} .ev-c.today{border-color:var(--accent,#b02868);box-shadow:inset 0 0 0 1px var(--accent,#b02868)} .ev-c.sel{background:var(--surface-2)} .ev-c:hover{border-color:var(--ink-2)}
 .ev-n{font-size:12px;font-weight:700;color:var(--ink-2)} .ev-p{font-size:11px;font-weight:600;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev-p.cont{opacity:.55;font-weight:500} .ev-more{font-size:11px;color:var(--ink-2)} .ev-cnt{font-size:11.5px;font-weight:600;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:700px){ .ev-c{min-height:58px;padding:3px} .ev-p{font-size:9.5px;padding:0 3px} }
+.ev-it{display:block;font-size:11px;line-height:1.3;padding:3px 6px;border-radius:5px;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);color:var(--ink);overflow:hidden} .ev-it b{display:block;color:var(--c);font-weight:700;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ev-it i{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:normal;color:var(--ink-2)} .ev-c.out .ev-it{opacity:.5}
+@media(max-width:700px){ .ev-c{min-height:58px;padding:3px} .ev-p{font-size:9.5px;padding:0 3px} .ev-it{font-size:9.5px;padding:1px 3px} }
 .ev-ag h3{margin:0 0 6px;font-size:15px} .ev-now{font-size:11px;background:var(--accent,#b02868);color:#fff;border-radius:8px;padding:1px 7px;margin-left:6px;font-weight:600}
 .ev-l{display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line);border-left:3px solid var(--c);padding-left:8px;font-size:13.5px;flex-wrap:wrap} .ev-l.past{opacity:.6}
 .ev-ic{width:20px} .ev-tl{font-size:11.5px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:7px;padding:2px 8px;min-width:132px;white-space:nowrap} .ev-nm{font-size:12px;color:var(--ink-2);width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ev-l .ev-s{min-width:78px} .ev-l .ev-tm{width:70px;min-width:70px} .ev-d{font-weight:600;min-width:84px} .ev-tm{font-size:12px;color:var(--ink-2);min-width:62px} .ev-s{display:inline-flex;align-items:center;gap:4px;text-decoration:none} .ev-w{flex:1;min-width:200px}
@@ -7395,6 +7396,17 @@ function evClosureWhat(e){
   if(e.purpose==="meeting"){ const g=evGmFor(e); return g?`decides who can vote at the ${g.type==="agm"?"AGM":"EOGM"} on ${evDay(g.date)}${evBiz(g,1)?` (${evBiz(g,1)})`:""}`:"decides who can vote at the general meeting"; }
   if(e.purpose==="right") return "right issue"; if(e.purpose==="bonus") return "bonus shares";
   return evBiz(e,1)||"entitlement (purpose not stated in the notice)"; }
+// what each event is, in a few words, for a calendar day box: "LUCK Q1 results", "ENGROH EOGM: buy-back", "MARI Rs 45 dividend"
+const EV_SHORT={buyback:"buy-back",scheme:"scheme",objects:"new business",articles:"rule change",elect:"election",accounts:"accounts",dividend:"dividend",right:"right issue",bonus:"bonus",invest:"investment",
+  sale:"asset sale",capital:"more capital",other_issue:"new shares",rpt:"related deals",delist:"delisting",wind:"winding up",fund:"TFC / sukuk",esos:"share options",name:"new name",pay:"directors' pay",auditors:"auditors",reduce:"capital cut"};
+function evCellLbl(e){
+  const c=evCat(e);
+  if(c==="results"){ const p=String(e.period||""); return /year|annual/.test(p)?"Full-year results":/half|six/.test(p)?"Half-year results":/nine/.test(p)?"9-month results":/quarter|three/.test(p)?"Quarter results":"Results"; }
+  if(c==="board") return "Board meeting";
+  if(c==="gm"){ const b=(e.business||[]).find(x=>x.k!=="accounts"&&x.k!=="auditors")||(e.business||[])[0]; return (e.type==="agm"?"AGM":"EOGM")+(b?": "+(EV_SHORT[b.k]||b.t):e.election?": election":""); }
+  if(e.div) return `Rs ${fmt(e.div,2)} dividend`; if(e.bonus_pct) return `${fmt(e.bonus_pct,0)}% bonus`; if(e.right_pct) return `${fmt(e.right_pct,0)}% right`;
+  if(e.purpose==="meeting") return "Books close for meeting"; if(e.purpose==="tfc") return "TFC payment"; return "Books close";
+}
 function evGmWhat(e){ const b=evBiz(e,2); return (e.type==="agm"?"AGM":"EOGM")+": "+(b||(e.election?"Election of directors":e.type==="agm"?"annual accounts and routine business":"business not stated in the notice")); }
 function evDesc(e){
   const r=evRow(e.sym)||{}, u=r.unc||r.con||{}, t=evToday();
@@ -7478,7 +7490,7 @@ function evCalHTML(){
   let cells=""; for(let i=0;i<42;i++){ const d=evAdd(start,i); if(i>=35&&d.slice(0,7)!==m) break; const E=(by[d]||[]), sh=E.slice(0,3);
     const nk=k=>E.filter(e=>evCat(e)===k||(k==="closure"&&evCat(e)==="bonus")).length, word={results:["result","results"],gm:["meeting","meetings"],closure:["book closure","book closures"],board:["board meeting","board meetings"]};
     cells+=`<button class="ev-c ${d.slice(0,7)!==m?"out":""} ${d===t?"today":""} ${EV.day===d?"sel":""} ${E.length?"has":""}" data-evday="${d}" title="${esc(E.map(e=>e.sym+": "+EV_T[evCat(e)].l).join("\n"))}"><span class="ev-n">${+d.slice(8)}</span>
-      ${["results","gm","closure","board"].filter(nk).map(k=>`<span class="ev-cnt" style="--c:${EV_T[k].c}">${EV_T[k].ic} ${nk(k)} ${word[k][nk(k)===1?0:1]}</span>`).join("")}</button>`; }
+      ${sh.map(e=>`<span class="ev-it" style="--c:${EV_T[evCat(e)].c}"><b>${esc(e.sym)}</b><i>${esc(evCellLbl(e))}</i></span>`).join("")}${E.length>sh.length?`<span class="ev-more">+${E.length-sh.length} more</span>`:""}</button>`; }
   const dsel=EV.day&&by[EV.day]?EV.day:null;
   return strip+`<div class="card ev-cal"><div class="ev-ch"><button class="btn" data-evm="${prevM}">‹</button><h3>${esc(new Date(first+"T00:00:00Z").toLocaleDateString("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}))}</h3><button class="btn" data-evm="${nextM}">›</button>${m!==t.slice(0,7)?`<button class="btn" data-evm="${t.slice(0,7)}">Today</button>`:""}</div>
     <div class="ev-g">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>`<span class="ev-wd">${x}</span>`).join("")}${cells}</div></div>
