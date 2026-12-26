@@ -82,6 +82,12 @@ body{margin:0}
 .pf-qr{display:flex;flex-direction:column;margin-bottom:10px} .pf-qr b{font-size:30px;font-variant-numeric:tabular-nums} .pf-qr span{font-size:12.5px;color:var(--ink-2)}
 .pf-qm{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin-bottom:10px} .pf-qm span{color:var(--ink-2)} .pf-qm b{text-align:right;font-variant-numeric:tabular-nums}
 .pf-modes button{white-space:nowrap}
+.pf-k,.pf-tw{position:relative;cursor:help;outline:none} .pf-k:hover,.pf-k:focus-visible,.pf-k.open{border-color:var(--accent,#1a5fc0)}
+.pf-i{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;border:1px solid currentColor;font:italic 700 9.5px/1 Georgia,serif;opacity:.55;vertical-align:1px;margin-left:2px}
+.pf-tip{display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:60;width:min(300px,86vw);padding:10px 12px;border-radius:10px;background:var(--surface,#fff);color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.16);font:400 12.5px/1.5 inherit;white-space:normal;text-align:left;cursor:default}
+.pf-k .pf-tip b,.pf-tw .pf-tip b{font-size:inherit;font-weight:700;color:var(--ink)!important;text-align:left}
+.pf-k:hover>.pf-tip,.pf-k:focus>.pf-tip,.pf-k.open>.pf-tip,.pf-tw:hover>.pf-tip,.pf-tw:focus>.pf-tip,.pf-tw.open>.pf-tip{display:block}
+.pf-qm .pf-tw{color:var(--ink-2)} .pf-qm .pf-tip{font-weight:400}
 /* portfolio builder */
 .pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 16px}
 .pf-f{display:flex;flex-direction:column;gap:4px;font-size:13px} .pf-f>span{font-weight:600;color:var(--ink-2)} .pf-f i{font-style:normal;font-size:11.5px;color:var(--ink-2)}
@@ -4883,11 +4889,13 @@ const pfPct=(v,d=1)=>v==null?"–":`${v<0?"−":""}${fmt(Math.abs(v)*100,d)}%`;
 const pfRs=v=>v==null?"–":"Rs "+fmt(v,0);
 const pfOver=(M,mo)=>{ const t=mo/12, r=Math.pow(1+M.ret,t)-1, v=M.vol*Math.sqrt(t); return {r, lo:r-v, hi:r+v, bad:r-1.65*v}; };
 function pfMetricsHTML(P,o={}){
-  const M=P.M, set=P.set, R=PF_RISK[set.risk], tgt=set.target/100, ok=o.picks||M.ret>=tgt-0.0001, volOk=o.picks||M.vol<=R.vol+0.005, mo=set.horizon||12, T=pfOver(M,mo);
-  const k=(t,v,s,cls="")=>`<div class="pf-k ${cls}"><span>${t}</span><b>${v}</b><i>${s}</i></div>`;
+  if(P.set.target==null) o={...o, noTarget:true};
+  const M=P.M, set=P.set, R=PF_RISK[set.risk], tgt=(set.target||0)/100, ok=o.picks||o.noTarget||M.ret>=tgt-0.0001, volOk=o.picks||M.vol<=R.vol+0.005, mo=set.horizon||12, T=pfOver(M,mo);
+  const X=pfTips(P,o); let ti=0; const tk=["ret","over","vol","bad","beta","div","cash"];
+  const k=(t,v,s,cls="")=>`<div class="pf-k ${cls}" tabindex="0" role="button" aria-label="${esc(t)}: what this means"><span>${t} <em class="pf-i">i</em></span><b>${v}</b><i>${s}</i><div class="pf-tip" role="tooltip">${X[tk[ti++]]||""}</div></div>`;
   const secs=Object.entries(M.sectors).sort((a,b)=>b[1]-a[1]);
   return `<div class="pf-ks">
-    ${k("Expected return",pfPct(M.ret),o.picks?"a year":`a year · your target ${fmt(set.target,0)}%`,o.picks?"":ok?"good":"warn")}
+    ${k("Expected return",pfPct(M.ret),o.picks||o.noTarget?"a year":`a year · your target ${fmt(set.target,0)}%`,o.picks||o.noTarget?"":ok?"good":"warn")}
     ${k(`Over ${mo} month${mo>1?"s":""}`,pfPct(T.r),`about ${pfRs(T.r*set.amount)} · likely ${pfPct(T.lo,0)} to ${pfPct(T.hi,0)}`)}
     ${k("Risk (volatility)",pfPct(M.vol),o.picks?`a year · ${M.vol<=0.15?"low":M.vol<=0.22?"medium":"high"} risk`:`a year · ${R.l.toLowerCase()} risk limit ${fmt(R.vol*100,0)}%`,o.picks?"":volOk?"good":"warn")}
     ${k("Bad year (1 in 20)",pfPct(M.bad),`about ${pfRs(Math.abs(M.bad)*set.amount)} ${M.bad<0?"lost":"gained"}`,M.bad<-0.25?"warn":"")}
@@ -4895,7 +4903,7 @@ function pfMetricsHTML(P,o={}){
     ${k("Dividend income",pfPct(M.yield),`about ${pfRs(M.yield*set.amount)} a year`)}
     ${o.picks?k("Cash left",pfRs(M.cash),"after rounding to whole shares"):k("Cash kept",pfPct(1-M.eq,0),`${pfRs(M.cash)} at ${fmt(set.rf,1)}% · keeps risk in your limit`)}
   </div>
-  ${o.picks?pfPicksNote(P):`<div class="pf-note ${ok&&volOk?"ok":"warn"}">${ok&&volOk?`✅ This portfolio aims for <b>${pfPct(M.ret)}</b> a year within your ${R.l.toLowerCase()} risk limit.`
+  ${o.picks?pfPicksNote(P):o.noTarget?`<div class="pf-note ok">This is the most a ${R.l.toLowerCase()}-risk portfolio can aim for right now: <b>${pfPct(M.ret)}</b> a year, or <b>${pfPct(T.r)}</b> over ${mo} months. Hover over or tap any box above to see what it means.</div>`:`<div class="pf-note ${ok&&volOk?"ok":"warn"}">${ok&&volOk?`✅ This portfolio aims for <b>${pfPct(M.ret)}</b> a year within your ${R.l.toLowerCase()} risk limit.`
     :!ok?`⚠️ At ${R.l.toLowerCase()} risk this portfolio aims for <b>${pfPct(M.ret)}</b>, short of your ${fmt(set.target,0)}% target. To aim higher you would take more risk: choose a higher risk level, keep less cash or pick higher-beta shares.`
     :`⚠️ Risk of <b>${pfPct(M.vol)}</b> is above your ${R.l.toLowerCase()} limit of ${fmt(R.vol*100,0)}%: keep more cash or swap in steadier shares.`}</div>`}
   <div class="pf-sec">${(()=>{ const mx=Math.max(1-M.eq,...secs.map(x=>x[1]))||1, bar=(l,w,c="")=>`<div><span>${esc(l)}</span><i class="${c}" style="width:${(w/mx*100).toFixed(1)}%"></i><b>${pfPct(w,0)}</b></div>`;
@@ -4953,6 +4961,27 @@ function pfSavedHTML(){
       <div class="pf-acts"><button class="btn" data-pfopen="${esc(p.id)}">Open</button><button class="linkbtn" data-pfrm="${esc(p.id)}">Delete</button></div></div></div>`; }).join("")}</div>`;
 }
 
+
+function pfTips(P,o={}){                    // plain-words meaning of each box, with this portfolio's own numbers
+  const M=P.M, set=P.set, mo=set.horizon||12, T=pfOver(M,mo), A=set.amount, by=pfRows();
+  const dd=P.holdings.length?P.holdings.reduce((a,h)=>a+h.w*((by[h.sym]||{}).maxDD??0),0):null;
+  return {
+    ret:`<b>What it could earn in a normal year</b>, before costs and tax. Worked out as the safe rate ${fmt(set.rf,1)}% + beta ${fmt(M.beta/Math.max(M.eq,0.01),2)} × the extra return shares pay for their risk (${fmt(set.erp,1)}%), with any cash earning the safe rate. It is an average: real years come in higher or lower.${!o.picks&&!o.noTarget&&set.target!=null?` Red means it is below your ${fmt(set.target,0)}% target; green means it meets it.`:""}`,
+    over:`<b>The expected return over your ${mo}-month tenure</b>, compounded: about ${pfRs(T.r*A)} on ${pfRs(A)}. The <b>likely</b> range (${pfPct(T.lo,0)} to ${pfPct(T.hi,0)}) is where the result should land about two times in three.`,
+    vol:`<b>How much the value usually swings in a year</b> (volatility). ${pfPct(M.vol)} means in a typical year the value can end about ${pfPct(M.vol,0)} above or below the expected return. Based on each share's last 30 days of price moves and how it moves with the KSE-100; holding more, different shares lowers it.${!o.picks?` Green means it is within your ${PF_RISK[set.risk].l.toLowerCase()}-risk limit of ${fmt(PF_RISK[set.risk].vol*100,0)}%.`:""}`,
+    bad:o.quick?`<b>A poor result that should come about once in 20 times</b> over your ${mo}-month tenure: expected return minus 1.65 × the risk for that period. On ${pfRs(A)} that is about ${pfRs(Math.abs(T.bad)*A)} ${T.bad<0?"lost":"gained"}. It is not the worst case: in a crash it can be worse${dd!=null&&dd<0?` (these shares' biggest falls in the past averaged ${pfPct(dd,0)})`:""}.`
+      :`<b>A poor year that should come about once in 20 years</b>: expected return minus 1.65 × risk. On ${pfRs(A)} that is about ${pfRs(Math.abs(M.bad)*A)} ${M.bad<0?"lost":"gained"}. It is not the worst case: in a crash it can be worse${dd!=null&&dd<0?` (these shares' biggest falls in the past averaged ${pfPct(dd,0)})`:""}.`,
+    beta:`<b>How closely it follows the KSE-100.</b> ${fmt(M.beta,2)} means when the index moves 10%, this portfolio tends to move about ${fmt(Math.abs(M.beta)*10,1)}%. Below 1 is calmer than the market; above 1 swings more, up and down.`,
+    div:`<b>Cash dividends the shares pay</b>, from their last 12 months of payouts: about ${pfRs(M.yield*A)} a year on ${pfRs(A)}, before tax. This is part of the expected return, not extra on top of it.`,
+    cash:o.picks?`<b>Money left over</b> after buying whole shares at today's prices: ${pfRs(M.cash)}.`
+      :`<b>Money not put into shares</b>: ${pfRs(M.cash)}. Part is held back on purpose, earning the safe rate (${fmt(set.rf,1)}%), to keep the swings within your risk limit; the rest is left over from buying whole shares.`};
+}
+function pfTipWire(){                        // keep each explanation on screen; tap opens it on phones
+  if(window._pfTipW) return; window._pfTipW=1;
+  const place=el=>{ const t=el.querySelector(".pf-tip"); if(!t) return; t.style.left="0"; t.style.right="auto"; const r=t.getBoundingClientRect(); if(r.right>innerWidth-8){ t.style.left="auto"; t.style.right="0"; } };
+  document.addEventListener("mouseover",e=>{ const el=e.target.closest&&e.target.closest(".pf-k,.pf-tw"); if(el) place(el); });
+  document.addEventListener("click",e=>{ const el=e.target.closest&&e.target.closest(".pf-k,.pf-tw"); document.querySelectorAll(".pf-k.open,.pf-tw.open").forEach(x=>{ if(x!==el) x.classList.remove("open"); }); if(el){ el.classList.toggle("open"); place(el); } });
+}
 function pfPicksNote(P){                    // plain-words check of a hand-picked portfolio
   const by=pfRows(), M=P.M, top=[...P.holdings].sort((a,b)=>b.w-a.w)[0], secs=Object.entries(M.sectors).sort((a,b)=>b[1]-a[1]), tips=[];
   if(P.holdings.length<5) tips.push(`only ${P.holdings.length} share${P.holdings.length>1?"s":""}: 8 to 15 spreads the risk better`);
@@ -4964,7 +4993,7 @@ function pfPicksNote(P){                    // plain-words check of a hand-picke
 }
 function pfQuickBuild(amount,mo){            // three ready portfolios from just an amount and a tenure
   const style=mo<6?"trader":"investor";
-  return ["low","medium","high"].map(k=>pfBuild({...pfDefaults(), amount, horizon:mo, style, risk:k, n:k==="low"?12:k==="medium"?10:8, maxW:k==="high"?20:15, maxSec:k==="high"?40:30, name:`${PF_RISK[k].l}-risk portfolio`}));
+  return ["low","medium","high"].map(k=>pfBuild({...pfDefaults(), amount, horizon:mo, style, risk:k, target:null, n:k==="low"?12:k==="medium"?10:8, maxW:k==="high"?20:15, maxSec:k==="high"?40:30, name:`${PF_RISK[k].l}-risk portfolio`}));
 }
 function pfQuickHTML(){
   const q=PFS.quick||{amount:1000000,mo:12}, L=PFS.quickRes;
@@ -4975,13 +5004,13 @@ function pfQuickHTML(){
       <p class="note" style="margin:8px 0 0">The portal builds a low, medium and high risk portfolio for you${q.mo<6?" (under 6 months it uses trader picks: trend and momentum)":" (6 months or more uses investor picks: quality, value and dividends)"} and shows the most return each can aim for.</p></div></form>`;
   if(L){ const best=L.reduce((a,P,i)=>P.holdings.length&&P.M.ret>(L[a].M?L[a].M.ret:-1)?i:a,0);
     html+=`<div class="pf-q">${L.map((P,i)=>{ if(!P.holdings.length) return `<div class="card pf-qc"><div class="bd muted">No shares fit ${PF_RISK[P.set.risk].l.toLowerCase()} risk right now.</div></div>`;
-      const M=P.M, T=pfOver(M,q.mo), k=P.set.risk;
+      const M=P.M, T=pfOver(M,q.mo), k=P.set.risk, X=pfTips(P,{noTarget:true,quick:true}), tw=(l,key)=>`<span class="pf-tw" tabindex="0">${l} <em class="pf-i">i</em><span class="pf-tip" role="tooltip">${X[key]}</span></span>`;
       return `<div class="card pf-qc ${i===best?"best":""}"><div class="bd">
         <div class="pf-qh"><b>${PF_RISK[k].l} risk</b>${i===best?`<span class="pill">Highest return</span>`:""}</div>
         <div class="pf-qr"><b>${pfPct(T.r)}</b><span>in ${q.mo} month${q.mo>1?"s":""} · about ${pfRs(T.r*q.amount)}</span></div>
-        <div class="pf-qm"><span>A year</span><b>${pfPct(M.ret)}</b><span>Risk</span><b>${pfPct(M.vol)}</b>
-          <span>Likely range</span><b>${pfPct(T.lo,0)} to ${pfPct(T.hi,0)}</b><span>Bad case (1 in 20)</span><b class="${T.bad<0?"pd":""}">${pfPct(T.bad,0)} · ${pfRs(Math.abs(T.bad)*q.amount)}${T.bad<0?" lost":" gain"}</b>
-          <span>Beta</span><b>${fmt(M.beta,2)}</b><span>Cash kept</span><b>${pfPct(1-M.eq,0)}</b></div>
+        <div class="pf-qm">${tw("A year","ret")}<b>${pfPct(M.ret)}</b>${tw("Risk","vol")}<b>${pfPct(M.vol)}</b>
+          ${tw("Likely range","over")}<b>${pfPct(T.lo,0)} to ${pfPct(T.hi,0)}</b>${tw("Bad case (1 in 20)","bad")}<b class="${T.bad<0?"pd":""}">${pfPct(T.bad,0)} · ${pfRs(Math.abs(T.bad)*q.amount)}${T.bad<0?" lost":" gain"}</b>
+          ${tw("Beta","beta")}<b>${fmt(M.beta,2)}</b>${tw("Cash kept","cash")}<b>${pfPct(1-M.eq,0)}</b></div>
         <div class="small muted">${P.holdings.length} shares: ${[...P.holdings].sort((a,b)=>b.w-a.w).map(h=>esc(h.sym)).join(" · ")}</div>
         <div class="pf-acts"><button class="btn ${i===best?"primary":""}" data-pfq="${i}">See and edit</button></div></div></div>`; }).join("")}</div>
       <p class="note">Estimates, not advice. Higher return comes with bigger swings: the likely range covers about two years in three; the bad case is what a poor year in twenty could look like.</p>`; }
@@ -4996,7 +5025,7 @@ function pfModeWire(){
     PFS.mode=m==="saved"?PFS.mode:m; PFS.view=m==="saved"?"saved":"build"; if(location.hash!=="#/portfolio") location.hash="#/portfolio"; else portfolioPage(); });
 }
 function picksPage(){
-  const app=$("#app");
+  const app=$("#app"); pfTipWire();
   if(!(PRIVATE()&&S.pw)){ app.innerHTML=`<div class="pagehead"><div><h1>Your own picks</h1></div></div><div class="empty">Unlock prices to check a portfolio: it needs today's prices.</div>`; return; }
   const K=PFS.mine=PFS.mine||{amount:1000000, horizon:12, holdings:[], name:"My picks", how:"equal"};
   const by=pfRows(), set={...pfDefaults(), amount:K.amount, horizon:K.horizon, risk:"high", name:K.name};
@@ -5033,7 +5062,7 @@ function picksPage(){
     const i=L.findIndex(x=>x.id===id); if(i>=0) L[i]=rec; else L.unshift(rec); if(pfSaveAll(L)){ K.id=id; toast(`Saved “${rec.name}” on this device`); } else toast("Could not save on this device"); };
 }
 function portfolioPage(){
-  const app=$("#app"); if(!PFS.set) PFS.set=pfDefaults();
+  const app=$("#app"); if(!PFS.set) PFS.set=pfDefaults(); pfTipWire();
   if(!(PRIVATE()&&S.pw)){ app.innerHTML=`<div class="pagehead"><div><h1>Portfolio builder</h1></div></div><div class="empty">Unlock prices to build portfolios: the builder needs today's prices.</div>`; return; }
   const P=PFS.built; PFS.mode=PFS.mode||"quick";
   const lead=PFS.view==="saved"?"Your saved portfolios, valued at live prices.":PFS.mode==="quick"?"Enter just the amount and how long you will stay invested: see the most return each risk level can aim for.":"Set your amount, risk, target return and limits; the portal picks the shares, weights them and shows the risk you take.";
