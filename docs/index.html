@@ -1329,7 +1329,7 @@ function route(){
   else if(h.startsWith("#/market")) { navBar("#/market"); PRIVATE()?market():marketPublic(); }
   else if((m = h.match(/^#\/indices(?:\/([A-Z0-9]+))?/))) { navBar("#/indices"); m[1]?indexPage(m[1]):indicesPage(); }
   else if(h.startsWith("#/help")) { navBar("#/help"); help(); }
-  else if(h.startsWith("#/announcements")) { navBar("#/announcements"); annPage(); try{ evHome(); }catch(e){} }
+  else if(h.startsWith("#/announcements")) { navBar("#/announcements"); annVisit(); annPage(); try{ evHome(); }catch(e){} }
   else if(h.startsWith("#/create")) { navBar("#/create"); createPage(); }
   else if((m = h.match(/^#\/analysis(?:\/(\w+))?/))) { navBar("#/analysis"); analysisPage(m[1]); }
   else if(h.startsWith("#/compare")) { navBar("#/compare"); const q=h.split("?")[1]||""; const add=(q.match(/s=([A-Z0-9,\-]+)/)||[])[1]; if(add){ const st=cmpState(); add.split(",").forEach(x=>{ if(!st.syms.includes(x)&&st.syms.length<CMP_MAX) st.syms.push(x); }); cmpSave(); } comparePage(); }
@@ -4765,6 +4765,7 @@ async function loadAnns(){
     ANN.data=d; d.items.forEach(a=>known.add(a.url)); annSaveKnown(known);
     if(first){ annSaveRead(new Set(d.items.map(a=>a.url))); }          // first visit: nothing counts as new
     else if(fresh.length) annNotify(fresh);
+    if((location.hash||"").startsWith("#/announcements")){ if(!S.annOnPage||!S.annVisitRd){ S.annVisitRd=new Set(annRead()); S.annOnPage=1; } const r=annRead(); ANN.data.items.forEach(a=>r.add(a.url)); annSaveRead(r); }
     annBadge();
     if((location.hash||"").startsWith("#/announcements")) annPage(true);
     if($("#desk")) deskMount(true);
@@ -4778,6 +4779,11 @@ function annNotify(fresh){
   toast("📢 "+(f.length<=3?f.map(a=>`${a.sym}: ${a.title.slice(0,70)}`).join(" · "):msg));
   try{ if(window.Notification&&Notification.permission==="granted"){ const n=new Notification(f.length===1?`📢 ${f[0].sym} announcement`:"📢 New PSX announcements",{body:msg.slice(0,300), tag:"fe-ann"}); n.onclick=()=>{ window.focus(); location.hash="#/announcements"; n.close(); }; } }catch(e){}
 }
+function annVisit(){              // opening Announcements counts as reading them: the badge clears, this visit still marks what is new
+  if(!ANN.data){ S.annOnPage=0; return; } const rd=annRead(); if(!S.annVisitRd||!location.hash.startsWith("#/announcements")||!S.annOnPage) S.annVisitRd=new Set(rd);
+  S.annOnPage=1; ANN.data.items.forEach(a=>rd.add(a.url)); annSaveRead(rd); setTimeout(annBadge,0);
+}
+addEventListener("hashchange",()=>{ if(!location.hash.startsWith("#/announcements")) S.annOnPage=0; });
 function annUnread(){ if(!ANN.data) return []; const rd=annRead(); return ANN.data.items.filter(a=>!rd.has(a.url)); }
 function annBadge(){ const a=document.querySelector('#nav a[href="#/announcements"]'); if(!a) return; const n=annUnread().filter(x=>annInScope(x,annScope()==="off"?"all":annScope())).length;
   a.innerHTML=`Announcements${n?` <span class="nbadge">${n>99?"99+":n}</span>`:""}`; }
@@ -4793,7 +4799,7 @@ function annPage(keep){
   const tab=evTab(); if(tab!=="latest") return evPage(tab, keep);
   const app=$("#app"); if(!ANN.data){ app.innerHTML=annShell("latest","",'<div class="empty">Loading announcements…</div>'); loadAnns(); return; }
   if(!LOGOS){ loadLogos().then(()=>{ if(evTab()==="latest"&&(location.hash||"").startsWith("#/announcements")) annPage(true); }); }
-  S.annF=S.annF||{kind:"",unread:false}; const F=S.annF, G=EV.f, rd=annRead(), rows=Object.fromEntries(((S.data&&S.data.all)||[]).map(r=>[r.sym,r]));
+  S.annF=S.annF||{kind:"",unread:false}; const F=S.annF, G=EV.f, rd=S.annOnPage&&S.annVisitRd?S.annVisitRd:annRead(), rows=Object.fromEntries(((S.data&&S.data.all)||[]).map(r=>[r.sym,r]));
   let it=ANN.data.items.filter(a=>(G.who==="all"||(G.who==="kse"&&a.kse)||(G.who==="mine"&&S.watch.has(a.sym)))&&(!G.sec||(rows[a.sym]||{}).sector===G.sec)&&(!F.kind||a.kind===F.kind)&&(!F.unread||!rd.has(a.url)));
   if(G.q){ const q=G.q.toLowerCase(); it=it.filter(a=>(a.sym+" "+(a.name||"")+" "+a.title).toLowerCase().includes(q)); }
   const groups={}; it.slice(0,400).forEach(a=>{ (groups[a.date||"Undated"]=groups[a.date||"Undated"]||[]).push(a); });
