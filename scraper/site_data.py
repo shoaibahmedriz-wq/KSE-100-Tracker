@@ -441,6 +441,34 @@ def _period_label(p):
     return f"{(k or '').title()} ended {e}".strip()
 
 
+def _fill_checked(src, tgt):
+    """A company-report reading may fill gaps only when it agrees with the figures already shown for the same period
+    (money figures printed in rupees instead of thousands are scaled); otherwise it is not used."""
+    money = ("rev", "revLY", "pat", "patLY")
+    src = dict(src)
+    for f in ("rev", "pat", "eps"):
+        a, b = src.get(f), tgt.get(f)
+        if a is None or b is None or b == 0:
+            continue
+        r = a / b
+        if f != "eps" and abs(abs(r) - 1000) / 1000 < 0.03:
+            src = {k: (v / 1000 if k in money and isinstance(v, (int, float)) else v) for k, v in src.items()}
+            r /= 1000
+        elif f != "eps" and abs(abs(r) - 1e-3) / 1e-3 < 0.03:
+            src = {k: (v * 1000 if k in money and isinstance(v, (int, float)) else v) for k, v in src.items()}
+            r *= 1000
+        if not 0.97 <= r <= 1.03:
+            return None                     # disagrees with a figure already shown: a different column or document
+    rev, pat, eps = src.get("rev"), src.get("pat"), src.get("eps")
+    if rev is not None and rev < 0.5:
+        return None                         # revenue under Rs 0.5m: not read in the right unit
+    if pat is not None and eps is not None and pat * eps < 0 and abs(pat) > 1:
+        return None                         # profit and EPS of opposite sign
+    if rev and pat is not None and not -20 < pat / rev < 3:
+        return None
+    return src
+
+
 def _basis_summary(stm, basis):
     s = stm.get(basis) or {}
     if not s:
@@ -1134,7 +1162,9 @@ def write_site_data(state, out_dir: Path):
             src_b, tgt = ff[key], (unc if key == "unc" else con)
             if tgt is None:
                 tgt = {"figures": src_b.get("figures")}
-            if tgt.get("figures") in (None, src_b.get("figures")):
+            src_b = _fill_checked(src_b, tgt)
+            tf = tgt.get("figures") or ""
+            if src_b and (tf in ("", src_b.get("figures")) or (tf.startswith("PSX") and src_b.get("figures") == "Quarter")):
                 done = []
                 for f in ff.get("fills") or []:
                     for kk in (f, f + "LY", f + "YoY"):
