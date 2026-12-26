@@ -983,8 +983,18 @@ header .top{height:58px;gap:14px!important}
 /* the header uses the whole screen width: brand left, menu spread across the middle, tools right; the price tape runs edge to edge */
 header .wrap{max-width:none!important;width:100%;box-sizing:border-box;padding-left:clamp(12px,1.6vw,28px)!important;padding-right:clamp(12px,1.6vw,28px)!important;margin:0!important}
 header .top{display:flex;align-items:center}
-header nav{flex:1 1 auto;display:flex;justify-content:center;gap:clamp(2px,0.6vw,14px);min-width:0}
-header nav a,header nav .navgb{padding-left:clamp(8px,0.9vw,18px)!important;padding-right:clamp(8px,0.9vw,18px)!important}
+header nav{flex:none;display:flex;gap:clamp(2px,0.4vw,8px);min-width:0}
+header .hstat{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;overflow:hidden;padding:0 6px}
+header .hstat:empty{visibility:hidden}
+.hs{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font-size:13px;white-space:nowrap;color:var(--ink);text-decoration:none;cursor:pointer;flex:none}
+.hs:hover{border-color:color-mix(in srgb,var(--accent,#b02868) 45%,var(--line))}
+.hs .k{color:var(--ink-2);font-size:12px} .hs b{font-variant-numeric:tabular-nums;font-size:13.5px}
+.hs .u{color:var(--up)} .hs .d{color:var(--down)}
+.hs .dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3,#999)} .hs.open .dot{background:var(--up);box-shadow:0 0 0 3px color-mix(in srgb,var(--up) 25%,transparent)}
+.hs .brd{display:inline-flex;width:54px;height:6px;border-radius:3px;overflow:hidden;background:var(--down)} .hs .brd i{display:block;height:100%;background:var(--up)}
+.hs.fit-off{display:none} .hs.slim .k{display:none}
+@media (max-width:1100px){ header .hstat{display:none} }
+header nav a,header nav .navgb{padding-left:clamp(8px,0.7vw,13px)!important;padding-right:clamp(8px,0.7vw,13px)!important}
 header .tools{margin-left:0!important;gap:clamp(4px,0.4vw,10px)}
 @media (max-width:1100px){ header .tools{margin-left:auto!important} header nav{justify-content:flex-start} }
 @media (max-width:640px){ header .tools{flex:1 1 0!important;flex-wrap:wrap;justify-content:flex-end;row-gap:6px} }
@@ -1033,6 +1043,7 @@ h1{letter-spacing:-.015em}
 <header><div class="wrap top">
   <a class="brand" href="#/" title="Forward Edge · KSE-100 strategic intelligence"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><defs><linearGradient id="feg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#862878"/><stop offset=".55" stop-color="#b02868"/><stop offset="1" stop-color="#da2862"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#feg)"/><path d="M6 22 L13 15 L17 19 L25 10" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 10 H25 V15.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bw"><b>Forward</b><span>Edge</span><small>KSE-100 strategic intelligence</small></span></a>
   <nav id="nav"></nav>
+  <div class="hstat" id="hstat" aria-label="Market at a glance"></div>
   <div class="tools">
     <button class="qs" id="qsBtn" title="Find any company (Ctrl+K or /)">🔍 <span>Search</span><kbd>Ctrl K</kbd></button>
     <div class="modesw" id="modeSw" title="Choose what the portal puts first"></div>
@@ -1325,7 +1336,7 @@ function route(){
   else if(h.startsWith("#/results")) { navBar("#/results"); overview(); }
   else { if(h!=="#/market"){ history.replaceState(null,"","#/market"); } navBar("#/market"); PRIVATE()?market():marketPublic(); }
   if(!/^#\/(c\/|indices|help|announcements|compare)/.test(h)) uniBanner();
-  window.scrollTo(0,0); enterAnim(); buildTape(); tidyPage();
+  window.scrollTo(0,0); enterAnim(); buildTape(); drawHstat(); tidyPage();
 }
 
 
@@ -1378,6 +1389,28 @@ function dayMood(){
 }
 /* ---------------- ticker tape, heatmaps, count-up ---------------- */
 let TAPE_SIG="";
+function drawHstat(){              // header glance: market state, the index, breadth, rupee and oil
+  const el=$("#hstat"); if(!el||!S.data) return;
+  const st=psxState(), lv=(S.data.index||{}).live||{}, P=PRIVATE()&&S.pw, open=st.k==="open"||st.k==="pre";
+  const ich=lv.level&&lv.change!=null?lv.change/(lv.level-lv.change):null, cls=v=>v==null?"":v>=0?"u":"d", arr=v=>v==null?"":v>=0?"▲":"▼";
+  const rows=(S.data.companies||[]).filter(r=>r.dayChg!=null), up=rows.filter(r=>r.dayChg>0.0005).length, dn=rows.filter(r=>r.dayChg<-0.0005).length;
+  const m=s=>MKT.data&&MKT.data.rows?MKT.data.rows.find(r=>r.s===s):null, usd=m("PKR=X"), br=m("BZ=F");
+  const H=[`<a class="hs ${open?"open":""}" href="#/market" title="${esc(st.note||"")}"><span class="dot"></span><span>${esc(st.pill||"")}</span>${st.note?`<span class="k">${esc(String(st.note).replace(/^Weekend · |^.*? · (?=opens)/,""))}</span>`:""}</a>`];
+  if(P&&lv.level) H.push(`<a class="hs h1" href="#/indices/KSE100" title="KSE-100 index"><span class="k">KSE-100</span><b>${fmt(lv.level,0)}</b>${ich!=null?`<span class="${cls(ich)}">${arr(ich)} ${fmt(Math.abs(lv.change),0)} (${fmt(Math.abs(ich)*100,2)}%)</span>`:""}</a>`);
+  if(P&&up+dn) H.push(`<a class="hs h2" href="#/analysis/breadth" title="KSE-100 shares up and down"><span class="k">Breadth</span><span class="u">${up}▲</span><span class="brd"><i style="width:${Math.round(up/(up+dn)*100)}%"></i></span><span class="d">${dn}▼</span></a>`);
+  if(P&&usd) H.push(`<span class="hs h3" data-mk="1" title="US dollar in rupees"><span class="k">USD/PKR</span><b>${fmt(usd.price,2)}</b>${usd.chg!=null?`<span class="${cls(usd.chg)}">${arr(usd.chg)}${fmt(Math.abs(usd.chg)*100,2)}%</span>`:""}</span>`);
+  if(P&&br) H.push(`<span class="hs h4" data-mk="1" title="Brent crude, $ per barrel"><span class="k">Brent</span><b>${fmt(br.price,2)}</b>${br.chg!=null?`<span class="${cls(br.chg)}">${arr(br.chg)}${fmt(Math.abs(br.chg)*100,2)}%</span>`:""}</span>`);
+  const html=H.join(""); if(el.dataset.h!==html){ el.dataset.h=html; el.innerHTML=html; el.querySelectorAll("[data-mk]").forEach(x=>x.onclick=()=>{ try{ setMkt(true); }catch(e){} }); }
+  hstatFit();
+}
+function hstatFit(){                 // show as many glance chips as fit, dropping the least important first
+  const el=$("#hstat"); if(!el) return; const C=[...el.children]; C.forEach(c=>c.classList.remove("fit-off","slim"));
+  const over=()=>el.scrollWidth>el.clientWidth+1;
+  for(let i=C.length-1;i>=1&&over();i--) C[i].classList.add("fit-off");
+  if(C[0]&&over()) C[0].classList.add("slim");              // market state without its note
+  if(C[0]&&over()) C[0].classList.add("fit-off");
+}
+addEventListener("resize",()=>{ clearTimeout(hstatFit.t); hstatFit.t=setTimeout(hstatFit,120); });
 function buildTape(){
   const el=$("#tape"); if(!el||!S.data) return;
   const P=PRIVATE(), rows=(S.data.companies||[]).slice();
@@ -1811,7 +1844,7 @@ function spark(v, up){
   const d=p.map((v,i)=>`${i?"L":"M"}${(i*sx).toFixed(1)},${sy(v).toFixed(1)}`).join(""), c=up?"var(--up)":"var(--down)";
   return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${d}L${W},${H}L0,${H}Z" fill="${c}" opacity=".10"/><path d="${d}" fill="none" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
 }
-function drawMkt(){
+function drawMkt(){ setTimeout(()=>{ try{ drawHstat(); }catch(e){} },0);
   const P=$("#mktPane"); if(!P) return; if(!document.body.classList.contains("mkt-open")&&P.childElementCount) return;
   const D=MKT.data, head=`<div class="nh"><div class="tt"><h3>🌐 World markets</h3><button class="x" id="mktX" title="Close">✕</button></div>
     <div class="up">${D?`Updated ${ago(D.generated)} · prices delayed ~15 min · ● = market open now · line = last month`:"Commodities, indices and currencies"}</div></div>`;
@@ -4019,6 +4052,7 @@ function patchBlocks(fresh, ids){
 }
 function liveRefresh(){
   if(document.hidden){ S.liveDirty=1; return; }
+  drawHstat();
   if(themeMode()==="mood") applyTheme();
   const b=document.querySelector(".livebadge"); if(b) b.outerHTML=liveBadge(); else lockUI();
   patchLiveCells();
