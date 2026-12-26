@@ -1287,7 +1287,7 @@ document.addEventListener("keydown", e=>{
 // empty figure tiles ("–") are dropped so grids stay full and even
 function tidyPage(){ setTimeout(()=>document.querySelectorAll("#app .kpis .kpi").forEach(k=>{ const b=k.querySelector(":scope>b"), v=k.querySelector(":scope>b+span"); if(b&&v&&/^[–-]?$/.test(v.textContent.trim())) k.remove(); }),0); }
 function navBar(active){
-  const items=[["#/","Home"],["Markets",[["#/market","Market today","Prices, movers and the index right now"],["#/indices","Indices","KSE-100, KMI-30 and every PSX index"],["#/sectors","Sectors","How each sector is doing"]]],["#/companies","Companies"],
+  const items=[["#/market","Home"],["Markets",[["#/indices","Indices","KSE-100, KMI-30 and every PSX index"],["#/sectors","Sectors","How each sector is doing"]]],["Companies",[["#/companies","All companies","Every share, with your list and ideas on top"],["#/results","Results season","Who reported, profit movers, one-offs and dividends"]]],
     ["Analysis",[["#/compare","Compare charts","Shares, indices, commodities on one chart"],["#/analysis/screener","Screener","Find shares by your own rules"],["#/analysis/flows","Foreign & local flows","FIPI / LIPI, tracker, traded value"],["#/analysis/rotation","Sector rotation","Which sectors are leading"],["#/analysis/breadth","Market breadth","How many shares are rising"],["#/analysis/economy","Economy","Interest rate, inflation, reserves, rupee"]]],["#/announcements","Announcements"]];
   const all=(S.data&&S.data.all)||[], cnt=u=>u==="ALLSHR"?all.length:all.filter(r=>(r.idx||[]).includes(u)||(u==="KSE100"&&r.kse)).length;
   const tagged=all.some(r=>r.idx&&r.idx.length);
@@ -1305,16 +1305,17 @@ function route(){
   const h = location.hash || "#/";
   let m;
   if((m = h.match(/^#\/c\/([A-Z0-9\-]+)(?:\/(\w+))?/))) { navBar("#/companies"); company(m[1], m[2]||(feMode()==="trader"&&PRIVATE()&&S.pw?"tech":"summary")); }
-  else if(h.startsWith("#/companies")) { navBar("#/companies"); companies(); }
+  else if(h.startsWith("#/companies")) { navBar("#/companies"); companies(); deskMount(true); }
   else if(h.startsWith("#/sectors")) { navBar("#/sectors"); sectors(); }
   else if(h.startsWith("#/market")) { navBar("#/market"); PRIVATE()?market():marketPublic(); }
   else if((m = h.match(/^#\/indices(?:\/([A-Z0-9]+))?/))) { navBar("#/indices"); m[1]?indexPage(m[1]):indicesPage(); }
   else if(h.startsWith("#/help")) { navBar("#/help"); help(); }
-  else if(h.startsWith("#/announcements")) { navBar("#/announcements"); annPage(); }
+  else if(h.startsWith("#/announcements")) { navBar("#/announcements"); annPage(); try{ evHome(); }catch(e){} }
   else if(h.startsWith("#/create")) { navBar("#/create"); createPage(); }
   else if((m = h.match(/^#\/analysis(?:\/(\w+))?/))) { navBar("#/analysis"); analysisPage(m[1]); }
   else if(h.startsWith("#/compare")) { navBar("#/compare"); const q=h.split("?")[1]||""; const add=(q.match(/s=([A-Z0-9,\-]+)/)||[])[1]; if(add){ const st=cmpState(); add.split(",").forEach(x=>{ if(!st.syms.includes(x)&&st.syms.length<CMP_MAX) st.syms.push(x); }); cmpSave(); } comparePage(); }
-  else { navBar("#/"); overview(); deskMount(true); try{ evHome(); }catch(e){} }
+  else if(h.startsWith("#/results")) { navBar("#/results"); overview(); }
+  else { if(h!=="#/market"){ history.replaceState(null,"","#/market"); } navBar("#/market"); PRIVATE()?market():marketPublic(); }
   if(!/^#\/(c\/|indices|help|announcements|compare)/.test(h)) uniBanner();
   window.scrollTo(0,0); enterAnim(); buildTape(); tidyPage();
 }
@@ -2128,7 +2129,7 @@ async function asLocal(q){
   const nav=lq.match(/^(?:please )?(?:open|show(?: me)?|go to|take me to|navigate to|display)\s+(?:the\s+)?(.+)$/);
   if(nav){
     const t=nav[1];
-    const pages=[[/^(home|overview|dashboard|main page)/,"#/","Overview"],[/^companies|^all companies|^company list|^table/,"#/companies","Companies"],[/^sectors?$/,"#/sectors","Sectors"],[/^(market|market page|today'?s market|heat ?map)$/,"#/market","Market"],[/^(help|how to read|data status|status)/,"#/help","How to read"]];
+    const pages=[[/^(home|dashboard|main page|market)/,"#/market","Home"],[/^(overview|results( season)?)/,"#/results","Results season"],[/^companies|^all companies|^company list|^table/,"#/companies","Companies"],[/^sectors?$/,"#/sectors","Sectors"],[/^(market|market page|today'?s market|heat ?map)$/,"#/market","Market"],[/^(help|how to read|data status|status)/,"#/help","How to read"]];
     for(const [rx,h,nm] of pages) if(rx.test(t)){ location.hash=h; return say(`Opened <b>${nm}</b>.`, `Opening ${nm}.`); }
     const cos=asFindCos(t);
     if(cos.length){ const r=cos[0]; const tab=/financ|figures|earnings|numbers/.test(t)?"fin":/result|statement/.test(t)?"results":/technical|chart|price action/.test(t)?"tech":/fundament|ratio|valuation/.test(t)?"fund":/director|review/.test(t)?"review":/why|reason/.test(t)?"why":/announce|filing/.test(t)?"ann":"summary";
@@ -4902,7 +4903,7 @@ function deskMount(replace){
     <div class="dw">${w.length?w.map(s=>card(by[s])).join(""):`<div class="dke">☆ <b>Follow</b> any company (button under its name, or the star in Companies) and it appears here with ${m==="trader"?"its live price, trend and RSI":"its P/E, yield and profit growth"}.</div>`}</div>
     ${(()=>{ const rd=annRead(), mine=(ANN.data&&ANN.data.items||[]).filter(a=>S.watch.has(a.sym)).slice(0,4); return mine.length?`<div class="dan"><h4>📢 Latest from companies you follow <a href="#/announcements" class="small" style="font-weight:400" onclick="EV.f.who='mine'">all</a></h4>${mine.map(a=>annRow(a,rd,false)).join("")}</div>`:""; })()}
     ${L.length?`<div class="dls">${L.join("")}</div>`:(m==="trader"&&!P?`<div class="muted small" style="padding:6px 2px">🔒 Trader lists need your prices — <a href="#" id="dkUnlock">Show prices</a>.</div>`:"")}`;
-  if(old) old.replaceWith(el); else app.prepend(el);
+  const ph=app.querySelector(".pagehead"); if(old) old.replaceWith(el); else if(ph) ph.after(el); else app.prepend(el);
   $("#dkSw").onclick=e=>{ e.preventDefault(); setMode(feMode()==="trader"?"investor":"trader"); };
   if($("#dkUnlock")) $("#dkUnlock").onclick=e=>{ e.preventDefault(); showUnlock(); };
 }
@@ -7467,7 +7468,7 @@ function evDivHTML(){
 }
 /* home page: this week's events */
 function evHome(){
-  const go=()=>{ const app=$("#app"); if(!app||(location.hash&&location.hash!=="#/"&&location.hash!=="#")||$("#evHome")) return;
+  const go=()=>{ const app=$("#app"), hh=location.hash||""; if(!app||!/^#\/announcements\/?$/.test(hh)||$("#evHome")) return;   // on Announcements → Latest
     const t=evToday(), L=((EV.data&&EV.data.events)||[]).filter(e=>e.date>=t&&e.date<=evAdd(t,7)&&(e.kse||S.watch.has(e.sym))&&evCat(e)!=="board");
     const all=((EV.data&&EV.data.events)||[]).filter(e=>e.date>=t&&e.date<=evAdd(t,7));
     if(!all.length) return;
