@@ -88,6 +88,19 @@ body{margin:0}
 .pf-k .pf-tip b,.pf-tw .pf-tip b{font-size:inherit;font-weight:700;color:var(--ink)!important;text-align:left}
 .pf-k:hover>.pf-tip,.pf-k:focus>.pf-tip,.pf-k.open>.pf-tip,.pf-tw:hover>.pf-tip,.pf-tw:focus>.pf-tip,.pf-tw.open>.pf-tip{display:block}
 .pf-qm .pf-tw{color:var(--ink-2)} .pf-qm .pf-tip{font-weight:400}
+.rk-mk{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:12px;font-size:13.5px;color:var(--ink-2)} .rk-mk b{color:var(--ink)} .rk-mk input{width:56px;padding:3px 5px;border:1px solid var(--line);border-radius:6px;font:inherit;font-weight:700}
+.rk-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px} .rk-ctl input,.rk-ctl select{padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--surface);color:var(--ink)} #rkQ{width:200px}
+.rk-wrap{max-height:calc(100vh - 230px);overflow:auto} .rk-t{font-size:12.5px} .rk-t th{position:sticky;top:0;z-index:3;background:var(--surface-2,#f3f4f7);white-space:nowrap;cursor:pointer;user-select:none} .rk-t th.on{color:var(--accent,#1a5fc0)}
+.rk-t td:first-child,.rk-t th:first-child{position:sticky;left:0;z-index:2;background:var(--surface)} .rk-t th:first-child{z-index:4;background:var(--surface-2,#f3f4f7)}
+.rk-t td{font-variant-numeric:tabular-nums;white-space:nowrap} .rk-sym b{display:block} .rk-sym small{color:var(--ink-2);font-size:11px;display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.rk-r{cursor:pointer} .rk-r:hover td,.rk-r.on td{background:color-mix(in srgb,var(--accent,#1a5fc0) 7%,var(--surface))}
+.rk-t th .pf-tip{top:calc(100% + 8px);font-weight:400;text-transform:none;letter-spacing:0;white-space:normal}
+.rk-d>td{padding:0!important;white-space:normal;background:var(--surface-2,#f6f7f9)} .rk-work{padding:16px 18px;max-width:1100px;position:sticky;left:0;text-align:left} .rk-work *{text-align:left}
+.rk-wh{display:flex;flex-direction:column;gap:2px;margin-bottom:12px} .rk-wh b{font-size:15px}
+.rk-steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.rk-step{display:flex;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:12.5px;white-space:normal}
+.rk-no{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent,#1a5fc0);color:#fff;display:grid;place-items:center;font-weight:700;font-size:11px}
+.rk-f{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:13.5px;margin:3px 0} .rk-w{font-variant-numeric:tabular-nums;color:var(--ink-2)} .rk-w b{color:var(--ink)} .rk-step p{margin:4px 0 0;color:var(--ink-2)}
 /* portfolio builder */
 .pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 16px}
 .pf-f{display:flex;flex-direction:column;gap:4px;font-size:13px} .pf-f>span{font-weight:600;color:var(--ink-2)} .pf-f i{font-style:normal;font-size:11.5px;color:var(--ink-2)}
@@ -1337,7 +1350,7 @@ document.addEventListener("keydown", e=>{
 function tidyPage(){ setTimeout(()=>document.querySelectorAll("#app .kpis .kpi").forEach(k=>{ const b=k.querySelector(":scope>b"), v=k.querySelector(":scope>b+span"); if(b&&v&&/^[–-]?$/.test(v.textContent.trim())) k.remove(); }),0); }
 function navBar(active){
   const items=[["#/market","Home"],["Markets",[["#/indices","Indices","KSE-100, KMI-30 and every PSX index"],["#/sectors","Sectors","How each sector is doing"]]],["Companies",[["#/companies","All companies","Every share, with your list and ideas on top"],["#/results","Results season","Who reported, profit movers, one-offs and dividends"],["#/portfolio","Portfolio builder","Ready portfolios from your amount, tenure and risk"],["#/portfolio/picks","Check your own picks","Choose companies; see their risk and return together"]]],
-    ["Analysis",[["#/compare","Compare charts","Shares, indices, commodities on one chart"],["#/analysis/screener","Screener","Find shares by your own rules"],["#/analysis/flows","Foreign & local flows","FIPI / LIPI, tracker, traded value"],["#/analysis/rotation","Sector rotation","Which sectors are leading"],["#/analysis/breadth","Market breadth","How many shares are rising"],["#/analysis/economy","Economy","Interest rate, inflation, reserves, rupee"]]],["#/announcements","Announcements"]];
+    ["Analysis",[["#/compare","Compare charts","Shares, indices, commodities on one chart"],["#/analysis/screener","Screener","Find shares by your own rules"],["#/risk","Risk & return table","Variance, covariance, beta, Sharpe for every share"],["#/analysis/flows","Foreign & local flows","FIPI / LIPI, tracker, traded value"],["#/analysis/rotation","Sector rotation","Which sectors are leading"],["#/analysis/breadth","Market breadth","How many shares are rising"],["#/analysis/economy","Economy","Interest rate, inflation, reserves, rupee"]]],["#/announcements","Announcements"]];
   const all=(S.data&&S.data.all)||[], cnt=u=>u==="ALLSHR"?all.length:all.filter(r=>(r.idx||[]).includes(u)||(u==="KSE100"&&r.kse)).length;
   const tagged=all.some(r=>r.idx&&r.idx.length);
   setTimeout(annBadge,0);
@@ -1364,6 +1377,7 @@ function route(){
   else if((m = h.match(/^#\/analysis(?:\/(\w+))?/))) { navBar("#/analysis"); analysisPage(m[1]); }
   else if(h.startsWith("#/compare")) { navBar("#/compare"); const q=h.split("?")[1]||""; const add=(q.match(/s=([A-Z0-9,\-]+)/)||[])[1]; if(add){ const st=cmpState(); add.split(",").forEach(x=>{ if(!st.syms.includes(x)&&st.syms.length<CMP_MAX) st.syms.push(x); }); cmpSave(); } comparePage(); }
   else if(h.startsWith("#/results")) { navBar("#/results"); overview(); }
+  else if(h.startsWith("#/risk")) { navBar("#/risk"); riskPage(); }
   else if(h.startsWith("#/portfolio/picks")) { navBar("#/portfolio/picks"); picksPage(); }
   else if(h.startsWith("#/portfolio")) { navBar("#/portfolio"); portfolioPage(); }
   else { if(h!=="#/market"){ history.replaceState(null,"","#/market"); } navBar("#/market"); PRIVATE()?market():marketPublic(); }
@@ -5119,6 +5133,96 @@ function portfolioPage(){
     PFS.set={...pfDefaults(),...p.set}; PFS.openId=p.id; PFS.view="build"; PFS.autoCash=false;
     PFS.built=pfFinish({set:PFS.set, holdings:p.holdings.map(h=>({sym:h.sym,w:h.w})), pool:p.holdings.length, eq:p.eq}, false); portfolioPage(); });
   document.querySelectorAll("[data-pfrm]").forEach(b=>b.onclick=()=>{ const L=pfAll().filter(x=>x.id!==b.dataset.pfrm); pfSaveAll(L); if(PFS.openId===b.dataset.pfrm) PFS.openId=null; portfolioPage(); });
+}
+/* ---------------- risk & return table: every share's statistics, with the working on click ---------------- */
+const RK=S.rk=S.rk||{q:"",uni:"KSE100",sec:"",sort:"sharpe",dir:-1,open:null,erp:7};
+const RK_D=250;                              // trading days in a year
+function rkStats(r){                         // everything the table and the working need, from the share's daily data
+  const st=r&&r.st; if(!st||!(st.n>=60)) return null;
+  const rf=((pfPolicy()||{}).r??postRate()??12)/100, erp=RK.erp/100, D=RK_D;
+  const varS=st.vS*D, varM=st.vM*D, cov=st.cv*D, sdS=Math.sqrt(varS), sdM=Math.sqrt(varM);
+  const corr=st.cv/Math.sqrt(st.vS*st.vM), beta=st.cv/st.vM, r2=corr*corr, idio=Math.max(0,varS-beta*beta*varM);
+  const ret=st.mS*D, retM=st.mM*D, capm=rf+beta*erp, req=rf+beta*(retM-rf), alpha=ret-req;
+  const ddA=st.dd*Math.sqrt(D);
+  return {st,rf,erp,D,varS,varM,cov,sdS,sdM,corr,beta,r2,idio,ret,retM,capm,req,alpha,ddA,
+    sharpe:sdS?(ret-rf)/sdS:null, sortino:ddA?(ret-rf)/ddA:null, treynor:beta?(ret-rf)/beta:null, var95:st.var95, upPct:st.up/st.n};
+}
+const RK_COLS=[                              // key, header, value, format, hover explanation
+  ["ret","Return","ret",v=>pfPct(v),"Average daily return over the last year × 250: what the share actually earned a year (price only)."],
+  ["capm","Expected (CAPM)","capm",v=>pfPct(v),"Safe rate (SBP policy rate) + beta × extra return for share risk: what the share should earn for the market risk it carries."],
+  ["sd","Std deviation","sdS",v=>pfPct(v),"How much it swings in a year: √(daily variance × 250). Higher = riskier."],
+  ["var","Variance","varS",v=>fmt(v,4),"Std deviation squared (annual). The raw measure of how spread out its returns are."],
+  ["cov","Covariance","cov",v=>fmt(v,4),"Covariance with the KSE-100 (annual): how its returns move together with the market."],
+  ["corr","Correlation","corr",v=>fmt(v,2),"Covariance ÷ (its std dev × KSE-100 std dev), from −1 to +1. +1 = always moves with the market."],
+  ["beta","Beta","beta",v=>fmt(v,2),"Covariance ÷ KSE-100 variance. 1.2 = tends to move 12% when the index moves 10%."],
+  ["r2","R²","r2",v=>pfPct(v,0),"Correlation squared: the share of its ups and downs explained by the market. The rest is its own (company) risk."],
+  ["sharpe","Sharpe","sharpe",v=>fmt(v,2),"(Return − safe rate) ÷ std deviation: return earned per unit of risk. Higher is better; below 0 = earned less than the safe rate."],
+  ["sortino","Sortino","sortino",v=>fmt(v,2),"Like Sharpe but counts only the down days as risk."],
+  ["alpha","Alpha","alpha",v=>pfPct(v),"Return − what CAPM required given last year's market (safe rate + beta × (KSE-100 return − safe rate)). Positive = beat the market for its risk."],
+  ["var95","VaR 95% (1 day)","var95",v=>pfPct(v),"The worst 5% of days in the last year started at this fall: on 1 day in 20 it lost at least this much."],
+  ["mdd","Biggest fall","mdd",v=>pfPct(v,0),"The largest drop from a peak to a low in its price history."],
+  ["yl","Div. yield","yl",v=>v?pfPct(v):"–","Cash dividends of the last 12 months ÷ price."]];
+function rkRows(){
+  const all=(S.data&&S.data.all)||[], k100=new Set(((S.data&&S.data.companies)||[]).map(r=>r.sym)), q=RK.q.trim().toUpperCase();
+  return all.filter(r=>r.price>0&&!(r.parent&&r.parent!==r.sym)).filter(r=>
+    (RK.uni==="ALLSHR"||(RK.uni==="KMI"?(r.idx||[]).some(x=>/^KMI/.test(x)):(r.idx?r.idx.includes(RK.uni):(RK.uni==="KSE100"&&k100.has(r.sym)))))&&
+    (!RK.sec||r.sector===RK.sec)&&(!q||r.sym.includes(q)||(r.name||"").toUpperCase().includes(q)))
+    .map(r=>{ const x=rkStats(r); return {r,x,v:x?{...x, mdd:r.maxDD, yl:(r.div||{}).yield||0}:{mdd:r.maxDD,yl:(r.div||{}).yield||0}}; });
+}
+function rkWorking(r,x){                     // the step-by-step calculation for one share
+  const st=x.st, n=st.n, D=x.D, e=(v,d=6)=>fmt(v,d), p=pfPct, A=100000;
+  const step=(no,title,formula,work,res,mean)=>`<div class="rk-step"><div class="rk-no">${no}</div><div><b>${title}</b><div class="rk-f">${formula}</div><div class="rk-w">${work} = <b>${res}</b></div><p>${mean}</p></div></div>`;
+  return `<div class="rk-work">
+    <div class="rk-wh"><b>${esc(r.sym)}: how each number is worked out</b><span class="muted small">${n} trading days, ${esc(dateTxt(st.from))} to ${esc(dateTxt(st.to))} · each day's return r = today's close ÷ yesterday's close − 1 · m = the KSE-100's return that day · annual = daily × ${D}</span></div>
+    <div class="rk-steps">
+    ${step(1,"Average daily return","r̄ = Σr ÷ n",`Σr ÷ ${n}`,`${e(st.mS*100,4)}% a day`,`KSE-100 averaged ${e(st.mM*100,4)}% a day. Annual: ${e(st.mS*100,4)}% × ${D} = <b>${p(x.ret)}</b> (KSE-100 ${p(x.retM)}). It rose on ${st.up} of ${n} days (${p(x.upPct,0)}).`)}
+    ${step(2,"Variance","s² = Σ(r − r̄)² ÷ (n − 1)",`daily ${e(st.vS,6)} × ${D}`,e(x.varS,4),`The spread of its daily returns, made yearly. KSE-100's variance: ${e(st.vM,6)} × ${D} = ${e(x.varM,4)}.`)}
+    ${step(3,"Standard deviation (risk)","σ = √s²",`√${e(x.varS,4)}`,p(x.sdS),`In a typical year it can end about ${p(x.sdS,0)} above or below its average. KSE-100: √${e(x.varM,4)} = ${p(x.sdM)}.`)}
+    ${step(4,"Covariance with KSE-100","cov = Σ(r − r̄)(m − m̄) ÷ (n − 1)",`daily ${e(st.cv,6)} × ${D}`,e(x.cov,4),`${x.cov>0?"Positive: it tends to rise when the market rises and fall when it falls.":"Negative: it tends to move against the market."}`)}
+    ${step(5,"Correlation","ρ = cov ÷ (σ × σ<sub>KSE</sub>)",`${e(x.cov,4)} ÷ (${e(x.sdS,4)} × ${e(x.sdM,4)})`,fmt(x.corr,2),`${Math.abs(x.corr)>0.7?"Strongly":Math.abs(x.corr)>0.4?"Fairly":"Loosely"} tied to the market (−1 to +1).`)}
+    ${step(6,"Beta","β = cov ÷ s²<sub>KSE</sub>",`${e(x.cov,4)} ÷ ${e(x.varM,4)}`,fmt(x.beta,2),`When the KSE-100 moves 10%, it tends to move about ${fmt(Math.abs(x.beta)*10,1)}%${x.beta>1?": more than the market":x.beta<1?": less than the market":""}.`)}
+    ${step(7,"Market vs own risk","R² = ρ²;  own variance = s² − β² × s²<sub>KSE</sub>",`${fmt(x.corr,2)}²;  ${e(x.varS,4)} − ${fmt(x.beta,2)}² × ${e(x.varM,4)}`,`${p(x.r2,0)};  ${e(x.idio,4)}`,`${p(x.r2,0)} of its ups and downs come from the market; ${p(1-x.r2,0)} is its own company risk, which holding more shares spreads away.`)}
+    ${step(8,"Expected return (CAPM)","E(R) = R<sub>f</sub> + β × ERP",`${p(x.rf)} + ${fmt(x.beta,2)} × ${p(x.erp)}`,p(x.capm),`What it should earn for the market risk it carries. R<sub>f</sub> is the SBP policy rate; ERP is the extra return shares are expected to pay over the safe rate.`)}
+    ${step(9,"Alpha","α = R − [R<sub>f</sub> + β × (R<sub>KSE</sub> − R<sub>f</sub>)]",`${p(x.ret)} − [${p(x.rf)} + ${fmt(x.beta,2)} × (${p(x.retM)} − ${p(x.rf)})] = ${p(x.ret)} − ${p(x.req)}`,p(x.alpha),`${x.alpha>=0?"It earned more than its market risk alone explains.":"It earned less than its market risk alone explains."}`)}
+    ${step(10,"Sharpe ratio","(R − R<sub>f</sub>) ÷ σ",`(${p(x.ret)} − ${p(x.rf)}) ÷ ${p(x.sdS)}`,fmt(x.sharpe,2),`Return over the safe rate for each unit of risk. ${x.sharpe>1?"Very good.":x.sharpe>0.5?"Good.":x.sharpe>0?"Positive but thin.":"Below the safe rate: cash did better."}`)}
+    ${step(11,"Sortino ratio","(R − R<sub>f</sub>) ÷ downside deviation",`(${p(x.ret)} − ${p(x.rf)}) ÷ ${p(x.ddA)}`,fmt(x.sortino,2),`Downside deviation counts only the falls: √(Σ min(r,0)² ÷ n) × √${D} = ${p(x.ddA)}.`)}
+    ${step(12,"Treynor ratio","(R − R<sub>f</sub>) ÷ β",`(${p(x.ret)} − ${p(x.rf)}) ÷ ${fmt(x.beta,2)}`,x.treynor!=null?p(x.treynor):"–",`Return over the safe rate per unit of market risk.`)}
+    ${step(13,"Value at risk (1 day, 95%)","the 5th-worst percentile of the daily returns",`worst ${Math.max(1,Math.floor(n*0.05))} of ${n} days`,p(x.var95),`On 1 day in 20 it fell at least this much: about ${pfRs(Math.abs(x.var95)*A)} on ${pfRs(A)}.`)}
+    </div>
+    <p class="note">Statistics are historical (last ~${n} trading days) and describe the past; they are not a forecast or advice. Return here is price change only; dividends (yield ${p((r.div||{}).yield||0)}) come on top.</p></div>`;
+}
+function riskPage(){
+  const app=$("#app");
+  if(!(PRIVATE()&&S.pw)){ app.innerHTML=`<div class="pagehead"><div><h1>Risk & return table</h1></div></div><div class="empty">Unlock prices to see the risk and return of each share.</div>`; return; }
+  if(!pfPolicy()) pfEnsureRate(()=>{ if((location.hash||"").startsWith("#/risk")) riskPage(); });
+  const L=rkRows(), withX=L.filter(o=>o.x), col=RK_COLS.find(c=>c[0]===RK.sort);
+  const key=RK.sort==="sym"?null:col?col[2]:"sharpe";
+  L.sort((a,b)=>{ if(RK.sort==="sym") return RK.dir*a.r.sym.localeCompare(b.r.sym); const va=a.v[key], vb=b.v[key]; if(va==null&&vb==null) return 0; if(va==null) return 1; if(vb==null) return -1; return RK.dir*(va-vb); });
+  const secs=[...new Set(((S.data.all)||[]).map(r=>r.sector).filter(Boolean))].sort();
+  const mk=withX.length?withX.reduce((a,o)=>o.x.st.n>a.x.st.n?o:a,withX[0]).x:null, rf=((pfPolicy()||{}).r??12);
+  const th=(k,l,tip)=>`<th class="${k==="sym"?"l":""} rk-th ${RK.sort===k?"on":""}" data-rks="${k}"><span class="pf-tw" tabindex="0">${l}${RK.sort===k?(RK.dir<0?" ▾":" ▴"):""}${tip?`<span class="pf-tip" role="tooltip">${tip}</span>`:""}</span></th>`;
+  const row=o=>{ const r=o.r, v=o.v, on=RK.open===r.sym;
+    return `<tr class="rk-r ${on?"on":""}" data-rko="${esc(r.sym)}"><td class="l rk-sym"><b>${esc(r.sym)}</b><small>${esc(secName(r.sector||""))}</small></td><td>${fmt(r.price,2)}</td>
+      ${RK_COLS.map(([k,,f,fm])=>{ const val=v[f]; const cls=(k==="ret"||k==="alpha")&&val!=null?(val>=0?"pu":"pd"):k==="sharpe"&&val!=null?(val>=0.5?"pu":val<0?"pd":""):""; return `<td class="${cls}">${val==null||!isFinite(val)?"–":fm(val)}</td>`; }).join("")}</tr>
+      ${on?`<tr class="rk-d"><td colspan="${RK_COLS.length+2}">${o.x?rkWorking(r,o.x):`<div class="muted" style="padding:10px">Not enough daily prices yet for ${esc(r.sym)} (needs 60 trading days).</div>`}</td></tr>`:""}`; };
+  app.innerHTML=`<div class="pagehead"><div><h1>Risk & return table</h1><p class="lead">Every share's variance, covariance, standard deviation, beta, correlation and return, from its last year of daily prices against the KSE-100. Click a share to see each calculation step by step.</p></div></div>
+    ${mk?`<div class="rk-mk"><span><b>KSE-100</b> same period</span><span>Return <b>${pfPct(mk.retM)}</b></span><span>Std deviation <b>${pfPct(mk.sdM)}</b></span><span>Variance <b>${fmt(mk.varM,4)}</b></span><span>Safe rate <b>${fmt(rf,1)}%</b> <small>SBP policy rate</small></span><span>Extra return for share risk <b><input id="rkErp" type="number" value="${RK.erp}" min="0" max="20" step="0.5">%</b></span></div>`:""}
+    <div class="rk-ctl"><input id="rkQ" placeholder="Search a share" value="${esc(RK.q)}">
+      <span class="seg" data-rku>${[["KSE100","KSE-100"],["KSE30","KSE-30"],["KMI","Shariah (KMI)"],["ALLSHR","All shares"]].map(([k,l])=>`<button data-v="${k}" class="${RK.uni===k?"on":""}">${l}</button>`).join("")}</span>
+      <select id="rkSec"><option value="">All sectors</option>${secs.map(s=>`<option ${RK.sec===s?"selected":""} value="${esc(s)}">${esc(secName(s))}</option>`).join("")}</select>
+      <span class="muted small">${L.length} shares · click a column to sort, a share for its working</span></div>
+    <div class="tablewrap rk-wrap"><table class="scr-t rk-t"><thead><tr>${th("sym","Share","")}<th>Price</th>${RK_COLS.map(([k,l,,,t])=>th(k,l,t)).join("")}</tr></thead>
+      <tbody>${L.slice(0,120).map(row).join("")}</tbody></table></div>
+    ${!withX.length?`<p class="note">The new statistics fill in after today's data run.</p>`:""}`;
+  if(L.length>120) setTimeout(()=>{ const tb=$(".rk-t tbody"); if(tb) tb.insertAdjacentHTML("beforeend",L.slice(120).map(row).join("")); },30);
+  pfTipWire();
+  const q=$("#rkQ"); q.oninput=()=>{ RK.q=q.value; clearTimeout(RK._t); RK._t=setTimeout(()=>{ riskPage(); const n=$("#rkQ"); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length); } },200); };
+  document.querySelectorAll("[data-rku] button").forEach(b=>b.onclick=()=>{ RK.uni=b.dataset.v; riskPage(); });
+  $("#rkSec").onchange=e=>{ RK.sec=e.target.value; riskPage(); };
+  if($("#rkErp")) $("#rkErp").onchange=e=>{ RK.erp=pfClamp(parseFloat(e.target.value)||7,0,20); riskPage(); };
+  $(".rk-t thead").onclick=e=>{ const t=e.target.closest("[data-rks]"); if(!t) return; const k=t.dataset.rks; if(RK.sort===k) RK.dir*=-1; else { RK.sort=k; RK.dir=k==="sym"?1:-1; } riskPage(); };
+  $(".rk-t tbody").onclick=e=>{ if(e.target.closest(".rk-work")) return; const t=e.target.closest("[data-rko]"); if(!t) return; RK.open=RK.open===t.dataset.rko?null:t.dataset.rko; riskPage();
+    setTimeout(()=>{ const o=document.querySelector(".rk-r.on"); if(o) o.scrollIntoView({block:"nearest",behavior:"smooth"}); },40); };
 }
 function annVisit(){              // opening Announcements counts as reading them: the badge clears, this visit still marks what is new
   if(!ANN.data){ S.annOnPage=0; return; } const rd=annRead(); if(!S.annVisitRd||!location.hash.startsWith("#/announcements")||!S.annOnPage) S.annVisitRd=new Set(rd);

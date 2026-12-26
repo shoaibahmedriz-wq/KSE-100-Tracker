@@ -203,6 +203,24 @@ def technicals(eod, index_eod=None, noun="share price", cur="Rs "):
             mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
             var = sum((x - mx) ** 2 for x in xs)
             out["beta"] = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / var if var else None
+            # risk & return statistics on the same days (daily returns, last ~250 sessions)
+            n = len(xs)
+            vs = sum((y - my) ** 2 for y in ys) / (n - 1)
+            vm = var / (n - 1)
+            cv = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / (n - 1)
+            dn = [min(y, 0.0) for y in ys]
+            srt = sorted(ys)
+            k = max(0, int(0.05 * n) - 1)
+            out["stats"] = {
+                "n": n, "from": eod[len(eod) - n]["d"] if isinstance(eod[len(eod) - n]["d"], str) else str(eod[len(eod) - n]["d"]),
+                "to": str(eod[-1]["d"]),
+                "mS": round(my, 7), "mM": round(mx, 7),          # mean daily return: share, KSE-100
+                "vS": round(vs, 9), "vM": round(vm, 9),          # daily variance: share, KSE-100
+                "cv": round(cv, 9),                              # daily covariance share vs KSE-100
+                "dd": round(math.sqrt(sum(d * d for d in dn) / n), 7),   # daily downside deviation
+                "var95": round(srt[k], 5),                       # worst 5% daily return (historical VaR)
+                "up": sum(1 for y in ys if y > 0),
+            }
     v20 = sum(vols[-20:]) / min(20, len(vols))
     v90 = sum(vols[-90:]) / min(90, len(vols))
     out["avgVol20"], out["avgVol90"] = round(v20), round(v90)
